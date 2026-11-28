@@ -6,7 +6,7 @@ import uuid
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import Date, DateTime, ForeignKey, Index, String, Text, Uuid
+from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Index, String, Text, Uuid, text
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -55,6 +55,17 @@ class TailoredResume(Base):
     __table_args__ = (
         enum_check("status", TailoredResumeStatus),
         Index("ix_tailored_resumes_profile_id_job_id", "profile_id", "job_id"),
+        # Added by P2-S3: one undecided draft per (profile, job).
+        Index(
+            "uq_tailored_resumes_open_draft",
+            "profile_id",
+            "job_id",
+            unique=True,
+            postgresql_where=text("status = 'draft'"),
+        ),
+        CheckConstraint(
+            "draft_status IN ('pending', 'running', 'done', 'failed')", name="draft_status_valid"
+        ),
     )
 
     profile_id: Mapped[uuid.UUID] = mapped_column(
@@ -73,6 +84,13 @@ class TailoredResume(Base):
     )
     file_key: Mapped[str | None] = mapped_column(Text)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Added by P2-S3: the drafting task's state and what grounding dropped.
+    draft_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="pending", server_default="pending"
+    )
+    draft_error: Mapped[str | None] = mapped_column(Text)
+    dropped_edits: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
+    prompt_version: Mapped[str | None] = mapped_column(String(64))
 
 
 class Application(Base):

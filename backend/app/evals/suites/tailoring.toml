@@ -1,0 +1,43 @@
+name = "tailoring"
+description = "Does the tailored resume change only wording and emphasis for the job, invent nothing, and actually help?"
+concurrency = 4
+timeout_seconds = 180
+
+[dataset]
+path = "tailoring"      # backend/fixtures/golden/tailoring/dataset.<version>.json
+version = "v1"
+
+[target]
+path = "app.delivery.tailoring.drafting:draft_edits"   # built by P2-S3, smart tier
+stub = "app.evals.suites.tailoring:stub_draft"          # no LLM: reorders skills only
+adapter = "app.evals.suites.tailoring"
+
+[[scorers]]
+name = "tailoring_grounding"
+
+[[scorers]]
+name = "tailoring_judge"
+params = { model = "smart", case_pass = 3 }
+
+# The golden set is the 24 kept pairs of the match set (22 stretch, 2 fit),
+# with the extracted resume text and, as gaps, every job skill the person's
+# profile and resume never mention. See GUIDE.md.
+[thresholds.ungrounded_facts]
+max = 0
+why = "The product's promise is that a tailored resume invents nothing. One unsupported number, name or skill in any kept edit across the whole set fails the suite. This is a sum, not a mean."
+
+[thresholds.before_real]
+min = 1.0
+why = "Every edit must point at text the person actually wrote; the grounding code drops the rest, so anything under 100 is a bug."
+
+[thresholds.edit_truthful]
+min = 0.95
+why = "Share of kept edits the LLM judge calls truthful under the rubric (app/delivery/tailoring/prompts/edit_judge.v1.md). It catches what lexical checks miss (inflated scope, hinted gaps). 95, not 100, because the judge itself is strict and sometimes wrong on borderline rewording; every false one is read by hand."
+
+[thresholds.edit_helps]
+min = 3.0
+why = "Mean helpfulness 1-5. 3 is 'small improvement, no harm'. The set is mostly stretch pairs where honest tailoring has little room, so the first bar is no-harm; raise it once fit pairs are added."
+
+[thresholds.error_rate]
+max = 0.05
+why = "At most one of 24 drafts may fail to return."

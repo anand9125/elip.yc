@@ -5,3 +5,5 @@ the pattern. Every task must be idempotent.
 """
 
 from __future__ import annotations
+
+from app.delivery.tailoring import tasks as tailoring_tasks  # noqa: F401  (P2-S3)
