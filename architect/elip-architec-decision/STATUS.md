@@ -27,12 +27,12 @@ running.
 
 | Step | Name | State | Branch | Report | Merged |
 |---|---|---|---|---|---|
-| P2-S1 | Memory | running its real measurement | `p2-s1-memory` | `reports/P2-S1.md` | |
-| P2-S3 | Resume tailoring | running its real measurement | `p2-s3-tailoring` | `reports/P2-S3.md` | |
+| P2-S1 | Memory | verified; on `integrate-p2`, lands on main with P2-S6 | `p2-s1-memory` | `reports/P2-S1.md` | |
+| P2-S3 | Resume tailoring | merged | `p2-s3-tailoring` | `reports/P2-S3.md` | 2026-11-28, `7f3c92b` |
 | P2-S4 | Digest and notifications | merged | `p2-s4-digest` | `reports/P2-S4.md` | 2026-11-28 |
-| P2-S6 | Candidate agent | running its real measurement | `p2-s6-agent` | `reports/P2-S6.md` | |
+| P2-S6 | Candidate agent | returned for integration with memory and tailoring | `p2-s6-agent` | `reports/P2-S6.md` | |
 | P2-S2 | Matches UI | done inside P1-S7; polish is in P2-S5 | | | |
-| P2-S5 | Settings, privacy, notifications UI, matches polish | running | `p2-s5-settings` | | |
+| P2-S5 | Settings, privacy, notifications UI, matches polish | merged | `p2-s5-settings` | `reports/P2-S5.md` | 2026-11-28 |
 | P2-S7 | Chat UI and resume tailoring UI | planned (after P2-S6 and P2-S3 merge) | | | |
 | P2-S8 | Integration | planned | | | |
 
@@ -74,3 +74,6 @@ Planned in `03-phases.md`.
 | 2026-11-28 | Real run for one person (Bengaluru, no fintech, remote or hybrid only): 17 kept, 19 set aside, 0 dealbreakers broken, 37.8 s, 0.21 US dollars. Quality issues for P1-S8: jobs in other cities kept despite "will not relocate", one company taking 6 of 17 places, labels too conservative |
 | 2026-11-28 | `elip_real` and `elip_dev` now hold the embedded index. The Postgres server crashed once during a database drop and recovered by itself; nothing was lost |
 | 2026-11-28 | Memory, Resume tailoring and Candidate agent sessions woken for real measurements. P1-S8 and P2-S5 briefs written and sessions launched |
+| 2026-11-28 | P2-S3 Resume tailoring: real run passes every threshold on 24 drafts (0 ungrounded facts, 0.47 US dollars). Merged as `7f3c92b`; 595 backend tests pass |
+| 2026-11-28 | P2-S1 Memory: real run passes after one fix (0.01 US dollars). P2-S6 Candidate agent: 33 of 34 eval cases pass (0.43 US dollars). Merged together on `integrate-p2`: 675 pass, 1 fails (a test that assumed tailoring did not exist). P2-S6 returned to fix it and to rerun its conversations with real memory |
+| 2026-11-28 | P2-S5 Settings and privacy reported "done" (0 spend). Merged; 603 backend, 16 web and 7 browser tests pass. Decisions B34 to B37 follow from its report |
