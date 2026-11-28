@@ -26,6 +26,9 @@ function changed() {
 
 /** Where a notification leads. A digest with matches opens those matches. */
 export function notificationHref(n: Notification): string | null {
+  // P3-S7: introduction requests open the person's Introductions page; answers open the company's.
+  if (n.kind === "introduction_requested") return "/introductions";
+  if (n.kind === "introduction_accepted" || n.kind === "introduction_declined") return "/company/introductions";
   if (n.kind !== "digest") return null;
   const p = n.payload as DigestPayload;
   const ids = (p.matches ?? []).map((m) => m.match_id).filter(Boolean);
@@ -49,8 +52,9 @@ function describe(n: Notification): { title: string; body: string | null } {
         : names.join(" · ") + (count > names.length ? ` and ${count - names.length} more` : "");
     return { title, body };
   }
-  const message = (n.payload as { message?: unknown }).message;
-  return { title: typeof message === "string" ? message : "Update", body: null };
+  const { message, role_title } = n.payload as { message?: unknown; role_title?: unknown };
+  const body = n.kind === "introduction_requested" && typeof role_title === "string" ? `About their ${role_title} role. Open to answer.` : null;
+  return { title: typeof message === "string" ? message : "Update", body };
 }
 
 function when(iso: string): string {

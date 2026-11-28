@@ -13,10 +13,12 @@ import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agent.company.models import CompanyConversation  # P3-S6
 from app.agent.models import Conversation, MemoryEvent, Message
 from app.companies.applications.models import (  # P3-S4
     RoleApplication,
 )
+from app.companies.explain.models import CompanyExplanationRow  # P3-S6
 from app.companies.hires.models import PriorContactClaim
 from app.companies.models import (
     Hire,
@@ -173,6 +175,16 @@ async def make_full_person(db: AsyncSession, email: str) -> Person:
             verdict="interested",
         )
     )  # fmt: skip
+    db.add(  # P3-S6
+        CompanyExplanationRow(
+            role_id=role.id, profile_id=pid, match_id=match.id, person_version="v",
+            role_hash="r", explanation={"headline": "Fits"},
+        )
+    )  # fmt: skip
+    company_conv = Conversation(user_id=user.id, side="company")  # P3-S6
+    db.add(company_conv)
+    await db.flush()
+    db.add(CompanyConversation(conversation_id=company_conv.id, organization_id=org.id))
     intro = Introduction(role_id=role.id, profile_id=pid, match_id=match.id)
     db.add(intro)
     await db.flush()
@@ -250,6 +262,10 @@ async def user_rows(db: AsyncSession, p: Person) -> dict[str, int]:
         " WHERE profile_id = :p OR created_by = :u",
         "role_applications": "SELECT count(*) FROM role_applications"  # P3-S4
         " WHERE profile_id = :p OR opened_by = :u",
+        "company_explanations": "SELECT count(*) FROM company_explanations"  # P3-S6
+        " WHERE profile_id = :p",
+        "company_conversations": "SELECT count(*) FROM company_conversations x"  # P3-S6
+        " JOIN conversations c ON c.id = x.conversation_id WHERE c.user_id = :u",
         "audit_log": "SELECT count(*) FROM audit_log WHERE actor_id = :u OR entity_id = :u"
         " OR entity_id = :p OR before::text LIKE '%' || :e || '%'"
         " OR after::text LIKE '%' || :e || '%' OR after::text LIKE '%' || :u || '%'",
@@ -359,6 +375,9 @@ async def user_rows_ids(db: AsyncSession, p: Person) -> dict[str, list[str]]:
         "introductions": "SELECT id FROM introductions WHERE profile_id = :p",
         "shortlist_feedback": "SELECT id FROM shortlist_feedback WHERE profile_id = :p",
         "role_applications": "SELECT id FROM role_applications WHERE profile_id = :p",  # P3-S4
+        "company_explanations": "SELECT id FROM company_explanations WHERE profile_id = :p",
+        "company_conversations": "SELECT x.id FROM company_conversations x JOIN conversations c"
+        " ON c.id = x.conversation_id WHERE c.user_id = :u",
         "hires": "SELECT h.id FROM hires h JOIN introductions i"
         " ON i.id = h.introduction_id WHERE i.profile_id = :p",
         "prior_contact_claims": "SELECT c.id FROM prior_contact_claims c JOIN introductions i"

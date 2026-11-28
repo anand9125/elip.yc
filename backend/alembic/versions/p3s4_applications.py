@@ -1,7 +1,7 @@
 """Applications to hosted roles and public job pages (P3-S4).
 
 Revision ID: p3s4_applications
-Revises: p3s5_hires
+Revises: p3s6_company_agent
 Create Date: 2026-11-29
 """
 
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "p3s4_applications"
-down_revision: str | Sequence[str] | None = "p3s5_hires"
+down_revision: str | Sequence[str] | None = "p3s6_company_agent"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

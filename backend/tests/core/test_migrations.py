@@ -34,6 +34,7 @@ EXPECTED_TABLES = {
     "prior_contact_claims",
     "shortlist_feedback",  # P3-S2
     "role_applications", "job_public_pages",  # P3-S4
+    "company_explanations", "company_conversations",  # P3-S6
     # quality
     "llm_calls", "llm_cache", "eval_runs", "eval_results", "audit_log",
 }  # fmt: skip

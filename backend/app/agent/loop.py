@@ -81,6 +81,7 @@ class TurnInput:
     prompt_version: str | None = None
     model: ModelTier | str = ModelTier.SMART
     limits: LoopLimits = field(default_factory=LoopLimits)
+    purpose: str = PURPOSE  # P3-S6: the company agent records its rounds as its own purpose
 
 
 def result_json(outcome: ToolOutcome) -> str:
@@ -109,7 +110,7 @@ async def run_turn(turn: TurnInput, toolbox: ToolBox) -> AsyncIterator[LoopEvent
         stream = llm_tools.stream_with_tools(
             items,
             [] if final else specs,
-            purpose=PURPOSE,
+            purpose=turn.purpose,
             model=turn.model,
             prompt_version=turn.prompt_version,
         )

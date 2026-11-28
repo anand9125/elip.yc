@@ -3,7 +3,8 @@ import Link from "next/link";
 import { productName } from "@/lib/config";
 
 /** The product mark: a plain wordmark from the one config value. */
-export function Brand({ href = "/" }: { href?: string }) {
+/** `compact`: the mark only (the name stays for screen readers), for a crowded phone header. */
+export function Brand({ href = "/", compact = false }: { href?: string; compact?: boolean }) {
   return (
     <Link
       href={href}
@@ -12,7 +13,7 @@ export function Brand({ href = "/" }: { href?: string }) {
       <span aria-hidden className="bg-primary text-primary-foreground grid size-7 place-items-center rounded-md text-sm">
         {productName.charAt(0).toUpperCase()}
       </span>
-      {productName}
+      <span className={compact ? "sr-only" : undefined}>{productName}</span>
     </Link>
   );
 }

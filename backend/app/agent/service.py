@@ -45,12 +45,17 @@ async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str
                 ),
             }
         )
-    return {"conversations": out}
+    from app.agent.company import service as company_service  # P3-S6
+
+    return {"conversations": out, **await company_service.export_for_user(session, user_id)}
 
 
 async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata.Deletion:
     """Delete the person's conversations; messages and memory events go with them."""
+    from app.agent.company import service as company_service  # P3-S6
+
     out = userdata.Deletion()
+    out.add(await company_service.delete_for_user(session, user_id))
     conv_ids = select(Conversation.id).where(Conversation.user_id == user_id)
     out.entity_ids += list(await session.scalars(conv_ids))
     await session.execute(delete(MemoryEvent).where(MemoryEvent.conversation_id.in_(conv_ids)))

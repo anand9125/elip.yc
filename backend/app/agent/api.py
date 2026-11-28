@@ -88,3 +88,9 @@ async def post_message(
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+# P3-S6: the company agent, under /api/agent/company.
+from app.agent.company.api import router as _company_router  # noqa: E402
+
+router.include_router(_company_router)

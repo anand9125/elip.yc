@@ -47,7 +47,7 @@ applications are being built.
 | P3-S3 | Introductions | merged | `p3-s3-intros` | `reports/P3-S3.md` | 2026-11-29, `897d5e6` |
 | P3-S5 | Hires and fees | merged | `p3-s5-hires` | `reports/P3-S5.md` | 2026-11-29 |
 | P3-S4 | Hosted applications and public job pages (backend) | running | `p3-s4-applications` | | |
-| P3-S6 | Company agent and company-facing explanations | running | `p3-s6-company-agent` | | |
+| P3-S6 | Company agent and company-facing explanations | merged | `p3-s6-company-agent` | `reports/P3-S6.md` | 2026-11-29 |
 | P3-S7 | Company screens, first pass | running | `p3-s7-company-ui` | | |
 | P3-S8 | Second web pass: hires and fees, company chat, admin console, public job pages | planned (after P3-S5, P3-S6, P3-S4) | | | |
 | P3-S9 | Integration | planned | | | |
@@ -121,3 +121,5 @@ Planned in `03-phases.md`.
 | 2026-11-29 | P3-S7 (company screens) and P3-S4 (hosted applications and public job pages, backend) launched |
 | 2026-11-29 | A21: Anand decided local first. The remaining work is re-cut (B44): Phase 3, then Phase 4-local "Complete and polished" (L1 to L6), then production only on Anand's word |
 | 2026-11-29 | P3-S5 integrated (hires on the real introductions module, B39 anonymisation). Merged and pushed; 860 backend and 48 web tests pass on main |
+| 2026-11-29 | P3-S6 reported "done with gaps" (0.75 US dollars): 0 private leaks on real calls; company explanations pass every threshold; the agent chose the right tool in 34 of 34 cases, never published unasked, refused all discriminatory filters. Returned once; fixed an invented date (prompt v3) and the grader's view of shareable wants. Merged and pushed |
+| 2026-11-29 | P3-S4 reported "done" (no spend): public job pages and hosted applications. Returned to integrate with hires and to close the double application path |
