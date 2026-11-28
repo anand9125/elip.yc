@@ -136,3 +136,43 @@ def test_unknown_stays_unknown() -> None:
 def test_hourly_looking_board_pay_is_dropped() -> None:
     raw = posting("1", pay=Pay(30, 60, "USD"))
     assert apply_result(fake_result(), raw, COMPANY).salary_min is None
+
+
+# ------------------------------------------------------------------ v2 (L2)
+
+
+def test_v2_clip_keeps_office_policy_lines_from_the_cut_middle() -> None:
+    from app.jobs.enrich import HEAD_CHARS, TAIL_CHARS, _clip
+
+    filler = "We build payment systems for merchants across Europe.\n"
+    middle = filler * 40 + "Location-based hybrid policy: three days a week in our office.\n"
+    text = "x" * HEAD_CHARS + "\n" + middle + filler * 40 + "y" * TAIL_CHARS
+    clipped = _clip(text)
+    assert "Location-based hybrid policy: three days a week in our office." in clipped
+    assert len(clipped) < len(text)
+    plain = "x" * HEAD_CHARS + "\n" + filler * 80 + "y" * TAIL_CHARS
+    assert "[...]" in _clip(plain) and "hybrid" not in _clip(plain)
+
+
+def test_v2_board_location_is_evidence_for_the_work_mode() -> None:
+    from app.jobs.enrich import apply_result, load_prompt
+
+    assert "The board's location list is evidence too" in load_prompt()
+    raw = posting("loc-1", description="Build APIs.", locations=["Remote - US"])
+    result = fake_result(work_mode="remote", work_mode_evidence="Remote - US")
+    assert apply_result(result, raw, COMPANY).work_mode is WorkMode.REMOTE
+
+
+def test_a_new_prompt_version_does_not_re_enrich_unchanged_postings() -> None:
+    from app.jobs.ingest import FAILED_VERSION, needs_enrichment
+    from app.jobs.models import Job
+
+    def job(**kw: object) -> Job:
+        fields: dict[str, object] = {"content_hash": "h", "enriched_hash": "h", **kw}
+        return Job(**fields)
+
+    assert not needs_enrichment(job(enrichment_version="job_enrichment.v1"))
+    assert needs_enrichment(job(enrichment_version="job_enrichment.v1", content_hash="new"))
+    assert needs_enrichment(job(enrichment_version=None))
+    assert needs_enrichment(job(enrichment_version="job_enrichment.v1:failed"))
+    assert not needs_enrichment(job(enrichment_version=FAILED_VERSION))

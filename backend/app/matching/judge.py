@@ -13,8 +13,11 @@ in code:
 3. overrides a ``kept`` verdict to ``ruled_out`` when the job breaks a
    dealbreaker that can be checked in code;
 4. overrides a ``kept`` verdict to ``ruled_out`` when the person clearly
-   cannot work from where the job is (B25, :mod:`app.matching.reach`), and
-   adds the location question to ``to_check`` when the data cannot settle it.
+   cannot work from where the job is (B25, B47, :mod:`app.matching.reach`), and
+   adds the location question to ``to_check`` when the data cannot settle it;
+5. lowers ``strong_fit`` to ``fit`` when the job data clearly breaks one of
+   the person's strong preferences (weight ``STRONG_PREFERENCE`` or more):
+   the prompt's own definition of strong fit, checked in code (L2).
 
 So a kept verdict from ``judge_pair`` never breaks a checkable dealbreaker or
 B25, and every reason and gap it returns carries a verified citation.
@@ -120,6 +123,8 @@ class JudgeResult:
     verdict: JudgeVerdict
     broken: PreferenceData | None = None  # the dealbreaker that ruled it out, when known
     overridden: bool = False  # the code overrode a kept verdict
+    stepped_down: bool = False  # strong_fit lowered to fit (L2), see ``unmet_strong``
+    unmet: PreferenceData | None = None  # the strong preference the job breaks
     dropped: list[tuple[Cited, str]] = field(default_factory=list)
     raw: JudgeOutput | None = None
 
@@ -242,6 +247,24 @@ def _article(role: str) -> str:
     return f"an {word}" if word[0] in "aeiou" else f"a {word}"
 
 
+# A preference this strong, clearly broken by the job's data, rules out strong_fit.
+# 0.6 on the P2-S10 dev subset: 5 of 7 over-rated fits caught, no strong fit lost;
+# at 0.7 only 1 of 7.
+STRONG_PREFERENCE = 0.6
+
+
+def unmet_strong(preferences: Sequence[PreferenceData], job: JobData) -> PreferenceData | None:
+    """The first strong preference (not a dealbreaker) that the job's data clearly breaks."""
+    for pref in preferences:
+        if (
+            pref.kind is PreferenceKind.PREFERENCE
+            and pref.weight >= STRONG_PREFERENCE
+            and rules.evaluate(pref, job) is rules.Outcome.BREAKS
+        ):
+            return pref
+    return None
+
+
 def finish(
     raw: JudgeOutput,
     profile: ProfileData | CompanyProfileView,
@@ -307,6 +330,16 @@ def finish(
             "judge kept a function the person ruled out; overridden",
             extra={"job": job.title, "rule": said.statement},
         )
+    # Strong fit needs every strong preference met or unknown (L2, P2-S10's
+    # over-rating): when the job data clearly breaks one, it is a fit at most.
+    stepped_down = False
+    unmet = unmet_strong(preferences, job)
+    if status is MatchStatus.KEPT and label is MatchLabel.STRONG_FIT and unmet is not None:
+        label, stepped_down = MatchLabel.FIT, True
+        logger.info(
+            "strong_fit stepped down: a strong preference is unmet",
+            extra={"job": job.title, "rule": unmet.statement},
+        )
     if where.to_check and status is MatchStatus.KEPT and not _covers(to_check, where.to_check):
         to_check = _dedupe([*to_check, where.to_check])
 
@@ -326,6 +359,8 @@ def finish(
         verdict=verdict,
         broken=broken,
         overridden=overridden,
+        stepped_down=stepped_down,
+        unmet=unmet if stepped_down else None,
         dropped=[*dropped_r, *dropped_g],
         raw=raw,
     )

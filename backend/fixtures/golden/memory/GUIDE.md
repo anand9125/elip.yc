@@ -68,3 +68,10 @@ remembered list replaces it with what is left). Two v1 labels were decided:
 `sensitive-06` now expects nothing (nothing from a sentence with a health fact
 is stored, the code's rule since P2-S1), and `change-08` keeps its label with
 a note that a second `not_in` op for the same wish is extra.
+
+## v3 (L2)
+
+v2 plus 9 cases (`l2-*`): "lead" and "principal" are kept in the person's words
+(`other`, "level: ..."), never stored as seniority `staff`; soft work-mode
+statements ("remote or hybrid is fine") are a work-mode preference; words that
+describe one want are one operation, a sentence with three wants is three.

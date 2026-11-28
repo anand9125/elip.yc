@@ -138,6 +138,7 @@ async def add_message(
     tool_results: list[dict[str, Any]] | None = None,
     input_tokens: int | None = None,
     output_tokens: int | None = None,
+    attachments: list[dict[str, Any]] | None = None,
 ) -> Message:
     row = Message(
         conversation_id=conversation_id,
@@ -145,6 +146,7 @@ async def add_message(
         content=content,
         tool_calls=tool_calls,
         tool_results=tool_results,
+        attachments=attachments,
         input_tokens=input_tokens,
         output_tokens=output_tokens,
     )

@@ -404,7 +404,11 @@ class DbToolBox(BaseToolBox):
 
     async def tool_find_matches(self, args: NoArgs) -> dict[str, Any]:
         run_id = await ports.start_match_run(self.session, self._profile())
-        return {"run_id": str(run_id), "state": "queued"}
+        return {
+            "run_id": str(run_id),
+            "state": "queued",
+            "when_done": "the person gets a notification with the counts",
+        }
 
     async def tool_tailor_resume(self, args: JobArgs) -> dict[str, Any]:
         profile_id = self._profile()

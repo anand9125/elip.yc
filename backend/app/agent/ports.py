@@ -184,8 +184,17 @@ def tailoring() -> TailoringPort:
 
 
 async def start_match_run(session: AsyncSession, profile_id: uuid.UUID) -> uuid.UUID:
-    """A run row and a queued task, in the caller's transaction."""
-    return await matching_service.start_profile_run(session, profile_id, MatchTrigger.ON_DEMAND)
+    """A run row and a queued task, in the caller's transaction. The person is
+    notified with the counts when it finishes (L2)."""
+    return await matching_service.start_profile_run(
+        session, profile_id, MatchTrigger.ON_DEMAND, notify=True
+    )
+
+
+async def match_run_outcome(
+    session: AsyncSession, run_id: uuid.UUID
+) -> matching_service.RunOutcome | None:
+    return await matching_service.run_outcome(session, run_id)
 
 
 async def set_visibility(

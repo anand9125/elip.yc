@@ -329,7 +329,7 @@ def _statements(case_input: dict[str, object], ops: list[dict[str, object]]) -> 
 
 async def test_a_perfect_model_passes_every_golden_case() -> None:
     """If the model returns the labels, the code checks keep all of them."""
-    dataset = load_dataset("memory", "v2")
+    dataset = load_dataset("memory", "v3")
     scorer = suite.MemoryOps()
     scores = []
     for case in dataset.cases:
@@ -354,7 +354,7 @@ async def test_a_perfect_model_passes_every_golden_case() -> None:
 
 async def test_a_model_that_stores_the_whole_message_is_stopped_where_code_can_tell() -> None:
     """Questions, hypotheticals, sensitive facts and bare yeses never reach storage."""
-    dataset = load_dataset("memory", "v2")
+    dataset = load_dataset("memory", "v3")
     for case in dataset.cases:
         if case.tags[0] not in ("non_statement", "sensitive") or case.expected["operations"]:
             continue
@@ -531,3 +531,72 @@ def test_managing_people_is_not_the_people_role_type() -> None:
     )
     data = out.operations[0].data
     assert data is not None and data.dimension.value == "other"
+
+
+# ------------------------------------------------------------------ L2
+
+
+def test_lead_or_principal_is_kept_in_the_persons_words_not_as_staff() -> None:
+    out = check(
+        "I want a lead or principal product designer role.",
+        raw_op(
+            statement="lead or principal",
+            kind="preference",
+            dimension="seniority",
+            operator="gte",
+            values=["staff"],
+        ),
+    )
+    assert len(out.operations) == 1
+    data = out.operations[0].data
+    assert data is not None
+    assert data.dimension.value == "other"
+    assert data.value == "level: lead or principal"
+
+
+def test_a_level_the_person_named_is_stored_as_seniority() -> None:
+    out = check(
+        "Staff or above, please.",
+        raw_op(
+            statement="Staff or above",
+            kind="preference",
+            dimension="seniority",
+            operator="gte",
+            values=["staff"],
+        ),
+    )
+    data = out.operations[0].data
+    assert data is not None and data.dimension.value == "seniority" and data.value == "staff"
+
+
+@pytest.mark.parametrize(
+    ("text", "modes"),
+    [
+        ("Remote or hybrid is fine.", ["hybrid", "remote"]),
+        ("Hybrid works for me.", ["hybrid"]),
+        ("I'm open to remote roles too.", ["remote"]),
+    ],
+)
+def test_a_soft_work_mode_statement_is_stored_when_the_model_returns_nothing(
+    text: str, modes: list[str]
+) -> None:
+    out = check(text)
+    assert len(out.operations) == 1
+    data = out.operations[0].data
+    assert data is not None
+    assert data.kind is PreferenceKind.PREFERENCE
+    assert data.dimension.value == "work_mode" and data.value == modes
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Is remote fine?",
+        "My last job was remote and that was fine.",
+        "What if hybrid is fine?",
+        "I will never work on-site.",
+        "The weather is fine today.",
+    ],
+)
+def test_no_soft_work_mode_from_questions_the_past_or_hard_rules(text: str) -> None:
+    assert check(text).operations == []

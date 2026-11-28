@@ -5,7 +5,7 @@ timeout_seconds = 180
 
 [dataset]
 path = "agent"          # backend/fixtures/golden/agent/dataset.<version>.json (+ world.v1.json)
-version = "v2"
+version = "v3"
 
 [target]
 path = "app.agent.evaluate:run_case"        # the real loop and prompt; tools on the fixture world

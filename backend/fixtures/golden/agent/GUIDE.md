@@ -53,3 +53,12 @@ explanations only, unknown facts stay unknown (the Kollab salary), tool
 failures admitted, actions only when asked, privacy, feedback, off-topic
 declined, and injection in a posting ignored. Each expectation was checked
 against `world.v1.json` so that a correct reply can satisfy it.
+
+## v3 (L2)
+
+v2 plus 6 follow-through cases (`l2-40` to `l2-45`). A case may carry
+`followup`, the note the turn gets about the match search the agent started
+("still running", or "finished: N kept, M set aside"). After `find_matches`
+the reply says the person will be told when it is done; the first reply after
+the run finished gives the counts once; a later reply does not repeat them.
+The followup text counts as a source for the invented-numbers check.

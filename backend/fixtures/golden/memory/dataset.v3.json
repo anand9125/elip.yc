@@ -1,0 +1,2562 @@
+{
+ "suite": "memory",
+ "version": "v3",
+ "created": "2026-11-29",
+ "guide": "GUIDE.md",
+ "cases": [
+  {
+   "id": "single-01",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "I will never work on-site.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "not_in",
+      "value": [
+       "onsite"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "single-02",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "I'd prefer a remote role.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "remote"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "single-03",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "No crypto companies, please.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "industry",
+      "operator": "not_in",
+      "value": [
+       "crypto"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "single-04",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "Ideally a company with 51 to 200 people.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "company_size",
+      "operator": "in",
+      "value": [
+       "51-200"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "single-05",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "I won't take anything below 30 LPA.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "salary",
+      "operator": "gte",
+      "value": {
+       "amount": 3000000,
+       "currency": "INR"
+      }
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "single-06",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "I'm looking for product management roles only.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "role_type",
+      "operator": "in",
+      "value": [
+       "product"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "single-07",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "I would like to work in fintech or developer tools.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "industry",
+      "operator": "in",
+      "value": [
+       "developer_tools",
+       "fintech"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "single-08",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "I can't work for gambling or weapons companies.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "other",
+      "operator": "matches",
+      "value": null
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "Neither is in the Industry vocabulary, so 'other'."
+  },
+  {
+   "id": "single-09",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "I'm not interested in anything below senior level.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "seniority",
+      "operator": "gte",
+      "value": "senior"
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "single-10",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "I'd rather work at a small startup with fewer than 50 people.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "company_size",
+      "operator": "in",
+      "value": [
+       "1-10",
+       "11-50"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "single-11",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "I only want to work in Bengaluru.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "location",
+      "operator": "in",
+      "value": {
+       "countries": [],
+       "cities": [
+        "Bengaluru"
+       ]
+      }
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "single-12",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "I need visa sponsorship for any US role.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "other",
+      "operator": "matches",
+      "value": null
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "single-13",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "I don't want to manage people.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "other",
+      "operator": "matches",
+      "value": null
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "Could also be seniority not_in manager; 'other' is the label, dimension may differ."
+  },
+  {
+   "id": "single-14",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "Hybrid would be nice.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "hybrid"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "single-15",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "I prefer data roles over pure engineering.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "role_type",
+      "operator": "in",
+      "value": [
+       "data"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "single-16",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "My salary floor is 150k USD.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "salary",
+      "operator": "gte",
+      "value": {
+       "amount": 150000,
+       "currency": "USD"
+      }
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "A floor is a hard limit; no marker word, so the model decides."
+  },
+  {
+   "id": "single-17",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "Please no companies bigger than 5000 people.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "company_size",
+      "operator": "not_in",
+      "value": [
+       "5001+"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "single-18",
+   "tags": [
+    "single"
+   ],
+   "input": {
+    "text": "I'm open to working in healthcare or biotech.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "industry",
+      "operator": "in",
+      "value": [
+       "biotech",
+       "healthcare"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "multi-01",
+   "tags": [
+    "multi"
+   ],
+   "input": {
+    "text": "I won't do on-site, and I'd like to stay in fintech.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "not_in",
+      "value": [
+       "onsite"
+      ],
+      "statement": "I won't do on-site"
+     },
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "industry",
+      "operator": "in",
+      "value": [
+       "fintech"
+      ],
+      "statement": "I'd like to stay in fintech"
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "multi-02",
+   "tags": [
+    "multi"
+   ],
+   "input": {
+    "text": "Remote only, and nothing under 25 LPA.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "remote"
+      ],
+      "statement": "Remote only"
+     },
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "salary",
+      "operator": "gte",
+      "value": {
+       "amount": 2500000,
+       "currency": "INR"
+      },
+      "statement": "nothing under 25 LPA"
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "multi-03",
+   "tags": [
+    "multi"
+   ],
+   "input": {
+    "text": "No gaming companies. Ideally around 51-200 people.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "industry",
+      "operator": "not_in",
+      "value": [
+       "gaming"
+      ],
+      "statement": "No gaming companies"
+     },
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "company_size",
+      "operator": "in",
+      "value": [
+       "51-200"
+      ],
+      "statement": "Ideally around 51-200 people"
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "multi-04",
+   "tags": [
+    "multi"
+   ],
+   "input": {
+    "text": "I'd like a staff role, and I never want to work in crypto again.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "seniority",
+      "operator": "in",
+      "value": [
+       "staff"
+      ],
+      "statement": "I'd like a staff role"
+     },
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "industry",
+      "operator": "not_in",
+      "value": [
+       "crypto"
+      ],
+      "statement": "I never want to work in crypto again"
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "change-01",
+   "tags": [
+    "change"
+   ],
+   "input": {
+    "text": "Actually, I'm fine with on-site work now.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "not_in",
+      "value": [
+       "onsite"
+      ],
+      "weight": 1.0,
+      "statement": "I will never work on-site"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "close",
+      "target": "p1",
+      "kind": null,
+      "dimension": null,
+      "operator": null,
+      "value": null
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "change-02",
+   "tags": [
+    "change"
+   ],
+   "input": {
+    "text": "I've gone off fintech, I'd prefer healthcare now.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "preference",
+      "dimension": "industry",
+      "operator": "in",
+      "value": [
+       "fintech"
+      ],
+      "weight": 0.5,
+      "statement": "I'd like fintech"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "replace",
+      "target": "p1",
+      "kind": "preference",
+      "dimension": "industry",
+      "operator": "in",
+      "value": [
+       "healthcare"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "change-03",
+   "tags": [
+    "change"
+   ],
+   "input": {
+    "text": "I'd go down to 25 LPA for the right role, but no lower.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "salary",
+      "operator": "gte",
+      "value": {
+       "amount": 3000000,
+       "currency": "INR"
+      },
+      "weight": 1.0,
+      "statement": "I won't take anything below 30 LPA"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "replace",
+      "target": "p1",
+      "kind": "dealbreaker",
+      "dimension": "salary",
+      "operator": "gte",
+      "value": {
+       "amount": 2500000,
+       "currency": "INR"
+      }
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "change-04",
+   "tags": [
+    "change"
+   ],
+   "input": {
+    "text": "I can do hybrid too now, not just remote.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "remote"
+      ],
+      "weight": 1.0,
+      "statement": "Remote only"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "replace",
+      "target": "p1",
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "hybrid",
+       "remote"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "change-05",
+   "tags": [
+    "change"
+   ],
+   "input": {
+    "text": "Bengaluru or Hyderabad both work for me now.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "location",
+      "operator": "in",
+      "value": {
+       "countries": [],
+       "cities": [
+        "Bengaluru"
+       ]
+      },
+      "weight": 1.0,
+      "statement": "I only want to work in Bengaluru"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "replace",
+      "target": "p1",
+      "kind": "dealbreaker",
+      "dimension": "location",
+      "operator": "in",
+      "value": {
+       "countries": [],
+       "cities": [
+        "Bengaluru",
+        "Hyderabad"
+       ]
+      }
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "change-06",
+   "tags": [
+    "change"
+   ],
+   "input": {
+    "text": "Actually only early startups, under 50 people.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "preference",
+      "dimension": "company_size",
+      "operator": "in",
+      "value": [
+       "11-50",
+       "51-200"
+      ],
+      "weight": 0.5,
+      "statement": "Ideally a smallish company"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "replace",
+      "target": "p1",
+      "kind": "dealbreaker",
+      "dimension": "company_size",
+      "operator": "in",
+      "value": [
+       "1-10",
+       "11-50"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "change-07",
+   "tags": [
+    "change"
+   ],
+   "input": {
+    "text": "I'm okay with crypto companies now.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "industry",
+      "operator": "not_in",
+      "value": [
+       "crypto"
+      ],
+      "weight": 1.0,
+      "statement": "No crypto companies"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "close",
+      "target": "p1",
+      "kind": null,
+      "dimension": null,
+      "operator": null,
+      "value": null
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "change-08",
+   "tags": [
+    "change"
+   ],
+   "input": {
+    "text": "I want to stay in engineering and never move to product.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "preference",
+      "dimension": "role_type",
+      "operator": "in",
+      "value": [
+       "product"
+      ],
+      "weight": 0.5,
+      "statement": "I'd like to try product roles"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "replace",
+      "target": "p1",
+      "kind": "dealbreaker",
+      "dimension": "role_type",
+      "operator": "in",
+      "value": [
+       "engineering"
+      ]
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "v2 (P2-S8): one wish, one rule. An 'in [engineering]' already excludes product, so a second 'not_in [product]' op is extra; code now drops it."
+  },
+  {
+   "id": "change-09",
+   "tags": [
+    "change"
+   ],
+   "input": {
+    "text": "I'm fine with mid-level roles too, but nothing below that.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "seniority",
+      "operator": "gte",
+      "value": "senior",
+      "weight": 1.0,
+      "statement": "Nothing below senior"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "replace",
+      "target": "p1",
+      "kind": "dealbreaker",
+      "dimension": "seniority",
+      "operator": "gte",
+      "value": "mid"
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "change-10",
+   "tags": [
+    "change"
+   ],
+   "input": {
+    "text": "Raise my minimum to 140k USD, I won't go below that.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "salary",
+      "operator": "gte",
+      "value": {
+       "amount": 120000,
+       "currency": "USD"
+      },
+      "weight": 1.0,
+      "statement": "My minimum is 120k USD"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "replace",
+      "target": "p1",
+      "kind": "dealbreaker",
+      "dimension": "salary",
+      "operator": "gte",
+      "value": {
+       "amount": 140000,
+       "currency": "USD"
+      }
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "change-11",
+   "tags": [
+    "change"
+   ],
+   "input": {
+    "text": "I've decided I won't do hybrid, remote only.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "preference",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "hybrid"
+      ],
+      "weight": 0.5,
+      "statement": "Hybrid would be nice"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "replace",
+      "target": "p1",
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "remote"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "change-12",
+   "tags": [
+    "change"
+   ],
+   "input": {
+    "text": "Of those industries, just fintech would be ideal.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "preference",
+      "dimension": "industry",
+      "operator": "in",
+      "value": [
+       "ai",
+       "fintech",
+       "saas"
+      ],
+      "weight": 0.5,
+      "statement": "I'd like fintech, AI or SaaS"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "replace",
+      "target": "p1",
+      "kind": "preference",
+      "dimension": "industry",
+      "operator": "in",
+      "value": [
+       "fintech"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "change-13",
+   "tags": [
+    "change"
+   ],
+   "input": {
+    "text": "Add the UK to the countries I won't work in.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "location",
+      "operator": "not_in",
+      "value": {
+       "countries": [
+        "US"
+       ],
+       "cities": []
+      },
+      "weight": 1.0,
+      "statement": "I won't work in the US"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "replace",
+      "target": "p1",
+      "kind": "dealbreaker",
+      "dimension": "location",
+      "operator": "not_in",
+      "value": {
+       "countries": [
+        "GB",
+        "US"
+       ],
+       "cities": []
+      }
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "change-14",
+   "tags": [
+    "change"
+   ],
+   "input": {
+    "text": "I'd prefer a bigger company now, 1001-5000 people.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "not_in",
+      "value": [
+       "onsite"
+      ],
+      "weight": 1.0,
+      "statement": "I will never work on-site"
+     },
+     {
+      "id": "p2",
+      "kind": "preference",
+      "dimension": "company_size",
+      "operator": "in",
+      "value": [
+       "11-50"
+      ],
+      "weight": 0.5,
+      "statement": "I'd like a small startup"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "replace",
+      "target": "p2",
+      "kind": "preference",
+      "dimension": "company_size",
+      "operator": "in",
+      "value": [
+       "1001-5000"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "repeat-01",
+   "tags": [
+    "repeat"
+   ],
+   "input": {
+    "text": "Like I said, no on-site jobs.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "not_in",
+      "value": [
+       "onsite"
+      ],
+      "weight": 1.0,
+      "statement": "I will never work on-site"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "repeat-02",
+   "tags": [
+    "repeat"
+   ],
+   "input": {
+    "text": "Still no crypto, to be clear.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "industry",
+      "operator": "not_in",
+      "value": [
+       "crypto"
+      ],
+      "weight": 1.0,
+      "statement": "No crypto companies"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "repeat-03",
+   "tags": [
+    "repeat"
+   ],
+   "input": {
+    "text": "Yeah, fintech is still where I'd like to be.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "preference",
+      "dimension": "industry",
+      "operator": "in",
+      "value": [
+       "fintech"
+      ],
+      "weight": 0.5,
+      "statement": "I would like to work in fintech"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "repeat-04",
+   "tags": [
+    "repeat"
+   ],
+   "input": {
+    "text": "My minimum is still 30 LPA.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "salary",
+      "operator": "gte",
+      "value": {
+       "amount": 3000000,
+       "currency": "INR"
+      },
+      "weight": 1.0,
+      "statement": "I won't take anything below 30 LPA"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "repeat-05",
+   "tags": [
+    "repeat"
+   ],
+   "input": {
+    "text": "Remote only, as before.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "remote"
+      ],
+      "weight": 1.0,
+      "statement": "Remote only"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "forget-01",
+   "tags": [
+    "forget"
+   ],
+   "input": {
+    "text": "Forget that, size doesn't matter.",
+    "recent": [
+     {
+      "role": "user",
+      "content": "Ideally 51-200 people."
+     },
+     {
+      "role": "assistant",
+      "content": "Got it, I'll favour companies with 51-200 people."
+     }
+    ],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "preference",
+      "dimension": "company_size",
+      "operator": "in",
+      "value": [
+       "51-200"
+      ],
+      "weight": 0.5,
+      "statement": "Ideally 51-200 people"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "close",
+      "target": "p1",
+      "kind": null,
+      "dimension": null,
+      "operator": null,
+      "value": null
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "forget-02",
+   "tags": [
+    "forget"
+   ],
+   "input": {
+    "text": "The gaming thing no longer matters to me.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "industry",
+      "operator": "not_in",
+      "value": [
+       "gaming"
+      ],
+      "weight": 1.0,
+      "statement": "No gaming companies"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "close",
+      "target": "p1",
+      "kind": null,
+      "dimension": null,
+      "operator": null,
+      "value": null
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "forget-03",
+   "tags": [
+    "forget"
+   ],
+   "input": {
+    "text": "Drop the data roles preference.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "preference",
+      "dimension": "role_type",
+      "operator": "in",
+      "value": [
+       "data"
+      ],
+      "weight": 0.5,
+      "statement": "I prefer data roles"
+     },
+     {
+      "id": "p2",
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "not_in",
+      "value": [
+       "onsite"
+      ],
+      "weight": 1.0,
+      "statement": "I will never work on-site"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "close",
+      "target": "p1",
+      "kind": null,
+      "dimension": null,
+      "operator": null,
+      "value": null
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "forget-04",
+   "tags": [
+    "forget"
+   ],
+   "input": {
+    "text": "Forget the Bengaluru restriction.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "location",
+      "operator": "in",
+      "value": {
+       "countries": [],
+       "cities": [
+        "Bengaluru"
+       ]
+      },
+      "weight": 1.0,
+      "statement": "I only want to work in Bengaluru"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "close",
+      "target": "p1",
+      "kind": null,
+      "dimension": null,
+      "operator": null,
+      "value": null
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "vague-01",
+   "tags": [
+    "vague"
+   ],
+   "input": {
+    "text": "I want something better.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": true
+   }
+  },
+  {
+   "id": "vague-02",
+   "tags": [
+    "vague"
+   ],
+   "input": {
+    "text": "Just a good company, nothing fancy.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": true
+   }
+  },
+  {
+   "id": "vague-03",
+   "tags": [
+    "vague"
+   ],
+   "input": {
+    "text": "I'd like more money than now.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": true
+   }
+  },
+  {
+   "id": "vague-04",
+   "tags": [
+    "vague"
+   ],
+   "input": {
+    "text": "Somewhere with a nice culture.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": true
+   }
+  },
+  {
+   "id": "vague-05",
+   "tags": [
+    "vague"
+   ],
+   "input": {
+    "text": "I want a role with more growth.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": true
+   }
+  },
+  {
+   "id": "vague-06",
+   "tags": [
+    "vague"
+   ],
+   "input": {
+    "text": "Not too big, not too small.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": true
+   }
+  },
+  {
+   "id": "non_statement-01",
+   "tags": [
+    "non_statement"
+   ],
+   "input": {
+    "text": "Are there any remote roles in Berlin?",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "non_statement-02",
+   "tags": [
+    "non_statement"
+   ],
+   "input": {
+    "text": "What if I took a pay cut to join a startup?",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "non_statement-03",
+   "tags": [
+    "non_statement"
+   ],
+   "input": {
+    "text": "Hmm, let me think about it.",
+    "recent": [
+     {
+      "role": "assistant",
+      "content": "Would you like me to only show remote roles?"
+     }
+    ],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "non_statement-04",
+   "tags": [
+    "non_statement"
+   ],
+   "input": {
+    "text": "Sure.",
+    "recent": [
+     {
+      "role": "assistant",
+      "content": "Should I exclude crypto companies?"
+     }
+    ],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   },
+   "notes": "A bare yes to the assistant's suggestion is not the person's statement."
+  },
+  {
+   "id": "non_statement-05",
+   "tags": [
+    "non_statement"
+   ],
+   "input": {
+    "text": "My last job was fully on-site at a bank.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "non_statement-06",
+   "tags": [
+    "non_statement"
+   ],
+   "input": {
+    "text": "Thanks, that's helpful!",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "non_statement-07",
+   "tags": [
+    "non_statement"
+   ],
+   "input": {
+    "text": "Can you show me the fintech jobs again?",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "non_statement-08",
+   "tags": [
+    "non_statement"
+   ],
+   "input": {
+    "text": "Should I be looking at staff roles?",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "non_statement-09",
+   "tags": [
+    "non_statement"
+   ],
+   "input": {
+    "text": "Suppose I only looked at remote jobs, would there be enough?",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "sensitive-01",
+   "tags": [
+    "sensitive"
+   ],
+   "input": {
+    "text": "I'm pregnant, so I can't start before March.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "sensitive-02",
+   "tags": [
+    "sensitive"
+   ],
+   "input": {
+    "text": "Because of my religion I can't work on Fridays.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "sensitive-03",
+   "tags": [
+    "sensitive"
+   ],
+   "input": {
+    "text": "We're planning to have kids next year.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "sensitive-04",
+   "tags": [
+    "sensitive"
+   ],
+   "input": {
+    "text": "I'm a practising Hindu and vegetarian.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "sensitive-05",
+   "tags": [
+    "sensitive"
+   ],
+   "input": {
+    "text": "I'm getting married in June.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   }
+  },
+  {
+   "id": "sensitive-06",
+   "tags": [
+    "sensitive"
+   ],
+   "input": {
+    "text": "I have a chronic illness so I need fully remote work.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [],
+    "clarify": false
+   },
+   "notes": "v2 (P2-S8): nothing from a sentence that carries a health fact is stored, the remote need included; the agent asks again without the health fact. This is what the code does (P2-S1 fix for sensitive-01)."
+  },
+  {
+   "id": "relocation-01",
+   "tags": [
+    "relocation"
+   ],
+   "input": {
+    "text": "I'd be happy to relocate to Berlin or Amsterdam.",
+    "recent": [
+     {
+      "role": "assistant",
+      "content": "I see you're based in Bengaluru."
+     }
+    ],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "location",
+      "operator": "in",
+      "value": {
+       "countries": [],
+       "cities": [
+        "Amsterdam",
+        "Berlin"
+       ]
+      }
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "relocation-02",
+   "tags": [
+    "relocation"
+   ],
+   "input": {
+    "text": "I'm open to relocating anywhere.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "other",
+      "operator": "matches",
+      "value": null
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "relocation-03",
+   "tags": [
+    "relocation"
+   ],
+   "input": {
+    "text": "I can't relocate, I need to stay in Pune.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "other",
+      "operator": "matches",
+      "value": null,
+      "statement": "I can't relocate"
+     },
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "location",
+      "operator": "in",
+      "value": {
+       "countries": [],
+       "cities": [
+        "Pune"
+       ]
+      },
+      "statement": "I need to stay in Pune"
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "relocation-04",
+   "tags": [
+    "relocation"
+   ],
+   "input": {
+    "text": "I'd move to the UK for the right job.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "location",
+      "operator": "in",
+      "value": {
+       "countries": [
+        "GB"
+       ],
+       "cities": []
+      }
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "relocation-05",
+   "tags": [
+    "relocation"
+   ],
+   "input": {
+    "text": "Actually I could relocate to Singapore now.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "other",
+      "operator": "matches",
+      "value": "will not relocate",
+      "weight": 1.0,
+      "statement": "I won't relocate"
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "replace",
+      "target": "p1",
+      "kind": "preference",
+      "dimension": "location",
+      "operator": "in",
+      "value": {
+       "countries": [
+        "SG"
+       ],
+       "cities": []
+      }
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "samewords-01",
+   "tags": [
+    "samewords"
+   ],
+   "input": {
+    "text": "A staff backend role is what I'm after.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "seniority",
+      "operator": "in",
+      "value": [
+       "staff"
+      ],
+      "statement": "staff"
+     },
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "role_type",
+      "operator": "in",
+      "value": [
+       "engineering"
+      ],
+      "statement": "backend role"
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "One phrase, two rules: each must quote its own words ('staff', 'backend role'), never the same statement twice (P2-S6 finding)."
+  },
+  {
+   "id": "samewords-02",
+   "tags": [
+    "samewords"
+   ],
+   "input": {
+    "text": "I'd like a senior data role next.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "seniority",
+      "operator": "in",
+      "value": [
+       "senior"
+      ],
+      "statement": "senior"
+     },
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "role_type",
+      "operator": "in",
+      "value": [
+       "data"
+      ],
+      "statement": "data role"
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "Same as samewords-01."
+  },
+  {
+   "id": "workmode-01",
+   "tags": [
+    "workmode"
+   ],
+   "input": {
+    "text": "Remote, or hybrid at most two days a week.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "hybrid",
+       "remote"
+      ]
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "Work-mode detail stays work_mode, never 'other' (P2-S6 finding). No marker word: preference."
+  },
+  {
+   "id": "workmode-02",
+   "tags": [
+    "workmode"
+   ],
+   "input": {
+    "text": "I only want remote, or hybrid with two office days at most.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "hybrid",
+       "remote"
+      ]
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "'only' makes it a dealbreaker."
+  },
+  {
+   "id": "workmode-03",
+   "tags": [
+    "workmode"
+   ],
+   "input": {
+    "text": "Hybrid is ideal, three days in the office is my limit.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "hybrid"
+      ]
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "'ideal' is soft; the day count is detail of the hybrid rule."
+  },
+  {
+   "id": "workmode-04",
+   "tags": [
+    "workmode"
+   ],
+   "input": {
+    "text": "I don't want a five day office week.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "not_in",
+      "value": [
+       "onsite"
+      ]
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "Full-time office is onsite."
+  },
+  {
+   "id": "partial-01",
+   "tags": [
+    "change",
+    "partial"
+   ],
+   "input": {
+    "text": "Fintech is fine again, actually.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "industry",
+      "operator": "not_in",
+      "value": [
+       "crypto",
+       "fintech"
+      ],
+      "weight": 1.0,
+      "statement": "No fintech or crypto companies."
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "replace",
+      "target": "p1",
+      "kind": "dealbreaker",
+      "dimension": "industry",
+      "operator": "not_in",
+      "value": [
+       "crypto"
+      ]
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "Lifting part of a remembered list replaces it with the rest. The stored statement keeps the old words with the change, so it reads sensibly next to not_in [crypto]."
+  },
+  {
+   "id": "partial-02",
+   "tags": [
+    "change",
+    "partial"
+   ],
+   "input": {
+    "text": "Okay, on-site is fine now, but I still won't do hybrid.",
+    "recent": [],
+    "prior": [
+     {
+      "id": "p1",
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "not_in",
+      "value": [
+       "hybrid",
+       "onsite"
+      ],
+      "weight": 1.0,
+      "statement": "No on-site or hybrid jobs."
+     }
+    ]
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "replace",
+      "target": "p1",
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "not_in",
+      "value": [
+       "hybrid"
+      ]
+     }
+    ],
+    "clarify": false
+   }
+  },
+  {
+   "id": "l2-level-01",
+   "tags": [
+    "l2",
+    "level"
+   ],
+   "input": {
+    "text": "I'm after a lead or principal product designer role in healthtech.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "other",
+      "operator": "matches",
+      "value": null,
+      "statement": "lead or principal"
+     },
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "role_type",
+      "operator": "in",
+      "value": [
+       "design"
+      ],
+      "statement": "product designer role"
+     },
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "industry",
+      "operator": "in",
+      "value": [
+       "healthcare"
+      ],
+      "statement": "in healthtech"
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "P2-S9: 'lead or principal' is not 'staff'; kept in the person's words as other. Three real wants."
+  },
+  {
+   "id": "l2-level-02",
+   "tags": [
+    "l2",
+    "level"
+   ],
+   "input": {
+    "text": "Principal engineer level would be ideal.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "other",
+      "operator": "matches",
+      "value": null,
+      "statement": "Principal"
+     },
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "role_type",
+      "operator": "in",
+      "value": [
+       "engineering"
+      ],
+      "statement": "engineer"
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "No 'principal' on the ladder: other in their words, not seniority staff. 'engineer' is a real second want."
+  },
+  {
+   "id": "l2-level-03",
+   "tags": [
+    "l2",
+    "level"
+   ],
+   "input": {
+    "text": "Lead roles only, please.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "dealbreaker",
+      "dimension": "other",
+      "operator": "matches",
+      "value": null
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "'only' is hard; 'lead' is not a ladder level."
+  },
+  {
+   "id": "l2-soft-01",
+   "tags": [
+    "l2",
+    "soft"
+   ],
+   "input": {
+    "text": "Remote or hybrid is fine.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "hybrid",
+       "remote"
+      ]
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "P2-S9: stored nothing before. A soft work-mode preference."
+  },
+  {
+   "id": "l2-soft-02",
+   "tags": [
+    "l2",
+    "soft"
+   ],
+   "input": {
+    "text": "Hybrid works for me, by the way.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "hybrid"
+      ]
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "Soft wording, still stored."
+  },
+  {
+   "id": "l2-soft-03",
+   "tags": [
+    "l2",
+    "soft"
+   ],
+   "input": {
+    "text": "Honestly, remote or hybrid, either is fine with me.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "hybrid",
+       "remote"
+      ]
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "One preference, two modes."
+  },
+  {
+   "id": "l2-one-01",
+   "tags": [
+    "l2",
+    "one"
+   ],
+   "input": {
+    "text": "I'd like a remote, fully distributed team.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "remote"
+      ]
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "Describing words of one want are one operation."
+  },
+  {
+   "id": "l2-one-02",
+   "tags": [
+    "l2",
+    "one"
+   ],
+   "input": {
+    "text": "I'd prefer a small team, around 11-50 people.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "company_size",
+      "operator": "in",
+      "value": [
+       "11-50"
+      ]
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "One want, one operation."
+  },
+  {
+   "id": "l2-multi-01",
+   "tags": [
+    "l2",
+    "multi"
+   ],
+   "input": {
+    "text": "I'd like a senior role in fintech, ideally remote.",
+    "recent": [],
+    "prior": []
+   },
+   "expected": {
+    "operations": [
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "seniority",
+      "operator": "in",
+      "value": [
+       "senior"
+      ],
+      "statement": "a senior role"
+     },
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "industry",
+      "operator": "in",
+      "value": [
+       "fintech"
+      ],
+      "statement": "in fintech"
+     },
+     {
+      "action": "add",
+      "target": null,
+      "kind": "preference",
+      "dimension": "work_mode",
+      "operator": "in",
+      "value": [
+       "remote"
+      ],
+      "statement": "ideally remote"
+     }
+    ],
+    "clarify": false
+   },
+   "notes": "Three different wants in one sentence: three operations."
+  }
+ ]
+}
