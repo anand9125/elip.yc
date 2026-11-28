@@ -52,9 +52,20 @@ company side in the browser and runs the Phase 3 gate. Then Phase 4-local
 | P3-S8 | Company side completed, and the Phase 3 gate | running | `p3-s8-company-gate` | | |
 | P3-S9 | (folded into P3-S8) | | | | |
 
-## Phases 4 and 5
+## Phase 4-local: Complete and polished (A21, B44)
 
-Planned in `03-phases.md`.
+| Step | Name | State | Branch | Report | Merged |
+|---|---|---|---|---|---|
+| L1 | Local operations: mail inbox, scheduled jobs, `make demo` | running | `l1-local-ops` | | |
+| L2 | Quality pass | running | `l2-quality` | | |
+| L3 | Security and privacy review | running | `l3-security` | | |
+| L4 | UI and UX pass, both sides | planned (after P3-S8 and L5) | | | |
+| L5 | Launch surface: landing, pricing, questions, legal, the name | running | `l5-launch` | | |
+| L6 | Final local gate and Anand's test checklist | planned (last) | | | |
+
+## Phase 6: Production
+
+Not started. Waits for Anand's word (A21).
 
 ## Log
 
@@ -126,3 +137,5 @@ Planned in `03-phases.md`.
 | 2026-11-29 | P3-S7 reported "done" (no spend): company screens and candidate introduction pages; a test proves no company page shows a name or contact details before acceptance. Merged as `fbef33c`; 901 backend, 70 web and 12 browser tests pass |
 | 2026-11-29 | P3-S4 integrated twice (main moved under it) and merged; 927 backend and 70 web tests on its branch, which contained main. Hosted jobs now take applications through one path only |
 | 2026-11-29 | P3-S8 launched: second web pass, admin console, public job page, the reported gaps, and the Phase 3 gate walk-through |
+| 2026-11-29 | B47 to B49 recorded. L1, L2 and L5 launched beside P3-S8. Working public name: Kith |
+| 2026-11-29 | Anand asked to go as fast as possible. L3 launched now, beside P3-S8, L1, L2 and L5 (five sessions; Chrome closed and the dev app stopped to make room) |

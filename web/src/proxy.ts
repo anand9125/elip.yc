@@ -10,9 +10,23 @@ import { SESSION_COOKIE, signInUrl } from "@/lib/api/client";
  * It also passes the requested path on as `x-pathname`, so the layout can
  * send an expired session back to the same page.
  */
+/** The public pages (L5), open to everyone. `/companies/join` stays signed-in. */
+const PUBLIC_PAGES = new Set(["/home", "/companies", "/pricing", "/questions", "/terms", "/privacy"]);
+/** P3-S8: a hosted job's public page (`/jobs/<slug>`) is open; its `/jobs/<slug>/apply` is not. */
+const PUBLIC_JOB = /^\/jobs\/[^/]+\/?$/;
+export const isPublic = (pathname: string) =>
+  PUBLIC_PAGES.has(pathname) ||
+  PUBLIC_JOB.test(pathname) ||
+  pathname.startsWith("/text/") ||
+  pathname.startsWith("/opengraph-image");
+
 export function proxy(request: NextRequest) {
-  const path = request.nextUrl.pathname + request.nextUrl.search;
+  const { pathname } = request.nextUrl;
+  const path = pathname + request.nextUrl.search;
+  if (isPublic(pathname)) return NextResponse.next();
   if (!request.cookies.has(SESSION_COOKIE)) {
+    // A signed-out visitor at "/" gets the home page; signed-in people go on to the app.
+    if (pathname === "/") return NextResponse.rewrite(new URL("/home", request.url));
     return NextResponse.redirect(new URL(signInUrl(path), request.url));
   }
   const headers = new Headers(request.headers);
@@ -22,6 +36,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Every page except sign-in, the API rewrite, Next's own files and static files.
-  // P3-S8: a public job page (`/jobs/<slug>`) is open; its `/apply` page is not.
-  matcher: ["/((?!sign-in|introductions/respond|jobs/[^/]+/?$|api/|_next/|favicon.ico|.*\\.[a-zA-Z0-9]+$).*)"],
+  // Public pages (L5, and P3-S8's /jobs/<slug>) are let through in `isPublic`.
+  matcher: ["/((?!sign-in|introductions/respond|api/|_next/|favicon.ico|.*\\.[a-zA-Z0-9]+$).*)"],
 };

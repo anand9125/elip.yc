@@ -1,4 +1,5 @@
-"""B48: no user-facing string names the reference product ("Elip").
+"""The public product name (B48): one config value, Kith by default, and no
+user-facing string names the reference product ("Elip").
 
 The codename survives in identifiers, database names, paths and comments; it
 must not reach a person. Python is checked string token by string token (so
@@ -14,7 +15,36 @@ import re
 import tokenize
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+import pytest
+
+from app.core.config import Settings
+
+
+@pytest.fixture
+def no_name(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
+    for name in ("PRODUCT_NAME", "PUBLIC_NAME"):
+        monkeypatch.delenv(name, raising=False)
+    return monkeypatch
+
+
+def test_default_is_kith(no_name: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    settings = Settings(_env_file=(tmp_path / "none",))  # type: ignore[call-arg]
+    assert settings.public_name == "Kith"
+
+
+def test_product_name_wins(no_name: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    no_name.setenv("PRODUCT_NAME", "Other")
+    settings = Settings(_env_file=(tmp_path / "none",))  # type: ignore[call-arg]
+    assert settings.public_name == "Other"
+
+
+def test_older_public_name_still_read(no_name: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    no_name.setenv("PUBLIC_NAME", "Older")
+    settings = Settings(_env_file=(tmp_path / "none",))  # type: ignore[call-arg]
+    assert settings.public_name == "Older"
+
+
+ROOT = Path(__file__).resolve().parents[3]
 APP = ROOT / "backend" / "app"
 WEB = ROOT / "web" / "src"
 WORD = re.compile(r"\bElip\b|\bELIP\b|\belip-yc\b(?![._-]?(local|jobs|development))")
