@@ -6,7 +6,7 @@ import uuid
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, Date, DateTime, ForeignKey, Index, String, Text, Uuid
+from sqlalchemy import BigInteger, Date, DateTime, ForeignKey, Index, String, Text, Uuid, text
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -108,15 +108,25 @@ class Introduction(Base):
     __tablename__ = "introductions"
     __table_args__ = (
         enum_check("status", IntroductionStatus),
-        Index("uq_introductions_role_id_profile_id", "role_id", "profile_id", unique=True),
+        # P3-S3: one OPEN request per pair (closed ones stay as history).
+        Index(
+            "uq_introductions_role_id_profile_id",
+            "role_id",
+            "profile_id",
+            unique=True,
+            postgresql_where=text("status = 'requested'"),
+        ),
         Index("ix_introductions_profile_id_status", "profile_id", "status"),
+        Index("ix_introductions_status_expires_at", "status", "expires_at"),  # P3-S3
     )
 
     role_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("roles.id", ondelete="CASCADE"), nullable=False
     )
-    profile_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("profiles.id", ondelete="CASCADE"), nullable=False
+    # P3-S3: NULL after the person deletes their account (an accepted
+    # introduction survives anonymised, B39).
+    profile_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("profiles.id", ondelete="SET NULL")
     )
     match_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("matches.id", ondelete="SET NULL")
@@ -132,6 +142,16 @@ class Introduction(Base):
     )
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # --- P3-S3 ---
+    note: Mapped[str | None] = mapped_column(Text)  # the member's note to the person
+    decline_reason: Mapped[str | None] = mapped_column(Text)  # never shown to the company
+    # When both sides were introduced; the 12-month rule in the fee terms counts from it.
+    introduced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # A request closed because the person hid, blocked or left; invisible to the company.
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    withdrawn_reason: Mapped[str | None] = mapped_column(String(32))
+    # The person asked to be shown to this role again after a decline or no reply.
+    show_again_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Hire(Base):
