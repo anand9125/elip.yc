@@ -32,7 +32,7 @@ from app.core.errors import ErrorResponse, ForbiddenError, NotFoundError, Unauth
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-DbSession = Annotated[AsyncSession, Depends(get_session)]
+DbSession = Annotated[AsyncSession, Depends(get_session, scope="function")]
 
 
 class RequestCodeBody(BaseModel):

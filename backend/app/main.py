@@ -11,8 +11,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
+from app import models as _all_models  # noqa: F401  (every table's mapper, so FKs resolve)
 from app.agent.api import router as agent_router
 from app.companies.api import router as companies_router
+from app.core import fake_replies
 from app.core.auth import CurrentUser, get_current_user
 from app.core.auth_api import router as auth_router
 from app.core.config import get_settings
@@ -56,6 +58,7 @@ def _operation_id(route: APIRoute) -> str:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    fake_replies.install()
     yield
     await dispose_engine()
 

@@ -89,7 +89,7 @@ async def _dev_user(session: AsyncSession, identifier: str, role_header: str | N
 async def get_optional_user(
     request: Request,
     response: Response,
-    session: Annotated[AsyncSession, Depends(get_session)],
+    session: Annotated[AsyncSession, Depends(get_session, scope="function")],
     x_dev_user: Annotated[str | None, Header(alias=DEV_USER_HEADER)] = None,
     x_dev_role: Annotated[str | None, Header(alias=DEV_ROLE_HEADER)] = None,
 ) -> CurrentUser | None:

@@ -10,7 +10,6 @@ from typing import Any
 import app.contracts as contracts
 from app import llm
 from app.agent import service as agent_service
-from app.companies import service as companies_service
 from app.delivery import service as delivery_service
 from app.evals import service as evals_service
 from app.jobs import service as jobs_service
@@ -33,6 +32,8 @@ def _public_functions(module: Any) -> list[str]:
 def test_service_functions_take_the_session_first_and_are_fully_typed() -> None:
     for module in SERVICES.values():
         for name in _public_functions(module):
+            if name.endswith("_expr"):
+                continue  # SQL expression builders (companies.service): no session, by design
             signature = inspect.signature(getattr(module, name))
             params = list(signature.parameters.values())
             assert params[0].name == "session", f"{module.__name__}.{name}"
@@ -41,7 +42,8 @@ def test_service_functions_take_the_session_first_and_are_fully_typed() -> None:
 
 
 def test_modules_not_called_yet_have_an_empty_service() -> None:
-    for module in (agent_service, delivery_service, companies_service, evals_service):
+    # companies.service got its first functions in P1-S7.
+    for module in (agent_service, delivery_service, evals_service):
         assert _public_functions(module) == []
         assert module.__doc__
 

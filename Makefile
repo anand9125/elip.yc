@@ -9,7 +9,7 @@ ENV := source scripts/dev-env.sh
 COMPOSE := ./scripts/compose.sh
 
 .PHONY: help infra infra-embeddings infra-embeddings-down infra-down db api worker web \
-        seed lint test eval api-client check install
+        seed lint test eval api-client check install dev e2e budget
 
 help:
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-18s %s\n", $$1, $$2}'
@@ -38,6 +38,15 @@ api: ## Run the API on API_PORT with reload
 
 worker: ## Run the queue worker
 	$(ENV) && cd backend && uv run python -m app.core.worker
+
+dev: ## Run the API, the worker and the web app together (Ctrl-C stops all three)
+	./scripts/dev.sh
+
+e2e: ## Playwright: the whole flow on the fake provider, on the <DB_NAME>_e2e database
+	$(ENV) && cd web && pnpm install --frozen-lockfile && pnpm e2e
+
+budget: ## The shared OpenAI spend ledger, by session and purpose (hard budget A18, B31)
+	$(ENV) && cd backend && uv run python -m scripts.budget report
 
 web: ## Run the web app on WEB_PORT
 	$(ENV) && cd web && pnpm install --frozen-lockfile && pnpm dev --port $$WEB_PORT

@@ -18,8 +18,8 @@ from pydantic import BaseModel, ValidationError
 
 from app.contracts.enums import LlmCallKind, LlmCallStatus
 from app.core.config import Settings, get_settings
-from app.llm import cache
-from app.llm.embeddings import Embedder, EmbeddingBackend, TeiBackend
+from app.llm import budget, cache
+from app.llm.embeddings import Embedder, EmbeddingBackend, OpenAIEmbeddingBackend, TeiBackend
 from app.llm.errors import EmbeddingInputError, LlmError, StructuredOutputError
 from app.llm.fake import FAKE_EMBEDDING_MODEL, FakeChatProvider, FakeEmbeddingBackend
 from app.llm.pricing import cost_usd
@@ -85,6 +85,15 @@ def _build_backend(settings: Settings) -> EmbeddingBackend:
         return _embedding_backend_override
     if settings.embedding_provider == "fake":
         return FakeEmbeddingBackend(settings.embedding_dim)
+    if settings.embedding_provider == "openai":
+        openai_key = settings.openai_api_key.get_secret_value() if settings.openai_api_key else None
+        return OpenAIEmbeddingBackend(
+            openai_key,
+            model=settings.embedding_openai_model,
+            dim=settings.embedding_dim,
+            base_url=settings.openai_base_url,
+            timeout=settings.embedding_timeout_seconds,
+        )
     key = settings.embedding_api_key.get_secret_value() if settings.embedding_api_key else None
     return TeiBackend(
         settings.embedding_url,
@@ -110,16 +119,21 @@ def embedding_spec() -> EmbeddingSpec:
     """What to write in the ``embedding_model`` / ``embedding_version`` /
     ``embedding_dim`` columns beside a vector produced now."""
     settings = get_settings()
+    version = settings.embedding_version
     if _embedding_backend_override is not None:
         provider, model = _embedding_backend_override.name, _embedding_backend_override.model
     elif settings.embedding_provider == "fake":
         provider, model = "fake", FAKE_EMBEDDING_MODEL
+    elif settings.embedding_provider == "openai":
+        provider, model = "openai", f"openai/{settings.embedding_openai_model}"
     else:
         provider, model = "tei", settings.embedding_model
+    if provider == "openai":
+        version = settings.embedding_openai_version
     return EmbeddingSpec(
         provider=provider,
         model=model,
-        version=settings.embedding_version,
+        version=version,
         dim=settings.embedding_dim,
     )
 
@@ -186,6 +200,7 @@ async def _complete_with_retries(
     attempt = 0
     while True:
         attempt += 1
+        await budget.check(provider.name, request.purpose)  # every attempt is a paid call
         try:
             return await provider.complete(request), attempt
         except LlmError as exc:
@@ -345,6 +360,7 @@ async def chat_stream(
             attempt += 1
             sent_any = False
             try:
+                await budget.check(provider.name, purpose)
                 async for chunk in provider.stream(request):
                     if chunk.usage is not None:
                         record.usage = chunk.usage
@@ -495,12 +511,14 @@ async def embed(
     lane: EmbedLane | str,
     *,
     purpose: str = "embed",
+    task: str | None = None,
 ) -> list[list[float]]:
     """One 768-dimension unit vector per text, in order.
 
-    ``kind`` is ``"document"`` for stored text (jobs, profiles) or ``"query"``
-    for a search; it selects the ``search_document:`` / ``search_query:``
-    prefix. ``lane`` is ``"interactive"`` when a user is waiting or ``"bulk"``
+    ``kind`` is ``"document"`` for stored text (jobs, profiles), sent as is,
+    or ``"query"`` for a search, sent as ``Instruct: <task>\nQuery: <text>``
+    (decision B27). ``task`` defaults to ``JOB_SEARCH_TASK``; use
+    ``PEOPLE_SEARCH_TASK`` to find people. ``lane`` is ``"interactive"`` when a user is waiting or ``"bulk"``
     for ingestion and backfills.
 
     Raises ``EmbeddingInputError`` when some texts cannot be embedded (empty,
@@ -523,21 +541,29 @@ async def embed(
         model=spec.model,
         prompt_version=spec.version,
         request_hash=request_hash(
-            LlmCallKind.EMBED, spec.model, spec.version, {"kind": kind.value, "texts": items}
+            LlmCallKind.EMBED,
+            spec.model,
+            spec.version,
+            {"kind": kind.value, "task": task, "texts": items},
         ),
         meta={"lane": lane.value, "kind": kind.value, "texts": len(items), "dim": spec.dim},
     )
     started = time.perf_counter()
     try:
-        outcome = await embedder.embed(items, kind, lane)
+        await budget.check(embedder.backend.name, purpose)
+        outcome = await embedder.embed(items, kind, lane, task)
         record.meta.update(
             unique_texts=outcome.unique_texts,
             chars=outcome.chars,
             bad_inputs=len(outcome.bad_indices),
             tokens_estimated=True,
         )
-        # The server does not report tokens; about three characters per token.
-        record.usage = Usage(input_tokens=outcome.chars // 3)
+        # OpenAI reports tokens; TEI does not (about three characters per token).
+        if outcome.tokens is not None:
+            record.usage = Usage(input_tokens=outcome.tokens)
+            record.meta["tokens_estimated"] = False
+        else:
+            record.usage = Usage(input_tokens=outcome.chars // 3)
         if outcome.bad_indices:
             raise EmbeddingInputError(outcome.bad_indices, outcome.vectors)
         return [vector for vector in outcome.vectors if vector is not None]
