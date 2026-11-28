@@ -217,20 +217,55 @@ async def test_ids_from_another_person_are_refused(
 async def test_a_tool_error_is_surfaced_honestly(
     client: httpx.AsyncClient, world: World, memory: FakeMemory
 ) -> None:
-    """Tailoring is not available: the result says so, and the model sees the error."""
+    """Tailoring fails: the stream says so, the model sees the error, nothing is stored."""
+    from app.agent import ports
+    from app.core.errors import ServiceUnavailableError
+
+    class BrokenTailoring:
+        async def create_draft(self, session, *, profile_id, job_id):  # type: ignore[no-untyped-def]
+            raise ServiceUnavailableError("The tailoring service is down.")
+
+    ports.set_tailoring(BrokenTailoring())
     plan = Plan(
         [call("tailor_resume", job_id=str(world.kept_job.id))],
-        ["Sorry, I could not start the tailored resume: it is not available yet."],
+        ["Sorry, I could not start the tailored resume: the service is down."],
     ).install()
     cid = await new_conversation(client, ALICE)
     _, evs = await post(client, ALICE, cid, "Tailor my resume for the payments job")
     result = results_by_name(evs)["tailor_resume"]
     assert result["ok"] is False
-    assert result["error"] == "Resume tailoring is not available yet."
+    assert result["error"] == "The tailoring service is down."
     second_round = plan.seen[1]
     outputs = [i for i in second_round if i.get("type") == "tool_result"]
     assert '"ok": false' in outputs[0]["output"]
-    assert "not available" in outputs[0]["output"]
+    assert "down" in outputs[0]["output"]
+
+
+async def test_tailor_resume_starts_a_real_draft(
+    client: httpx.AsyncClient, db: AsyncSession, world: World, memory: FakeMemory
+) -> None:
+    """No fake: the real tailoring service writes a pending draft and queues its task."""
+    from app.delivery.models import TailoredResume
+
+    Plan([call("tailor_resume", job_id=str(world.kept_job.id))], ["Started a draft."]).install()
+    cid = await new_conversation(client, ALICE)
+    _, evs = await post(client, ALICE, cid, "Tailor my resume for the payments job")
+    result = results_by_name(evs)["tailor_resume"]
+    assert result["ok"] is True, result
+    assert result["result"]["status"] == "draft"
+    assert result["result"]["draft_status"] == "pending"
+    profile_id, job_id = world.profile.id, world.kept_job.id
+    row = await db.get(TailoredResume, uuid.UUID(result["result"]["tailored_resume_id"]))
+    assert row is not None
+    assert (row.profile_id, row.job_id) == (profile_id, job_id)
+    queued = await db.scalar(
+        text(
+            "SELECT count(*) FROM procrastinate_jobs WHERE task_name = 'delivery.tailor_resume'"
+            " AND args->>'tailored_resume_id' = :rid"
+        ),
+        {"rid": str(row.id)},
+    )
+    assert queued == 1
 
 
 async def test_bad_arguments_and_unknown_tools_are_errors_not_crashes(
@@ -436,3 +471,47 @@ async def test_explain_match_finds_a_match_by_its_job(
     assert results["a"]["result"]["set_aside_reason"] == world.aside.ruled_out_reason
     assert results["b"]["error"] == "That job has no stored match for you."
     assert results["c"]["ok"] is False and "exactly one" in results["c"]["error"]
+
+
+async def test_real_memory_stores_and_closes_what_the_person_said(
+    client: httpx.AsyncClient, db: AsyncSession, world: World
+) -> None:
+    """No fake memory: the real P2-S1 service runs on every message, in the turn's
+    transaction, and its rows survive the turn."""
+    from app.agent.memory import extract as ex
+    from app.agent.models import MemoryEvent
+    from app.llm import gateway
+    from app.people.models import Preference
+    from tests.agent.memory.helpers import raw_op, reply
+
+    profile_id = world.profile.id
+    Plan(["Got it: no onsite roles."], ["Okay, onsite is fine again."], ["Hello."]).install()
+    cid = await new_conversation(client, ALICE)
+
+    gateway.fake_llm.on_structured(
+        ex.PURPOSE, reply(raw_op(statement="I will never work onsite", values=["onsite"]))
+    )
+    _, evs = await post(client, ALICE, cid, "I will never work onsite")
+    update = next(e for e in evs if e["type"] == "memory_update")
+    assert update["ok"] is True and len(update["created"]) == 1 and update["closed"] == []
+    created_id = update["created"][0]
+
+    gateway.fake_llm.on_structured(
+        ex.PURPOSE, reply(raw_op("close", target="p1", statement="onsite is fine now"))
+    )
+    _, evs = await post(client, ALICE, cid, "Actually onsite is fine now")
+    update = next(e for e in evs if e["type"] == "memory_update")
+    assert update["ok"] is True and update["closed"] == [created_id]
+
+    gateway.fake_llm.on_structured(ex.PURPOSE, reply())
+    _, evs = await post(client, ALICE, cid, "hi")
+    assert next(e for e in evs if e["type"] == "memory_update")["learned"] == []
+
+    db.expire_all()
+    row = await db.get(Preference, uuid.UUID(created_id))
+    assert row is not None and row.active is False and row.closed_at is not None
+    assert row.profile_id == profile_id
+    events = (
+        await db.scalars(select(MemoryEvent).where(MemoryEvent.conversation_id == uuid.UUID(cid)))
+    ).all()
+    assert len(events) == 3  # one per user message, "nothing learned" included

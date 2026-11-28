@@ -15,7 +15,6 @@ They are looked up when first used; tests replace them with fakes through
 
 from __future__ import annotations
 
-import importlib
 import logging
 import uuid
 from dataclasses import dataclass, field
@@ -23,6 +22,7 @@ from typing import Any, Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agent.memory.types import MemoryUpdate
 from app.contracts import MatchFeedbackAction, MatchSubjectKind, MatchTrigger, ProfileVisibility
 from app.people import service as people_service
 
@@ -44,12 +44,12 @@ class MemoryResult:
     error: str | None = None
 
     @classmethod
-    def from_update(cls, update: Any) -> MemoryResult:
+    def from_update(cls, update: MemoryUpdate) -> MemoryResult:
         return cls(
-            learned=[str(x) for x in getattr(update, "learned", None) or []],
-            clarify=getattr(update, "clarify", None) or None,
-            created_ids=[r.id for r in getattr(update, "created", None) or []],
-            closed_ids=[r.id for r in getattr(update, "closed", None) or []],
+            learned=list(update.learned),
+            clarify=update.clarify,
+            created_ids=[r.id for r in update.created],
+            closed_ids=[r.id for r in update.closed],
         )
 
     def as_json(self) -> dict[str, Any]:
@@ -98,13 +98,12 @@ async def basic_context(session: AsyncSession, profile_id: uuid.UUID) -> str:
     return "\n".join(lines)
 
 
-class _ModuleMemory:
-    """P2-S1's ``app.agent.memory.service``, adapted to :class:`MemoryPort`."""
+class _ServiceMemory:
+    """``app.agent.memory.service`` (P2-S1) behind :class:`MemoryPort`.
 
-    def __init__(self, module: Any) -> None:
-        self._module = module
-        types_module = importlib.import_module("app.agent.memory.types")
-        self._message = types_module.MemoryMessage
+    It writes through ``people.service`` in the caller's session and never
+    commits; the turn commits after it. Same ``message_id`` twice is a no-op.
+    """
 
     async def extract_and_apply(
         self,
@@ -116,47 +115,36 @@ class _ModuleMemory:
         text: str,
         recent_messages: list[dict[str, str]],
     ) -> MemoryResult:
-        update = await self._module.extract_and_apply(
+        from app.agent.memory import service as memory_service
+        from app.agent.memory.types import MemoryMessage
+
+        update = await memory_service.extract_and_apply(
             session,
             profile_id=profile_id,
             conversation_id=conversation_id,
             message_id=message_id,
             text=text,
-            recent_messages=[self._message(**m) for m in recent_messages],
+            recent_messages=[MemoryMessage.model_validate(m) for m in recent_messages],
         )
         return MemoryResult.from_update(update)
 
     async def context_for_prompt(self, session: AsyncSession, profile_id: uuid.UUID) -> str:
-        return str(await self._module.context_for_prompt(session, profile_id))
+        from app.agent.memory import service as memory_service
 
-
-class _NoMemory:
-    """Used only while P2-S1 is not merged: learns nothing, says so."""
-
-    async def extract_and_apply(self, session: AsyncSession, **_: Any) -> MemoryResult:
-        return MemoryResult(ok=False, error="memory is not available yet")
-
-    async def context_for_prompt(self, session: AsyncSession, profile_id: uuid.UUID) -> str:
-        return await basic_context(session, profile_id)
+        return await memory_service.context_for_prompt(session, profile_id)
 
 
 _memory: MemoryPort | None = None
 
 
 def set_memory(port: MemoryPort | None) -> None:
+    """Tests only. None goes back to the real memory service."""
     global _memory
     _memory = port
 
 
 def memory() -> MemoryPort:
-    global _memory
-    if _memory is None:
-        try:
-            _memory = _ModuleMemory(importlib.import_module("app.agent.memory.service"))
-        except ImportError:
-            logger.warning("app.agent.memory is not available; memory is off")
-            _memory = _NoMemory()
-    return _memory
+    return _memory or _ServiceMemory()
 
 
 # --- tailoring (P2-S3) -------------------------------------------------------------
@@ -168,19 +156,21 @@ class TailoringPort(Protocol):
     ) -> dict[str, Any]: ...
 
 
-class _ModuleTailoring:
-    def __init__(self, module: Any) -> None:
-        self._module = module
+class _ServiceTailoring:
+    """``app.delivery.tailoring.service.create_draft``: a draft row and a queued task,
+    in the caller's session. It returns at once with ``draft_status="pending"``."""
 
     async def create_draft(
         self, session: AsyncSession, *, profile_id: uuid.UUID, job_id: uuid.UUID
     ) -> dict[str, Any]:
-        view = await self._module.create_draft(session, profile_id=profile_id, job_id=job_id)
-        edits = list(getattr(view, "edits", []) or [])
+        from app.delivery.tailoring import service as tailoring_service
+
+        view = await tailoring_service.create_draft(session, profile_id=profile_id, job_id=job_id)
         return {
             "tailored_resume_id": str(view.id),
-            "status": str(getattr(view, "status", "draft")),
-            "edits": len(edits),
+            "status": view.status.value,
+            "draft_status": view.draft_status.value,
+            "note": "The edits are being written now; the person reviews each one before use.",
         }
 
 
@@ -188,19 +178,13 @@ _tailoring: TailoringPort | None = None
 
 
 def set_tailoring(port: TailoringPort | None) -> None:
+    """Tests only. None goes back to the real tailoring service."""
     global _tailoring
     _tailoring = port
 
 
-def tailoring() -> TailoringPort | None:
-    """The tailoring service, or None while P2-S3 is not merged."""
-    global _tailoring
-    if _tailoring is None:
-        try:
-            _tailoring = _ModuleTailoring(importlib.import_module("app.delivery.tailoring.service"))
-        except ImportError:
-            return None
-    return _tailoring
+def tailoring() -> TailoringPort:
+    return _tailoring or _ServiceTailoring()
 
 
 # --- actions with no service.py function yet (change requests) ---------------------

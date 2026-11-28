@@ -410,10 +410,9 @@ class DbToolBox(BaseToolBox):
         profile_id = self._profile()
         if await self._job(args.job_id) is None:
             raise ToolFailure("No such job.")
-        port = ports.tailoring()
-        if port is None:
-            raise ToolFailure("Resume tailoring is not available yet.")
-        return await port.create_draft(self.session, profile_id=profile_id, job_id=args.job_id)
+        return await ports.tailoring().create_draft(
+            self.session, profile_id=profile_id, job_id=args.job_id
+        )
 
     async def tool_hide_from_employer(self, args: HideArgs) -> dict[str, Any]:
         blocked = await ports.add_block(self.session, self._profile(), args.domain)
