@@ -1,0 +1,242 @@
+"use client";
+
+import {
+  AlertTriangle,
+  ArrowRight,
+  BookmarkCheck,
+  Check,
+  ExternalLink,
+  FileText,
+  Loader2,
+  MapPin,
+  RotateCcw,
+  Search,
+  X,
+} from "lucide-react";
+import Link from "next/link";
+
+import { RichText } from "@/components/chat/rich-text";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  memoryNotes,
+  resultCards,
+  toolLabel,
+  type AssistantItem,
+  type ChatItem,
+  type JobCard,
+  type MatchCard,
+  type ToolPart,
+} from "@/lib/chat/model";
+import { cn } from "@/lib/utils";
+import { label } from "@/lib/vocab";
+
+export function Message({ item, onRetry, retryDisabled }: { item: ChatItem; onRetry?: () => void; retryDisabled?: boolean }) {
+  if (item.kind === "user") {
+    return (
+      <div className="flex justify-end" data-testid="user-message">
+        <div className="bg-primary text-primary-foreground max-w-[85%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm whitespace-pre-wrap break-words">
+          <span className="sr-only">You said: </span>
+          {item.text}
+        </div>
+      </div>
+    );
+  }
+  return <Reply item={item} onRetry={onRetry} retryDisabled={retryDisabled} />;
+}
+
+function Reply({ item, onRetry, retryDisabled }: { item: AssistantItem; onRetry?: () => void; retryDisabled?: boolean }) {
+  const memory = memoryNotes(item);
+  const streaming = item.status === "streaming";
+  const lastText = [...item.parts].reverse().find((p) => p.type === "text");
+  const nothingYet = streaming && item.parts.length === 0;
+  // A match card shows once per reply, even when the agent reads that match again.
+  const seen = new Set<string>();
+  const hideMatches = item.parts.map((part) => {
+    if (part.type !== "tool") return new Set<string>();
+    const repeat = new Set(resultCards(part).matches.map((m) => m.match_id).filter((id) => seen.has(id)));
+    resultCards(part).matches.forEach((m) => seen.add(m.match_id));
+    return repeat;
+  });
+  return (
+    <article
+      className="flex max-w-full flex-col gap-2 text-sm"
+      data-testid="assistant-message"
+      data-status={item.status}
+      aria-busy={streaming}
+    >
+      <span className="sr-only">Your recruiter said:</span>
+      {memory.learned.length > 0 && <MemoryNote learned={memory.learned} />}
+      {memory.error && (
+        <p className="text-muted-foreground text-xs" data-testid="memory-error">
+          Nothing from this message was saved to your preferences ({memory.error}).
+        </p>
+      )}
+      {nothingYet && (
+        <p className="text-muted-foreground flex items-center gap-2" data-testid="thinking">
+          <Loader2 className="size-3.5 animate-spin" /> Thinking…
+        </p>
+      )}
+      {item.parts.map((part, i) =>
+        part.type === "text" ? (
+          <div key={i} className="leading-relaxed" data-testid="reply-text">
+            <RichText text={part.text} caret={streaming && part === lastText && i === item.parts.length - 1} />
+          </div>
+        ) : part.name === "remember" && memory.learned.length > 0 ? null : (
+          <ToolLine key={part.callId || i} part={part} hide={hideMatches[i]!} />
+        ),
+      )}
+      {item.status === "stopped" && (
+        <p className="text-muted-foreground text-xs" data-testid="stopped">
+          You stopped this reply. Anything it finished is saved and shows when you reload.
+        </p>
+      )}
+      {item.status === "error" && (
+        <div role="alert" className="border-destructive/30 bg-destructive/10 flex flex-wrap items-center gap-3 rounded-lg border p-3" data-testid="reply-error">
+          <AlertTriangle className="text-destructive size-4 shrink-0" />
+          <span className="flex-1">{item.error ?? "The reply failed."}</span>
+          {onRetry && (
+            <Button size="sm" variant="outline" onClick={onRetry} disabled={retryDisabled}>
+              <RotateCcw /> Try again
+            </Button>
+          )}
+        </div>
+      )}
+      {item.stopReason === "round_cap" && (
+        <p className="text-muted-foreground text-xs">This reply used every step it is allowed in one turn.</p>
+      )}
+    </article>
+  );
+}
+
+function MemoryNote({ learned }: { learned: string[] }) {
+  return (
+    <aside
+      aria-label="What I noted"
+      className="bg-accent/40 flex flex-col gap-1 rounded-lg border border-dashed px-3 py-2 text-xs"
+      data-testid="memory-note"
+    >
+      {learned.map((l, i) => (
+        <p key={i} className="flex items-start gap-1.5">
+          <BookmarkCheck className="text-primary mt-0.5 size-3.5 shrink-0" aria-hidden /> <span>{l}</span>
+        </p>
+      ))}
+      <Link href="/settings#preferences" className="text-primary w-fit font-medium underline underline-offset-4">
+        Change this in Settings
+      </Link>
+    </aside>
+  );
+}
+
+function ToolLine({ part, hide }: { part: ToolPart; hide: Set<string> }) {
+  const all = resultCards(part);
+  const cards = { ...all, matches: all.matches.filter((m) => !hide.has(m.match_id)) };
+  return (
+    <div className="flex flex-col gap-2" data-testid="tool-line" data-tool={part.name} data-state={part.state}>
+      <p className={cn("flex items-center gap-2 text-xs", part.state === "failed" ? "text-destructive" : "text-muted-foreground")}>
+        {part.state === "running" ? (
+          <Loader2 className="size-3.5 animate-spin" aria-hidden />
+        ) : part.state === "done" ? (
+          <Check className="text-success size-3.5" aria-hidden />
+        ) : (
+          <X className="size-3.5" aria-hidden />
+        )}
+        <span>{toolLabel(part)}</span>
+        {part.state === "failed" && part.error && <span className="text-muted-foreground">: {part.error}</span>}
+      </p>
+      {cards.matches.length > 0 && (
+        <ul className="grid gap-2 sm:grid-cols-2" aria-label="Matches">
+          {cards.matches.slice(0, 6).map((m) => (
+            <MatchResult key={m.match_id} match={m} />
+          ))}
+        </ul>
+      )}
+      {cards.jobs.length > 0 && (
+        <ul className="grid gap-2 sm:grid-cols-2" aria-label="Jobs">
+          {cards.jobs.slice(0, 6).map((j) => (
+            <JobResult key={j.job_id} job={j} />
+          ))}
+        </ul>
+      )}
+      {cards.draft && (
+        <Link
+          href={`/resume/tailored/${cards.draft.tailored_resume_id}`}
+          className="bg-card hover:bg-secondary focus-visible:outline-ring flex items-center gap-3 rounded-lg border p-3 focus-visible:outline-2"
+          data-testid="draft-card"
+        >
+          <FileText className="text-primary size-5 shrink-0" aria-hidden />
+          <span className="flex-1">
+            <span className="block font-medium">Tailored resume draft</span>
+            <span className="text-muted-foreground block text-xs">Review each change before you use it.</span>
+          </span>
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      )}
+      {cards.runStarted && (
+        <Link href="/matches" className="text-primary flex w-fit items-center gap-1 text-xs font-medium underline underline-offset-4">
+          <Search className="size-3.5" aria-hidden /> Follow the search in Matches
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function MatchResult({ match }: { match: MatchCard }) {
+  return (
+    <li>
+      <Link
+        href={`/matches?match=${encodeURIComponent(match.match_id)}`}
+        className="bg-card hover:bg-secondary focus-visible:outline-ring flex h-full flex-col gap-1 rounded-lg border p-3 focus-visible:outline-2"
+        data-testid="match-result"
+      >
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="text-muted-foreground text-xs">{match.company}</span>
+          {match.status === "set_aside" ? (
+            <Badge variant="outline">Set aside</Badge>
+          ) : (
+            match.label && <Badge variant="outline">{label(match.label)}</Badge>
+          )}
+        </span>
+        <span className="font-medium">{match.title ?? "A job"}</span>
+        <span className="text-muted-foreground line-clamp-2 text-xs">{stripCite(match.headline_reason)}</span>
+      </Link>
+    </li>
+  );
+}
+
+function JobResult({ job }: { job: JobCard }) {
+  const place = [job.locations?.slice(0, 2).join(" · "), job.work_mode ? label(job.work_mode) : null].filter(Boolean).join(" — ");
+  const body = (
+    <>
+      <span className="text-muted-foreground text-xs">{job.company}</span>
+      <span className="font-medium">{job.title}</span>
+      {place && (
+        <span className="text-muted-foreground flex items-center gap-1 text-xs">
+          <MapPin className="size-3" aria-hidden /> {place}
+        </span>
+      )}
+    </>
+  );
+  const cls = "bg-card flex h-full flex-col gap-1 rounded-lg border p-3";
+  return (
+    <li>
+      {job.url && /^https?:\/\//.test(job.url) ? (
+        <a href={job.url} target="_blank" rel="noreferrer noopener" className={cn(cls, "hover:bg-secondary focus-visible:outline-ring focus-visible:outline-2")} data-testid="job-result">
+          {body}
+          <span className="text-primary mt-1 flex items-center gap-1 text-xs">
+            <ExternalLink className="size-3" aria-hidden /> View posting
+          </span>
+        </a>
+      ) : (
+        <div className={cls} data-testid="job-result">
+          {body}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** 'Claim [profile: "quote"]' -> 'Claim'. */
+function stripCite(text: string): string {
+  return text.replace(/\s*\[(profile|preference|job): ".*"\]\s*$/s, "");
+}
