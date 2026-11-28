@@ -25,10 +25,12 @@ lasting into this file.
 | A10 | Code hosting | Local git only. No remote, no pushes. `make check` is the gate | DECIDED (Anand, 2026-11-28) |
 | A11 | Production hosting | Decided at the start of Phase 4. Everything runs in Docker from day one, so the choice stays open | PROPOSED |
 | A12 | How sessions are launched | The orchestrator starts each worker as its own Claude Code session in a named tmux window, in its own git worktree, pointed at its brief. Anand can attach to any of them. The orchestrator runs this through scripts in `architect/tools/`, with no human in the loop | DECIDED (Anand, 2026-11-28) |
-| A13 | Embeddings | Our own self-hosted embedding model, served the way Libra does it. Not a paid embedding API | DECIDED (Anand, 2026-11-28) |
+| A13 | Embeddings | SUPERSEDED by A17 (same day). Our own self-hosted embedding model, served the way Libra does it. Not a paid embedding API | SUPERSEDED |
 | A14 | Scale | Design as a product for a large user base, not a demo. See "Built for scale" in `01-architecture.md` | DECIDED (Anand, 2026-11-28) |
 | A15 | GPU for the embedding server | A rented GPU running TEI; Anand provides it when bulk embedding starts. Code and config may be copied freely from Libra (never its secrets) | DECIDED (Anand, 2026-11-28) |
 | A16 | Models | The orchestrator runs on Fable. Every worker session runs on Opus | DECIDED (Anand, 2026-11-28) |
+| A17 | Embeddings | OpenAI `text-embedding-3-small` at 768 dimensions for every vector. No GPU. The self-hosted TEI path stays in the code as a switchable provider | DECIDED (Anand, 2026-11-28) |
+| A18 | OpenAI budget | Total OpenAI spend for the whole project must never exceed 50 US dollars, not by one cent | DECIDED (Anand, 2026-11-28) |
 
 ## B. Orchestrator decisions
 
@@ -63,3 +65,6 @@ lasting into this file.
 | B27 | 2026-11-28 | Embedding prompt format follows Qwen3's own: queries are `Instruct: <task>\nQuery: <text>`, documents have no prefix. `EMBEDDING_VERSION` becomes `v2`. This replaces the `search_query:` and `search_document:` prefixes of B10 | P1-S2 measured it on the same vectors: with the old prefix a few jobs ranked high for unrelated searches; with the instruction format a search for a customer success manager returned customer success jobs. Only 327 jobs were embedded, so changing now costs nothing |
 | B28 | 2026-11-28 | The real job index lives in the database `elip_real` (38,538 open jobs, 431 companies). Sessions that need real data get a copy of it | Ingesting and enriching it again would cost about 8 US dollars and an hour each time |
 | B29 | 2026-11-28 | Until a GPU is available, jobs that can be done from India or remotely are embedded on CPU first | Matching then works with real vectors for an India-based person, which is what the gate flow and Anand's own test need; the rest of the index is found by full-text search meanwhile |
+| B30 | 2026-11-28 | A17 replaces B10, B14, B20, B27 and B29 for the default provider: OpenAI vectors need no prefix or instruction; stored model stamp `openai/text-embedding-3-small`. A15 (GPU) is no longer needed | The Azure and AWS accounts offered could not start a GPU; OpenAI embeds the full index in minutes for about 0.13 US dollars |
+| B31 | 2026-11-28 | Budget enforcement for A18: one shared spend ledger for all sessions and databases; the gateway refuses every real call once the ledger reaches 45 US dollars. The 5 dollar margin covers in-flight calls and any gap between our price table and OpenAI's bill. Spend before the ledger existed (11.55) is entered as its opening balance | Each session has its own database, so per-database `llm_calls` sums cannot see total spend. Our cost figures are computed from a price table, so the stop line sits below the real limit |
+| B32 | 2026-11-28 | Remaining budget plan: P1-S7 at most 5 (was 8); P1-S8 at most 8; Phases 2 to 5 share what is left, about 20. The full job index is not re-enriched (8.34 each time) without a decision recorded here | 45 minus 11.55 spent leaves 33.45 to finish the whole product |

@@ -49,3 +49,5 @@ its gate.
 | 2026-11-28 | Wave 2 OpenAI spend: Jobs 8.34, People 0.25, Evals 0.64, Match engine 2.32, total 11.55 of the 29 US dollar limit |
 | 2026-11-28 | Real index copied to `elip_real` and migrated to head. P1-S7 brief written; session launched on its own copy |
 | 2026-11-28 | Azure GPU quota (Anand approved the request): the request for 4 T4 vCPUs in Central India failed automatically. The limit is still 0 |
+| 2026-11-28 | GPU attempts ended: Azure quota request rejected; the AWS keys Anand supplied are blocked from EC2 by their organization's policy. Nothing was created or charged |
+| 2026-11-28 | Anand decided: OpenAI `text-embedding-3-small` for embeddings (A17) and a hard 50 US dollar total for OpenAI (A18). P1-S7 instructed to add the provider, the shared spend ledger and guard, and to embed the full index |
