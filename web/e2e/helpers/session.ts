@@ -1,4 +1,5 @@
 import { type Page } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -6,10 +7,18 @@ export const API_LOG = path.resolve(__dirname, "../.logs/api.log");
 export const SHOTS = path.resolve(__dirname, "../../test-results/screenshots");
 
 /** The newest sign-in code emailed to `email`, read from the API's JSON log. */
-export async function codeFromLog(email: string): Promise<string> {
+function codeLines(email: string): string[] {
+  if (!existsSync(API_LOG)) return [];
+  return readFileSync(API_LOG, "utf8")
+    .split("\n")
+    .filter((l) => l.startsWith("{") && l.includes('"email (console)"') && l.includes(`"${email}"`));
+}
+
+/** `skip`: how many code emails to `email` were already in the log (a second sign-in). */
+export async function codeFromLog(email: string, skip = 0): Promise<string> {
   for (let i = 0; i < 50; i++) {
     if (existsSync(API_LOG)) {
-      const lines = readFileSync(API_LOG, "utf8").split("\n").reverse();
+      const lines = codeLines(email).slice(skip).reverse();
       for (const line of lines) {
         if (!line.startsWith("{")) continue;
         const entry = JSON.parse(line) as { message?: string; to?: string; text?: string };
@@ -27,8 +36,9 @@ export async function codeFromLog(email: string): Promise<string> {
 export async function signIn(page: Page, email: string, next = "/") {
   await page.goto(next === "/" ? "/sign-in" : `/sign-in?next=${encodeURIComponent(next)}`);
   await page.getByLabel("Email").fill(email);
+  const before = codeLines(email).length;
   await page.getByRole("button", { name: "Email me a code" }).click();
-  const code = await codeFromLog(email);
+  const code = await codeFromLog(email, before);
   await page.getByLabel("Digit 1 of 6").click();
   await page.keyboard.type(code);
 }
@@ -55,4 +65,63 @@ export function blankPdf(): Buffer {
   for (const off of offsets) body += `${String(off).padStart(10, "0")} 00000 n \n`;
   body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return Buffer.from(body, "latin1");
+}
+
+function sessionFile(): Record<string, string> {
+  try {
+    const text = readFileSync(path.resolve(__dirname, "../../../.env.session"), "utf8");
+    return Object.fromEntries(
+      text
+        .split("\n")
+        .map((l) => l.trim())
+        .filter((l) => l && !l.startsWith("#") && l.includes("="))
+        .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
+    );
+  } catch {
+    return {};
+  }
+}
+
+/** The e2e database, as playwright.config.ts names it. */
+export function e2eDb(): string {
+  return `${process.env.DB_NAME ?? sessionFile().DB_NAME ?? "elip_dev"}_e2e`;
+}
+
+/**
+ * Run one person's morning digest now, on the e2e database, without a
+ * matching run (it picks from the matches they already have). Returns the
+ * CLI's JSON line.
+ */
+export function runDigest(email: string, date: string): { digest_id: string | null; status: string; matches: string[] } {
+  const out = execFileSync(
+    "uv",
+    ["run", "python", "-m", "app.delivery.digest", "run", email, "--no-matching", "--date", date],
+    {
+      cwd: path.resolve(__dirname, "../../../backend"),
+      env: {
+        ...process.env,
+        DB_NAME: e2eDb(),
+        LLM_PROVIDER: "fake",
+        EMBEDDING_PROVIDER: "fake",
+        FAKE_REPLIES: "true",
+        LOG_LEVEL: "WARNING",
+      },
+      encoding: "utf8",
+    },
+  );
+  const line = out.trim().split("\n").reverse().find((l) => l.startsWith("{"));
+  if (!line) throw new Error(`digest run printed no JSON: ${out}`);
+  return JSON.parse(line) as { digest_id: string | null; status: string; matches: string[] };
+}
+
+/** A minimal profile for the signed-in page's user, through the API (with the CSRF header). */
+export async function makeProfile(page: Page, fullName: string): Promise<string> {
+  const cookies = await page.context().cookies();
+  const csrf = cookies.find((c) => c.name === "elip_csrf")?.value ?? "";
+  const res = await page.request.put("/api/people/profile", {
+    headers: { "X-CSRF-Token": csrf },
+    data: { contact: { full_name: fullName }, headline: "Backend engineer", country: "IN" },
+  });
+  if (!res.ok()) throw new Error(`profile: ${res.status()} ${await res.text()}`);
+  return ((await res.json()) as { id: string }).id;
 }

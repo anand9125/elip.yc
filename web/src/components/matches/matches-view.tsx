@@ -5,6 +5,7 @@ import {
   Ban,
   Bookmark,
   Check,
+  ChevronDown,
   CircleHelp,
   ExternalLink,
   EyeOff,
@@ -32,9 +33,26 @@ type Load =
   | { kind: "ready"; profileId: string; run: RunStatus | null; kept: MatchView[]; ruled: MatchView[] }
   | { kind: "error"; message: string };
 
-export function MatchesView() {
+type LabelFilter = "all" | "strong_fit" | "fit" | "stretch";
+const LABEL_FILTERS: LabelFilter[] = ["all", "strong_fit", "fit", "stretch"];
+
+/**
+ * `only`: show just these match ids (a morning email's matches, from a notification).
+ * `digestDate`: that email's date, for the banner.
+ */
+export function MatchesView({ only, digestDate }: { only?: string[]; digestDate?: string } = {}) {
   const [state, setState] = React.useState<Load>({ kind: "loading" });
   const [tab, setTab] = React.useState<"kept" | "ruled">("kept");
+  const [labelFilter, setLabelFilter] = React.useState<LabelFilter>("all");
+  const [open, setOpen] = React.useState<Set<string>>(() => new Set());
+  const toggle = React.useCallback((id: string) => {
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
   const [starting, setStarting] = React.useState(false);
 
   const loadMatches = React.useCallback(async (profileId: string, run: RunStatus | null) => {
@@ -136,8 +154,12 @@ export function MatchesView() {
 
   const { run, kept, ruled } = state;
   const running = run?.state === "running" || starting;
-  const visible = kept.filter((m) => m.feedback !== "dismissed" && m.feedback !== "not_for_me");
-  const hidden = kept.length - visible.length;
+  const onlySet = only && only.length > 0 ? new Set(only) : null;
+  const inScope = onlySet ? kept.filter((m) => onlySet.has(m.id)) : kept;
+  const shown = inScope.filter((m) => m.feedback !== "dismissed" && m.feedback !== "not_for_me");
+  const hidden = inScope.length - shown.length;
+  const countFor = (f: LabelFilter) => (f === "all" ? shown.length : shown.filter((m) => m.label === f).length);
+  const visible = labelFilter === "all" ? shown : shown.filter((m) => m.label === labelFilter);
 
   return (
     <div className="flex flex-col gap-6">
@@ -178,14 +200,64 @@ export function MatchesView() {
               Set aside ({ruled.length})
             </TabButton>
           </div>
+          {tab === "kept" && onlySet && (
+            <div role="status" className="bg-accent/40 flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm" data-testid="digest-filter">
+              <span>
+                The matches from your morning email{digestDate ? ` of ${new Date(`${digestDate}T00:00:00`).toLocaleDateString(undefined, { dateStyle: "medium" })}` : ""}.
+              </span>
+              <Link href="/matches" className="text-primary font-medium underline underline-offset-4">
+                Show all matches
+              </Link>
+            </div>
+          )}
+          {tab === "kept" && shown.length > 0 && (
+            <div role="group" aria-label="Filter by label" className="flex flex-wrap gap-2" data-testid="label-filter">
+              {LABEL_FILTERS.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={labelFilter === f}
+                  onClick={() => setLabelFilter(f)}
+                  className={cn(
+                    "rounded-full border px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    labelFilter === f ? "bg-primary text-primary-foreground border-primary" : "bg-card hover:bg-secondary",
+                  )}
+                >
+                  {f === "all" ? "All" : label(f)} <span className="tabular-nums opacity-80">{countFor(f)}</span>
+                </button>
+              ))}
+            </div>
+          )}
           {tab === "kept" ? (
-            visible.length === 0 ? (
+            shown.length === 0 ? (
               <NoMatches run={run} hidden={hidden} />
+            ) : visible.length === 0 ? (
+              <p className="text-muted-foreground py-6 text-center text-sm">
+                No “{label(labelFilter)}” matches here.{" "}
+                <button type="button" className="text-primary underline underline-offset-4" onClick={() => setLabelFilter("all")}>
+                  Show all
+                </button>
+              </p>
             ) : (
               <>
-                <ol className="flex flex-col gap-4" aria-label="Matches">
+                <div className="flex justify-end">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setOpen(visible.every((m) => open.has(m.id)) ? new Set() : new Set(visible.map((m) => m.id)))}
+                  >
+                    {visible.every((m) => open.has(m.id)) ? "Collapse all" : "Expand all"}
+                  </Button>
+                </div>
+                <ol className="flex flex-col gap-3" aria-label="Matches">
                   {visible.map((m) => (
-                    <MatchCard key={m.id} match={m} onFeedback={(a) => void feedback(m, a)} />
+                    <MatchCard
+                      key={m.id}
+                      match={m}
+                      open={open.has(m.id)}
+                      onToggle={() => toggle(m.id)}
+                      onFeedback={(a) => void feedback(m, a)}
+                    />
                   ))}
                 </ol>
                 {hidden > 0 && (
@@ -320,71 +392,100 @@ function Cited({ text }: { text: string }) {
   );
 }
 
-function MatchCard({ match, onFeedback }: { match: MatchView; onFeedback: (a: FeedbackAction) => void }) {
+function MatchCard({
+  match,
+  open,
+  onToggle,
+  onFeedback,
+}: {
+  match: MatchView;
+  open: boolean;
+  onToggle: () => void;
+  onFeedback: (a: FeedbackAction) => void;
+}) {
   const job = match.job;
   const reasons = match.reasons ?? [];
   const gaps = match.gaps ?? [];
   const toCheck = match.to_check ?? [];
   const place = job ? [job.locations.slice(0, 2).join(" · "), job.work_mode ? label(job.work_mode) : null].filter(Boolean).join(" — ") : "";
+  const detailsId = `match-${match.id}-details`;
+  const headline = parseCited(match.headline_reason).claim;
   return (
-    <li className="bg-card flex flex-col gap-4 rounded-xl border p-4 sm:p-5" data-testid="match-card">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <p className="text-muted-foreground text-sm">{job?.company_name}</p>
-          <h3 className="text-base font-semibold">{job?.title ?? "A job"}</h3>
+    <li className="bg-card flex flex-col rounded-xl border" data-testid="match-card" data-open={open ? "true" : "false"}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={detailsId}
+        onClick={onToggle}
+        className="hover:bg-secondary/40 flex w-full items-start gap-3 rounded-xl p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-5"
+      >
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-muted-foreground text-sm">{job?.company_name}</span>
+            {match.label && (
+              <Badge className={LABEL_STYLE[match.label]} variant="outline">
+                {label(match.label)}
+              </Badge>
+            )}
+            {match.feedback === "saved" && (
+              <Badge variant="secondary">
+                <Bookmark /> Saved
+              </Badge>
+            )}
+          </span>
+          <span className="text-base font-semibold">{job?.title ?? "A job"}</span>
           {place && (
-            <p className="text-muted-foreground mt-0.5 flex items-center gap-1 text-sm">
-              <MapPin className="size-3.5 shrink-0" /> {place}
-            </p>
+            <span className="text-muted-foreground flex items-center gap-1 text-sm">
+              <MapPin className="size-3.5 shrink-0" aria-hidden /> {place}
+            </span>
+          )}
+          <span className="mt-1 text-sm">{headline}</span>
+        </span>
+        <ChevronDown
+          aria-hidden
+          className={cn("text-muted-foreground mt-1 size-5 shrink-0 transition-transform", open && "rotate-180")}
+        />
+        <span className="sr-only">{open ? "Hide details" : "Show details"}</span>
+      </button>
+      <div id={detailsId} hidden={!open} className="flex flex-col gap-4 border-t px-4 pt-4 pb-4 sm:px-5">
+        <div className="grid gap-4 text-sm md:grid-cols-3">
+          {reasons.length > 0 && (
+            <div>
+              <h4 className="mb-1 font-medium">Why it fits</h4>
+              <ul className="flex list-disc flex-col gap-1.5 pl-5">{reasons.map((r, i) => <Cited key={i} text={r} />)}</ul>
+            </div>
+          )}
+          {gaps.length > 0 && (
+            <div>
+              <h4 className="mb-1 font-medium">What might be missing</h4>
+              <ul className="flex list-disc flex-col gap-1.5 pl-5">{gaps.map((g, i) => <Cited key={i} text={g} />)}</ul>
+            </div>
+          )}
+          {toCheck.length > 0 && (
+            <div>
+              <h4 className="mb-1 flex items-center gap-1 font-medium">
+                <CircleHelp className="size-3.5" /> Check before you apply
+              </h4>
+              <ul className="flex list-disc flex-col gap-1.5 pl-5">{toCheck.map((t, i) => <li key={i}>{t}</li>)}</ul>
+            </div>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {match.label && <Badge className={LABEL_STYLE[match.label]} variant="outline">{label(match.label)}</Badge>}
-          {match.feedback === "saved" && (
-            <Badge variant="secondary">
-              <Bookmark /> Saved
-            </Badge>
+        <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+          {job?.url && (
+            <a href={job.url} target="_blank" rel="noreferrer" className={buttonVariants({ size: "sm" })}>
+              <ExternalLink /> View posting
+            </a>
           )}
+          <Button size="sm" variant="outline" onClick={() => onFeedback("saved")} disabled={match.feedback === "saved"}>
+            <Bookmark /> {match.feedback === "saved" ? "Saved" : "Save"}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => onFeedback("dismissed")}>
+            <EyeOff /> Dismiss
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => onFeedback("not_for_me")}>
+            <ThumbsDown /> Not for me
+          </Button>
         </div>
-      </div>
-      <p className="text-sm font-medium">{match.headline_reason}</p>
-      <div className="grid gap-4 text-sm md:grid-cols-3">
-        {reasons.length > 0 && (
-          <div>
-            <h4 className="mb-1 font-medium">Why it fits</h4>
-            <ul className="flex list-disc flex-col gap-1.5 pl-5">{reasons.map((r, i) => <Cited key={i} text={r} />)}</ul>
-          </div>
-        )}
-        {gaps.length > 0 && (
-          <div>
-            <h4 className="mb-1 font-medium">What might be missing</h4>
-            <ul className="flex list-disc flex-col gap-1.5 pl-5">{gaps.map((g, i) => <Cited key={i} text={g} />)}</ul>
-          </div>
-        )}
-        {toCheck.length > 0 && (
-          <div>
-            <h4 className="mb-1 flex items-center gap-1 font-medium">
-              <CircleHelp className="size-3.5" /> Check before you apply
-            </h4>
-            <ul className="flex list-disc flex-col gap-1.5 pl-5">{toCheck.map((t, i) => <li key={i}>{t}</li>)}</ul>
-          </div>
-        )}
-      </div>
-      <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-        {job?.url && (
-          <a href={job.url} target="_blank" rel="noreferrer" className={buttonVariants({ size: "sm" })}>
-            <ExternalLink /> View posting
-          </a>
-        )}
-        <Button size="sm" variant="outline" onClick={() => onFeedback("saved")} disabled={match.feedback === "saved"}>
-          <Bookmark /> {match.feedback === "saved" ? "Saved" : "Save"}
-        </Button>
-        <Button size="sm" variant="ghost" onClick={() => onFeedback("dismissed")}>
-          <EyeOff /> Dismiss
-        </Button>
-        <Button size="sm" variant="ghost" onClick={() => onFeedback("not_for_me")}>
-          <ThumbsDown /> Not for me
-        </Button>
       </div>
     </li>
   );

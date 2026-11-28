@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AccountMenu } from "@/components/shell/account-menu";
 import { Brand } from "@/components/shell/brand";
 import { NAV_ITEMS, isActive } from "@/components/shell/nav";
+import { NotificationBell } from "@/components/notifications/bell";
 import type { CurrentUser } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 
@@ -26,8 +27,9 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
       </a>
 
       <aside className="bg-sidebar sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r px-3 py-4 md:flex">
-        <div className="px-2 pb-6">
+        <div className="flex items-center justify-between pb-6 pl-2">
           <Brand href="/chat" />
+          <NotificationBell />
         </div>
         <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
@@ -62,7 +64,10 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="bg-background/95 sticky top-0 z-40 flex h-14 items-center justify-between border-b px-4 backdrop-blur md:hidden">
           <Brand href="/chat" />
-          <AccountMenu user={user} />
+          <div className="flex items-center gap-1">
+            <NotificationBell />
+            <AccountMenu user={user} />
+          </div>
         </header>
         <main id="main" tabIndex={-1} className="flex flex-1 flex-col pb-20 focus:outline-none md:pb-0">
           {children}
