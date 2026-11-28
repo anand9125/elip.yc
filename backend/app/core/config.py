@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import quote
 
-from pydantic import Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
@@ -31,7 +31,8 @@ class Settings(BaseSettings):
 
     # --- application -------------------------------------------------------
     app_env: AppEnv = "development"
-    public_name: str = "elip-yc"
+    # The public product name (B48). PRODUCT_NAME, or the older PUBLIC_NAME.
+    public_name: str = Field(default="Kith", validation_alias=AliasChoices("PRODUCT_NAME", "PUBLIC_NAME"))
     log_level: str = "INFO"
     log_format: Literal["json", "text"] = "json"
 
