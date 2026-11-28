@@ -570,15 +570,18 @@ class ReasonQuality(Scorer):
         if actual is None or actual.get("status") != "kept":
             return CaseScore({"reason_quality": None})
         prompt = prompts.load("evals", "reason_judge", self.params.get("prompt_version"))
-        job = case.input["job"]
-        description = job["description"][: int(self.params.get("max_job_chars", 6000))]
+        # The grader sees the job exactly as the judge did: the board's structured
+        # fields, then the posting text (P2-S8; before, only the posting text).
+        from app.contracts import JobData
+        from app.matching.judge import render_job
+
+        job_text = render_job(JobData.model_validate(case.input["job"]))
         messages: list[Message] = [
             {"role": "system", "content": prompt.text},
             {
                 "role": "user",
                 "content": (
-                    f"PROFILE:\n{_profile_text(case)}\n\nJOB: {job['title']} at {job['company']['name']}"
-                    f" ({', '.join(job.get('locations', []))})\n{description}\n\n"
+                    f"PROFILE:\n{_profile_text(case)}\n\nJOB:\n{job_text}\n\n"
                     f"VERDICT TO RATE:\n{json.dumps(actual, ensure_ascii=False)}"
                 ),
             },

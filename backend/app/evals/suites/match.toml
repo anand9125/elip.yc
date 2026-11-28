@@ -59,7 +59,7 @@ why = "Reasons must cite the profile or a preference. The lexical check misses p
 
 [thresholds.reason_quality]
 min = 3.5
-why = "Mean overall grade 1-5 from the rubric in app/evals/prompts/reason_judge.v1.md. 3 is 'main reason there, a risk missing'; the bar is above that."
+why = "Mean overall grade 1-5 from the rubric in app/evals/prompts/reason_judge.v2.md. 3 is 'main reason there, a risk missing'; the bar is above that."
 
 [thresholds.error_rate]
 max = 0.02

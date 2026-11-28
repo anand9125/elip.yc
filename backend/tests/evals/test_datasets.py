@@ -19,14 +19,13 @@ def norm(s: str) -> str:
 
 
 def test_every_suite_loads_and_points_at_a_dataset_and_guide() -> None:
-    # match and resume_parsing run v2 (P1-S8); their .v1 suites keep v1 runnable.
-    assert {"job_enrichment", "match", "match.v1", "resume_parsing", "resume_parsing.v1"} <= set(
-        list_suites()
-    )
+    # match and resume_parsing run v2 (P1-S8); --dataset-version v1 runs the old sets.
+    assert {"job_enrichment", "match", "resume_parsing"} <= set(list_suites())
+    assert not [n for n in list_suites() if "." in n]
     for name in list_suites():
         suite = load_suite(name)
         dataset = load_dataset(suite.dataset, suite.dataset_version)
-        assert dataset.suite == name.split(".")[0]  # "match.v1" runs the match dataset
+        assert dataset.suite == name
         assert (dataset.path.parent / "GUIDE.md").is_file()
         resolve(suite.stub_target)
         __import__(suite.adapter)
@@ -112,3 +111,9 @@ def test_select_subset() -> None:
     assert [c.id for c in ds.select(ids=[one])] == [one]
     with pytest.raises(DatasetError):
         ds.select(ids=["nope"])
+
+
+def test_older_dataset_versions_still_load() -> None:
+    """``make eval suite=match version=v1`` runs these (the .v1 suites are gone)."""
+    for name in ("match", "resume_parsing"):
+        assert load_dataset(name, "v1").cases

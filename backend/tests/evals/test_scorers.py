@@ -167,3 +167,23 @@ async def test_reason_grounding() -> None:
     assert s.metrics["reasons_grounded"] == 0.5
     assert s.metrics["gaps_grounded"] == 1.0
     assert s.details["ungrounded_reasons"] == ["Loves gardening and chess"]
+
+
+async def test_reason_quality_grader_sees_the_jobs_structured_fields(db: Any) -> None:
+    """The grader is shown the job as the judge is (P2-S8), so a board-stated salary
+    or work mode in a reason is not graded as invented."""
+    from app.evals.dataset import load_dataset
+    from app.evals.scorers import ReasonQuality
+    from app.llm import gateway
+
+    case = next(c for c in load_dataset("match", "v2").cases if c.input["job"].get("work_mode"))
+    gateway.fake_llm.on_structured(
+        "eval.reason_quality",
+        {"specificity": 4, "accuracy": 4, "usefulness": 4, "overall": 4, "problems": []},
+    )
+    verdict = {"status": "kept", "label": "fit", "headline_reason": "x", "reasons": ["y"]}
+    score = await ReasonQuality().score(case, verdict)
+    assert score.metrics["reason_quality"] == 4.0
+    prompt = gateway.fake_llm.requests[-1].messages[-1]["content"]
+    assert f"Work mode: {case.input['job']['work_mode']}" in prompt
+    assert "Posting:" in prompt

@@ -172,11 +172,16 @@ async def run_suite(
     use_cache: bool | None = None,
     concurrency: int | None = None,
     skip_scorers: list[str] | None = None,
+    dataset_version: str | None = None,
     progress: Callable[[CaseOutcome], Awaitable[None] | None] | None = None,
 ) -> RunSummary:
-    """Run one suite and store it. Returns the summary (also printed by the CLI)."""
+    """Run one suite and store it. Returns the summary (also printed by the CLI).
+
+    ``dataset_version`` runs another version of the suite's dataset (``"v1"``)
+    with the same target, scorers and thresholds; the default is the suite's.
+    """
     suite = load_suite(name)
-    dataset = load_dataset(suite.dataset, suite.dataset_version)
+    dataset = load_dataset(suite.dataset, dataset_version or suite.dataset_version)
     cases = dataset.select(ids=ids, tags=tags, limit=limit)
     target_path, used_stub = choose_target(suite, target, use_stub)
     target_fn = resolve(target_path)

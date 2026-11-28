@@ -3,6 +3,7 @@
     uv run python -m app.evals run match                   # the configured target (stub if missing)
     uv run python -m app.evals run match --fake --limit 5  # fake LLM provider, first 5 cases
     uv run python -m app.evals run match --cases a,b --tag dealbreaker
+    uv run python -m app.evals run match --dataset-version v1  # an older golden set
     uv run python -m app.evals run match --target app.evals.baseline_judge:judge_pair
     uv run python -m app.evals run all
     uv run python -m app.evals compare <run A> <run B>     # or: compare --last match
@@ -49,6 +50,7 @@ async def _run(args: argparse.Namespace) -> int:
             use_cache=args.cache,
             concurrency=args.concurrency,
             skip_scorers=_csv(args.skip_scorers),
+            dataset_version=args.dataset_version,
         )
         _out(format_summary(summary))
         _out("")
@@ -113,6 +115,9 @@ def main(argv: list[str] | None = None) -> None:
     cache.add_argument("--no-cache", dest="cache", action="store_false", help="response cache off")
     run.add_argument("--concurrency", type=int)
     run.add_argument("--skip-scorers", help="comma list of scorer names to leave out")
+    run.add_argument(
+        "--dataset-version", help="run this version of the suite's dataset (default: the suite's)"
+    )
     run.add_argument("--compare-previous", action="store_true", help="compare with the run before")
     cmp_ = sub.add_parser("compare", help="compare two runs")
     cmp_.add_argument("a", nargs="?")
