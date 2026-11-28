@@ -45,7 +45,7 @@ applications are being built.
 | P3-S1 | Organizations, members and access | merged | `p3-s1-orgs` | `reports/P3-S1.md` | 2026-11-29, `717a2eb` |
 | P3-S2 | Roles and shortlists | merged | `p3-s2-roles` | `reports/P3-S2.md` | 2026-11-29, `0242848` |
 | P3-S3 | Introductions | merged | `p3-s3-intros` | `reports/P3-S3.md` | 2026-11-29, `897d5e6` |
-| P3-S5 | Hires and fees | reported; integrating with main | `p3-s5-hires` | `reports/P3-S5.md` | |
+| P3-S5 | Hires and fees | merged | `p3-s5-hires` | `reports/P3-S5.md` | 2026-11-29 |
 | P3-S4 | Hosted applications and public job pages (backend) | running | `p3-s4-applications` | | |
 | P3-S6 | Company agent and company-facing explanations | running | `p3-s6-company-agent` | | |
 | P3-S7 | Company screens, first pass | running | `p3-s7-company-ui` | | |
@@ -119,3 +119,5 @@ Planned in `03-phases.md`.
 | 2026-11-29 | Anand asked for the code on GitHub. History scanned for secrets (none found), then `main` pushed to `github.com/anand9125/elip.yc`, which is public. A20 replaces A10: `main` is pushed after every merge |
 | 2026-11-29 | P2-S9 integrated with main cleanly (833 backend, 48 web, 10 browser tests). Merged as `e8f8781` and pushed. **Phase 2 gate passed:** the candidate side works end to end, proven by a real walk-through from sign-in to account deletion |
 | 2026-11-29 | P3-S7 (company screens) and P3-S4 (hosted applications and public job pages, backend) launched |
+| 2026-11-29 | A21: Anand decided local first. The remaining work is re-cut (B44): Phase 3, then Phase 4-local "Complete and polished" (L1 to L6), then production only on Anand's word |
+| 2026-11-29 | P3-S5 integrated (hires on the real introductions module, B39 anonymisation). Merged and pushed; 860 backend and 48 web tests pass on main |

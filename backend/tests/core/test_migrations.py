@@ -30,6 +30,8 @@ EXPECTED_TABLES = {
     "digests", "notifications", "tailored_resumes", "applications", "digest_settings",
     # companies
     "organizations", "org_members", "org_invitations", "roles", "shortlists", "introductions", "hires",
+    "hire_invoices", "invoice_sequences", "hire_ledger", "hire_refund_requests",
+    "prior_contact_claims",
     "shortlist_feedback",  # P3-S2
     "role_applications", "job_public_pages",  # P3-S4
     # quality

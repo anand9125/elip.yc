@@ -17,6 +17,7 @@ from app.agent.models import Conversation, MemoryEvent, Message
 from app.companies.applications.models import (  # P3-S4
     RoleApplication,
 )
+from app.companies.hires.models import PriorContactClaim
 from app.companies.models import (
     Hire,
     Introduction,
@@ -183,6 +184,17 @@ async def make_full_person(db: AsyncSession, email: str) -> Person:
             consent_text="ok", submitted_at=datetime.now(UTC), opened_by=user.id,
         )
     )  # fmt: skip
+    db.add(  # P3-S5
+        PriorContactClaim(
+            introduction_id=intro.id,
+            organization_id=org.id,
+            kind="applied",
+            contact_on=date(2026, 1, 1),
+            evidence_text="Applied in January",
+            status="pending",
+            filed_on=date(2026, 1, 2),
+        )
+    )
     db.add(
         AuditLog(
             actor_id=user.id,
@@ -227,8 +239,12 @@ async def user_rows(db: AsyncSession, p: Person) -> dict[str, int]:
         "applications": "SELECT count(*) FROM applications WHERE profile_id = :p",
         "org_members": "SELECT count(*) FROM org_members WHERE user_id = :u",
         "introductions": "SELECT count(*) FROM introductions WHERE profile_id = :p OR match_id = :m",
+        # B39 (P3-S5): a hire survives deletion, unlinked and anonymised.
         "hires": "SELECT count(*) FROM hires h LEFT JOIN introductions i"
-        " ON i.id = h.introduction_id WHERE i.id IS NULL OR i.profile_id = :p",
+        " ON i.id = h.introduction_id WHERE i.profile_id = :p"
+        " OR (h.introduction_id IS NULL AND h.anonymised_at IS NULL)",
+        "prior_contact_claims": "SELECT count(*) FROM prior_contact_claims c"
+        " JOIN introductions i ON i.id = c.introduction_id WHERE i.profile_id = :p",
         "shortlists": "SELECT count(*) FROM shortlists WHERE :m = ANY(entries)",
         "shortlist_feedback": "SELECT count(*) FROM shortlist_feedback"
         " WHERE profile_id = :p OR created_by = :u",
@@ -257,6 +273,10 @@ def _headers(email: str) -> dict[str, str]:
 LINKED_WITHOUT_FOREIGN_KEY = {"users", "otp_codes", "match_runs", "audit_log"}
 # Tables with a foreign key path to a person that hold no data about them.
 NOT_PERSONAL = {
+    # P3-S5: the organization's books; they point at a hire, which is anonymised (B39).
+    "hire_invoices": "an invoice: organization, number, dates and amount",
+    "hire_ledger": "money events of the organization; append-only, no person data",
+    "hire_refund_requests": "a leaving reason and date on an anonymised hire",
     "roles": "a company's role; created_by is set to null when its author leaves",
 }
 
@@ -341,6 +361,8 @@ async def user_rows_ids(db: AsyncSession, p: Person) -> dict[str, list[str]]:
         "role_applications": "SELECT id FROM role_applications WHERE profile_id = :p",  # P3-S4
         "hires": "SELECT h.id FROM hires h JOIN introductions i"
         " ON i.id = h.introduction_id WHERE i.profile_id = :p",
+        "prior_contact_claims": "SELECT c.id FROM prior_contact_claims c JOIN introductions i"
+        " ON i.id = c.introduction_id WHERE i.profile_id = :p",
     }
     params = {"u": uid, "p": pid, "m": m}
     out: dict[str, list[str]] = {}

@@ -154,6 +154,8 @@ async def test_applications_public_and_hosted(seeded: AsyncSession) -> None:
     await seeded.commit()
     hosted = await drafted(seeded, honest_draft(), job_index=12)
     await service.approve(seeded, hosted)
-    applied = await service.record_application(seeded, hosted)
-    assert applied.channel == "hosted" and applied.status == "submitted"
-    assert applied.posting_url is None and applied.submitted_at is not None
+    # P3-S4: a hosted job is applied to through /api/applications, never here.
+    with pytest.raises(ConflictError) as refused:
+        await service.record_application(seeded, hosted)
+    assert refused.value.code == "apply_in_product"
+    assert "/api/applications" in refused.value.message

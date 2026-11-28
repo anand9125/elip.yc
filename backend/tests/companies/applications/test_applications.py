@@ -418,3 +418,55 @@ async def test_export_and_delete(db: AsyncSession, client: httpx.AsyncClient) ->
         await client.get(f"{CO}/roles/{w.role_id}/applications", headers=as_(w.member_email))
     ).json()
     assert listed["items"] == []
+
+
+async def test_hire_on_an_application_introduction_carries_the_fee(
+    db: AsyncSession, client: httpx.AsyncClient
+) -> None:
+    from app.companies.hires import service as hires_service
+
+    w = await make_world(db, shortlisted=0)
+    p = w.people[0]
+    await db.commit()
+    a = (await _apply(client, w, p)).json()
+    row = await db.get(RoleApplication, uuid.UUID(a["id"]))
+    assert row is not None and row.introduction_id is not None
+    intro = await db.get(Introduction, row.introduction_id)
+    assert intro is not None and intro.requested_by is None and intro.status == "accepted"
+    await db.commit()
+    today = hires_service.today().isoformat()
+    got = await client.post(
+        f"{CO}/hires",
+        json={
+            "introduction_id": str(row.introduction_id),
+            "offer_signed_date": today,
+            "start_date": today,
+            "base_salary": 4_500_000,
+            "currency": "INR",
+        },
+        headers=as_(w.member_email),
+    )
+    assert got.status_code == 201, got.text
+    hire = got.json()
+    assert hire["status"] == "invoiced" and hire["fee_amount"] > 0
+
+
+async def test_hosted_job_goes_through_applications_only(
+    db: AsyncSession, client: httpx.AsyncClient
+) -> None:
+    w = await make_world(db)
+    p = w.people[0]
+    await db.commit()
+    got = await client.post(
+        "/api/delivery/applications",
+        json={"tailored_resume_id": str(p.tailored_id)},
+        headers=as_(p.email),
+    )
+    assert got.status_code == 409 and got.json()["error"]["code"] == "apply_in_product"
+    assert "/api/applications" in got.json()["error"]["message"]
+    listed = (await client.get("/api/delivery/tailored-resumes", headers=as_(p.email))).json()
+    assert {i["applied"] for i in listed["items"]} == {False}
+    # Applying here (even with the primary resume) marks that job's tailored resumes applied.
+    assert (await _apply(client, w, p)).status_code == 201
+    listed = (await client.get("/api/delivery/tailored-resumes", headers=as_(p.email))).json()
+    assert {i["applied"] for i in listed["items"]} == {True}

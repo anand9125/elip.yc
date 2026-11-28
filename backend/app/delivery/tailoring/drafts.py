@@ -309,14 +309,21 @@ async def record_application(
 ) -> ApplicationView:
     """Record that the person applied to the draft's job with the approved resume.
 
-    A hosted job is ``submitted`` through us; a public job is recorded as
-    applied externally (channel ``external``) with the posting link. One
-    application per (profile, job): a second call returns the first one.
+    A public job is recorded as applied externally (channel ``external``)
+    with the posting link. One application per (profile, job): a second call
+    returns the first one. A hosted job is refused (P3-S4): the person applies
+    through ``/api/applications`` so the company receives it.
     """
     row = await get_row(session, tailored_resume_id)
     if row.status != TailoredResumeStatus.APPROVED.value:
         raise ConflictError("Approve the tailored resume before applying with it.")
     job = await jobs_service.get(session, row.job_id)
+    if _is_hosted(job):  # P3-S4: hosted applications live in companies, where the company sees them
+        raise ConflictError(
+            "This job takes applications in the product: apply with POST /api/applications.",
+            code="apply_in_product",
+            details={"apply_path": "/api/applications", "job_id": str(job.id)},
+        )
     existing = await session.scalar(
         select(Application).where(
             Application.profile_id == row.profile_id, Application.job_id == row.job_id
@@ -361,6 +368,9 @@ async def list_for_profile(
             select(Application.tailored_resume_id).where(Application.profile_id == profile_id)
         )
     )
+    from app.companies import service as companies_service  # P3-S4 (late: companies imports us)
+
+    hosted_jobs = await companies_service.applied_job_ids(session, profile_id)
     jobs = await _jobs(session, [r.job_id for r in rows])
     out: list[TailoredResumeSummary] = []
     for r in rows:
@@ -374,7 +384,7 @@ async def list_for_profile(
                 status=TailoredResumeStatus(r.status),
                 draft_status=DraftStatus(r.draft_status),
                 edit_count=len(r.edits or []),
-                applied=r.id in applied,
+                applied=r.id in applied or r.job_id in hosted_jobs,
                 created_at=r.created_at,
                 updated_at=r.updated_at,
             )

@@ -738,3 +738,15 @@ async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata
     await session.flush()
     out.folders += [f"applications/{pid}" for pid in pids]
     return out
+
+
+async def applied_job_ids(session: AsyncSession, profile_id: uuid.UUID) -> set[uuid.UUID]:
+    """Hosted jobs the person has a submitted application to (for delivery's
+    ``applied`` flag on tailored resumes)."""
+    return set(
+        await session.scalars(
+            select(RoleApplication.job_id).where(
+                RoleApplication.profile_id == profile_id, RoleApplication.state == SUBMITTED
+            )
+        )
+    )
