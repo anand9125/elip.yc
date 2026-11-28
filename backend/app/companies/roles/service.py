@@ -23,7 +23,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.companies.access import Membership
 from app.companies.models import (
     Organization,
-    OrgMember,
     Role,
     Shortlist,
     ShortlistFeedback,
@@ -176,10 +175,9 @@ async def update_role(
 
 
 async def _organization(session: AsyncSession, organization_id: uuid.UUID) -> Organization:
-    org = await session.get(Organization, organization_id)
-    if org is None:
-        raise NotFoundError()
-    return org
+    from app.companies.orgs import service as orgs_service  # P3-S1
+
+    return await orgs_service.get_organization(session, organization_id)
 
 
 async def _job_data(session: AsyncSession, role: Role) -> JobData:
@@ -333,24 +331,13 @@ def works_at(view: CompanyProfileView, names: set[str]) -> bool:
     return bool(current & names)
 
 
-async def _member_profile_ids(session: AsyncSession, organization_id: uuid.UUID) -> set[uuid.UUID]:
-    from app.people import service as people_service
-
-    out: set[uuid.UUID] = set()
-    for uid in await session.scalars(
-        select(OrgMember.user_id).where(OrgMember.organization_id == organization_id)
-    ):
-        out |= set(await people_service.profile_ids_for_user(session, uid))
-    return out
-
-
 async def _visible(
-    session: AsyncSession, org: Organization, profile_id: uuid.UUID, members: set[uuid.UUID]
+    session: AsyncSession, org: Organization, profile_id: uuid.UUID
 ) -> CompanyProfileView | None:
+    """The company view, or None. ``get_profile_for_company`` already hides members of
+    the organization (P3-S1 ``is_member_expr`` inside ``people.privacy.visible_to``)."""
     from app.people import service as people_service
 
-    if profile_id in members:
-        return None
     view = await people_service.get_profile_for_company(session, profile_id, org.id)
     if view is None or works_at(view, _org_names(org)):
         return None
@@ -381,10 +368,9 @@ async def build_shortlist(session: AsyncSession, shortlist_id: uuid.UUID) -> Sho
     started = time.monotonic()
     result = await matching_service.run_for_job(session, role.job_id, MatchTrigger.ON_DEMAND)
     org = await _organization(session, role.organization_id)
-    members = await _member_profile_ids(session, org.id)
     entries: list[uuid.UUID] = []
     for match in shortlisted(result.matches):
-        if await _visible(session, org, match.profile_id, members) is None:
+        if await _visible(session, org, match.profile_id) is None:
             continue
         entries.append(match.id)
         if len(entries) >= SHORTLIST_SIZE:
@@ -436,7 +422,6 @@ async def get_shortlist(
         )
         shown = done or row
     org = await _organization(session, role.organization_id)
-    members = await _member_profile_ids(session, org.id)
     job_text = ""
     if role.job_id is not None:
         job = await jobs_service.get(session, role.job_id)
@@ -455,7 +440,7 @@ async def get_shortlist(
             continue
         if match.job_id != role.job_id or match.status is not MatchStatus.KEPT:
             continue
-        view = await _visible(session, org, match.profile_id, members)
+        view = await _visible(session, org, match.profile_id)
         if view is None:
             continue
         fb = feedback.get(match.profile_id)

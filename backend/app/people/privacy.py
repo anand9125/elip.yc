@@ -50,7 +50,11 @@ def visible_to(organization_id: uuid.UUID) -> ColumnElement[bool]:
         ),
     )
     org_exists = companies.organization_exists_expr(organization_id)
-    return and_(Profile.visibility == ProfileVisibility.VISIBLE.value, org_exists, ~blocked)
+    # P3-S1: a member's own profile is never shown to their own organization.
+    own_member = companies.is_member_expr(organization_id, Profile.user_id)
+    return and_(
+        Profile.visibility == ProfileVisibility.VISIBLE.value, org_exists, ~blocked, ~own_member
+    )
 
 
 def company_view(record: ProfileRecord) -> CompanyProfileView:

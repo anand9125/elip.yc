@@ -9,6 +9,7 @@ from typing import Any
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     Date,
     DateTime,
     Float,
@@ -18,6 +19,7 @@ from sqlalchemy import (
     String,
     Text,
     Uuid,
+    text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -51,6 +53,16 @@ class Organization(Base):
     company_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("companies.id", ondelete="SET NULL")
     )
+    # P3-S1: profile, the admin decision, and closing.
+    description: Mapped[str | None] = mapped_column(Text)
+    note: Mapped[str | None] = mapped_column(Text)  # the access request's note
+    allow_any_email_domain: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
+    decision_reason: Mapped[str | None] = mapped_column(Text)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    rejected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class OrgMember(Base):
@@ -219,3 +231,18 @@ class ShortlistFeedback(Base):
     )
     verdict: Mapped[str] = mapped_column(String(32), nullable=False)
     reason: Mapped[str | None] = mapped_column(Text)
+
+
+# P3-S1: the invitations table lives with the orgs subpackage.
+from app.companies.orgs.models import OrgInvitation  # noqa: E402
+
+__all__ = [
+    "Hire",
+    "Introduction",
+    "OrgInvitation",
+    "OrgMember",
+    "Organization",
+    "Role",
+    "Shortlist",
+    "ShortlistFeedback",
+]

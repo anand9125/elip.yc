@@ -10,11 +10,11 @@ from __future__ import annotations
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.companies.access import Membership, require_member
+from app.companies.access import CurrentMember, Membership, require_member
 from app.companies.roles import service
 from app.companies.roles.schemas import (
     CreateRole,
@@ -31,7 +31,6 @@ router = APIRouter(prefix="/roles", tags=["companies"])
 
 Session = Annotated[AsyncSession, Depends(get_session, scope="function")]
 User = Annotated[CurrentUser, Depends(get_current_user)]
-OrgParam = Annotated[uuid.UUID | None, Query(alias="organization_id")]
 
 
 class RoleList(BaseModel):
@@ -43,10 +42,6 @@ class Refreshed(BaseModel):
     status: str = "queued"
 
 
-async def _member(session: AsyncSession, user: CurrentUser, org: uuid.UUID | None) -> Membership:
-    return await require_member(session, user, org)
-
-
 async def _member_for_role(
     session: AsyncSession, user: CurrentUser, role_id: uuid.UUID
 ) -> Membership:
@@ -56,15 +51,13 @@ async def _member_for_role(
 
 @router.post("", status_code=201)
 async def create_role(
-    body: CreateRole, session: Session, user: User, organization_id: OrgParam = None
+    body: CreateRole, session: Session, user: User, member: CurrentMember
 ) -> RoleView:
-    member = await _member(session, user, organization_id)
     return await service.create_role(session, member, user.id, body.description)
 
 
 @router.get("")
-async def list_roles(session: Session, user: User, organization_id: OrgParam = None) -> RoleList:
-    member = await _member(session, user, organization_id)
+async def list_roles(session: Session, member: CurrentMember) -> RoleList:
     return RoleList(items=await service.list_roles(session, member))
 
 

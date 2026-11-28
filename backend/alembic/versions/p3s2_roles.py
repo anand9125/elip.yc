@@ -1,7 +1,7 @@
 """Companies (P3-S2): shortlist build status and shortlist feedback.
 
 Revision ID: p3s2_roles
-Revises: p2s3_tailoring
+Revises: p3s1_orgs
 Create Date: 2026-11-29
 """
 
@@ -13,7 +13,7 @@ from sqlalchemy.dialects import postgresql
 from alembic import op
 
 revision: str = "p3s2_roles"
-down_revision: str | Sequence[str] | None = "p2s3_tailoring"
+down_revision: str | Sequence[str] | None = "p3s1_orgs"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
