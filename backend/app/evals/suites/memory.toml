@@ -1,0 +1,46 @@
+name = "memory"
+description = "Does memory turn what a person says into the right dealbreakers and preferences, change them when the person does, and never store what they did not say?"
+concurrency = 8
+timeout_seconds = 60
+
+[dataset]
+path = "memory"
+version = "v1"
+
+[target]
+path = "app.agent.memory.extract:extract"        # built by P2-S1
+stub = "app.evals.suites.memory:stub_extract"     # stores nothing
+adapter = "app.evals.suites.memory"
+
+[[scorers]]
+name = "memory_ops"
+
+# Thresholds. 71 cases, 51 expected operations; 25 cases expect no operation
+# at all (repeats, vague, non-statements, sensitive facts).
+[thresholds.unsaid_stored]
+max = 0
+why = "The brief's hard rule: never store something the person did not say. One invented dealbreaker hides real jobs from them."
+
+[thresholds.op_precision]
+min = 0.85
+why = "A stored change that is wrong (an add where a replace was meant, a close of the wrong item) misleads matching; at most about 1 in 7."
+
+[thresholds.op_recall]
+min = 0.8
+why = "Missing a statement is cheaper than inventing one (the person can say it again, and the chat shows what was learned), so recall sits below precision."
+
+[thresholds.kind_accuracy]
+min = 0.85
+why = "Dealbreaker versus preference decides whether a job is hidden or only ranked lower. Several labels (a salary floor with no marker word) are arguable."
+
+[thresholds.dimension_accuracy]
+min = 0.85
+why = "A few statements fit two dimensions (managing people: seniority or other; relocation: location or other)."
+
+[thresholds.clarify_accuracy]
+min = 0.85
+why = "Vague statements must ask; clear ones must not nag. Vague versus storable is a judgment call on about one case in ten."
+
+[thresholds.error_rate]
+max = 0.02
+why = "At most one of 71 cases may fail outright."
