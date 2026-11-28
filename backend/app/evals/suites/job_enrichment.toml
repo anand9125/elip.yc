@@ -1,0 +1,51 @@
+name = "job_enrichment"
+description = "Does enrichment turn a raw posting into the right structured fields, and leave unknowns unknown?"
+concurrency = 8
+timeout_seconds = 90
+
+[dataset]
+path = "job_enrichment"
+version = "v1"
+
+[target]
+path = "app.jobs.enrich:enrich_posting"     # built by P1-S2
+stub = "app.evals.stubs:enrich_posting"     # returns the posting unchanged
+adapter = "app.evals.suites.job_enrichment"
+
+[[scorers]]
+name = "field_match"
+params = { exact = ["seniority", "work_mode", "employment_type", "role_type", "salary_currency"], numeric = ["salary_min", "salary_max"], sets = ["country_codes"], recall = ["skills"], tolerance = 0.01, case_pass = 0.8 }
+
+# Thresholds. 50 postings; 30 state no work mode, 41 state no salary, 4 give no
+# level. Per-field numbers are reported for all fields; the ones below gate.
+[thresholds.invented_rate]
+max = 0.05
+why = "Unknown stays unknown (P1-S2 brief): a guessed salary or work mode is worse than a blank. At most 1 in 20 blank fields may be filled."
+
+[thresholds.salary_min_accuracy]
+min = 0.95
+why = "Salary drives a dealbreaker filter. 41 of 50 are blank, so this is mostly 'did not invent one'; the 9 stated ones must be read right."
+
+[thresholds.work_mode_accuracy]
+min = 0.85
+why = "Work mode is a common dealbreaker. Only 20 postings state it, and several wordings are ambiguous (reviewers split on two)."
+
+[thresholds.role_type_accuracy]
+min = 0.85
+why = "The role type filter is coarse; about one posting in ten is arguable between two functions (support vs customer success, data vs research)."
+
+[thresholds.seniority_accuracy]
+min = 0.7
+why = "Seniority is the hardest label (manager vs director, staff vs senior); reviewers disagreed most here. 70 first, raise after P1-S2 measures."
+
+[thresholds.country_codes_f1]
+min = 0.85
+why = "Countries feed the location filter; regions (EMEA) must stay empty."
+
+[thresholds.skills_recall]
+min = 0.6
+why = "Skills are scored by recall against up to 8 labelled skills; naming varies, so the bar is moderate."
+
+[thresholds.error_rate]
+max = 0.02
+why = "At most one of 50 postings may fail outright."

@@ -53,8 +53,9 @@ test: ## Backend pytest and the web unit tests
 	$(ENV) && cd backend && uv run pytest
 	cd web && pnpm install --frozen-lockfile && pnpm test
 
-eval: ## Run an eval suite: make eval suite=<name>
-	@echo "no suites yet"
+eval: ## Run an eval suite: make eval suite=<name|all> [args="--fake --limit 5 ..."] (compare: suite=<name> compare=1)
+	@test -n "$(suite)" || { echo "usage: make eval suite=<name|all> [args=...] [compare=1]"; $(ENV) && cd backend && uv run python -m app.evals list; exit 2; }
+	$(ENV) && cd backend && if [ -n "$(compare)" ]; then uv run python -m app.evals compare --last $(suite); else uv run python -m app.evals run $(suite) $(args); fi
 
 api-client: ## Regenerate the web API client from the running API's OpenAPI document
 	$(ENV) && cd web && pnpm install --frozen-lockfile && pnpm api-client

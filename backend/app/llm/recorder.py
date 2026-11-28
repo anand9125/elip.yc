@@ -10,6 +10,9 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
@@ -21,6 +24,25 @@ from app.llm.pricing import cost_usd
 from app.llm.types import Usage
 
 logger = logging.getLogger(__name__)
+
+# Extra ``meta`` keys added to every row written inside a ``tagged()`` block.
+# The eval runner uses it to tie each call to its run (``eval_run_id``).
+_tags: ContextVar[dict[str, Any] | None] = ContextVar("llm_call_tags", default=None)
+
+
+@contextmanager
+def tagged(**tags: Any) -> Iterator[None]:
+    """Add ``tags`` to the ``meta`` of every ``llm_calls`` row written in the block."""
+    current = _tags.get() or {}
+    token = _tags.set({**current, **tags})
+    try:
+        yield
+    finally:
+        _tags.reset(token)
+
+
+def current_tags() -> dict[str, Any]:
+    return dict(_tags.get() or {})
 
 
 def request_hash(kind: LlmCallKind, model: str, prompt_version: str | None, payload: Any) -> str:
@@ -71,7 +93,7 @@ async def record_call(record: CallRecord) -> None:
                     error=record.error[:2000] if record.error else None,
                     request_hash=record.request_hash,
                     attempts=record.attempts,
-                    meta=record.meta,
+                    meta={**current_tags(), **record.meta},
                 )
             )
     except Exception:
