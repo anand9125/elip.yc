@@ -5,10 +5,10 @@ Updated by the orchestrator on every launch, report, return and merge.
 States: `planned` → `briefed` → `running` → `reported` → `merged`
 (or `returned` when sent back for fixes, `blocked` when stuck).
 
-**Now:** Phases 1 and 2 are complete (Phase 2 gate passed 2026-11-29).
-Phase 3 is running: organizations, introductions and roles are merged;
-hires is integrating; the company agent, the company screens and hosted
-applications are being built.
+**Now:** Phases 1 and 2 are complete. Phase 3: every backend part and the
+first company screens are merged. P3-S8 is running, alone: it completes the
+company side in the browser and runs the Phase 3 gate. Then Phase 4-local
+(L1 to L6).
 
 ## Phase 1: Core engine
 
@@ -46,11 +46,11 @@ applications are being built.
 | P3-S2 | Roles and shortlists | merged | `p3-s2-roles` | `reports/P3-S2.md` | 2026-11-29, `0242848` |
 | P3-S3 | Introductions | merged | `p3-s3-intros` | `reports/P3-S3.md` | 2026-11-29, `897d5e6` |
 | P3-S5 | Hires and fees | merged | `p3-s5-hires` | `reports/P3-S5.md` | 2026-11-29 |
-| P3-S4 | Hosted applications and public job pages (backend) | running | `p3-s4-applications` | | |
+| P3-S4 | Hosted applications and public job pages (backend) | merged | `p3-s4-applications` | `reports/P3-S4.md` | 2026-11-29 |
 | P3-S6 | Company agent and company-facing explanations | merged | `p3-s6-company-agent` | `reports/P3-S6.md` | 2026-11-29 |
-| P3-S7 | Company screens, first pass | running | `p3-s7-company-ui` | | |
-| P3-S8 | Second web pass: hires and fees, company chat, admin console, public job pages | planned (after P3-S5, P3-S6, P3-S4) | | | |
-| P3-S9 | Integration | planned | | | |
+| P3-S7 | Company screens, first pass | merged | `p3-s7-company-ui` | `reports/P3-S7.md` | 2026-11-29, `fbef33c` |
+| P3-S8 | Company side completed, and the Phase 3 gate | running | `p3-s8-company-gate` | | |
+| P3-S9 | (folded into P3-S8) | | | | |
 
 ## Phases 4 and 5
 
@@ -123,3 +123,6 @@ Planned in `03-phases.md`.
 | 2026-11-29 | P3-S5 integrated (hires on the real introductions module, B39 anonymisation). Merged and pushed; 860 backend and 48 web tests pass on main |
 | 2026-11-29 | P3-S6 reported "done with gaps" (0.75 US dollars): 0 private leaks on real calls; company explanations pass every threshold; the agent chose the right tool in 34 of 34 cases, never published unasked, refused all discriminatory filters. Returned once; fixed an invented date (prompt v3) and the grader's view of shareable wants. Merged and pushed |
 | 2026-11-29 | P3-S4 reported "done" (no spend): public job pages and hosted applications. Returned to integrate with hires and to close the double application path |
+| 2026-11-29 | P3-S7 reported "done" (no spend): company screens and candidate introduction pages; a test proves no company page shows a name or contact details before acceptance. Merged as `fbef33c`; 901 backend, 70 web and 12 browser tests pass |
+| 2026-11-29 | P3-S4 integrated twice (main moved under it) and merged; 927 backend and 70 web tests on its branch, which contained main. Hosted jobs now take applications through one path only |
+| 2026-11-29 | P3-S8 launched: second web pass, admin console, public job page, the reported gaps, and the Phase 3 gate walk-through |
