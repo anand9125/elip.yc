@@ -21,10 +21,22 @@ running, alone. Then P1-S8 Match quality.
 | P1-S7 | Integration | running | `p1-s7-integration` | | |
 | P1-S8 | Match quality (added, B26) | planned | | | |
 
-## Phases 2 to 5
+## Phase 2: Candidate product (early start, B33)
 
-Planned in `03-phases.md`. Briefs are written when the phase before reaches
-its gate.
+| Step | Name | State | Branch | Report | Merged |
+|---|---|---|---|---|---|
+| P2-S1 | Memory | running | `p2-s1-memory` | | |
+| P2-S3 | Resume tailoring | running | `p2-s3-tailoring` | | |
+| P2-S4 | Digest and notifications | running | `p2-s4-digest` | | |
+| P2-S6 | Candidate agent | running | `p2-s6-agent` | | |
+| P2-S2 | Matches UI | planned (after P1-S7) | | | |
+| P2-S5 | Settings and privacy | planned (after P1-S7) | | | |
+| P2-S7 | Chat UI | planned (after P2-S6) | | | |
+| P2-S8 | Integration | planned | | | |
+
+## Phases 3 to 5
+
+Planned in `03-phases.md`.
 
 ## Log
 
@@ -51,3 +63,4 @@ its gate.
 | 2026-11-28 | Azure GPU quota (Anand approved the request): the request for 4 T4 vCPUs in Central India failed automatically. The limit is still 0 |
 | 2026-11-28 | GPU attempts ended: Azure quota request rejected; the AWS keys Anand supplied are blocked from EC2 by their organization's policy. Nothing was created or charged |
 | 2026-11-28 | Anand decided: OpenAI `text-embedding-3-small` for embeddings (A17) and a hard 50 US dollar total for OpenAI (A18). P1-S7 instructed to add the provider, the shared spend ledger and guard, and to embed the full index |
+| 2026-11-28 | Anand asked to move faster. Four Phase 2 backend sessions launched in parallel with P1-S7 (B33) |
