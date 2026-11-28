@@ -692,6 +692,43 @@ async def get_many(session: AsyncSession, job_ids: Sequence[uuid.UUID]) -> list[
 
 Jobs by id, in the order asked for. Ids with no job are left out.
 
+#### `jobs.service.ensure_company`
+
+```python
+async def ensure_company(session: AsyncSession, company: CompanyData) -> uuid.UUID:
+```
+
+The ``companies`` row for this domain (or, without a domain, a new one),
+marked as a customer. Returns its id.
+
+#### `jobs.service.create_hosted_job`
+
+```python
+async def create_hosted_job(
+    session: AsyncSession, company_id: uuid.UUID, data: JobData
+) -> JobRecord:
+```
+
+Store an open ``hosted`` job for the company from ``data`` and embed it.
+
+#### `jobs.service.update_hosted_job`
+
+```python
+async def update_hosted_job(session: AsyncSession, job_id: uuid.UUID, data: JobData) -> JobRecord:
+```
+
+Rewrite a hosted job from ``data`` (new content hash; re-embedded when the
+text changed). Reopens it when it was closed. Raises ``NotFoundError`` when
+there is no such hosted job.
+
+#### `jobs.service.close_hosted_job`
+
+```python
+async def close_hosted_job(session: AsyncSession, job_id: uuid.UUID) -> None:
+```
+
+Close a hosted job: it is never recommended again. Closing twice is a no-op.
+
 ### `people.service` (`app/people/service.py`)
 
 #### `people.service.get_profile`
@@ -1080,6 +1117,26 @@ async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata
 Delete memberships, introductions and hires about the person, and take the
 person's matches out of every shortlist. Roles they created stay with the
 company and lose their author. Hires survive anonymised (B39).
+
+#### `companies.service.excluded_profile_ids_for_role`
+
+```python
+async def excluded_profile_ids_for_role(
+    session: AsyncSession, role_id: uuid.UUID
+) -> set[uuid.UUID]:
+```
+
+People who declined or did not reply to this role and have not asked to be
+shown again. The shortlist leaves them out.
+
+#### `companies.service.withdraw_introductions_for_profile`
+
+```python
+async def withdraw_introductions_for_profile(session: AsyncSession, profile_id: uuid.UUID) -> int:
+```
+
+Withdraw open requests to this person now (call when they hide or block).
+The periodic task and every read do it anyway; this makes it immediate.
 
 ### `delivery.service` (`app/delivery/service.py`)
 

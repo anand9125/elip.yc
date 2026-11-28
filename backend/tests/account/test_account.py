@@ -15,7 +15,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.models import Conversation, MemoryEvent, Message
 from app.companies.hires.models import PriorContactClaim
-from app.companies.models import Hire, Introduction, Organization, OrgMember, Role, Shortlist
+from app.companies.models import (
+    Hire,
+    Introduction,
+    Organization,
+    OrgMember,
+    Role,
+    Shortlist,
+    ShortlistFeedback,
+)
 from app.core.account import DELETED_ACTION, EXPORT_CATEGORIES, build_export, delete_account
 from app.core.audit_models import AuditLog
 from app.core.auth_models import AuthIdentity, OtpCode, Session, User
@@ -156,6 +164,12 @@ async def make_full_person(db: AsyncSession, email: str) -> Person:
     db.add(role)
     await db.flush()
     db.add(Shortlist(role_id=role.id, entries=[match.id]))
+    db.add(  # P3-S2
+        ShortlistFeedback(
+            role_id=role.id, profile_id=pid, match_id=match.id, created_by=user.id,
+            verdict="interested",
+        )
+    )  # fmt: skip
     intro = Introduction(role_id=role.id, profile_id=pid, match_id=match.id)
     db.add(intro)
     await db.flush()
@@ -222,6 +236,8 @@ async def user_rows(db: AsyncSession, p: Person) -> dict[str, int]:
         "prior_contact_claims": "SELECT count(*) FROM prior_contact_claims c"
         " JOIN introductions i ON i.id = c.introduction_id WHERE i.profile_id = :p",
         "shortlists": "SELECT count(*) FROM shortlists WHERE :m = ANY(entries)",
+        "shortlist_feedback": "SELECT count(*) FROM shortlist_feedback"
+        " WHERE profile_id = :p OR created_by = :u",
         "audit_log": "SELECT count(*) FROM audit_log WHERE actor_id = :u OR entity_id = :u"
         " OR entity_id = :p OR before::text LIKE '%' || :e || '%'"
         " OR after::text LIKE '%' || :e || '%' OR after::text LIKE '%' || :u || '%'",
@@ -329,6 +345,7 @@ async def user_rows_ids(db: AsyncSession, p: Person) -> dict[str, list[str]]:
         "applications": "SELECT id FROM applications WHERE profile_id = :p",
         "org_members": "SELECT id FROM org_members WHERE user_id = :u",
         "introductions": "SELECT id FROM introductions WHERE profile_id = :p",
+        "shortlist_feedback": "SELECT id FROM shortlist_feedback WHERE profile_id = :p",
         "hires": "SELECT h.id FROM hires h JOIN introductions i"
         " ON i.id = h.introduction_id WHERE i.profile_id = :p",
         "prior_contact_claims": "SELECT c.id FROM prior_contact_claims c JOIN introductions i"

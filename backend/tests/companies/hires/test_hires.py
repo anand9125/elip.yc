@@ -568,7 +568,9 @@ async def test_candidate_deletion_keeps_an_anonymised_hire(
     assert await delete_account(db, uid)
     db.expire_all()
     kept = await db.get(Hire, hire_id)
-    assert kept is not None and kept.introduction_id is None and kept.anonymised_at is not None
+    assert kept is not None and kept.anonymised_at is not None
+    kept_intro = await db.get(Introduction, intro)
+    assert kept_intro is not None and kept_intro.profile_id is None  # P3-S3 keeps it unlinked
     assert (kept.organization_id, kept.role_title, kept.base_salary, kept.fee_amount) == (
         acme.id,
         "Engineer 1",
@@ -577,7 +579,6 @@ async def test_candidate_deletion_keeps_an_anonymised_hire(
     )
     assert kept.start_date == date(2026, 12, 1) and kept.offer_signed_date == date(2026, 11, 20)
     assert await db.scalar(select(PriorContactClaim.id)) is None
-    assert await db.get(Introduction, intro) is None
     pdf = (
         await client.get(
             f"/api/companies/hires/{hire_id}/invoice.pdf", headers={"X-Dev-User": acme.email}

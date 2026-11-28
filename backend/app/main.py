@@ -15,6 +15,7 @@ from app import models as _all_models  # noqa: F401  (every table's mapper, so F
 from app.agent.api import router as agent_router
 from app.companies.api import router as companies_router
 from app.companies.hires.api import admin_router as hires_admin_router
+from app.companies.intros.api import candidate_router as introductions_router  # P3-S3
 from app.core import fake_replies
 from app.core.account import router as account_router
 from app.core.auth import CurrentUser, get_current_user
@@ -42,6 +43,7 @@ MODULE_ROUTERS = (
     delivery_router,
     companies_router,
     hires_admin_router,  # P3-S5: /api/admin/hires
+    introductions_router,  # P3-S3: /api/introductions (candidate side)
     evals_router,
 )
 

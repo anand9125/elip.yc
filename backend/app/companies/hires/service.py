@@ -39,8 +39,9 @@ from app.companies.hires.models import (
     InvoiceSequence,
     PriorContactClaim,
 )
+from app.companies.intros import service as intros_service
 from app.companies.models import Hire, Introduction, Organization, Role
-from app.contracts.enums import HireStatus, IntroductionStatus
+from app.contracts.enums import HireStatus
 from app.core import userdata
 from app.core.errors import BadRequestError, ConflictError, NotFoundError
 from app.core.files import get_file_store
@@ -123,7 +124,8 @@ async def _ledger(session: AsyncSession, hire: Hire, kind: str, amount: int, not
 
 
 def introduced_on(intro: Introduction) -> date:
-    """The day of the introduction: when the person accepted it."""
+    """The day of the introduction: when the person accepted it (P3-S3 sets
+    ``decided_at`` on accept)."""
     return (intro.decided_at or intro.created_at).date()
 
 
@@ -142,6 +144,7 @@ async def _org_intro(
     ).first()
     if found is None:
         raise NotFoundError("No such introduction.")
+    await intros_service.refresh(session, found[0])  # P3-S3: lapse an overdue request
     return found[0], found[1]
 
 
@@ -275,7 +278,7 @@ async def _latest_introduction(
             .where(
                 Role.organization_id == organization_id,
                 Introduction.profile_id == profile_id,
-                Introduction.status == IntroductionStatus.ACCEPTED.value,
+                Introduction.status == intros_service.ACCEPTED,
             )
         )
     ).all()
@@ -314,11 +317,13 @@ async def report_hire(
         raise BadRequestError("The start date is before the offer was signed.", code="bad_dates")
 
     intro, role = await _org_intro(session, org_id, introduction_id)
-    if intro.status != IntroductionStatus.ACCEPTED.value:
+    if intro.status != intros_service.ACCEPTED:
         raise ConflictError(
             "A hire can only be reported for an accepted introduction.",
             code="introduction_not_accepted",
         )
+    if intro.profile_id is None:
+        raise ConflictError("The person has deleted their account.", code="person_gone")
     if await session.scalar(select(Hire.id).where(Hire.introduction_id == intro.id)):
         raise ConflictError("A hire is already reported for this introduction.", code="hire_exists")
 
@@ -554,7 +559,7 @@ async def file_claim(
     if not (evidence_text and evidence_text.strip()) and evidence_file is None:
         raise BadRequestError("Give evidence: text or a file.", code="evidence_required")
     intro, _ = await _org_intro(session, member.organization_id, introduction_id)
-    if intro.status != IntroductionStatus.ACCEPTED.value:
+    if intro.status != intros_service.ACCEPTED:
         raise ConflictError("The introduction has not happened.", code="introduction_not_accepted")
     day = introduced_on(intro)
     filed_on = today()
@@ -713,7 +718,9 @@ async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str
 
 async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata.Deletion:
     """B39: the person's hires survive without a link to them (organization, role
-    title, dates, base salary and fee stay); claims about them are deleted. Their
+    title, dates, base salary and fee stay). The hire keeps its introduction,
+    which ``intros.delete_for_user`` then strips of the profile (P3-S3); claims
+    about the person are deleted. Their
     id is removed from the rows they acted on as a company member.
 
     Must run before ``introductions`` are deleted."""
@@ -734,7 +741,15 @@ async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata
         await session.execute(
             update(Hire)
             .where(Hire.introduction_id.in_(intro_ids))
-            .values(introduction_id=None, notes=None, anonymised_at=_now())
+            .values(notes=None, anonymised_at=_now())
+        )
+        # Only accepted introductions survive (P3-S3); unlink a hire from any other
+        # (none should exist, as hires need an accepted introduction).
+        gone = select(Introduction.id).where(
+            Introduction.id.in_(intro_ids), Introduction.status != intros_service.ACCEPTED
+        )
+        await session.execute(
+            update(Hire).where(Hire.introduction_id.in_(gone)).values(introduction_id=None)
         )
     await session.execute(update(Hire).where(Hire.reported_by == user_id).values(reported_by=None))
     for model in (HireRefundRequest, PriorContactClaim):
