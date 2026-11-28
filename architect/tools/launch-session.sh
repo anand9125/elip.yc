@@ -8,6 +8,8 @@
 set -euo pipefail
 
 STEP="$1"; SLUG="$2"; SLOT="${3:-0}"
+# Worker sessions run on Opus (Anand, 2026-11-28). The orchestrator runs on Fable.
+MODEL="${WORKER_MODEL:-opus}"
 REPO=/home/anand/Dev/elip-yc
 WT_ROOT=/home/anand/Dev/elip-yc-worktrees
 step_lc=$(echo "$STEP" | tr '[:upper:]' '[:lower:]')
@@ -40,7 +42,7 @@ ENV
 PROMPT="You are the worker session for step ${STEP} of the elip-yc project. Read CLAUDE.md, then read ${BRIEF} and execute it completely, start to finish, without asking the human anything. When every acceptance check passes, write ${PLAN}/reports/${STEP}.md, commit everything to your branch (${BRANCH}), and stop."
 
 tmux new-session -d -s "$TMUX_NAME" -c "$WT" -x 200 -y 50 \
-  "claude --permission-mode auto --name '${STEP} ${SLUG}' \
+  "claude --model $MODEL --permission-mode auto --name '${STEP} ${SLUG}' \
      --add-dir /home/anand/Dev/matchwise /home/anand/Libra/Libra-AI \
      -- \"$PROMPT\"; echo; echo '[session ended]'; exec bash"
 

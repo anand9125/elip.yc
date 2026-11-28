@@ -28,6 +28,7 @@ lasting into this file.
 | A13 | Embeddings | Our own self-hosted embedding model, served the way Libra does it. Not a paid embedding API | DECIDED (Anand, 2026-11-28) |
 | A14 | Scale | Design as a product for a large user base, not a demo. See "Built for scale" in `01-architecture.md` | DECIDED (Anand, 2026-11-28) |
 | A15 | GPU for the embedding server | A rented GPU running TEI; Anand provides it when bulk embedding starts. Code and config may be copied freely from Libra (never its secrets) | DECIDED (Anand, 2026-11-28) |
+| A16 | Models | The orchestrator runs on Fable. Every worker session runs on Opus | DECIDED (Anand, 2026-11-28) |
 
 ## B. Orchestrator decisions
 
