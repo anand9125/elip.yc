@@ -4,6 +4,7 @@
  */
 import { cookies } from "next/headers";
 
+import type { CompanyMe } from "./companies";
 import { createApiClient, type SessionInfo } from "./client";
 
 export async function serverApi() {
@@ -53,5 +54,16 @@ export async function getProviders(): Promise<{ email: boolean; google: boolean 
     return data ?? { email: true, google: false };
   } catch {
     return { email: true, google: false };
+  }
+}
+
+/** The person's company membership (P3-S7). Null when the API cannot say: the shell then shows no company links. */
+export async function getCompanyMe(): Promise<CompanyMe | null> {
+  try {
+    const api = await serverApi();
+    const { data } = await api.GET("/api/companies/me", { cache: "no-store", signal: AbortSignal.timeout(5000) });
+    return data ?? null;
+  } catch {
+    return null;
   }
 }
