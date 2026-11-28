@@ -16,27 +16,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import llm
 from app.contracts import JobRecord, JobSearchFilters, JobSearchHit
 from app.core.errors import NotFoundError
-from app.jobs.convert import job_record
-from app.jobs.models import Company, Job, JobSource
-from app.jobs.search import LEG_DEPTH, MAX_LIMIT, filter_clauses, fuse, text_leg, vector_leg
+from app.jobs.models import Job
+from app.jobs.search import (
+    LEG_DEPTH,
+    MAX_LIMIT,
+    filter_clauses,
+    fuse,
+    load_records,
+    text_leg,
+    vector_leg,
+)
 
 logger = logging.getLogger(__name__)
-
-
-async def _records(
-    session: AsyncSession, job_ids: Sequence[uuid.UUID]
-) -> dict[uuid.UUID, JobRecord]:
-    if not job_ids:
-        return {}
-    rows = (
-        await session.execute(
-            select(Job, Company, JobSource)
-            .join(Company, Company.id == Job.company_id)
-            .outerjoin(JobSource, JobSource.id == Job.source_id)
-            .where(Job.id.in_(list(job_ids)))
-        )
-    ).all()
-    return {job.id: job_record(job, company, source) for job, company, source in rows}
 
 
 async def search(
@@ -75,7 +66,7 @@ async def search(
                 .limit(limit)
             )
         ).all()
-        records = await _records(session, ids)
+        records = await load_records(session, ids)
         return [JobSearchHit(job=records[i], score=0.0) for i in ids if i in records]
 
     if embedding is None and query is not None:
@@ -97,11 +88,10 @@ async def search(
         ).all()
         legs["vector"] = [(r.id, float(r.score)) for r in rows]
     if query is not None:
-        rows = (await session.execute(text_leg(query, where, depth))).all()
-        legs["text"] = [(r.id, float(r.score)) for r in rows]
+        legs["text"] = await text_leg(session, query, where, depth)
 
     fused = fuse(legs)[offset : offset + limit]
-    records = await _records(session, [i for i, _, _ in fused])
+    records = await load_records(session, [i for i, _, _ in fused])
     return [
         JobSearchHit(
             job=records[i],
@@ -122,7 +112,7 @@ async def count(session: AsyncSession, filters: JobSearchFilters | None = None) 
 
 async def get(session: AsyncSession, job_id: uuid.UUID) -> JobRecord:
     """One job, open or closed. Raises ``NotFoundError`` when there is none."""
-    records = await _records(session, [job_id])
+    records = await load_records(session, [job_id])
     if job_id not in records:
         raise NotFoundError(f"No job {job_id}.")
     return records[job_id]
@@ -130,5 +120,5 @@ async def get(session: AsyncSession, job_id: uuid.UUID) -> JobRecord:
 
 async def get_many(session: AsyncSession, job_ids: Sequence[uuid.UUID]) -> list[JobRecord]:
     """Jobs by id, in the order asked for. Ids with no job are left out."""
-    records = await _records(session, job_ids)
+    records = await load_records(session, job_ids)
     return [records[i] for i in job_ids if i in records]

@@ -221,3 +221,16 @@ def test_reciprocal_rank_fusion() -> None:
     assert [i for i, _, _ in fused] == ["b", "a", "c"]
     assert fused[0][1] == pytest.approx(1 / 62 + 1 / 61)
     assert fused[0][2] == {"text": 0.5, "vector": 0.9}
+
+
+async def test_title_and_summary_matches_rank_before_description_only(db: AsyncSession) -> None:
+    acme = await _company(db, "Acme")
+    in_body = await _job(db, acme, "Analyst", "Reports.", embed=False)
+    in_body.description = "You will also mentor a kubernetes team."
+    in_title = await _job(db, acme, "Kubernetes Engineer", "Run clusters.", embed=False)
+    await db.commit()
+    from app.jobs.search import text_leg
+
+    hits = await text_leg(db, "kubernetes", [Job.closed_at.is_(None)], 10)
+    assert [i for i, _ in hits] == [in_title.id, in_body.id]
+    assert len(await text_leg(db, "kubernetes", [Job.closed_at.is_(None)], 1)) == 1

@@ -48,6 +48,8 @@ from app.llm.models import LlmCall
 logger = logging.getLogger(__name__)
 
 CLOSE_AFTER_MISSES = 2
+# Stored as enrichment_version when a posting could not be enriched for a lasting reason.
+FAILED_VERSION = f"{PROMPT_VERSION}:failed"
 
 
 @dataclass
@@ -173,7 +175,10 @@ async def apply_postings(
         for job in existing.values()
         if job.closed_at is None
         and job.duplicate_of is None
-        and (job.enriched_hash != job.content_hash or job.enrichment_version != PROMPT_VERSION)
+        and (
+            job.enriched_hash != job.content_hash
+            or job.enrichment_version not in (PROMPT_VERSION, FAILED_VERSION)
+        )
     ]
 
 
@@ -262,10 +267,17 @@ async def enrich_jobs(
             try:
                 data = await enrich_posting(posting, company_view)
             except (LlmError, StructuredOutputError) as exc:
+                permanent = isinstance(exc, StructuredOutputError) or not exc.retryable
                 logger.warning(
-                    "enrichment failed", extra={"job_id": str(job.id), "error": str(exc)[:300]}
+                    "enrichment failed",
+                    extra={"job_id": str(job.id), "permanent": permanent, "error": str(exc)[:300]},
                 )
                 result.enrich_failed += 1
+                if permanent:
+                    # The same input would fail the same way (a refused prompt, a cut-off
+                    # reply): do not pay for it again until the posting itself changes.
+                    job.enriched_hash = job.content_hash
+                    job.enrichment_version = FAILED_VERSION
                 return
         apply_enrichment(job, data)
         job.enriched_hash = job.content_hash

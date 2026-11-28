@@ -1,4 +1,4 @@
-"""Jobs: board facts, enrichment bookkeeping, dedupe key and duplicate link.
+"""Jobs: board facts, enrichment bookkeeping, dedupe key, duplicate link, title search vector.
 
 Revision ID: p1s2_jobs
 Revises: 0001
@@ -16,6 +16,11 @@ revision: str = "p1s2_jobs"
 down_revision: str | Sequence[str] | None = "0001"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
+
+SEARCH_HEAD_SQL = (
+    "setweight(to_tsvector('english', coalesce(title, '')), 'A') || "
+    "setweight(to_tsvector('english', coalesce(summary, '')), 'B')"
+)
 
 
 def upgrade() -> None:
@@ -43,9 +48,23 @@ def upgrade() -> None:
         postgresql_where=sa.text("closed_at IS NULL"),
     )
     op.create_index("ix_jobs_duplicate_of", "jobs", ["duplicate_of"], unique=False)
+    op.add_column(
+        "jobs",
+        sa.Column(
+            "search_head",
+            postgresql.TSVECTOR(),
+            sa.Computed(SEARCH_HEAD_SQL, persisted=True),
+            nullable=True,
+        ),
+    )
+    op.create_index(
+        "ix_jobs_search_head_gin", "jobs", ["search_head"], unique=False, postgresql_using="gin"
+    )
 
 
 def downgrade() -> None:
+    op.drop_index("ix_jobs_search_head_gin", table_name="jobs", postgresql_using="gin")
+    op.drop_column("jobs", "search_head")
     op.drop_index("ix_jobs_duplicate_of", table_name="jobs")
     op.drop_index(
         "ix_jobs_open_dedupe_key", table_name="jobs", postgresql_where=sa.text("closed_at IS NULL")

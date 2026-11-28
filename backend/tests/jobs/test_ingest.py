@@ -13,7 +13,7 @@ from app.jobs import service
 from app.jobs.connectors import BoardNotFoundError
 from app.jobs.embedding import PURPOSE as EMBED_PURPOSE
 from app.jobs.enrich import PURPOSE as ENRICH_PURPOSE
-from app.jobs.ingest import RefreshOptions, refresh_all, refresh_source
+from app.jobs.ingest import FAILED_VERSION, RefreshOptions, refresh_all, refresh_source
 from app.jobs.models import IngestRun, Job, JobSource
 from tests.jobs.helpers import MockConnector, calls, make_source, posting, use_fake_enrichment
 
@@ -216,13 +216,13 @@ async def test_same_posting_on_two_boards_is_one_job(db: AsyncSession) -> None:
     assert [h.job.external_id for h in hits] == ["ash-9"]
 
 
-async def test_enrichment_failure_is_retried_next_run(db: AsyncSession) -> None:
-    from app.llm import gateway
+async def test_transient_enrichment_failure_is_retried_next_run(db: AsyncSession) -> None:
+    from app.llm import LlmError, gateway
 
-    def broken(_messages):  # type: ignore[no-untyped-def]
-        return {"not": "valid"}
+    def down(_messages):  # type: ignore[no-untyped-def]
+        raise LlmError("rate limited", retryable=True)
 
-    gateway.fake_llm.on_structured(ENRICH_PURPOSE, broken)
+    gateway.fake_llm.on_structured(ENRICH_PURPOSE, down)
     source = await make_source(db)
     board = MockConnector([posting("1")])
     first = await refresh_source(source.id, options=at(0), connector=board)
@@ -231,6 +231,26 @@ async def test_enrichment_failure_is_retried_next_run(db: AsyncSession) -> None:
     use_fake_enrichment()
     second = await refresh_source(source.id, options=at(1), connector=board)
     assert second.enriched == 1
+
+
+async def test_permanent_enrichment_failure_waits_for_a_content_change(db: AsyncSession) -> None:
+    from app.llm import gateway
+
+    def broken(_messages):  # type: ignore[no-untyped-def]
+        return {"not": "valid"}
+
+    gateway.fake_llm.on_structured(ENRICH_PURPOSE, broken)
+    source = await make_source(db)
+    first = await refresh_source(source.id, options=at(0), connector=MockConnector([posting("1")]))
+    assert (first.enriched, first.enrich_failed) == (0, 1)
+    job = (await _jobs(db))["1"]
+    assert job.enrichment_version == FAILED_VERSION and job.seniority is None
+    use_fake_enrichment()
+    again = await refresh_source(source.id, options=at(1), connector=MockConnector([posting("1")]))
+    assert (again.enriched, again.enrich_failed) == (0, 0)
+    changed = posting("1", description="New text. Remote within Germany.")
+    third = await refresh_source(source.id, options=at(2), connector=MockConnector([changed]))
+    assert third.enriched == 1
 
 
 async def test_embedding_can_be_left_to_the_backfill(db: AsyncSession) -> None:

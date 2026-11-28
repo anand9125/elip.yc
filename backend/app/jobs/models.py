@@ -46,6 +46,12 @@ SEARCH_VECTOR_SQL = (
     "setweight(to_tsvector('english', left(coalesce(description, ''), 20000)), 'C')"
 )
 
+# Title and summary only: small enough to rank thousands of matches quickly.
+SEARCH_HEAD_SQL = (
+    "setweight(to_tsvector('english', coalesce(title, '')), 'A') || "
+    "setweight(to_tsvector('english', coalesce(summary, '')), 'B')"
+)
+
 
 class Company(Base):
     __tablename__ = "companies"
@@ -118,6 +124,7 @@ class Job(Base):
             postgresql_where=text("closed_at IS NULL"),
         ),
         Index("ix_jobs_duplicate_of", "duplicate_of"),
+        Index("ix_jobs_search_head_gin", "search_head", postgresql_using="gin"),
     )
 
     company_id: Mapped[uuid.UUID] = mapped_column(
@@ -184,6 +191,9 @@ class Job(Base):
     # Set on a copy of a posting already indexed from another board; search skips it.
     duplicate_of: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("jobs.id", ondelete="SET NULL")
+    )
+    search_head: Mapped[str | None] = mapped_column(
+        TSVECTOR, Computed(SEARCH_HEAD_SQL, persisted=True)
     )
 
 

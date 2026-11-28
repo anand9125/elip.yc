@@ -2,17 +2,22 @@
 
 from __future__ import annotations
 
+import uuid
+from collections.abc import Sequence
 from typing import Any
 
 from sqlalchemy import ColumnElement, Select, and_, exists, func, or_, select
 from sqlalchemy.dialects.postgresql import array
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.contracts import JobSearchFilters
-from app.jobs.models import Company, Job
+from app.contracts import JobRecord, JobSearchFilters
+from app.jobs.convert import job_record
+from app.jobs.models import Company, Job, JobSource
 
 RRF_K = 60
 LEG_DEPTH = 200  # candidates taken from each leg before fusion
 MAX_LIMIT = 500
+BODY_POOL = 2000  # description-only matches ranked per query
 
 
 def _values(items: list[Any]) -> list[str]:
@@ -115,13 +120,38 @@ def _salary_clause(f: JobSearchFilters) -> ColumnElement[bool]:
     return or_(matched, ~known) if f.include_unknown else matched
 
 
-def text_leg(query: str, where: list[ColumnElement[bool]], depth: int) -> Select[Any]:
+def text_head_leg(query: str, where: list[ColumnElement[bool]], depth: int) -> Select[Any]:
+    """Matches in the title or summary, ranked. Small vectors, so ranking is cheap."""
     tsquery = func.websearch_to_tsquery("english", query)
-    rank = func.ts_rank_cd(Job.search_vector, tsquery, 32)
+    rank = func.ts_rank_cd(Job.search_head, tsquery, 32)
     return (
         select(Job.id.label("id"), rank.label("score"))
-        .where(*where, Job.search_vector.op("@@")(tsquery))
+        .where(*where, Job.search_head.op("@@")(tsquery))
         .order_by(rank.desc(), Job.id)
+        .limit(depth)
+    )
+
+
+def text_body_leg(
+    query: str, where: list[ColumnElement[bool]], depth: int, pool: int = BODY_POOL
+) -> Select[Any]:
+    """Matches only in the description. Ranks at most ``pool`` of them, so a common
+    word cannot make the query rank every posting that mentions it."""
+    tsquery = func.websearch_to_tsquery("english", query)
+    candidates = (
+        select(Job.id, Job.search_vector)
+        .where(
+            *where,
+            Job.search_vector.op("@@")(tsquery),
+            or_(Job.search_head.is_(None), ~Job.search_head.op("@@", is_comparison=True)(tsquery)),
+        )
+        .limit(pool)
+        .subquery()
+    )
+    rank = func.ts_rank_cd(candidates.c.search_vector, tsquery, 32)
+    return (
+        select(candidates.c.id.label("id"), rank.label("score"))
+        .order_by(rank.desc(), candidates.c.id)
         .limit(depth)
     )
 
@@ -157,4 +187,41 @@ def fuse(
     return [(i, fused[i], raw[i]) for i in order]
 
 
-__all__ = ["LEG_DEPTH", "MAX_LIMIT", "filter_clauses", "fuse", "text_leg", "vector_leg"]
+async def load_records(
+    session: AsyncSession, job_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, JobRecord]:
+    """Stored jobs as ``JobRecord``, keyed by id."""
+    if not job_ids:
+        return {}
+    rows = (
+        await session.execute(
+            select(Job, Company, JobSource)
+            .join(Company, Company.id == Job.company_id)
+            .outerjoin(JobSource, JobSource.id == Job.source_id)
+            .where(Job.id.in_(list(job_ids)))
+        )
+    ).all()
+    return {job.id: job_record(job, company, source) for job, company, source in rows}
+
+
+async def text_leg(
+    session: AsyncSession, query: str, where: list[Any], depth: int
+) -> list[tuple[uuid.UUID, float]]:
+    """Title and summary matches first; then description-only matches if there is room."""
+    rows = (await session.execute(text_head_leg(query, where, depth))).all()
+    hits = [(r.id, float(r.score)) for r in rows]
+    if len(hits) < depth:
+        rows = (await session.execute(text_body_leg(query, where, depth - len(hits)))).all()
+        hits.extend((r.id, float(r.score)) for r in rows)
+    return hits
+
+
+__all__ = [
+    "LEG_DEPTH",
+    "MAX_LIMIT",
+    "filter_clauses",
+    "fuse",
+    "text_body_leg",
+    "text_head_leg",
+    "vector_leg",
+]
