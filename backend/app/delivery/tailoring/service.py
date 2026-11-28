@@ -13,7 +13,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.queue import enqueue
 from app.delivery.tailoring import drafts
-from app.delivery.tailoring.schemas import ApplicationView, TailoredResumeView
+from app.delivery.tailoring.schemas import (
+    ApplicationSummary,
+    ApplicationView,
+    TailoredResumeSummary,
+    TailoredResumeView,
+)
 from app.delivery.tailoring.tasks import tailor_resume
 
 
@@ -78,3 +83,17 @@ async def record_application(
     a repeat returns the existing one with ``created=False``.
     """
     return await drafts.record_application(session, tailored_resume_id)
+
+
+async def list_for_profile(
+    session: AsyncSession, profile_id: uuid.UUID
+) -> list[TailoredResumeSummary]:
+    """The profile's tailored resumes, newest first, with the job named and applied marked."""
+    return await drafts.list_for_profile(session, profile_id)
+
+
+async def list_applications(
+    session: AsyncSession, profile_id: uuid.UUID
+) -> list[ApplicationSummary]:
+    """The profile's applications, newest first, with the job named."""
+    return await drafts.list_applications(session, profile_id)

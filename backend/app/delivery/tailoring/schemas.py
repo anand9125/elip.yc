@@ -90,3 +90,31 @@ class ApplicationView(BaseModel):
     submitted_at: datetime | None
     posting_url: str | None = None  # for a public job: where the person applied
     created: bool = True  # False when the application already existed
+
+
+class TailoredResumeSummary(BaseModel):
+    """One row of the person's tailored-resume list: no edits, the job named."""
+
+    id: uuid.UUID
+    job_id: uuid.UUID
+    job_title: str | None
+    company_name: str | None
+    status: TailoredResumeStatus
+    draft_status: DraftStatus
+    edit_count: int
+    applied: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class TailoredResumeList(BaseModel):
+    items: list[TailoredResumeSummary]
+
+
+class ApplicationSummary(ApplicationView):
+    job_title: str | None = None
+    company_name: str | None = None
+
+
+class ApplicationList(BaseModel):
+    items: list[ApplicationSummary]

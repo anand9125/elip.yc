@@ -125,3 +125,18 @@ export async function makeProfile(page: Page, fullName: string): Promise<string>
   if (!res.ok()) throw new Error(`profile: ${res.status()} ${await res.text()}`);
   return ((await res.json()) as { id: string }).id;
 }
+
+/** Run matching for a profile through the API and wait until the run ends. */
+export async function runMatches(page: Page, profileId: string): Promise<void> {
+  const csrf = (await page.context().cookies()).find((c) => c.name === "elip_csrf")?.value ?? "";
+  const run = await page.request.post(`/api/matching/profiles/${profileId}/runs`, { headers: { "X-CSRF-Token": csrf }, data: { trigger: "on_demand" } });
+  if (!run.ok()) throw new Error(`run: ${run.status()} ${await run.text()}`);
+  const runId = ((await run.json()) as { run_id: string }).run_id;
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    const state = ((await (await page.request.get(`/api/matching/runs/${runId}`)).json()) as { state: string }).state;
+    if (state !== "running") return;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  throw new Error("the match run did not finish in 120 s");
+}

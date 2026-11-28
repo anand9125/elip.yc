@@ -1,9 +1,9 @@
 /**
- * Chat e2e helpers. The fake provider's agent answers "fake reply" and calls
- * no tool, so turns that need a tool call or a memory note are scripted in
- * the browser: `scriptChat` wraps `fetch` so the next message POST gets a
- * timed event stream (the exact JSON of reports/P2-S6.md) instead of the API.
- * Everything else, and every unscripted turn, goes to the real API.
+ * Chat e2e helpers for what the fake provider cannot do: a stream that hangs
+ * until the person stops it, an error event, a stream cut off mid-reply.
+ * `installChatScript` wraps `fetch` so the next message POST gets a timed
+ * event stream (the exact JSON of reports/P2-S6.md) instead of the API.
+ * Every unscripted turn goes to the real API and its canned replies.
  */
 import { type Page } from "@playwright/test";
 

@@ -13,41 +13,15 @@ export async function startDraft(jobId: string): Promise<{ ok: true; id: string 
   return { ok: false, message: errorMessage(error, "The draft could not be started. Try again.") };
 }
 
-export type StoredDraft = {
-  id: string;
-  job_id: string;
-  status: "draft" | "approved" | "rejected";
-  draft_status: string;
-  edits: TailoredEdit[];
-  created_at: string;
-  updated_at: string;
-};
-export type StoredApplication = { id: string; job_id: string; tailored_resume_id: string | null; status: string; submitted_at: string | null };
+export type TailoredResumeSummary = Schemas["TailoredResumeSummary"];
+export type ApplicationSummary = Schemas["ApplicationSummary"];
 
-/**
- * The person's tailored resumes and applications. There is no list route yet
- * (change request in reports/P2-S7.md), so this reads the account export,
- * which holds every row of the person's own.
- */
-export async function listMine(): Promise<{ drafts: StoredDraft[]; applications: StoredApplication[] } | null> {
-  const { data } = await browserApi().GET("/api/account/export");
-  if (!data) return null;
-  const body = data as { tailored_resumes?: StoredDraft[]; applications?: StoredApplication[] };
-  const drafts = [...(body.tailored_resumes ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at));
-  return { drafts, applications: body.applications ?? [] };
-}
-
-/** A few jobs by id, for titles. Missing jobs are left out. */
-export async function jobsById(ids: string[]): Promise<Map<string, JobRecord>> {
-  const unique = [...new Set(ids)];
-  const results = await Promise.all(
-    unique.map((id) => browserApi().GET("/api/jobs/{job_id}", { params: { path: { job_id: id } } })),
-  );
-  const out = new Map<string, JobRecord>();
-  results.forEach((r) => {
-    if (r.data) out.set(r.data.id, r.data);
-  });
-  return out;
+/** The person's tailored resumes (newest first, job named) and applications. Null when either fails. */
+export async function listMine(): Promise<{ drafts: TailoredResumeSummary[]; applications: ApplicationSummary[] } | null> {
+  const api = browserApi();
+  const [drafts, applications] = await Promise.all([api.GET("/api/delivery/tailored-resumes"), api.GET("/api/delivery/applications")]);
+  if (!drafts.data || !applications.data) return null;
+  return { drafts: drafts.data.items, applications: applications.data.items };
 }
 
 export const fileUrl = (id: string) => `/api/delivery/tailored-resumes/${encodeURIComponent(id)}/file`;

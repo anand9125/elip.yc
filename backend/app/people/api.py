@@ -23,6 +23,7 @@ from app.contracts import (
     ProfileRecord,
     ProfileVisibility,
 )
+from app.core import users
 from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 from app.core.errors import NotFoundError
@@ -157,6 +158,7 @@ async def save_my_profile(session: Session, user: User, body: ProfileData) -> Pr
     row = await profiles.get_or_create_for_user(session, user.id)
     if await profiles.write_data(session, row, body):
         await resumes.enqueue_embed(session, row.id)
+    await users.set_name_if_missing(session, user.id, body.contact.full_name)
     await session.refresh(row)
     return await profiles.to_record(session, row)
 
@@ -170,6 +172,7 @@ async def update_profile(
     row = await _own_profile(session, user, profile_id)
     if await profiles.write_data(session, row, body):
         await resumes.enqueue_embed(session, row.id)
+    await users.set_name_if_missing(session, user.id, body.contact.full_name)
     await session.refresh(row)
     return await profiles.to_record(session, row)
 

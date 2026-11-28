@@ -191,7 +191,8 @@ class CompanyUseful(Scorer):
         if actual is None:
             return CaseScore({"useful": None})
         prompt = prompts.load("explain", "explain_judge", root=JUDGE_ROOT)
-        fields, description, view, _ = _parts(case.input)
+        fields, description, view, prefs = _parts(case.input)
+        wants = build.render_wants(shareable_wants(prefs))
         shown = {k: actual.get(k) for k in ("headline", "reasons", "to_check", "appeal")}
         messages: list[Message] = [
             {"role": "system", "content": prompt.text},
@@ -200,6 +201,7 @@ class CompanyUseful(Scorer):
                 "content": (
                     f"ROLE:\n{build.render_role(fields, description)}\n\n"
                     f"PERSON:\n{build.render_person(view)}\n\n"
+                    f"WANTS:\n{wants}\n\n"
                     f"EXPLANATION:\n{json.dumps(shown, ensure_ascii=False)}"
                 ),
             },

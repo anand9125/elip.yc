@@ -82,3 +82,27 @@ async def test_a_user_without_a_profile_cannot_start(
         json={"job_id": str(job_id)},
     )
     assert response.status_code == 404
+
+
+async def test_the_lists_show_only_the_owners_rows(
+    client: httpx.AsyncClient, seeded: AsyncSession
+) -> None:
+    draft_id = await _draft(client, seeded)
+    listed = (await client.get(f"{API}/tailored-resumes", headers=ASHA)).json()["items"]
+    assert [d["id"] for d in listed] == [draft_id]
+    first = listed[0]
+    assert first["job_title"] and first["company_name"]
+    assert first["edit_count"] == 3 and first["applied"] is False
+    assert (await client.get(f"{API}/applications", headers=ASHA)).json()["items"] == []
+
+    await client.post(f"{API}/tailored-resumes/{draft_id}/approve", headers=ASHA)
+    await client.post(f"{API}/applications", headers=ASHA, json={"tailored_resume_id": draft_id})
+    listed = (await client.get(f"{API}/tailored-resumes", headers=ASHA)).json()["items"]
+    assert listed[0]["applied"] is True and listed[0]["status"] == "approved"
+    apps = (await client.get(f"{API}/applications", headers=ASHA)).json()["items"]
+    assert len(apps) == 1 and apps[0]["tailored_resume_id"] == draft_id
+    assert apps[0]["job_title"] == first["job_title"]
+
+    assert (await client.get(f"{API}/tailored-resumes", headers=KABIR)).json()["items"] == []
+    assert (await client.get(f"{API}/applications", headers=KABIR)).json()["items"] == []
+    assert (await client.get(f"{API}/tailored-resumes")).status_code == 401

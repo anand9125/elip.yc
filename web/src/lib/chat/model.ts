@@ -95,6 +95,7 @@ export function fromMessages(messages: MessageView[]): ChatItem[] {
   const items: ChatItem[] = [];
   let current: AssistantItem | null = null;
   let lastPrompt: string | undefined;
+  let lastMemory: MemoryUpdateEvent | undefined;
   const flush = () => {
     if (current) items.push(current);
     current = null;
@@ -103,10 +104,20 @@ export function fromMessages(messages: MessageView[]): ChatItem[] {
     if (m.role === "user") {
       flush();
       lastPrompt = m.content;
+      lastMemory = m.memory_update
+        ? {
+            type: "memory_update",
+            ok: true,
+            learned: m.memory_update.learned,
+            clarify: null,
+            created: m.memory_update.created,
+            closed: m.memory_update.closed,
+          }
+        : undefined;
       items.push({ kind: "user", id: m.id, text: m.content });
       continue;
     }
-    if (!current) current = { kind: "assistant", id: m.id, parts: [], status: "done", prompt: lastPrompt };
+    if (!current) current = { kind: "assistant", id: m.id, parts: [], status: "done", prompt: lastPrompt, memory: lastMemory };
     const turn: AssistantItem = current;
     if (m.role === "assistant") {
       if (m.content) turn.parts = appendText(turn.parts, m.content);

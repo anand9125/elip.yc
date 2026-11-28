@@ -1,7 +1,7 @@
 """Company agent and company explanations (P3-S6).
 
 Revision ID: p3s6_company_agent
-Revises: p3s2_roles
+Revises: p3s5_hires
 Create Date: 2026-11-29
 """
 
@@ -13,7 +13,7 @@ from sqlalchemy.dialects import postgresql
 from alembic import op
 
 revision: str = "p3s6_company_agent"
-down_revision: str | Sequence[str] | None = "p3s2_roles"
+down_revision: str | Sequence[str] | None = "p3s5_hires"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
