@@ -20,6 +20,7 @@ dependencies = [
   "pypdf>=7.2",
   "python-docx>=1.2",
   "beautifulsoup4>=4.15",
+  "reportlab>=5.1",
 ]
 
 [dependency-groups]
@@ -28,7 +29,6 @@ dev = [
   "pytest-asyncio>=1.5",
   "ruff>=0.17",
   "mypy>=2.4",
-  "reportlab>=5.1",
 ]
 
 [tool.uv]

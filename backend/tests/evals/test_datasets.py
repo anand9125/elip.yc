@@ -19,7 +19,7 @@ def norm(s: str) -> str:
 
 
 def test_every_suite_loads_and_points_at_a_dataset_and_guide() -> None:
-    assert list_suites() == ["job_enrichment", "match", "resume_parsing"]
+    assert list_suites() == ["job_enrichment", "match", "resume_parsing", "tailoring"]
     for name in list_suites():
         suite = load_suite(name)
         dataset = load_dataset(suite.dataset, suite.dataset_version)
