@@ -6,7 +6,8 @@ States: `planned` → `briefed` → `running` → `reported` → `merged`
 (or `returned` when sent back for fixes, `blocked` when stuck).
 
 **Now:** Phase 1, wave 2. Merged: Foundation, Auth and web shell, Evals.
-Still running on Opus: Jobs, People, Match engine.
+People is back with its session for one integration fix. Match engine is
+reported and merges after People. Jobs is still running.
 
 ## Phase 1: Core engine
 
@@ -14,11 +15,12 @@ Still running on Opus: Jobs, People, Match engine.
 |---|---|---|---|---|---|
 | P1-S1 | Foundation | merged | `p1-s1-foundation` | `reports/P1-S1.md` | 2026-11-28, `493efd0` |
 | P1-S2 | Jobs | running | `p1-s2-jobs` | | |
-| P1-S3 | People | running | `p1-s3-people` | | |
+| P1-S3 | People | returned | `p1-s3-people` | `reports/P1-S3.md` | |
 | P1-S4 | Evals and LLM operations | merged | `p1-s4-evals` | `reports/P1-S4.md` | 2026-11-28, `588f2ba` |
 | P1-S5 | Auth and web shell | merged | `p1-s5-auth-web` | `reports/P1-S5.md` | 2026-11-28, `bac83cc` |
-| P1-S6 | Match engine v1 | running | `p1-s6-matching` | | |
+| P1-S6 | Match engine v1 | reported | `p1-s6-matching` | `reports/P1-S6.md` | |
 | P1-S7 | Integration | planned | | | |
+| P1-S8 | Match quality (added, B26) | planned | | | |
 
 ## Phases 2 to 5
 
@@ -38,3 +40,5 @@ its gate.
 | 2026-11-28 | P1-S5 reported "done". Orchestrator review: `make check` passes (251 backend, 16 web), Playwright sign-in suite passes (3), screenshots checked. Merged as `bac83cc` |
 | 2026-11-28 | P1-S4 reported "done with gaps". Merged as `588f2ba` after ordering its migration behind P1-S5's; `make check` on the merged tree passes (291 backend, 16 web). Spend: 0.64 US dollars |
 | 2026-11-28 | Carried forward from P1-S4: the `match` golden set has only 2 `fit` and 0 `strong_fit` pairs, because fixture jobs are mostly outside the fixture people's countries. A v2 set is needed once real jobs are ingested (P1-S7). Baseline judge to beat: label accuracy 0.87, status accuracy 0.90, 1 hard failure |
+| 2026-11-28 | P1-S3 reported "done" (12 of 12 fixture resumes parsed, nothing invented, 0.24 US dollars). Trial merge failed one test: the parser's 200-letter guard rejects the eval's short trap resumes. Returned to the session with a fix list |
+| 2026-11-28 | P1-S6 reported "done with gaps" (2.32 US dollars). Trial merge is clean; the one failing test is the eval test that assumes a stub, fixed as part of the P1-S3 return. Real judge on golden set v1: hard failures 0, dealbreaker recall 1.0, reasons grounded 1.0, but status accuracy 0.62 and label accuracy 0.60: it ruled out all 22 "stretch" pairs. See B25 and B26 |
