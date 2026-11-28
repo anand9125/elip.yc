@@ -26,7 +26,8 @@ Everything the parallel steps stand on. One session, done first.
 
 **Builds**
 - Repository skeleton exactly as in `01-architecture.md`, root `CLAUDE.md`,
-  `Makefile`, `docker-compose.yml` (Postgres with pgvector, API, worker, web).
+  `Makefile`, `docker-compose.yml` (Postgres with pgvector, API, worker,
+  web, and the TEI embedding server on its CPU image).
 - `backend/app/core`: config, async database session, ids, errors, logging,
   the job queue and a worker entry point, a health endpoint.
 - The full schema from `01-architecture.md` as SQLAlchemy models and one
@@ -36,6 +37,10 @@ Everything the parallel steps stand on. One session, done first.
   every module as stubs that raise `NotImplementedError`.
 - `backend/app/llm`: a working gateway with three calls (chat, structured
   output, embeddings), retries, timeouts, and a row in `llm_calls` per call.
+  Chat and structured output go to OpenAI. Embeddings go to the TEI server
+  with the `interactive` and `bulk` lanes, batching, dedupe by content hash
+  and backoff on 429, as described under "Embeddings" in
+  `01-architecture.md`.
   A fake provider for tests so the suite runs without keys.
 - `backend/fixtures`: about 300 realistic sample jobs, 12 sample resumes
   (PDF and DOCX) with expected profiles, and 12 preference sets.
@@ -66,7 +71,8 @@ Everything the parallel steps stand on. One session, done first.
   short summary. Skipped when the content hash has not changed.
 - Dedupe across sources; lifecycle (`first_seen`, `last_seen`, `closed_at`);
   a job missing from its board on two runs in a row is closed.
-- Embeddings and the full-text vector, recomputed only on content change.
+- Embeddings through the `bulk` lane from the compact job text, and the
+  full-text vector; both recomputed only on content change.
 - A scheduled refresh task and `ingest_runs` records.
 - `jobs.service`: hybrid search (vector plus full-text) with filters, and
   fetch by id.

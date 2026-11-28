@@ -52,7 +52,8 @@ directly. This rule is what makes parallel sessions safe.
 | Database | Postgres 16 with `pgvector` (vectors) and full-text search |
 | ORM and migrations | SQLAlchemy 2 (async) and Alembic |
 | Background work | A Postgres-backed job queue (Procrastinate) with a worker process |
-| LLM access | One internal gateway module; provider and models are config |
+| LLM access | One internal gateway module; OpenAI for chat and structured output; provider and models are config |
+| Embeddings | Self-hosted: TEI serving `Qwen/Qwen3-Embedding-0.6B`, 768 dimensions, behind the same gateway |
 | Frontend | Next.js (App Router), TypeScript, Tailwind, shadcn/ui, `pnpm` |
 | API contract | OpenAPI from FastAPI; the web client is generated from it |
 | Chat transport | Server-sent events for streaming |
@@ -62,7 +63,8 @@ directly. This rule is what makes parallel sessions safe.
 | Local run | Docker Compose: Postgres, API, worker, web |
 | Checks | `ruff`, `mypy`, `pytest`; `eslint`, `tsc`, Playwright for end-to-end |
 
-One backend, one database, one worker. No microservices.
+One backend, one database, one worker pool, one embedding server. No
+microservices.
 
 ## Repository layout
 
@@ -135,7 +137,8 @@ unless `02-decisions.md` records a change.
 - **jobs**: company, source, external id, url, title, description (text),
   locations, country codes, work mode (`remote`, `hybrid`, `onsite`),
   seniority, employment type, salary min, max and currency, industry,
-  skills, summary, content hash, embedding, full-text vector,
+  skills, summary, content hash, embedding (`vector(768)`), embedding
+  model and version, full-text vector,
   first_seen, last_seen, closed_at, origin (`public`, `hosted`).
   A `hosted` job is one a customer company added through the product.
 - **ingest_runs**: source, started, finished, fetched, upserted, closed, error.
@@ -223,9 +226,54 @@ Jobs removed at step 1 by a dealbreaker are sampled and stored as
 side runs the same funnel with a role as the subject and profiles as the
 candidates.
 
+## Embeddings
+
+The setup follows Libra's production design
+(`/home/anand/Libra/Libra-AI`, ADRs 0029 to 0034, `K8S-KT.md`).
+
+- **Server:** Hugging Face Text Embeddings Inference (TEI) serving
+  `Qwen/Qwen3-Embedding-0.6B`. The model is 1024-dimensional; we ask TEI for
+  768 and store `vector(768)`.
+- **Prefixes:** `search_document:` for stored text (jobs, profiles),
+  `search_query:` for searches.
+- **Two lanes** in `app/llm`:
+  - `interactive`: search queries and a profile right after upload. Small
+    batches, low latency, reserved capacity.
+  - `bulk`: job ingestion and backfills. Large batches, may wait, backs off
+    on a 429 from the server.
+- **Scheduler:** requests are batched, deduplicated by content hash, and
+  admitted with a bound, so pressure is visible as metrics (queued tokens,
+  oldest wait).
+- **Compatibility:** each vector row stores model, dimension and prompt
+  version. A model change is a backfill into a new column, then a switch.
+- **What we embed:** every open job (the bulk of the volume), every
+  profile, and each search query.
+
+## Built for scale
+
+The design target is a large user base and a job index in the millions.
+
+| Concern | How the design handles it |
+|---|---|
+| Daily matching for every user | Per-user tasks on the queue, spread across the morning by time zone; workers scale horizontally; a run is skipped when neither the profile, the preferences nor the candidate jobs changed |
+| LLM cost per user | The funnel: only about 30 jobs reach the judge; judged pairs are cached by (profile version, job content hash) |
+| Vector search size | pgvector HNSW with filters applied first; `halfvec` storage when the index grows; `jobs.service` hides the store, so a dedicated vector database is a swap inside one module |
+| Ingestion bursts | The bulk embedding lane with backpressure; embedding replicas scale on queue pressure |
+| Read load | Stateless API behind a load balancer; read replicas for search |
+| Hot paths | Sessions, rate limits and judge results are cached |
+| Failures | Idempotent tasks with retries and a dead-letter state; every external call has a timeout |
+| Data growth | Closed jobs and old match history move to cold partitions |
+| Multi-country | Country and currency are fields on jobs and profiles from day one |
+| Observability | Metrics, structured logs and a cost row for every LLM and embedding call |
+
+Phase 1 runs all of this on one machine with Docker Compose. The interfaces
+are the scalable ones from the start, so scaling later means adding
+capacity, not rewriting modules.
+
 ## Rules every module follows
 
-- Every LLM call goes through `app/llm`. No module imports a provider SDK.
+- Every LLM and embedding call goes through `app/llm`. No module imports a
+  provider SDK or calls the embedding server directly.
 - Every LLM output that feeds the database is a validated structured output.
 - Prompts live in files with a version; the version is stored on the call.
 - Every background job is idempotent and safe to retry.

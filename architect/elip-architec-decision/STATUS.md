@@ -30,3 +30,4 @@ its gate.
 | Date | Event |
 |---|---|
 | 2026-11-28 | Plan written: context, architecture, decisions, phases, orchestration, Phase 1 detail |
+| 2026-11-28 | Anand decided: OpenAI for chat, self-hosted embeddings as in Libra, design for scale |
