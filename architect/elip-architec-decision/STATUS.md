@@ -5,9 +5,8 @@ Updated by the orchestrator on every launch, report, return and merge.
 States: `planned` → `briefed` → `running` → `reported` → `merged`
 (or `returned` when sent back for fixes, `blocked` when stuck).
 
-**Now:** Phase 1, wave 2. The Foundation is merged. Five sessions are
-running in parallel on Opus: Jobs, People, Evals, Auth and web shell,
-Match engine.
+**Now:** Phase 1, wave 2. Merged: Foundation, Auth and web shell, Evals.
+Still running on Opus: Jobs, People, Match engine.
 
 ## Phase 1: Core engine
 
@@ -16,8 +15,8 @@ Match engine.
 | P1-S1 | Foundation | merged | `p1-s1-foundation` | `reports/P1-S1.md` | 2026-11-28, `493efd0` |
 | P1-S2 | Jobs | running | `p1-s2-jobs` | | |
 | P1-S3 | People | running | `p1-s3-people` | | |
-| P1-S4 | Evals and LLM operations | running | `p1-s4-evals` | | |
-| P1-S5 | Auth and web shell | running | `p1-s5-auth-web` | | |
+| P1-S4 | Evals and LLM operations | merged | `p1-s4-evals` | `reports/P1-S4.md` | 2026-11-28, `588f2ba` |
+| P1-S5 | Auth and web shell | merged | `p1-s5-auth-web` | `reports/P1-S5.md` | 2026-11-28, `bac83cc` |
 | P1-S6 | Match engine v1 | running | `p1-s6-matching` | | |
 | P1-S7 | Integration | planned | | | |
 
@@ -36,3 +35,6 @@ its gate.
 | 2026-11-28 | P1-S1 reported "done with gaps". Orchestrator review: `make check` passes (192 backend, 6 web tests); real OpenAI structured calls succeed on both tiers and on `JudgeVerdict`; TEI proven on CPU under a 5 GB cap. Merged as `493efd0` |
 | 2026-11-28 | Gaps carried forward from P1-S1: job fixtures are rule-filled (P1-S4 labels its own golden set); full-index embedding needs the GPU (P1-S2 prepares the backfill) |
 | 2026-11-28 | Wave 2 briefs written (`P1-wave2-rules.md`, `P1-S2` to `P1-S6`) and five sessions launched on Opus |
+| 2026-11-28 | P1-S5 reported "done". Orchestrator review: `make check` passes (251 backend, 16 web), Playwright sign-in suite passes (3), screenshots checked. Merged as `bac83cc` |
+| 2026-11-28 | P1-S4 reported "done with gaps". Merged as `588f2ba` after ordering its migration behind P1-S5's; `make check` on the merged tree passes (291 backend, 16 web). Spend: 0.64 US dollars |
+| 2026-11-28 | Carried forward from P1-S4: the `match` golden set has only 2 `fit` and 0 `strong_fit` pairs, because fixture jobs are mostly outside the fixture people's countries. A v2 set is needed once real jobs are ingested (P1-S7). Baseline judge to beat: label accuracy 0.87, status accuracy 0.90, 1 hard failure |
