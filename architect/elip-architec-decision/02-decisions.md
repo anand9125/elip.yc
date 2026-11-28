@@ -19,7 +19,7 @@ lasting into this file.
 | A4 | Backend language | Python (the language Elip's job posting names) | DECIDED (Anand, 2026-11-28) |
 | A5 | Rest of the stack | FastAPI, Postgres 16 + pgvector, SQLAlchemy + Alembic, Postgres-backed queue, Next.js + TypeScript + Tailwind + shadcn/ui, Docker Compose | PROPOSED |
 | A6 | First market | India plus remote jobs; country is a field everywhere | PROPOSED |
-| A7 | LLM and embedding provider | Needs Anand: which API keys are available. The gateway makes the provider a config value either way | PROPOSED |
+| A7 | LLM and embedding provider | OpenAI for both. The gateway keeps the provider and models as config values | DECIDED (Anand, 2026-11-28) |
 | A8 | Product name | Codename `elip-yc` in code; public name is one config value, chosen before Phase 5 | PROPOSED |
 | A9 | The `matchwise` folder | It is a 257-line start on the jobs index from earlier today (Greenhouse, Lever and Ashby ingestion). Proposal: the Jobs step ports its useful parts; the folder itself is left untouched | PROPOSED |
 | A10 | Code hosting | Local git now; a private GitHub repo with CI once Anand names the account | PROPOSED |
@@ -38,3 +38,4 @@ lasting into this file.
 | B6 | 2026-11-28 | The queue lives in Postgres | No extra service, and a job can be enqueued in the same transaction as the data it works on |
 | B7 | 2026-11-28 | Every LLM call goes through `app/llm` and writes an `llm_calls` row | Cost, latency and prompt version are known for every output |
 | B8 | 2026-11-28 | Evals are built in Phase 1, not after | Match quality needs numbers before the agent is built on top of it |
+| B9 | 2026-11-28 | Embeddings use OpenAI `text-embedding-3-small` (1536 dimensions). We embed jobs, profiles and search queries. A job is embedded from a compact text (title, summary, skills, key requirements), not its full description, and only when its content hash changes | Jobs are the bulk of the volume; a compact text is cheaper and searches better than a long noisy description. The worker session confirms current model names and prices from OpenAI's docs before coding |
