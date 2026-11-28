@@ -16,6 +16,7 @@ enforces them.
 
 from __future__ import annotations
 
+import re
 import unicodedata
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
@@ -430,3 +431,50 @@ def checked_rules(preferences: Sequence[PreferenceData], job: JobData) -> list[s
             f"Rule {number} ({pref.dimension.value}): {outcome.value}; the job: {job_fact(pref, job)}"
         )
     return lines
+
+
+# --- functions a person said they do not want (P2-S8) ------------------------------
+
+_FUNCTION_WORDS: dict[str, tuple[str, ...]] = {
+    "operations": ("operations", "ops", "program management", "project management"),
+    "sales": ("sales", "selling"),
+    "marketing": ("marketing",),
+    "product": ("product management", "product manager"),
+    "customer_success": ("customer success", "support"),
+    "finance": ("finance", "accounting"),
+    "people": ("hr", "recruiting", "people ops"),
+    "legal": ("legal",),
+    "design": ("design",),
+    "data": ("analytics",),
+    "research": ("research",),
+}
+_NEGATION = re.compile(
+    r"\b(not|never|no|don't|do not|won't|will not|rather not|no more|away from|out of)\b"
+)
+
+
+def excluded_functions(preferences: Sequence[PreferenceData]) -> dict[str, PreferenceData]:
+    """Job functions (``role_type`` values) the person said they do not want.
+
+    From a ``role_type not_in`` rule of any kind, and from the wording of a
+    role_type or ``other`` rule ("keep leading engineering teams, not move into
+    operations"). Dealbreakers are already enforced by the hard filter; this
+    covers what the person said in a preference.
+    """
+    out: dict[str, PreferenceData] = {}
+    for pref in preferences:
+        if (
+            pref.dimension is PreferenceDimension.ROLE_TYPE
+            and pref.operator is PreferenceOperator.NOT_IN
+        ):
+            for value in _list_value(pref):
+                out.setdefault(value, pref)
+        if pref.dimension not in (PreferenceDimension.ROLE_TYPE, PreferenceDimension.OTHER):
+            continue
+        text = fold(pref.statement)
+        for match in _NEGATION.finditer(text):
+            tail = " " + " ".join(re.findall(r"[a-z0-9']+", text[match.end() :])[:6]) + " "
+            for role, words in _FUNCTION_WORDS.items():
+                if any(f" {w} " in tail for w in words):
+                    out.setdefault(role, pref)
+    return out

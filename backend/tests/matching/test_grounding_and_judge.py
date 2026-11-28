@@ -163,4 +163,4 @@ async def test_judge_pair_makes_one_smart_call(db: AsyncSession) -> None:
     assert len(calls) == 1
     assert calls[0].model == llm.resolve_model("smart")
     assert json.dumps(calls[0].json_schema)  # structured output
-    assert PROMPT_VERSION == "judge.v4"
+    assert PROMPT_VERSION == "judge.v5"

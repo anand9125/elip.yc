@@ -142,6 +142,85 @@ _REGIONS: dict[str, set[str]] = {
 _RELOCATE = re.compile(r"\b(relocat\w*|move|moving)\b", re.IGNORECASE)
 _NO_RELOCATE = re.compile(r"\b(not|no|won'?t|never|don'?t|staying|stay)\b", re.IGNORECASE)
 _REMOTE_WORD = re.compile(r"\bremote\b", re.IGNORECASE)
+# "Remote" in other languages. A posting whose only location is one of these
+# is local to where that language is spoken, not "remote, hires anywhere" (P2-S8).
+_FOREIGN_REMOTE: dict[str, set[str]] = {
+    "remoto": {"pt", "es", "it"},
+    "remota": {"pt", "es", "it"},
+    "remotamente": {"pt", "es"},
+    "teletrabajo": {"es"},
+    "teletrabalho": {"pt"},
+    "trabajo remoto": {"es"},
+    "trabalho remoto": {"pt"},
+    "100% remoto": {"pt", "es"},
+    "télétravail": {"fr"},
+    "teletravail": {"fr"},
+    "à distance": {"fr"},
+    "fernarbeit": {"de"},
+    "homeoffice": {"de"},
+    "mobiles arbeiten": {"de"},
+}
+# Short, common words, enough to tell the language of a posting apart.
+_STOPWORDS: dict[str, set[str]] = {
+    "en": {"the", "and", "with", "you", "our", "for", "will", "are", "your", "of", "to", "we"},
+    "pt": {"de", "e", "com", "para", "uma", "que", "você", "nosso", "nossa", "são", "não", "os"},
+    "es": {"de", "y", "con", "para", "una", "que", "tú", "nuestro", "nuestra", "los", "las", "el"},
+    "de": {"und", "der", "die", "das", "mit", "für", "wir", "sie", "ist", "nicht", "eine", "zu"},
+    "fr": {"et", "le", "la", "les", "avec", "pour", "une", "nous", "vous", "des", "est", "du"},
+    "it": {"e", "il", "la", "con", "per", "una", "che", "noi", "sono", "gli", "del", "della"},
+    "nl": {"de", "het", "een", "van", "voor", "je", "wij", "zijn", "niet", "met", "ons", "jouw"},
+}
+# The languages a person works in: English everywhere, plus their country's own.
+_COUNTRY_LANGUAGES: dict[str, set[str]] = {
+    "DE": {"de"},
+    "BR": {"pt"},
+    "FR": {"fr"},
+    "ES": {"es"},
+    "PT": {"pt"},
+    "IT": {"it"},
+    "MX": {"es"},
+    "AR": {"es"},
+    "NL": {"nl"},
+}
+_LANGUAGE_NAMES = {
+    "en": "English",
+    "pt": "Portuguese",
+    "es": "Spanish",
+    "de": "German",
+    "fr": "French",
+    "it": "Italian",
+    "nl": "Dutch",
+}
+
+
+def posting_language(job: JobData) -> str | None:
+    """The language a posting is mostly written in, by common words; None when unclear."""
+    words = re.findall(r"[a-zà-ÿ]+", f"{job.title} {job.description[:4000]}".lower())
+    if len(words) < 30:
+        return None
+    counts = {lang: sum(w in stop for w in words) for lang, stop in _STOPWORDS.items()}
+    best = max(counts, key=lambda k: counts[k])
+    if counts[best] < 8:
+        return None
+    # pt, es and it share many words; the winner must clearly beat English.
+    if best != "en" and counts[best] < 1.5 * counts["en"]:
+        return None
+    return best
+
+
+def languages_of(country: str | None) -> set[str]:
+    return {"en"} | _COUNTRY_LANGUAGES.get((country or "").upper(), set())
+
+
+def _foreign_remote_only(locations: Sequence[str]) -> set[str] | None:
+    """The languages of the locations when every one is a non-English "remote" word."""
+    langs: set[str] = set()
+    for loc in locations:
+        key = fold(loc).strip(" .()")
+        if key not in _FOREIGN_REMOTE:
+            return None
+        langs |= _FOREIGN_REMOTE[key]
+    return langs or None
 
 
 def _expand(city: str) -> set[str]:
@@ -258,8 +337,25 @@ def check(place: Place, job: JobData) -> ReachResult:
     remote_listed = any(_REMOTE_WORD.search(loc) for loc in locations)
     where = ", ".join(locations[:3]) or _countries_text(codes)
 
-    if mode is WorkMode.REMOTE or (mode is None and remote_listed):
+    foreign = _foreign_remote_only(locations)
+    if mode is WorkMode.REMOTE or (mode is None and (remote_listed or foreign)):
         regions = _regions_named(locations)
+        if not codes:
+            # "Remoto" in a Portuguese posting is remote in Brazil, not anywhere (P2-S8).
+            spoken = set().union(*(languages_of(c) for c in allowed_countries))
+            lang = posting_language(job)
+            if lang is not None and lang not in spoken:
+                return ReachResult(
+                    Reach.NO,
+                    reason=f"remote, but the posting is in {_LANGUAGE_NAMES[lang]}"
+                    " and does not say it hires where you live",
+                )
+            if lang is None and foreign is not None and not (foreign & spoken):
+                return ReachResult(
+                    Reach.NO,
+                    reason=f"listed only as {', '.join(locations)}, a local remote job"
+                    " that does not say it hires where you live",
+                )
         if not codes and regions is not None and not (regions & allowed_countries):
             return ReachResult(
                 Reach.NO, reason=f"remote only in {where}, which does not include where you live"
