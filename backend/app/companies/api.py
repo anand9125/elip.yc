@@ -10,3 +10,9 @@ router = APIRouter(prefix="/companies", tags=["companies"])
 from app.companies.orgs.api import router as orgs_router  # noqa: E402
 
 router.include_router(orgs_router)
+
+# P3-S5: hires and fees (company side here; the admin router is mounted by app.main).
+from app.companies.hires.api import admin_router as hires_admin_router  # noqa: E402, F401
+from app.companies.hires.api import router as hires_router  # noqa: E402
+
+router.include_router(hires_router)

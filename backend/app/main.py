@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from app import models as _all_models  # noqa: F401  (every table's mapper, so FKs resolve)
 from app.agent.api import router as agent_router
 from app.companies.api import router as companies_router
+from app.companies.hires.api import admin_router as hires_admin_router
 from app.core import fake_replies
 from app.core.account import router as account_router
 from app.core.auth import CurrentUser, get_current_user
@@ -40,6 +41,7 @@ MODULE_ROUTERS = (
     agent_router,
     delivery_router,
     companies_router,
+    hires_admin_router,  # P3-S5: /api/admin/hires
     evals_router,
 )
 

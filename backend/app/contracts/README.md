@@ -228,7 +228,7 @@ Everything below is generated from the code.
 | `OrgMemberRole` | `owner`, `member` |
 | `RoleStatus` | `draft`, `open`, `paused`, `closed` |
 | `IntroductionStatus` | `requested`, `accepted`, `declined`, `expired` |
-| `HireStatus` | `reported`, `invoiced`, `paid`, `refunded`, `waived_prior_contact` |
+| `HireStatus` | `reported`, `invoiced`, `paid`, `refunded`, `waived_prior_contact`, `void` |
 | `LlmCallKind` | `chat`, `structured`, `embed` |
 | `LlmCallStatus` | `ok`, `error` |
 | `EvalRunStatus` | `running`, `passed`, `failed`, `error` |
@@ -1079,7 +1079,7 @@ async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata
 
 Delete memberships, introductions and hires about the person, and take the
 person's matches out of every shortlist. Roles they created stay with the
-company and lose their author. (Whether a hire survives anonymised is B36.)
+company and lose their author. Hires survive anonymised (B39).
 
 ### `delivery.service` (`app/delivery/service.py`)
 
