@@ -32,7 +32,9 @@ class Settings(BaseSettings):
     # --- application -------------------------------------------------------
     app_env: AppEnv = "development"
     # The public product name (B48). PRODUCT_NAME, or the older PUBLIC_NAME.
-    public_name: str = Field(default="Kith", validation_alias=AliasChoices("PRODUCT_NAME", "PUBLIC_NAME"))
+    public_name: str = Field(
+        default="Kith", validation_alias=AliasChoices("PRODUCT_NAME", "PUBLIC_NAME")
+    )
     log_level: str = "INFO"
     log_format: Literal["json", "text"] = "json"
 
