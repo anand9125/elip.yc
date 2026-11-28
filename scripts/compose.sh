@@ -8,6 +8,14 @@ cd "$(dirname "$0")/.."
 
 docker_up() { docker ${1:+--context "$1"} info >/dev/null 2>&1; }
 
+# A DOCKER_HOST that points at a socket nobody answers on (a common shell
+# default, e.g. /var/run/docker.sock while Docker runs rootless) overrides
+# every context. Ignore it and fall back to the contexts below.
+if [ -n "${DOCKER_HOST:-}" ] && ! docker_up ""; then
+  echo "DOCKER_HOST=$DOCKER_HOST does not answer; ignoring it and using a Docker context that does." >&2
+  unset DOCKER_HOST
+fi
+
 pick_context() {
   if docker_up ""; then return 0; fi
   local ctx

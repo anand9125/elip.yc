@@ -7,6 +7,7 @@ Each check prints one line: ``ok``, ``warn`` (works, but read this) or
 from __future__ import annotations
 
 import asyncio
+import os
 import shutil
 import socket
 import subprocess
@@ -54,7 +55,24 @@ def check_docker(_: Settings) -> Result:
         )
     running = [ln for ln in probe.stdout.splitlines() if ln.endswith("running")]
     names = ", ".join(ln.split()[0] for ln in running) or "nothing"
+    host = os.environ.get("DOCKER_HOST")
+    if host and not _docker_answers():
+        return Result(
+            "warn",
+            "docker",
+            f"DOCKER_HOST={host} points at a Docker that does not answer. The make targets "
+            f"ignore it and use the Docker that is running (running: {names}), but plain "
+            "`docker` commands in this shell will fail: run `unset DOCKER_HOST`, or remove it "
+            "from your shell profile.",
+        )
     return Result("ok", "docker", f"Docker is up; running: {names}.")
+
+
+def _docker_answers() -> bool:
+    probe = subprocess.run(
+        ["docker", "info"], capture_output=True, text=True, timeout=20, check=False
+    )
+    return probe.returncode == 0
 
 
 def check_database(s: Settings) -> Result:

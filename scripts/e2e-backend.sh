@@ -9,6 +9,8 @@ cd "$(dirname "$0")/../backend"
 port=$1
 log=$2
 export LLM_PROVIDER=fake EMBEDDING_PROVIDER=fake FAKE_REPLIES=true
+# The helpers read sign-in codes from the API log: never depend on the mail catcher.
+export EMAIL_PROVIDER=console
 uv run python -m app.core.db_admin migrate >/dev/null
 uv run python -m scripts.seed >/dev/null
 uv run python -m app.core.worker >"${log%.log}.worker.log" 2>&1 &
