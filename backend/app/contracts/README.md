@@ -765,6 +765,52 @@ anything else, so hidden and blocked profiles are never returned. Pass
 ``embedding`` (a 768-dimension query vector) or ``query`` (text, embedded
 here on the interactive lane); with neither, results are filtered only.
 
+#### `people.service.create_preference`
+
+```python
+async def create_preference(
+    session: AsyncSession,
+    profile_id: uuid.UUID,
+    data: PreferenceData,
+    *,
+    source_message_id: uuid.UUID | None = None,
+) -> PreferenceRecord:
+```
+
+Add a dealbreaker or preference. A dealbreaker's weight is stored as 1.0.
+
+#### `people.service.replace_preference`
+
+```python
+async def replace_preference(
+    session: AsyncSession,
+    profile_id: uuid.UUID,
+    preference_id: uuid.UUID,
+    data: PreferenceData,
+    *,
+    source_message_id: uuid.UUID | None = None,
+) -> PreferenceRecord:
+```
+
+Change a preference: the old row is closed and its ``superseded_by``
+points at the new row, which is returned. Nothing is overwritten.
+
+Raises ``NotFoundError`` when the row is not this profile's and
+``ConflictError`` when it is already closed.
+
+#### `people.service.close_preference`
+
+```python
+async def close_preference(
+    session: AsyncSession, profile_id: uuid.UUID, preference_id: uuid.UUID
+) -> PreferenceRecord:
+```
+
+Close a preference with no replacement (the person dropped it).
+
+Raises ``NotFoundError`` when the row is not this profile's and
+``ConflictError`` when it is already closed.
+
 ### `matching.service` (`app/matching/service.py`)
 
 #### `matching.service.run_for_profile`
