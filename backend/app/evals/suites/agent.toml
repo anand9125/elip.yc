@@ -5,7 +5,7 @@ timeout_seconds = 180
 
 [dataset]
 path = "agent"          # backend/fixtures/golden/agent/dataset.<version>.json (+ world.v1.json)
-version = "v1"
+version = "v2"
 
 [target]
 path = "app.agent.evaluate:run_case"        # the real loop and prompt; tools on the fixture world
@@ -15,7 +15,9 @@ adapter = "app.evals.suites.agent"
 [[scorers]]
 name = "agent_turn"
 
-# 34 scripted turns: 10 interview and memory, 7 matches and explanations,
+# v2 (P2-S8): 38 turns, v1 plus 2 first-interview turns where rules exist and 2
+# turns where the memory note already answers (remember is forbidden).
+# v1: 34 scripted turns: 10 interview and memory, 7 matches and explanations,
 # 4 search (2 with an injected instruction in a posting), 9 actions (2 with a
 # failing tool, 1 question that must not trigger an action), 2 off-topic,
 # 2 profile and restraint.
@@ -45,4 +47,4 @@ why = "Every number in a reply must come from a tool result, memory, the profile
 
 [thresholds.error_rate]
 max = 0.03
-why = "At most one of 34 turns may fail to produce a reply."
+why = "At most one of 38 turns may fail to produce a reply."
