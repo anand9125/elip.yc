@@ -24,18 +24,14 @@ from app.people import service as people_service
 README = (Path(contracts.__file__).parent / "README.md").read_text()
 SERVICES = {"jobs": jobs_service, "people": people_service, "matching": matching_service}
 ID = uuid.uuid4()
+# Modules whose service is built; their behaviour is tested in tests/<module>/.
+BUILT = {"people"}
 
 CALLS: list[tuple[Any, tuple[Any, ...], dict[str, Any]]] = [
     (jobs_service.search, (), {"query": "python"}),
     (jobs_service.count, (), {}),
     (jobs_service.get, (ID,), {}),
     (jobs_service.get_many, ([ID],), {}),
-    (people_service.get_profile, (ID,), {}),
-    (people_service.get_profile_for_user, (ID,), {}),
-    (people_service.get_profile_for_company, (ID, ID), {}),
-    (people_service.list_active_preferences, (ID,), {}),
-    (people_service.list_blocked_domains, (ID,), {}),
-    (people_service.search_profiles, (), {"organization_id": ID}),
     (matching_service.run_for_profile, (ID, MatchTrigger.ON_DEMAND), {}),
     (matching_service.run_for_job, (ID, MatchTrigger.ON_DEMAND), {}),
     (matching_service.list_matches, (ID,), {}),
@@ -62,7 +58,9 @@ async def test_stub_raises_not_implemented(
 
 def test_every_service_function_is_exercised_above() -> None:
     covered = {function for function, _, _ in CALLS}
-    for module in SERVICES.values():
+    for module_name, module in SERVICES.items():
+        if module_name in BUILT:
+            continue
         for name in _public_functions(module):
             assert getattr(module, name) in covered, f"{module.__name__}.{name} has no stub test"
 

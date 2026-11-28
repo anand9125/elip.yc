@@ -32,6 +32,7 @@ from app.contracts.enums import (
     Seniority,
 )
 from app.core.db import Base, enum_check
+from app.people.status import ResumeParseStatus
 
 EMBEDDING_DIM = 768
 
@@ -149,6 +150,8 @@ class Resume(Base):
             postgresql_where=text("is_primary"),
         ),
         Index("ix_resumes_profile_id", "profile_id"),
+        Index("ix_resumes_profile_id_sha256", "profile_id", "sha256"),
+        enum_check("parse_status", ResumeParseStatus),
     )
 
     profile_id: Mapped[uuid.UUID] = mapped_column(
@@ -162,6 +165,18 @@ class Resume(Base):
     parsed_text: Mapped[str | None] = mapped_column(Text)
     parsed_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # a ProfileData dump
     is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    # Added by P1-S3: where the parse task is, and why it failed.
+    parse_status: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default=ResumeParseStatus.PENDING.value,
+        server_default="pending",
+    )
+    parse_error: Mapped[str | None] = mapped_column(Text)
+    parsed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    parse_prompt_version: Mapped[str | None] = mapped_column(String(64))
+    # What the grounding check dropped: [{"field", "value", "reason"}].
+    grounding_drops: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
 
 
 class Preference(Base):

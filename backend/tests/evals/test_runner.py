@@ -27,7 +27,11 @@ async def _rows(db: AsyncSession) -> tuple[list[EvalRun], int]:
 
 @pytest.mark.parametrize("suite", ["job_enrichment", "resume_parsing", "match"])
 async def test_each_suite_runs_end_to_end_on_its_stub(db: AsyncSession, suite: str) -> None:
-    summary = await runner.run_suite(suite, fake=True, skip_scorers=["reason_quality"])
+    # Force the stub: a real target may now import (P1-S3 merged), and this
+    # test is about the runner, not the target.
+    summary = await runner.run_suite(
+        suite, fake=True, use_stub=True, skip_scorers=["reason_quality"]
+    )
     assert summary.used_stub and summary.target.startswith("app.evals.stubs:")
     assert summary.errors == 0
     runs, results = await _rows(db)
