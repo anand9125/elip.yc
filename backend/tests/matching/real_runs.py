@@ -9,8 +9,8 @@ Not part of the test suite (no ``test_`` prefix): it spends money. Run from
     uv run python -m tests.matching.real_runs check                # acceptance checks
     uv run python -m tests.matching.real_runs show slug [slug ...] # print kept matches
 
-The jobs and people come through the fixture-backed sources (the real
-``jobs.service`` and ``people.service`` are still stubs on this branch).
+Since P1-S8 the jobs and people come through the real ``jobs.service`` and
+``people.service`` (the real index); ``--fixtures`` uses the fixture sources.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ import asyncio
 import json
 import sys
 import time
+from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -29,15 +30,17 @@ import app.models  # noqa: F401  (every table, so foreign keys resolve)
 from app.contracts import MatchStatus, MatchTrigger, PreferenceKind
 from app.core.db import dispose_engine, session_scope
 from app.matching import dealbreakers as rules
-from app.matching import grounding, service
+from app.matching import funnel, grounding, reach, service
 from app.matching.judge import PURPOSE
-from app.matching.sources import set_sources
+from app.matching.sources import get_sources, set_sources
+from app.matching.store import read_extra_counts
 from tests.matching.fixture_sources import FixtureSources
 
 INDEX = json.loads(
     (Path(__file__).resolve().parents[2] / "fixtures" / "resumes" / "index.json").read_text()
 )
 SLUGS = {e["slug"]: e["email"] for e in INDEX}
+FORCE = False  # --force: run even when the inputs are unchanged (judge cache still applies)
 
 
 async def _pid(session: Any, slug: str) -> Any:
@@ -67,14 +70,22 @@ async def run(slugs: list[str]) -> None:
             calls_before, _ = await _judge_stats(session)
         started = time.monotonic()
         async with session_scope() as session:
-            result = await service.run_for_profile(session, pid, MatchTrigger.ON_DEMAND)
+            result = await funnel.run_profile(
+                session, pid, MatchTrigger.ON_DEMAND, funnel.RunOptions(force=FORCE)
+            )
         async with session_scope() as session:
             calls_after, _ = await _judge_stats(session)
         c = result.counts
+        async with session_scope() as session:
+            from app.matching.models import MatchRun
+
+            run_row = await session.get(MatchRun, result.run_id)
+            extra = read_extra_counts(run_row) if run_row else {}
         row = {
             "profile": slug,
             "skipped": result.skipped,
             **c.model_dump(),
+            **extra,
             "judge_calls_made": calls_after - calls_before,
             "seconds": round(time.monotonic() - started, 1),
             "cost_usd": round(result.cost_usd, 4),
@@ -109,13 +120,13 @@ async def jobs(n: int) -> None:
     for job_id in picked:
         started = time.monotonic()
         async with session_scope() as session:
-            job = await FixtureSources().get_job(session, job_id)
+            job = await get_sources().get_job(session, job_id)
             result = await service.run_for_job(session, job_id, MatchTrigger.ON_DEMAND)
         kept = [m for m in result.matches if m.status is MatchStatus.KEPT]
         async with session_scope() as session:
             names = {}
             for m in kept:
-                p = await FixtureSources().get_profile(session, m.profile_id)
+                p = await get_sources().get_profile(session, m.profile_id)
                 names[m.profile_id] = p.contact.full_name
         print(
             json.dumps(
@@ -136,8 +147,8 @@ async def jobs(n: int) -> None:
 
 async def check() -> None:
     """Acceptance 3 and 5: no kept match breaks a dealbreaker; every reason and gap grounded."""
-    src = FixtureSources()
-    broken = ungrounded = kept_total = stored_total = 0
+    src = get_sources()
+    broken = ungrounded = kept_total = stored_total = far = crowded = 0
     async with session_scope() as session:
         for slug in SLUGS:
             pid = await _pid(session, slug)
@@ -155,6 +166,10 @@ async def check() -> None:
                 if m.status is not MatchStatus.KEPT:
                     continue
                 kept_total += 1
+                where = reach.check_pair(profile, prefs, job)
+                if where.blocks:
+                    far += 1
+                    print("B25", slug, job.title, where.reason)
                 for pref in prefs:
                     if (
                         pref.kind is PreferenceKind.DEALBREAKER
@@ -162,9 +177,18 @@ async def check() -> None:
                     ):
                         broken += 1
                         print("BREAKS", slug, job.title, pref.statement)
+            per_company = Counter(
+                jobs_by_id[m.job_id].company.name for m in matches if m.status is MatchStatus.KEPT
+            )
+            for name, n in per_company.items():
+                if n > 2:
+                    crowded += 1
+                    print("COMPANY", slug, name, n)
     print(
         json.dumps(
             {
+                "kept_that_break_b25": far,
+                "companies_over_two_in_a_kept_list": crowded,
                 "stored_matches": stored_total,
                 "kept_matches": kept_total,
                 "kept_that_break_a_dealbreaker": broken,
@@ -175,7 +199,7 @@ async def check() -> None:
 
 
 async def show(slugs: list[str]) -> None:
-    src = FixtureSources()
+    src = get_sources()
     async with session_scope() as session:
         for slug in slugs:
             pid = await _pid(session, slug)
@@ -206,8 +230,15 @@ async def show(slugs: list[str]) -> None:
 
 
 async def main() -> None:
-    set_sources(FixtureSources())
-    command, *args = sys.argv[1:] or ["run"]
+    global FORCE
+    argv = sys.argv[1:]
+    if "--force" in argv:
+        argv.remove("--force")
+        FORCE = True
+    if "--fixtures" in argv:
+        argv.remove("--fixtures")
+        set_sources(FixtureSources())
+    command, *args = argv or ["run"]
     try:
         if command == "run":
             await run(args)

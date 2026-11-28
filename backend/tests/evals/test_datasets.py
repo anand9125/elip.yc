@@ -19,11 +19,18 @@ def norm(s: str) -> str:
 
 
 def test_every_suite_loads_and_points_at_a_dataset_and_guide() -> None:
-    assert list_suites() == ["job_enrichment", "match", "resume_parsing"]
+    # match and resume_parsing run v2 (P1-S8); their .v1 suites keep v1 runnable.
+    assert list_suites() == [
+        "job_enrichment",
+        "match",
+        "match.v1",
+        "resume_parsing",
+        "resume_parsing.v1",
+    ]
     for name in list_suites():
         suite = load_suite(name)
         dataset = load_dataset(suite.dataset, suite.dataset_version)
-        assert dataset.suite == name
+        assert dataset.suite == name.split(".")[0]  # "match.v1" runs the match dataset
         assert (dataset.path.parent / "GUIDE.md").is_file()
         resolve(suite.stub_target)
         __import__(suite.adapter)
@@ -97,7 +104,7 @@ def test_match_set() -> None:
 
 
 def test_missing_version_fails_clearly() -> None:
-    with pytest.raises(DatasetError, match=r"available: \['dataset.v1.json'\]"):
+    with pytest.raises(DatasetError, match=r"available: \['dataset.v1.json', 'dataset.v2.json'\]"):
         load_dataset("match", "v9")
 
 

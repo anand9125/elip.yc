@@ -14,6 +14,7 @@ from app.evals.__main__ import main
 from app.evals.models import EvalResult, EvalRun
 from app.evals.report import compare, format_comparison, format_summary
 from app.evals.stubs import breaks
+from app.evals.suite import load_suite
 from app.llm import cache, gateway
 from app.llm.models import LlmCall
 
@@ -38,7 +39,8 @@ async def test_each_suite_runs_end_to_end_on_its_stub(db: AsyncSession, suite: s
     assert len(runs) == 1 and results == summary.cases
     run = runs[0]
     assert run.status == summary.status.value and run.finished_at is not None
-    assert run.dataset_version == "v1" and run.options["used_stub"] is True
+    assert run.dataset_version == load_suite(suite).dataset_version
+    assert run.options["used_stub"] is True
     text = format_summary(summary)
     assert "metric" in text and "RESULT:" in text
 

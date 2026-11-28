@@ -5,7 +5,7 @@ timeout_seconds = 120
 
 [dataset]
 path = "resume_parsing"
-version = "v1"
+version = "v2"
 
 [target]
 path = "app.people.parsing:parse_resume_text"   # built by P1-S3

@@ -54,3 +54,14 @@ grounding cases were written by hand and validated as `ProfileData`.
 ## Version
 
 `v1`, 2026-11-28.
+
+`v2`, 2026-11-28 (P1-S8). Two fixes, nothing else changed:
+
+- `work_authorization` is null for the five resumes that do not state it
+  (Kabir Malhotra, Vikram Reddy, Marcus Johnson, Wei Tan, Beatriz Santos).
+  v1 had copied the fixture profile's value, which the text does not support.
+- `grounding-no-dates`: a job is current only when the resume says so
+  ("present", "current", "now"). No entry says so, so `current_title` and
+  `current_company` are null and every `is_current` is false.
+
+v1 stays runnable with `args="--version v1"`.

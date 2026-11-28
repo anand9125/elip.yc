@@ -354,6 +354,8 @@ def unknown_checks(preferences: Sequence[PreferenceData], job: JobData) -> list[
             continue  # the judge reads the posting for these
         if evaluate(pref, job) is Outcome.UNKNOWN:
             checks.append(f'Check: {job_fact(pref, job)}; you said: "{pref.statement}"')
+        elif (straddle := salary_straddle(pref, job)) is not None:
+            checks.append(straddle)
     return checks
 
 
@@ -390,3 +392,41 @@ __all__ = [
     "soft_overlap",
     "unknown_checks",
 ]
+
+
+def salary_straddle(pref: PreferenceData, job: JobData) -> str | None:
+    """A to_check line when a posted range reaches the person's minimum but starts below it.
+
+    Such a job passes a salary dealbreaker (the top of the range is enough),
+    so the person needs to know the offer could land under their line.
+    """
+    if pref.dimension is not PreferenceDimension.SALARY or not isinstance(pref.value, SalaryValue):
+        return None
+    if pref.operator is not PreferenceOperator.GTE or job.salary_min is None:
+        return None
+    if (job.salary_currency or "").upper() != pref.value.currency.upper():
+        return None
+    top = job.salary_max if job.salary_max is not None else job.salary_min
+    if job.salary_min < pref.value.amount <= top:
+        return (
+            f"Check the offer: the posted range starts at "
+            f"{_money(job.salary_min, job.salary_currency)}, below your "
+            f"{_money(pref.value.amount, pref.value.currency)}"
+        )
+    return None
+
+
+def checked_rules(preferences: Sequence[PreferenceData], job: JobData) -> list[str]:
+    """Each dealbreaker the code can check, numbered as in the prompt, with its outcome."""
+    lines = []
+    for number, pref in enumerate(preferences, start=1):
+        if (
+            pref.kind is not PreferenceKind.DEALBREAKER
+            or pref.dimension is PreferenceDimension.OTHER
+        ):
+            continue
+        outcome = evaluate(pref, job)
+        lines.append(
+            f"Rule {number} ({pref.dimension.value}): {outcome.value}; the job: {job_fact(pref, job)}"
+        )
+    return lines
