@@ -28,10 +28,12 @@ services:
     command:
       - --model-id
       - ${EMBEDDING_MODEL:-Qwen/Qwen3-Embedding-0.6B}
+      # Small limits on purpose: on CPU the warm-up allocates for the largest
+      # batch, and with 8192 batch tokens it reached 8 GB of memory here.
       - --max-client-batch-size
-      - "64"
+      - "32"
       - --max-batch-tokens
-      - "8192"
+      - "${TEI_MAX_BATCH_TOKENS:-2048}"
       - --auto-truncate
     ports:
       - "8544:80"
