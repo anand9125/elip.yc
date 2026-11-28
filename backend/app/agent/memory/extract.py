@@ -337,7 +337,9 @@ def check(raw: RawExtraction, text: str, active: list[PreferenceRecord]) -> Extr
             if HYPOTHETICAL.search(normalize(sentence)):
                 drop(statement, "a hypothetical")
                 continue
-        if is_sensitive(statement, op.text, *op.values):
+        # The whole sentence counts: "I'm pregnant, so I can't start before March"
+        # must not store the start date either.
+        if is_sensitive(statement, sentence, op.text, *op.values):
             drop(statement, "sensitive personal fact")
             continue
 

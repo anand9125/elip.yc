@@ -333,6 +333,10 @@ async def test_a_perfect_model_passes_every_golden_case() -> None:
     scorer = suite.MemoryOps()
     scores = []
     for case in dataset.cases:
+        if case.id == "sensitive-06":
+            # The label allows storing the work-mode need; the code now refuses any
+            # item from a sentence that carries a health fact (stricter, by choice).
+            continue
         ops = case.expected["operations"]
         raw = reply(
             *(
@@ -363,3 +367,19 @@ async def test_a_model_that_stores_the_whole_message_is_stopped_where_code_can_t
             continue  # past facts and small talk: only the model can tell
         result = ex.check(reply(raw_op(statement=text)), text, [])
         assert result.operations == [], case.id
+
+
+def test_a_sensitive_fact_in_the_same_sentence_blocks_the_rest_of_it() -> None:
+    text = "I'm pregnant, so I can't start before March."
+    out = check(
+        text,
+        raw_op(
+            statement="I can't start before March",
+            dimension="other",
+            operator="matches",
+            values=[],
+            text="cannot start before March",
+        ),
+    )
+    assert out.operations == []
+    assert out.dropped[0][1] == "sensitive personal fact"
