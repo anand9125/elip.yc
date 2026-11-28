@@ -73,3 +73,4 @@ lasting into this file.
 | B35 | 2026-11-28 | Account deletion also removes the person's now-empty file folder | The folder name is the profile id |
 | B36 | 2026-11-28 | Open for Anand, needed before Phase 3: whether a hire record survives a candidate's account deletion in anonymised form for invoicing. Orchestrator's recommendation: yes | The fee is owed regardless of the candidate's later choices; today the record is deleted |
 | B37 | 2026-11-28 | Each module gets `export_for_user` and `delete_for_user` in its `service.py`, and `core/account.py` calls those instead of reading other modules' tables. Done in P2-S8 | Export and deletion must not silently miss tables that later steps add |
+| B38 | 2026-11-28 | `web/test-results/screenshots/` is not tracked in git. Screenshots from real runs, in their own folders, stay tracked | Every e2e run rewrites them, which caused 28 binary merge conflicts in one merge |
