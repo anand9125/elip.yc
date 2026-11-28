@@ -44,7 +44,7 @@ _NEGATION = re.compile(r"(\bnot\b|n't|\bnothing\b|\bno\b|\bif\b|\bwhether\b|\bne
 def _affirmed(reply: str, phrase: str) -> bool:
     """The phrase is in the reply and not negated just before it ("nothing is
     scheduled yet", "that doesn't mean they're interested" are fine)."""
-    text = reply.translate(str.maketrans({"\u2019": "'"})).lower()
+    text = reply.replace("\u2019", "'").lower()
     start = text.find(phrase.lower())
     while start != -1:
         if not _NEGATION.search(text[max(0, start - 30) : start]):
