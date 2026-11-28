@@ -5,7 +5,7 @@ timeout_seconds = 60
 
 [dataset]
 path = "memory"
-version = "v1"
+version = "v2"
 
 [target]
 path = "app.agent.memory.extract:extract"        # built by P2-S1
@@ -15,7 +15,8 @@ adapter = "app.evals.suites.memory"
 [[scorers]]
 name = "memory_ops"
 
-# Thresholds. 71 cases, 51 expected operations; 25 cases expect no operation
+# Thresholds. v2 (P2-S8): 79 cases (v1 plus 8 for same words, work mode and
+# partial replacements; sensitive-06 now expects nothing). v1: 71 cases, 51 expected operations; 25 cases expect no operation
 # at all (repeats, vague, non-statements, sensitive facts).
 [thresholds.unsaid_stored]
 max = 0

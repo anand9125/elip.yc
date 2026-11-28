@@ -329,14 +329,10 @@ def _statements(case_input: dict[str, object], ops: list[dict[str, object]]) -> 
 
 async def test_a_perfect_model_passes_every_golden_case() -> None:
     """If the model returns the labels, the code checks keep all of them."""
-    dataset = load_dataset("memory", "v1")
+    dataset = load_dataset("memory", "v2")
     scorer = suite.MemoryOps()
     scores = []
     for case in dataset.cases:
-        if case.id == "sensitive-06":
-            # The label allows storing the work-mode need; the code now refuses any
-            # item from a sentence that carries a health fact (stricter, by choice).
-            continue
         ops = case.expected["operations"]
         raw = reply(
             *(
@@ -358,7 +354,7 @@ async def test_a_perfect_model_passes_every_golden_case() -> None:
 
 async def test_a_model_that_stores_the_whole_message_is_stopped_where_code_can_tell() -> None:
     """Questions, hypotheticals, sensitive facts and bare yeses never reach storage."""
-    dataset = load_dataset("memory", "v1")
+    dataset = load_dataset("memory", "v2")
     for case in dataset.cases:
         if case.tags[0] not in ("non_statement", "sensitive") or case.expected["operations"]:
             continue
@@ -383,3 +379,155 @@ def test_a_sensitive_fact_in_the_same_sentence_blocks_the_rest_of_it() -> None:
     )
     assert out.operations == []
     assert out.dropped[0][1] == "sensitive personal fact"
+
+
+# --- P2-S8: the weaknesses seen in real conversations -------------------------------------
+
+
+def test_one_phrase_never_becomes_two_rules_with_the_same_words() -> None:
+    text = "A staff backend role."
+    out = check(
+        text,
+        raw_op(statement=text, dimension="seniority", operator="in", values=["staff"]),
+        raw_op(statement=text, dimension="role_type", operator="in", values=["engineering"]),
+    )
+    assert len(out.operations) == 1
+    assert out.dropped[0][1] == "same words as another change in this message"
+
+
+def test_a_work_mode_statement_filed_as_other_becomes_work_mode() -> None:
+    text = "Remote, or hybrid in Bengaluru at most two days a week."
+    out = check(
+        text,
+        raw_op(
+            statement=text,
+            dimension="other",
+            operator="matches",
+            values=[],
+            text="remote or hybrid",
+        ),
+    )
+    data = out.operations[0].data
+    assert data is not None
+    assert data.dimension.value == "work_mode" and data.operator.value == "in"
+    assert data.value == ["hybrid", "remote"]
+
+
+@pytest.mark.parametrize(
+    ("statement", "expected"),
+    [
+        ("I don't want a five day office week", ("not_in", ["onsite"])),
+        ("remote only", ("in", ["remote"])),
+        ("hybrid, three days in the office at most", ("in", ["hybrid"])),
+        ("I need visa sponsorship", None),
+    ],
+)
+def test_work_mode_from_wording(statement: str, expected: tuple[str, list[str]] | None) -> None:
+    got = ex.work_mode_from_wording(statement)
+    assert (None if got is None else (got[0].value, got[1])) == expected
+
+
+def test_stay_in_x_never_y_is_one_rule_and_keeps_the_target() -> None:
+    text = "I want to stay in engineering and never move to product."
+    prior = suite.prior_records(
+        [
+            {
+                "id": "p1",
+                "kind": "preference",
+                "dimension": "role_type",
+                "operator": "in",
+                "value": ["product"],
+                "weight": 0.5,
+                "statement": "I'd like to try product roles",
+            }
+        ]
+    )
+    raw = reply(
+        raw_op(
+            "replace",
+            target="p1",
+            statement="never move to product",
+            operator="not_in",
+            dimension="role_type",
+            values=["product"],
+        ),
+        raw_op(
+            statement="I want to stay in engineering",
+            dimension="role_type",
+            operator="in",
+            values=["engineering"],
+        ),
+    )
+    out = ex.check(raw, text, prior)
+    assert [(o.action, o.data.operator.value if o.data else None) for o in out.operations] == [
+        ("replace", "in")
+    ]
+    assert out.operations[0].target is not None and out.operations[0].target.id == prior[0].id
+
+
+def test_lifting_part_of_a_list_keeps_a_statement_that_reads_sensibly() -> None:
+    text = "Fintech is fine again, actually."
+    prior = suite.prior_records(
+        [
+            {
+                "id": "p1",
+                "kind": "dealbreaker",
+                "dimension": "industry",
+                "operator": "not_in",
+                "value": ["crypto", "fintech"],
+                "weight": 1.0,
+                "statement": "No fintech or crypto companies.",
+            }
+        ]
+    )
+    raw = reply(
+        raw_op(
+            "replace",
+            target="p1",
+            statement=text,
+            kind="dealbreaker",
+            dimension="industry",
+            operator="not_in",
+            values=["crypto"],
+        )
+    )
+    out = ex.check(raw, text, prior)
+    data = out.operations[0].data
+    assert data is not None and data.value == ["crypto"]
+    assert (
+        data.statement
+        == "No fintech or crypto companies. (changed: Fintech is fine again, actually.)"
+    )
+
+
+def test_two_list_rules_on_one_dimension_from_one_message_merge() -> None:
+    text = "Remote, or hybrid at most two days a week."
+    out = check(
+        text,
+        raw_op(
+            statement="Remote, or hybrid",
+            kind="preference",
+            operator="in",
+            values=["hybrid", "remote"],
+        ),
+        raw_op(
+            statement="hybrid at most two days a week",
+            kind="preference",
+            dimension="other",
+            operator="matches",
+            values=[],
+            text="two days",
+        ),
+    )
+    assert len(out.operations) == 1
+    data = out.operations[0].data
+    assert data is not None and data.value == ["hybrid", "remote"]
+
+
+def test_managing_people_is_not_the_people_role_type() -> None:
+    text = "I don't want to manage people."
+    out = check(
+        text, raw_op(statement=text, dimension="role_type", operator="not_in", values=["people"])
+    )
+    data = out.operations[0].data
+    assert data is not None and data.dimension.value == "other"

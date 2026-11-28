@@ -189,6 +189,38 @@ def kind_from_wording(statement: str, proposed: PreferenceKind) -> PreferenceKin
     return proposed
 
 
+# Work-mode words. A statement about remote, hybrid or office days is a work_mode
+# rule even when the model filed it under ``other`` (P2-S8).
+_REMOTE = re.compile(r"\b(remote|remotely|from home|wfh|work from anywhere|distributed)\b")
+_HYBRID = re.compile(r"\bhybrid\b|\b(one|two|three|four|1|2|3|4) days? (a|per) week\b")
+_OFFICE = re.compile(
+    r"\b(on-?site|in-?office|in the office|office week|office five days|"
+    r"office every day|five days? (a|per) week|5 days? (a|per) week)\b"
+)
+_NEGATED_OFFICE = re.compile(
+    r"\b(no|not|never|don't|do not|won't|will not|can't|cannot|nothing)\b[^.;]*?"
+    r"\b(on-?site|in-?office|office|five days?|5 days?)\b"
+)
+
+
+_MANAGING = re.compile(r"\b(manag\w*|lead(ing)? (a )?team|people manag\w*|direct reports?)\b")
+
+
+def work_mode_from_wording(statement: str) -> tuple[PreferenceOperator, list[str]] | None:
+    """The work_mode rule a statement states, or None when it is not about work mode."""
+    text = normalize(statement)
+    remote, hybrid = bool(_REMOTE.search(text)), bool(_HYBRID.search(text))
+    office = bool(_OFFICE.search(text))
+    if office and _NEGATED_OFFICE.search(text):
+        return PreferenceOperator.NOT_IN, ["onsite"]
+    if remote or hybrid:
+        modes = [m for m, on in (("hybrid", hybrid), ("remote", remote)) if on]
+        return PreferenceOperator.IN, sorted(modes)
+    if office:
+        return PreferenceOperator.IN, ["onsite"]
+    return None
+
+
 def is_sensitive(*texts: str | None) -> bool:
     return any(t and SENSITIVE.search(normalize(t)) for t in texts)
 
@@ -203,8 +235,23 @@ def build_data(raw: RawOperation) -> PreferenceData:
     dim = PreferenceDimension(raw.dimension)
     op = PreferenceOperator(raw.operator)
     value: Any
+    values = raw.values
+    if dim is PreferenceDimension.OTHER and (mode := work_mode_from_wording(raw.statement)):
+        # "Remote, or hybrid at most two days a week" is a work_mode rule, not ``other``.
+        dim, (op, values) = PreferenceDimension.WORK_MODE, mode
+    if (
+        dim is PreferenceDimension.ROLE_TYPE
+        and "people" in [v.strip().lower() for v in values]
+        and _MANAGING.search(normalize(raw.statement))
+    ):
+        # role_type "people" is HR; "I don't want to manage people" is about the job's
+        # shape, which only ``other`` can hold.
+        dim, op = PreferenceDimension.OTHER, PreferenceOperator.MATCHES
+        other_text = raw.text or raw.statement
+    else:
+        other_text = raw.text or ""
     if dim is PreferenceDimension.OTHER:
-        value = (raw.text or "").strip()
+        value = other_text.strip()
     elif dim is PreferenceDimension.LOCATION:
         value = {
             "countries": sorted({c.strip().upper() for c in raw.countries if c.strip()}),
@@ -216,11 +263,11 @@ def build_data(raw: RawOperation) -> PreferenceData:
         PreferenceOperator.GTE,
         PreferenceOperator.LTE,
     ):
-        if len(raw.values) != 1:
+        if len(values) != 1:
             raise ValueError("seniority gte/lte takes exactly one level")
-        value = raw.values[0].strip().lower()
+        value = values[0].strip().lower()
     else:
-        value = sorted({v.strip().lower() for v in raw.values if v.strip()})
+        value = sorted({v.strip().lower() for v in values if v.strip()})
     kind = kind_from_wording(raw.statement, PreferenceKind(raw.kind))
     weight = 1.0 if kind is PreferenceKind.DEALBREAKER else min(max(raw.weight or 0.5, 0.0), 1.0)
     try:
@@ -371,6 +418,10 @@ def check(raw: RawExtraction, text: str, active: list[PreferenceRecord]) -> Extr
         if any(same_rule(data, p) for p in planned):
             drop(statement, "duplicate in this message")
             continue
+        if any(normalize(p.statement) == normalize(data.statement) for p in planned):
+            # One phrase must not become two rules with the same words (P2-S8).
+            drop(statement, "same words as another change in this message")
+            continue
 
         if op.action == "add":
             if any(same_rule(data, r) for r in active):
@@ -394,6 +445,8 @@ def check(raw: RawExtraction, text: str, active: list[PreferenceRecord]) -> Extr
             drop(statement, "repeats the item it would replace")
             continue
 
+        if op.action == "replace" and target is not None:
+            data = _sensible_replacement(data, target)
         planned.append(data)
         if op.action == "replace" and target is not None:
             used_targets.add(target.id)
@@ -401,9 +454,101 @@ def check(raw: RawExtraction, text: str, active: list[PreferenceRecord]) -> Extr
         else:
             out.operations.append(Operation("add", statement, data=data))
 
+    out.operations = _one_rule_per_wish(out.operations, drop)
     if out.clarify and is_sensitive(out.clarify):
         out.clarify = None
     return out
+
+
+_LIST_DIMENSIONS = {
+    PreferenceDimension.INDUSTRY,
+    PreferenceDimension.WORK_MODE,
+    PreferenceDimension.ROLE_TYPE,
+    PreferenceDimension.COMPANY_SIZE,
+    PreferenceDimension.SENIORITY,
+}
+
+
+def _one_rule_per_wish(ops: list[Operation], drop: Any) -> list[Operation]:
+    """ "Stay in engineering and never move to product" is one rule, ``in
+    [engineering]``: an ``in`` list already excludes everything else, so a
+    ``not_in`` on the same dimension from the same message adds nothing. When
+    the dropped one was the replace, the ``in`` takes over its target."""
+    out: list[Operation] = []
+    # Two list rules on the same dimension and operator from one message are one
+    # wish ("Remote, or hybrid" and "hybrid at most two days a week"): merge them.
+    for op in ops:
+        d = op.data
+        twin = next(
+            (
+                o
+                for o in out
+                if d is not None
+                and o.data is not None
+                and d.dimension in _LIST_DIMENSIONS
+                and isinstance(d.value, list)
+                and isinstance(o.data.value, list)
+                and (o.data.dimension, o.data.operator) == (d.dimension, d.operator)
+            ),
+            None,
+        )
+        if twin is None or twin.data is None or d is None:
+            out.append(op)
+            continue
+        merged = sorted({*map(str, twin.data.value), *map(str, d.value)})
+        out[out.index(twin)] = Operation(
+            "replace" if op.action == "replace" or twin.action == "replace" else "add",
+            twin.statement,
+            data=PreferenceData.model_validate({**twin.data.model_dump(), "value": merged}),
+            target=twin.target or op.target,
+        )
+        drop(op.statement, "merged with another change on the same dimension")
+    for neg in list(out):
+        d = neg.data
+        if d is None or d.operator is not PreferenceOperator.NOT_IN:
+            continue
+        if d.dimension not in _LIST_DIMENSIONS:
+            continue
+        pos = next(
+            (
+                o
+                for o in out
+                if o.data is not None
+                and o.data.dimension is d.dimension
+                and o.data.operator is PreferenceOperator.IN
+                and not set(map(str, o.data.value)) & set(map(str, d.value))
+            ),
+            None,
+        )
+        if pos is None:
+            continue
+        out.remove(neg)
+        drop(neg.statement, "implied by an 'only' rule on the same dimension")
+        if neg.action == "replace" and pos.action == "add" and neg.target is not None:
+            out[out.index(pos)] = Operation(
+                "replace", pos.statement, data=pos.data, target=neg.target
+            )
+    return out
+
+
+def _sensible_replacement(data: PreferenceData, target: PreferenceRecord) -> PreferenceData:
+    """A replacement that only lifts part of a remembered list keeps the old words
+    with the change, so the rule reads sensibly: "I'm done with fintech, please
+    nothing in payments or lending." becomes that sentence followed by
+    "(changed: fintech is fine again)" while the value keeps the rest."""
+    if (
+        data.dimension is not target.dimension
+        or data.operator is not target.operator
+        or data.dimension not in _LIST_DIMENSIONS
+        or not isinstance(data.value, list)
+        or not isinstance(target.value, list)
+    ):
+        return data
+    new, old = set(map(str, data.value)), set(map(str, target.value))
+    if not new or not new < old:
+        return data
+    statement = f"{target.statement.rstrip()} (changed: {data.statement.strip()})"
+    return data.model_copy(update={"statement": statement})
 
 
 async def extract(

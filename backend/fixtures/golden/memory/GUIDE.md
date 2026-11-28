@@ -59,3 +59,12 @@ target; `add` pairs on dimension. Then:
 ## Version
 
 `v1`, 2026-11-28. A changed label is a new file `dataset.v2.json`.
+
+`v2`, 2026-11-28 (P2-S8). v1 plus eight cases for the weaknesses P2-S6 saw in
+real conversations: `samewords-*` (one phrase that gives two rules must quote
+different words for each), `workmode-*` (remote, hybrid and office-day
+statements are `work_mode`, never `other`), `partial-*` (lifting part of a
+remembered list replaces it with what is left). Two v1 labels were decided:
+`sensitive-06` now expects nothing (nothing from a sentence with a health fact
+is stored, the code's rule since P2-S1), and `change-08` keeps its label with
+a note that a second `not_in` op for the same wish is extra.
