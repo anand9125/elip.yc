@@ -7,8 +7,10 @@ function takes the caller's session and never commits.
 from __future__ import annotations
 
 import uuid
+from dataclasses import dataclass
+from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import llm
@@ -19,14 +21,31 @@ from app.contracts import (
     ProfileRecord,
     ProfileSearchFilters,
     ProfileSearchHit,
+    ProfileVisibility,
 )
+from app.core import userdata
 from app.core.errors import BadRequestError
 from app.llm import EmbedKind, EmbedLane
 from app.people import preferences as _preferences
 from app.people import privacy, profiles
-from app.people.models import Profile
+from app.people.models import (
+    EmployerBlock,
+    Preference,
+    Profile,
+    ProfileEducation,
+    ProfileExperience,
+    ProfileSkill,
+    Resume,
+)
 
 SEARCH_MAX_LIMIT = 200
+
+
+@dataclass(frozen=True)
+class PrimaryResume:
+    id: uuid.UUID
+    file_name: str | None
+    parsed_text: str | None
 
 
 async def get_profile(session: AsyncSession, profile_id: uuid.UUID) -> ProfileRecord:
@@ -198,3 +217,136 @@ async def close_preference(
     ``ConflictError`` when it is already closed.
     """
     return await _preferences.close(session, profile_id, preference_id)
+
+
+# --- privacy settings (used by the agent's tools) -----------------------------------
+
+
+async def set_visibility(
+    session: AsyncSession, profile_id: uuid.UUID, visibility: ProfileVisibility
+) -> None:
+    """Who may see the profile. Raises ``NotFoundError`` when there is no such profile."""
+    await privacy.set_visibility(session, profile_id, visibility)
+
+
+async def add_block(session: AsyncSession, profile_id: uuid.UUID, domain: str) -> list[str]:
+    """Hide the profile from a company domain. Returns every blocked domain afterwards."""
+    await privacy.add_block(session, profile_id, domain)
+    return await privacy.list_blocks(session, profile_id)
+
+
+async def remove_block(session: AsyncSession, profile_id: uuid.UUID, domain: str) -> list[str]:
+    """Lift a block. Raises ``NotFoundError`` when there was none. Returns the rest."""
+    await privacy.remove_block(session, profile_id, domain)
+    return await privacy.list_blocks(session, profile_id)
+
+
+# --- resumes ------------------------------------------------------------------------
+
+
+async def get_primary_resume(session: AsyncSession, profile_id: uuid.UUID) -> PrimaryResume | None:
+    """The person's primary resume (id and extracted text), or None when there is none."""
+    row = await session.scalar(
+        select(Resume)
+        .where(Resume.profile_id == profile_id, Resume.is_primary.is_(True))
+        .order_by(Resume.created_at.desc())
+        .limit(1)
+    )
+    if row is None:
+        return None
+    return PrimaryResume(id=row.id, file_name=row.file_name, parsed_text=row.parsed_text)
+
+
+async def get_primary_resume_text(session: AsyncSession, profile_id: uuid.UUID) -> str | None:
+    """The extracted text of the primary resume, or None when there is none or no text."""
+    resume = await get_primary_resume(session, profile_id)
+    return resume.parsed_text if resume else None
+
+
+# --- paging through profiles (the digest scheduler) ---------------------------------
+
+
+async def page_profile_countries(
+    session: AsyncSession, *, after: uuid.UUID | None = None, limit: int = 500
+) -> list[tuple[uuid.UUID, str | None]]:
+    """``(profile id, country)`` pairs in id order, ``limit`` at a time after ``after``."""
+    query = select(Profile.id, Profile.country).order_by(Profile.id).limit(max(1, limit))
+    if after is not None:
+        query = query.where(Profile.id > after)
+    return [(pid, country) for pid, country in (await session.execute(query)).all()]
+
+
+# --- export and delete (B37) --------------------------------------------------------
+
+
+async def _profile_ids(session: AsyncSession, user_id: uuid.UUID) -> list[uuid.UUID]:
+    return list(await session.scalars(select(Profile.id).where(Profile.user_id == user_id)))
+
+
+async def profile_ids_for_user(session: AsyncSession, user_id: uuid.UUID) -> list[uuid.UUID]:
+    """The person's profile ids (one today)."""
+    return await _profile_ids(session, user_id)
+
+
+async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+    """``profile``, ``resumes``, ``preferences`` (closed ones too) and ``employer_blocks``."""
+    profile = await session.scalar(select(Profile).where(Profile.user_id == user_id))
+    if profile is None:
+        return {"profile": None, "resumes": [], "preferences": [], "employer_blocks": []}
+    pid = profile.id
+    record = await get_profile(session, pid)
+    return {
+        "profile": {
+            "record": record.model_dump(mode="json"),
+            "row": userdata.row(profile),
+            "experiences": await userdata.rows(
+                session, select(ProfileExperience).where(ProfileExperience.profile_id == pid)
+            ),
+            "education": await userdata.rows(
+                session, select(ProfileEducation).where(ProfileEducation.profile_id == pid)
+            ),
+            "skills": await userdata.rows(
+                session, select(ProfileSkill).where(ProfileSkill.profile_id == pid)
+            ),
+        },
+        "resumes": await userdata.rows(
+            session, select(Resume).where(Resume.profile_id == pid).order_by(Resume.created_at)
+        ),
+        "preferences": await userdata.rows(
+            session,
+            select(Preference).where(Preference.profile_id == pid).order_by(Preference.created_at),
+        ),
+        "employer_blocks": await userdata.rows(
+            session, select(EmployerBlock).where(EmployerBlock.profile_id == pid)
+        ),
+    }
+
+
+async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata.Deletion:
+    """Delete the profile and everything under it. Returns the resume files and folder."""
+    out = userdata.Deletion()
+    pids = await _profile_ids(session, user_id)
+    if not pids:
+        return out
+    out.files += [
+        k
+        for k in await session.scalars(select(Resume.file_key).where(Resume.profile_id.in_(pids)))
+        if k
+    ]
+    out.folders += [f"resumes/{pid}" for pid in pids]
+    out.entity_ids += pids
+    for kept in (Preference, Resume, EmployerBlock):
+        out.entity_ids += list(
+            await session.scalars(select(kept.id).where(kept.profile_id.in_(pids)))
+        )
+    for model in (
+        ProfileExperience,
+        ProfileEducation,
+        ProfileSkill,
+        Preference,
+        Resume,
+        EmployerBlock,
+    ):
+        await session.execute(delete(model).where(model.profile_id.in_(pids)))
+    await session.execute(delete(Profile).where(Profile.id.in_(pids)))
+    return out

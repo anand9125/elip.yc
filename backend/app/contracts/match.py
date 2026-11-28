@@ -50,6 +50,9 @@ class MatchData(JudgeVerdict):
     job_id: uuid.UUID
     score: float | None = None  # 0..1, higher is better; orders matches within a label
     ruled_out_by: uuid.UUID | None = None  # the preference row that ruled it out, if one did
+    # True when the match is ``ruled_out`` only because the per-company cap held it
+    # back (the judge kept it). A held-back match is not a "no"; it can come back.
+    held_back: bool = False
 
 
 class MatchRecord(MatchData):
@@ -72,6 +75,12 @@ class FunnelCounts(Contract):
     judge_cache_hits: int = 0  # pairs reused from an earlier run
     kept: int = 0
     ruled_out: int = 0
+    # Added in P2-S8 (were extra keys on the run before; same meaning).
+    removed_by_location: int = 0  # removed at stage 1 by the location rule (B25)
+    unreachable_in_retrieval: int = 0  # eligible but not reached by retrieval
+    collapsed_duplicates: int = 0  # the same posting seen twice, collapsed to one
+    capped_per_company: int = 0  # cut before judging by the per-company candidate cap
+    held_back: int = 0  # kept by the judge, then held back by the per-company list cap
 
 
 class MatchRunResult(Contract):

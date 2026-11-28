@@ -40,8 +40,8 @@ from app.core.auth import CurrentUser, get_current_user, require_role
 from app.core.db import get_session
 from app.core.errors import ForbiddenError, NotFoundError
 from app.core.queue import enqueue
-from app.matching import store
-from app.matching.models import Match, MatchFeedback, MatchRun
+from app.matching import service, store
+from app.matching.models import MatchRun
 from app.matching.sources import get_sources
 
 router = APIRouter(prefix="/matching", tags=["matching"])
@@ -156,19 +156,11 @@ async def start_profile_run(
     profile_id: uuid.UUID, session: Session, user: User, body: StartRun | None = None
 ) -> RunStatus:
     """Start a match run for a profile. Poll ``GET /matching/runs/{run_id}``."""
-    from app.matching.tasks import run_for_profile_task
-
     await _check_owner(session, user, profile_id)
     trigger = (body or StartRun()).trigger
-    run = await store.create_run(session, MatchSubjectKind.PROFILE, profile_id, trigger)
-    await enqueue(
-        session,
-        run_for_profile_task,
-        lock=f"match:profile:{profile_id}",
-        profile_id=str(profile_id),
-        trigger=trigger.value,
-        run_id=str(run.id),
-    )
+    run_id = await service.start_profile_run(session, profile_id, trigger)
+    run = await session.get(MatchRun, run_id)
+    assert run is not None
     return _status(run)
 
 
@@ -229,15 +221,7 @@ async def _views(
     src = get_sources()
     jobs = {j.id: j for j in await src.get_jobs(session, [m.job_id for m in items])}
     rules = {p.id: p for p in await src.list_active_preferences(session, profile_id)}
-    latest: dict[uuid.UUID, MatchFeedbackAction] = {}
-    if items:
-        rows = await session.execute(
-            select(MatchFeedback.match_id, MatchFeedback.action)
-            .where(MatchFeedback.match_id.in_([m.id for m in items]))
-            .order_by(MatchFeedback.created_at, MatchFeedback.id)
-        )
-        for match_id, action in rows:
-            latest[match_id] = MatchFeedbackAction(action)
+    latest = await service.latest_feedback(session, [m.id for m in items])
     views = []
     for m in items:
         job = jobs.get(m.job_id)
@@ -297,17 +281,9 @@ async def add_feedback(
     match_id: uuid.UUID, body: FeedbackIn, session: Session, user: User
 ) -> FeedbackOut:
     """Save, dismiss, mark applied, or say "not for me" about one match."""
-    match = await session.get(Match, match_id)
-    if match is None:
-        raise NotFoundError("No such match.")
+    match = await service.get_match(session, match_id)  # NotFoundError -> 404
     await _check_owner(session, user, match.profile_id)
-    session.add(
-        MatchFeedback(
-            match_id=match.id,
-            actor_id=user.id,
-            action=body.action.value,
-            reason=(body.reason or "").strip()[:2000] or None,
-        )
+    await service.record_feedback(
+        session, match_id=match.id, actor_id=user.id, action=body.action, reason=body.reason
     )
-    await session.flush()
     return FeedbackOut(match_id=match.id, action=body.action)

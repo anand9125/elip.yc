@@ -23,9 +23,10 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import func, select, update
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import llm
 from app.contracts import JobSourceStatus
 from app.core.db import session_scope
 from app.jobs import embedding
@@ -43,7 +44,6 @@ from app.jobs.enrich import PURPOSE as ENRICH_PURPOSE
 from app.jobs.models import Company, IngestRun, Job, JobSource
 from app.jobs.settings import get_jobs_settings
 from app.llm import LlmError, StructuredOutputError
-from app.llm.models import LlmCall
 
 logger = logging.getLogger(__name__)
 
@@ -299,11 +299,7 @@ async def over_budget(session: AsyncSession) -> bool:
     budget = get_jobs_settings().enrich_budget_usd
     if budget is None:
         return False
-    spent = await session.scalar(
-        select(func.coalesce(func.sum(LlmCall.cost_usd), 0)).where(
-            LlmCall.purpose == ENRICH_PURPOSE
-        )
-    )
+    spent, _ = await llm.recorded_spend(session, purpose=ENRICH_PURPOSE)
     return float(spent or 0) >= budget
 
 

@@ -8,11 +8,13 @@ and the organization behind a public company (for job-to-people matching).
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
-from sqlalchemy import ColumnElement, func, select
+from sqlalchemy import ColumnElement, Uuid, any_, delete, func, literal, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.companies.models import Organization
+from app.companies.models import Hire, Introduction, Organization, OrgMember, Role, Shortlist
+from app.core import userdata
 
 
 def organization_domain_expr(organization_id: uuid.UUID) -> ColumnElement[str | None]:
@@ -50,3 +52,57 @@ async def organization_for_company(
         .order_by(Organization.created_at, Organization.id)
         .limit(1)
     )
+
+
+# --- export and delete (B37) --------------------------------------------------------
+
+
+async def _profile_ids(session: AsyncSession, user_id: uuid.UUID) -> list[uuid.UUID]:
+    from app.people import service as people_service
+
+    return await people_service.profile_ids_for_user(session, user_id)
+
+
+async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+    """``organizations`` (memberships), ``introductions`` and ``hires`` about the person."""
+    pids = await _profile_ids(session, user_id)
+    intro_ids = select(Introduction.id).where(Introduction.profile_id.in_(pids))
+    return {
+        "organizations": await userdata.rows(
+            session, select(OrgMember).where(OrgMember.user_id == user_id)
+        ),
+        "introductions": await userdata.rows(
+            session, select(Introduction).where(Introduction.profile_id.in_(pids))
+        ),
+        "hires": await userdata.rows(
+            session, select(Hire).where(Hire.introduction_id.in_(intro_ids))
+        ),
+    }
+
+
+async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata.Deletion:
+    """Delete memberships, introductions and hires about the person, and take the
+    person's matches out of every shortlist. Roles they created stay with the
+    company and lose their author. (Whether a hire survives anonymised is B36.)"""
+    from app.matching import service as matching_service
+
+    out = userdata.Deletion()
+    pids = await _profile_ids(session, user_id)
+    if pids:
+        for mid in await matching_service.match_ids_for_profiles(session, pids):
+            await session.execute(
+                update(Shortlist)
+                .where(literal(mid, Uuid) == any_(Shortlist.entries))
+                .values(entries=func.array_remove(Shortlist.entries, mid))
+            )
+        intro_ids = select(Introduction.id).where(Introduction.profile_id.in_(pids))
+        out.entity_ids += list(await session.scalars(intro_ids))
+        # Hires point at introductions with RESTRICT.
+        await session.execute(delete(Hire).where(Hire.introduction_id.in_(intro_ids)))
+        await session.execute(delete(Introduction).where(Introduction.profile_id.in_(pids)))
+    await session.execute(
+        update(Introduction).where(Introduction.requested_by == user_id).values(requested_by=None)
+    )
+    await session.execute(update(Role).where(Role.created_by == user_id).values(created_by=None))
+    await session.execute(delete(OrgMember).where(OrgMember.user_id == user_id))
+    return out

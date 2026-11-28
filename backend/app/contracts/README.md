@@ -577,6 +577,7 @@ One person and one job, with the decision and its reasons.
 | `job_id` | `UUID` | required |  |
 | `score` | `float \| None` | `None` |  |
 | `ruled_out_by` | `UUID \| None` | `None` |  |
+| `held_back` | `bool` | `False` |  |
 
 #### `MatchRecord` (extends `MatchData`)
 
@@ -596,6 +597,7 @@ A stored match. Unique on (profile_id, job_id).
 | `job_id` | `UUID` | required |  |
 | `score` | `float \| None` | `None` |  |
 | `ruled_out_by` | `UUID \| None` | `None` |  |
+| `held_back` | `bool` | `False` |  |
 | `id` | `UUID` | required |  |
 | `run_id` | `UUID \| None` | `None` |  |
 | `created_at` | `datetime` | required |  |
@@ -615,6 +617,11 @@ How many candidates were left after each funnel stage.
 | `judge_cache_hits` | `int` | `0` |  |
 | `kept` | `int` | `0` |  |
 | `ruled_out` | `int` | `0` |  |
+| `removed_by_location` | `int` | `0` |  |
+| `unreachable_in_retrieval` | `int` | `0` |  |
+| `collapsed_duplicates` | `int` | `0` |  |
+| `capped_per_company` | `int` | `0` |  |
+| `held_back` | `int` | `0` |  |
 
 #### `MatchRunResult`
 
@@ -811,6 +818,82 @@ Close a preference with no replacement (the person dropped it).
 Raises ``NotFoundError`` when the row is not this profile's and
 ``ConflictError`` when it is already closed.
 
+#### `people.service.set_visibility`
+
+```python
+async def set_visibility(
+    session: AsyncSession, profile_id: uuid.UUID, visibility: ProfileVisibility
+) -> None:
+```
+
+Who may see the profile. Raises ``NotFoundError`` when there is no such profile.
+
+#### `people.service.add_block`
+
+```python
+async def add_block(session: AsyncSession, profile_id: uuid.UUID, domain: str) -> list[str]:
+```
+
+Hide the profile from a company domain. Returns every blocked domain afterwards.
+
+#### `people.service.remove_block`
+
+```python
+async def remove_block(session: AsyncSession, profile_id: uuid.UUID, domain: str) -> list[str]:
+```
+
+Lift a block. Raises ``NotFoundError`` when there was none. Returns the rest.
+
+#### `people.service.get_primary_resume`
+
+```python
+async def get_primary_resume(session: AsyncSession, profile_id: uuid.UUID) -> PrimaryResume | None:
+```
+
+The person's primary resume (id and extracted text), or None when there is none.
+
+#### `people.service.get_primary_resume_text`
+
+```python
+async def get_primary_resume_text(session: AsyncSession, profile_id: uuid.UUID) -> str | None:
+```
+
+The extracted text of the primary resume, or None when there is none or no text.
+
+#### `people.service.page_profile_countries`
+
+```python
+async def page_profile_countries(
+    session: AsyncSession, *, after: uuid.UUID | None = None, limit: int = 500
+) -> list[tuple[uuid.UUID, str | None]]:
+```
+
+``(profile id, country)`` pairs in id order, ``limit`` at a time after ``after``.
+
+#### `people.service.profile_ids_for_user`
+
+```python
+async def profile_ids_for_user(session: AsyncSession, user_id: uuid.UUID) -> list[uuid.UUID]:
+```
+
+The person's profile ids (one today).
+
+#### `people.service.export_for_user`
+
+```python
+async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+```
+
+``profile``, ``resumes``, ``preferences`` (closed ones too) and ``employer_blocks``.
+
+#### `people.service.delete_for_user`
+
+```python
+async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata.Deletion:
+```
+
+Delete the profile and everything under it. Returns the resume files and folder.
+
 ### `matching.service` (`app/matching/service.py`)
 
 #### `matching.service.run_for_profile`
@@ -858,6 +941,181 @@ async def list_matches(
 ```
 
 A person's stored matches, best first. ``status`` narrows to kept or ruled out.
+
+#### `matching.service.start_profile_run`
+
+```python
+async def start_profile_run(
+    session: AsyncSession,
+    profile_id: uuid.UUID,
+    trigger: MatchTrigger = MatchTrigger.ON_DEMAND,
+) -> uuid.UUID:
+```
+
+Create a run row and queue the run in the caller's transaction. Returns the run id.
+
+The caller checks the profile exists and belongs to the person. The run
+happens when the transaction commits and a worker picks it up.
+
+#### `matching.service.get_match`
+
+```python
+async def get_match(session: AsyncSession, match_id: uuid.UUID) -> MatchRecord:
+```
+
+One stored match. Raises ``NotFoundError`` when there is none.
+
+#### `matching.service.find_match`
+
+```python
+async def find_match(
+    session: AsyncSession, profile_id: uuid.UUID, job_id: uuid.UUID
+) -> MatchRecord | None:
+```
+
+The stored match for this person and job, or None.
+
+#### `matching.service.record_feedback`
+
+```python
+async def record_feedback(
+    session: AsyncSession,
+    *,
+    match_id: uuid.UUID,
+    actor_id: uuid.UUID | None,
+    action: MatchFeedbackAction,
+    reason: str | None = None,
+) -> uuid.UUID:
+```
+
+Save, dismiss, applied or "not for me" on one match. Returns the feedback id.
+
+The caller checks the match belongs to the person. Raises ``NotFoundError``
+when there is no such match.
+
+#### `matching.service.latest_feedback`
+
+```python
+async def latest_feedback(
+    session: AsyncSession, match_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, MatchFeedbackAction]:
+```
+
+The newest feedback action on each of these matches (matches with none are absent).
+
+#### `matching.service.dismissed_match_ids`
+
+```python
+async def dismissed_match_ids(
+    session: AsyncSession, match_ids: Sequence[uuid.UUID]
+) -> set[uuid.UUID]:
+```
+
+Those of ``match_ids`` the person ever dismissed or marked "not for me".
+
+#### `matching.service.export_for_user`
+
+```python
+async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+```
+
+``matches`` (with reasons and history), ``match_runs`` and ``feedback``.
+
+``feedback`` holds every row on the person's matches and every row they wrote.
+
+#### `matching.service.delete_for_user`
+
+```python
+async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata.Deletion:
+```
+
+Delete the person's matches (history and feedback go with them) and runs.
+
+Feedback the person wrote on someone else's match loses its author.
+
+#### `matching.service.match_ids_for_profiles`
+
+```python
+async def match_ids_for_profiles(
+    session: AsyncSession, profile_ids: Sequence[uuid.UUID]
+) -> list[uuid.UUID]:
+```
+
+Every stored match id for these profiles (account deletion cleans references).
+
+### `companies.service` (`app/companies/service.py`)
+
+#### `companies.service.get_organization_domain`
+
+```python
+async def get_organization_domain(session: AsyncSession, organization_id: uuid.UUID) -> str | None:
+```
+
+The organization's domain, lower case, or None (no domain, or no such organization).
+
+#### `companies.service.organization_for_company`
+
+```python
+async def organization_for_company(
+    session: AsyncSession, company_id: uuid.UUID
+) -> uuid.UUID | None:
+```
+
+The organization that claimed this public company, or None when none has.
+
+#### `companies.service.export_for_user`
+
+```python
+async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+```
+
+``organizations`` (memberships), ``introductions`` and ``hires`` about the person.
+
+#### `companies.service.delete_for_user`
+
+```python
+async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata.Deletion:
+```
+
+Delete memberships, introductions and hires about the person, and take the
+person's matches out of every shortlist. Roles they created stay with the
+company and lose their author. (Whether a hire survives anonymised is B36.)
+
+### `delivery.service` (`app/delivery/service.py`)
+
+#### `delivery.service.export_for_user`
+
+```python
+async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+```
+
+``digest_settings``, ``digests``, ``notifications``, ``tailored_resumes``, ``applications``.
+
+#### `delivery.service.delete_for_user`
+
+```python
+async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata.Deletion:
+```
+
+Delete those rows. Returns the tailored-resume PDFs and their folder.
+
+### `agent.service` (`app/agent/service.py`)
+
+#### `agent.service.export_for_user`
+
+```python
+async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+```
+
+``conversations``, each with its ``messages`` and ``memory_events``.
+
+#### `agent.service.delete_for_user`
+
+```python
+async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata.Deletion:
+```
+
+Delete the person's conversations; messages and memory events go with them.
 
 ## Gateway signatures (`app/llm`)
 
@@ -987,6 +1245,6 @@ def resolve_model(model: ModelTier | str) -> str:
 
 ``"smart"`` and ``"fast"`` map to the configured models; anything else is a model name.
 
-Everything `app.llm` exports: `FAKE_EMBEDDING_MODEL`, `JOB_SEARCH_TASK`, `PEOPLE_SEARCH_TASK`, `CostMeter`, `EmbedKind`, `EmbedLane`, `EmbeddingError`, `EmbeddingInputError`, `EmbeddingQueueFullError`, `EmbeddingSpec`, `LlmConfigError`, `LlmError`, `Message`, `ModelTier`, `StructuredOutputError`, `cache`, `chat`, `chat_stream`, `cost_scope`, `embed`, `embedding_spec`, `embedding_stats`, `fake_embedding`, `fake_llm`, `prompts`, `resolve_model`, `structured`, `tagged`.
+Everything `app.llm` exports: `FAKE_EMBEDDING_MODEL`, `JOB_SEARCH_TASK`, `PEOPLE_SEARCH_TASK`, `CostMeter`, `EmbedKind`, `EmbedLane`, `EmbeddingError`, `EmbeddingInputError`, `EmbeddingQueueFullError`, `EmbeddingSpec`, `LlmConfigError`, `LlmError`, `Message`, `ModelTier`, `StructuredOutputError`, `cache`, `chat`, `chat_stream`, `cost_scope`, `embed`, `embedding_spec`, `embedding_stats`, `fake_embedding`, `fake_llm`, `prompts`, `recorded_spend`, `resolve_model`, `structured`, `tagged`.
 
 <!-- generated:end -->

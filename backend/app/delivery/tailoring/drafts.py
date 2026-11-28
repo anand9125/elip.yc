@@ -42,7 +42,6 @@ from app.jobs import service as jobs_service
 from app.llm import StructuredOutputError
 from app.matching import service as matching_service
 from app.people import service as people_service
-from app.people.models import Resume
 
 logger = logging.getLogger(__name__)
 PDF_TYPE = "application/pdf"
@@ -127,26 +126,18 @@ async def create_row(
     return row
 
 
-async def _primary_resume(session: AsyncSession, profile_id: uuid.UUID) -> Resume | None:
-    # people.service has no resume reader yet; a narrow read (see the P2-S3 report).
-    return await session.scalar(
-        select(Resume).where(Resume.profile_id == profile_id, Resume.is_primary.is_(True))
-    )
+async def _primary_resume(
+    session: AsyncSession, profile_id: uuid.UUID
+) -> people_service.PrimaryResume | None:
+    return await people_service.get_primary_resume(session, profile_id)
 
 
 async def _match_for(
     session: AsyncSession, profile_id: uuid.UUID, job_id: uuid.UUID
 ) -> tuple[list[str], list[str]]:
     """The stored match's reasons and gaps for this job, or two empty lists."""
-    offset = 0
-    while True:
-        page = await matching_service.list_matches(session, profile_id, limit=200, offset=offset)
-        for match in page:
-            if match.job_id == job_id:
-                return list(match.reasons), list(match.gaps)
-        if len(page) < 200:
-            return [], []
-        offset += 200
+    match = await matching_service.find_match(session, profile_id, job_id)
+    return (list(match.reasons), list(match.gaps)) if match else ([], [])
 
 
 async def gather_inputs(

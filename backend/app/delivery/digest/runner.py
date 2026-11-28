@@ -23,9 +23,9 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.contracts import MatchFeedbackAction, MatchRecord, MatchStatus, MatchTrigger
+from app.contracts import MatchRecord, MatchStatus, MatchTrigger
 from app.contracts.enums import DigestStatus
-from app.core.auth_models import User
+from app.core import users
 from app.core.db import session_scope
 from app.core.email import EmailSender, EmailSendError, get_email_sender
 from app.delivery.digest import notifications
@@ -36,13 +36,11 @@ from app.delivery.digest.zones import local_date
 from app.delivery.models import Digest
 from app.jobs import service as jobs_service
 from app.matching import service as matching_service
-from app.matching.models import MatchFeedback
 from app.people import service as people_service
 
 logger = logging.getLogger(__name__)
 
 NOTIFICATION_KIND = "digest"
-DISMISSING = (MatchFeedbackAction.DISMISSED.value, MatchFeedbackAction.NOT_FOR_ME.value)
 KEPT_SCAN_LIMIT = 200
 
 
@@ -55,14 +53,7 @@ class DigestOutcome:
 
 
 async def _dismissed(session: AsyncSession, match_ids: list[uuid.UUID]) -> set[uuid.UUID]:
-    if not match_ids:
-        return set()
-    rows = await session.scalars(
-        select(MatchFeedback.match_id).where(
-            MatchFeedback.match_id.in_(match_ids), MatchFeedback.action.in_(DISMISSING)
-        )
-    )
-    return set(rows.all())
+    return await matching_service.dismissed_match_ids(session, match_ids)
 
 
 async def _sendable(session: AsyncSession, matches: list[MatchRecord]) -> list[DigestItem]:
@@ -142,8 +133,7 @@ async def _email_address(
 ) -> str | None:
     if contact:
         return contact
-    user = await session.get(User, user_id)
-    return user.email if user is not None else None
+    return await users.get_user_email(session, user_id)
 
 
 async def run_digest(

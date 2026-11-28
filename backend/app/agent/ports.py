@@ -1,16 +1,8 @@
 """Everything the agent needs from other modules, in one place.
 
-Most calls go through the other modules' ``service.py``. A few actions the
-agent's tools take have no ``service.py`` function yet (starting a match run,
-visibility, employer blocks, match feedback); until they do, this file calls
-the same code their HTTP routes call, and nothing else in ``app.agent``
-reaches past a ``service.py``. Each is listed as a change request in the
-P2-S6 report so the owning module can expose it and this file can shrink to
-one-line delegations.
-
-Memory (P2-S1) and tailoring (P2-S3) are built in parallel on other branches.
-They are looked up when first used; tests replace them with fakes through
-:func:`set_memory` and :func:`set_tailoring`.
+Every call goes through the other modules' ``service.py`` as a plain
+delegation. Memory and tailoring are looked up when first used; tests replace
+them with fakes through :func:`set_memory` and :func:`set_tailoring`.
 """
 
 from __future__ import annotations
@@ -23,7 +15,8 @@ from typing import Any, Protocol
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.memory.types import MemoryUpdate
-from app.contracts import MatchFeedbackAction, MatchSubjectKind, MatchTrigger, ProfileVisibility
+from app.contracts import MatchFeedbackAction, MatchTrigger, ProfileVisibility
+from app.matching import service as matching_service
 from app.people import service as people_service
 
 logger = logging.getLogger(__name__)
@@ -187,43 +180,23 @@ def tailoring() -> TailoringPort:
     return _tailoring or _ServiceTailoring()
 
 
-# --- actions with no service.py function yet (change requests) ---------------------
+# --- actions on other modules (one-line delegations) --------------------------------
 
 
 async def start_match_run(session: AsyncSession, profile_id: uuid.UUID) -> uuid.UUID:
-    """What ``POST /api/matching/profiles/{id}/runs`` does: a run row and a queued task."""
-    from app.core.queue import enqueue
-    from app.matching import store
-    from app.matching.tasks import run_for_profile_task
-
-    run = await store.create_run(
-        session, MatchSubjectKind.PROFILE, profile_id, MatchTrigger.ON_DEMAND
-    )
-    await enqueue(
-        session,
-        run_for_profile_task,
-        lock=f"match:profile:{profile_id}",
-        profile_id=str(profile_id),
-        trigger=MatchTrigger.ON_DEMAND.value,
-        run_id=str(run.id),
-    )
-    return run.id
+    """A run row and a queued task, in the caller's transaction."""
+    return await matching_service.start_profile_run(session, profile_id, MatchTrigger.ON_DEMAND)
 
 
 async def set_visibility(
     session: AsyncSession, profile_id: uuid.UUID, visibility: ProfileVisibility
 ) -> None:
-    from app.people import privacy
-
-    await privacy.set_visibility(session, profile_id, visibility)
+    await people_service.set_visibility(session, profile_id, visibility)
 
 
 async def add_block(session: AsyncSession, profile_id: uuid.UUID, domain: str) -> list[str]:
     """Hide the profile from a domain. Returns every blocked domain afterwards."""
-    from app.people import privacy
-
-    await privacy.add_block(session, profile_id, domain)
-    return await people_service.list_blocked_domains(session, profile_id)
+    return await people_service.add_block(session, profile_id, domain)
 
 
 async def record_feedback(
@@ -234,9 +207,6 @@ async def record_feedback(
     action: MatchFeedbackAction,
     reason: str | None,
 ) -> uuid.UUID:
-    from app.matching.models import MatchFeedback
-
-    row = MatchFeedback(match_id=match_id, actor_id=actor_id, action=action.value, reason=reason)
-    session.add(row)
-    await session.flush()
-    return row.id
+    return await matching_service.record_feedback(
+        session, match_id=match_id, actor_id=actor_id, action=action, reason=reason
+    )

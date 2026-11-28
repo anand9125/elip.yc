@@ -24,11 +24,9 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import func, select
-
+from app import llm
 from app.contracts import ProfileData
 from app.core.db import dispose_engine, session_scope
-from app.llm.models import LlmCall
 from app.llm.types import ModelTier
 from app.people.extract import extract_resume
 from app.people.grounding import GroundingDrop, normalise
@@ -140,14 +138,8 @@ def score_profile(slug: str, got: ProfileData, want: ProfileData, score: Score) 
 
 async def _cost_since(started: datetime) -> tuple[int, float]:
     async with session_scope() as session:
-        row = (
-            await session.execute(
-                select(func.count(), func.coalesce(func.sum(LlmCall.cost_usd), 0)).where(
-                    LlmCall.purpose == PURPOSE, LlmCall.created_at >= started
-                )
-            )
-        ).one()
-    return int(row[0]), float(row[1] or 0)
+        cost, count = await llm.recorded_spend(session, purpose=PURPOSE, since=started)
+    return count, float(cost)
 
 
 async def run(tier: str, only: list[str], extra: list[Path]) -> int:

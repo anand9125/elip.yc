@@ -16,7 +16,7 @@ from datetime import UTC, date, datetime
 
 from sqlalchemy import func, select
 
-from app.core.auth_models import User
+from app.core import users
 from app.core.config import get_settings
 from app.core.db import dispose_engine, session_scope
 from app.core.logging import configure_logging
@@ -31,7 +31,7 @@ async def _profile_id(who: str) -> uuid.UUID:
     except ValueError:
         pass
     async with session_scope() as session:
-        user_id = await session.scalar(select(User.id).where(func.lower(User.email) == who.lower()))
+        user_id = await users.find_user_id_by_email(session, who)
         profile = (
             None if user_id is None else await people_service.get_profile_for_user(session, user_id)
         )

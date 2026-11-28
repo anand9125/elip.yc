@@ -34,6 +34,7 @@ from app.llm.gateway import (
     structured,
 )
 from app.llm.recorder import CostMeter, cost_scope, tagged
+from app.llm.spend import recorded_spend
 from app.llm.types import (
     JOB_SEARCH_TASK,
     PEOPLE_SEARCH_TASK,
@@ -70,6 +71,7 @@ __all__ = [
     "fake_embedding",
     "fake_llm",
     "prompts",
+    "recorded_spend",
     "resolve_model",
     "structured",
     "tagged",

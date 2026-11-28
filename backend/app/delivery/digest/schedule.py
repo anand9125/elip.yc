@@ -17,14 +17,14 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
-from sqlalchemy import exists, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.delivery.digest.config import get_digest_config
 from app.delivery.digest.models import DigestSettings
 from app.delivery.digest.zones import default_zone, local_date, next_due
 from app.delivery.models import Digest
-from app.people.models import Profile
+from app.people import service as people_service
 
 logger = logging.getLogger(__name__)
 
@@ -72,19 +72,31 @@ async def get_or_create_settings(
 
 
 async def backfill_settings(session: AsyncSession, now: datetime, limit: int = 5000) -> int:
-    """Create settings rows for profiles that have none. Returns how many."""
-    rows = (
-        await session.execute(
-            select(Profile.id, Profile.country)
-            .where(~exists().where(DigestSettings.profile_id == Profile.id))
-            .order_by(Profile.id)
-            .limit(limit)
+    """Create settings rows for profiles that have none. Returns how many.
+
+    Pages through profiles with ``people.service.page_profile_countries``.
+    """
+    created = 0
+    after: uuid.UUID | None = None
+    while created < limit:
+        page = await people_service.page_profile_countries(session, after=after, limit=500)
+        if not page:
+            break
+        after = page[-1][0]
+        have = set(
+            await session.scalars(
+                select(DigestSettings.profile_id).where(
+                    DigestSettings.profile_id.in_([pid for pid, _ in page])
+                )
+            )
         )
-    ).all()
-    for profile_id, country in rows:
-        session.add(new_settings(profile_id, country, now))
+        for profile_id, country in page:
+            if profile_id in have or created >= limit:
+                continue
+            session.add(new_settings(profile_id, country, now))
+            created += 1
     await session.flush()
-    return len(rows)
+    return created
 
 
 def reschedule(row: DigestSettings, now: datetime) -> None:

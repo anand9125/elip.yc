@@ -18,8 +18,6 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import func, select
-
 from app import llm
 from app.contracts import EvalRunStatus
 from app.core.db import session_scope
@@ -28,7 +26,6 @@ from app.evals.models import EvalResult, EvalRun
 from app.evals.scorers import CaseScore, Scorer, build_scorer
 from app.evals.suite import Suite, load_suite, resolve
 from app.llm import cache, gateway
-from app.llm.models import LlmCall
 
 logger = logging.getLogger(__name__)
 
@@ -160,14 +157,7 @@ async def _score(scorers: dict[str, Scorer], outcome: CaseOutcome) -> None:
 
 async def _run_cost(run_id: uuid.UUID) -> tuple[Decimal, int]:
     async with session_scope() as session:
-        row = (
-            await session.execute(
-                select(func.coalesce(func.sum(LlmCall.cost_usd), 0), func.count()).where(
-                    LlmCall.meta["eval_run_id"].astext == str(run_id)
-                )
-            )
-        ).one()
-    return Decimal(row[0] or 0), int(row[1])
+        return await llm.recorded_spend(session, eval_run_id=str(run_id))
 
 
 async def run_suite(
