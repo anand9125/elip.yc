@@ -44,12 +44,16 @@ tmux new-session -d -s "$TMUX_NAME" -c "$WT" -x 200 -y 50 \
      --add-dir /home/anand/Dev/matchwise /home/anand/Libra/Libra-AI \
      -- \"$PROMPT\"; echo; echo '[session ended]'; exec bash"
 
-# A new folder may show a trust prompt; accept it so the session can start.
-for _ in 1 2 3 4 5 6; do
-  sleep 3
+# A new folder shows a trust prompt whose default is "No, exit".
+# Move to "Yes, I trust this folder" and confirm, once.
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  sleep 2
   pane=$(tmux capture-pane -p -t "$TMUX_NAME" 2>/dev/null || true)
-  if echo "$pane" | grep -qiE "trust (this|the) (folder|files)|do you trust"; then
+  if echo "$pane" | grep -q "Yes, I trust this folder"; then
+    tmux send-keys -t "$TMUX_NAME" Down
+    sleep 1
     tmux send-keys -t "$TMUX_NAME" Enter
+    break
   fi
 done
 
