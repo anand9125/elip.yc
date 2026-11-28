@@ -25,9 +25,9 @@ running, alone. Then P1-S8 Match quality.
 
 | Step | Name | State | Branch | Report | Merged |
 |---|---|---|---|---|---|
-| P2-S1 | Memory | running | `p2-s1-memory` | | |
-| P2-S3 | Resume tailoring | running | `p2-s3-tailoring` | | |
-| P2-S4 | Digest and notifications | running | `p2-s4-digest` | | |
+| P2-S1 | Memory | reported; real measurement pending | `p2-s1-memory` | `reports/P2-S1.md` | |
+| P2-S3 | Resume tailoring | reported; real measurement pending | `p2-s3-tailoring` | `reports/P2-S3.md` | |
+| P2-S4 | Digest and notifications | merged | `p2-s4-digest` | `reports/P2-S4.md` | 2026-11-28 |
 | P2-S6 | Candidate agent | running | `p2-s6-agent` | | |
 | P2-S2 | Matches UI | planned (after P1-S7) | | | |
 | P2-S5 | Settings and privacy | planned (after P1-S7) | | | |
@@ -64,3 +64,6 @@ Planned in `03-phases.md`.
 | 2026-11-28 | GPU attempts ended: Azure quota request rejected; the AWS keys Anand supplied are blocked from EC2 by their organization's policy. Nothing was created or charged |
 | 2026-11-28 | Anand decided: OpenAI `text-embedding-3-small` for embeddings (A17) and a hard 50 US dollar total for OpenAI (A18). P1-S7 instructed to add the provider, the shared spend ledger and guard, and to embed the full index |
 | 2026-11-28 | Anand asked to move faster. Four Phase 2 backend sessions launched in parallel with P1-S7 (B33) |
+| 2026-11-28 | P2-S1 Memory reported "done, real measurement pending" (49 tests, 71-case golden set, 0 spend). Held until the budget guard is on main |
+| 2026-11-28 | P2-S4 Digest reported "done" (0 spend). Merged; `make check` on the merged tree: 550 backend, 16 web tests pass. Its change requests (a dismissed-matches function in matching, a profile listing in people, email settings in one place) go to P2-S8 |
+| 2026-11-28 | P2-S3 Resume tailoring reported; held for its real measurement like P2-S1 |

@@ -5,3 +5,5 @@ the pattern. Every task must be idempotent.
 """
 
 from __future__ import annotations
+
+from app.delivery.digest import tasks as digest_tasks  # noqa: F401  (registers the digest tasks)

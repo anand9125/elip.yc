@@ -353,6 +353,12 @@ class FixtureSources:
         )
         return [d.lower() for d in rows]
 
+    async def organization_for_company(
+        self, session: AsyncSession, company_id: uuid.UUID
+    ) -> uuid.UUID | None:
+        # The fixtures have no organizations: the company id stands in for one.
+        return company_id
+
     async def search_profiles(
         self,
         session: AsyncSession,

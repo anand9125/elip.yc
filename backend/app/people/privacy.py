@@ -11,10 +11,10 @@ from __future__ import annotations
 import re
 import uuid
 
-from sqlalchemy import ColumnElement, and_, delete, exists, func, literal, or_, select
+from sqlalchemy import ColumnElement, and_, delete, exists, literal, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.companies.models import Organization
+from app.companies import service as companies
 from app.contracts import CompanyProfileView, ProfileRecord, ProfileVisibility
 from app.core.errors import BadRequestError, NotFoundError
 from app.people.models import EmployerBlock, Profile
@@ -34,16 +34,8 @@ def normalise_domain(value: str) -> str:
 
 
 def organization_domain(organization_id: uuid.UUID) -> ColumnElement[str | None]:
-    """The organization's domain as a scalar subquery.
-
-    ``companies.service`` has no read for this yet, so this one column is read
-    here (listed as a change request in the P1-S3 report).
-    """
-    return (
-        select(func.lower(Organization.domain))
-        .where(Organization.id == organization_id)
-        .scalar_subquery()
-    )
+    """The organization's domain as a scalar subquery, from ``companies.service``."""
+    return companies.organization_domain_expr(organization_id)
 
 
 def visible_to(organization_id: uuid.UUID) -> ColumnElement[bool]:
@@ -57,7 +49,7 @@ def visible_to(organization_id: uuid.UUID) -> ColumnElement[bool]:
             domain.like(literal("%.").concat(EmployerBlock.company_domain)),
         ),
     )
-    org_exists = exists().where(Organization.id == organization_id)
+    org_exists = companies.organization_exists_expr(organization_id)
     return and_(Profile.visibility == ProfileVisibility.VISIBLE.value, org_exists, ~blocked)
 
 

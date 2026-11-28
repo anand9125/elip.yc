@@ -4,7 +4,7 @@ uv run python -m app.jobs.cli boards discover "Monzo"
 uv run python -m app.jobs.cli boards add greenhouse monzo --name Monzo [--domain monzo.com]
 uv run python -m app.jobs.cli boards sync
 uv run python -m app.jobs.cli refresh [--no-enrich] [--no-embed] [--only greenhouse:stripe]
-uv run python -m app.jobs.cli embed-backfill [--limit 300] [--batch 32] [--order spread]
+uv run python -m app.jobs.cli embed-backfill [--limit 300] [--batch 32] [--order spread] [--scope india-or-remote]
 uv run python -m app.jobs.cli stats
 """
 
@@ -99,7 +99,7 @@ async def _refresh(args: argparse.Namespace) -> int:
 async def _backfill(args: argparse.Namespace) -> int:
     async with session_scope() as session:
         result = await embedding.backfill(
-            session, limit=args.limit, batch=args.batch, order=args.order
+            session, limit=args.limit, batch=args.batch, order=args.order, scope=args.scope
         )
     out(
         json.dumps(
@@ -175,6 +175,7 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--limit", type=int, default=None)
     e.add_argument("--batch", type=int, default=None)
     e.add_argument("--order", choices=["id", "spread"], default="id")
+    e.add_argument("--scope", choices=list(embedding.SCOPES), default="all")
 
     sub.add_parser("stats", help="open jobs per source")
 

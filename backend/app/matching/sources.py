@@ -67,6 +67,10 @@ class MatchSources(Protocol):
         limit: int = 50,
     ) -> list[ProfileSearchHit]: ...
 
+    async def organization_for_company(
+        self, session: AsyncSession, company_id: uuid.UUID
+    ) -> uuid.UUID | None: ...
+
 
 class ServiceSources:
     """The real thing: straight through to the two modules' ``service.py``."""
@@ -134,6 +138,13 @@ class ServiceSources:
         return await people.search_profiles(
             session, organization_id=organization_id, query=query, filters=filters, limit=limit
         )
+
+    async def organization_for_company(
+        self, session: AsyncSession, company_id: uuid.UUID
+    ) -> uuid.UUID | None:
+        from app.companies import service as companies
+
+        return await companies.organization_for_company(session, company_id)
 
 
 _sources: MatchSources = ServiceSources()

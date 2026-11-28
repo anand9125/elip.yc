@@ -168,7 +168,7 @@ def vector_leg(
             Job.embedding_model == model,
             Job.embedding_version == version,
         )
-        .order_by(distance)
+        .order_by(distance, Job.id)
         .limit(depth)
     )
 

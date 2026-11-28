@@ -28,7 +28,7 @@ def test_fake_vectors_are_deterministic_and_text_dependent() -> None:
     assert llm.fake_embedding("backend engineer") == llm.fake_embedding("backend engineer")
     assert llm.fake_embedding("backend engineer") != llm.fake_embedding("sales manager")
     # The kind prefix does not move the vector, so queries and documents share a space.
-    assert llm.fake_embedding("search_query: backend engineer") == llm.fake_embedding(
+    assert llm.fake_embedding("Instruct: find jobs\nQuery: backend engineer") == llm.fake_embedding(
         "backend engineer"
     )
 
@@ -57,7 +57,7 @@ async def test_embed_returns_one_vector_per_text_in_order(db: AsyncSession) -> N
         "fake",
         "ok",
     )
-    assert row.model == llm.FAKE_EMBEDDING_MODEL and row.prompt_version == "v1"
+    assert row.model == llm.FAKE_EMBEDDING_MODEL and row.prompt_version == "v2"
     assert row.meta["lane"] == "bulk" and row.meta["kind"] == "document"
     assert row.meta["texts"] == 4 and row.meta["unique_texts"] == 3
     assert row.cost_usd is None  # self-hosted: no per-call price
@@ -68,7 +68,12 @@ async def test_embed_sends_the_kind_prefix(db: AsyncSession) -> None:
     gateway.set_embedding_backend(backend)
     await llm.embed(["a job"], kind=llm.EmbedKind.DOCUMENT, lane=llm.EmbedLane.BULK)
     await llm.embed(["a search"], kind="query", lane="interactive")
-    assert backend.batches == [["search_document: a job"], ["search_query: a search"]]
+    assert backend.batches == [
+        ["a job"],
+        [
+            "Instruct: Given a job search query or a candidate profile, retrieve job postings that match it\nQuery: a search"
+        ],
+    ]
 
 
 async def test_embed_empty_list_makes_no_call(db: AsyncSession) -> None:
@@ -101,7 +106,7 @@ async def test_embedding_spec_names_what_produced_the_vector(db: AsyncSession) -
     assert (spec.provider, spec.model, spec.version, spec.dim) == (
         "fake",
         llm.FAKE_EMBEDDING_MODEL,
-        "v1",
+        "v2",
         768,
     )
 
