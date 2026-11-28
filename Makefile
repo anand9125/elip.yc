@@ -21,7 +21,7 @@ install: ## Install backend and web dependencies
 infra: ## Start Postgres (safe when it is already running)
 	$(COMPOSE) up -d --wait postgres
 
-infra-embeddings: ## Also start the TEI embedding server
+infra-embeddings: ## Also start the TEI embedding server (capped at 5 GB of memory)
 	$(COMPOSE) --profile embeddings up -d --wait postgres tei
 
 infra-embeddings-down: ## Stop the TEI embedding server

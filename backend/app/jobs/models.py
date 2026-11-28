@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
@@ -21,7 +22,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, TSVECTOR
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.contracts.enums import (
@@ -43,6 +44,12 @@ SEARCH_VECTOR_SQL = (
     "setweight(to_tsvector('english', coalesce(title, '')), 'A') || "
     "setweight(to_tsvector('english', coalesce(summary, '')), 'B') || "
     "setweight(to_tsvector('english', left(coalesce(description, ''), 20000)), 'C')"
+)
+
+# Title and summary only: small enough to rank thousands of matches quickly.
+SEARCH_HEAD_SQL = (
+    "setweight(to_tsvector('english', coalesce(title, '')), 'A') || "
+    "setweight(to_tsvector('english', coalesce(summary, '')), 'B')"
 )
 
 
@@ -110,6 +117,14 @@ class Job(Base):
             postgresql_ops={"embedding": "vector_cosine_ops"},
         ),
         Index("ix_jobs_content_hash", "content_hash"),
+        Index(
+            "ix_jobs_open_dedupe_key",
+            "company_id",
+            "dedupe_key",
+            postgresql_where=text("closed_at IS NULL"),
+        ),
+        Index("ix_jobs_duplicate_of", "duplicate_of"),
+        Index("ix_jobs_search_head_gin", "search_head", postgresql_using="gin"),
     )
 
     company_id: Mapped[uuid.UUID] = mapped_column(
@@ -161,6 +176,24 @@ class Job(Base):
     missed_runs: Mapped[int] = mapped_column(SmallInteger, nullable=False, server_default=text("0"))
     origin: Mapped[str] = mapped_column(
         String(32), nullable=False, default=JobOrigin.PUBLIC.value, server_default="public"
+    )
+
+    # --- added by P1-S2 (migration p1s2_jobs) ---------------------------------
+    # What the board stated outright: department, workplace, employment, pay.
+    source_facts: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb")
+    )
+    # The content_hash and prompt version the structured fields were filled from.
+    enriched_hash: Mapped[str | None] = mapped_column(String(64))
+    enrichment_version: Mapped[str | None] = mapped_column(String(64))
+    # Same company, title, locations and description: the same posting.
+    dedupe_key: Mapped[str | None] = mapped_column(String(64))
+    # Set on a copy of a posting already indexed from another board; search skips it.
+    duplicate_of: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("jobs.id", ondelete="SET NULL")
+    )
+    search_head: Mapped[str | None] = mapped_column(
+        TSVECTOR, Computed(SEARCH_HEAD_SQL, persisted=True)
     )
 
 

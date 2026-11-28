@@ -1,14 +1,11 @@
-"""Service stubs: the signatures are fixed, the bodies come later, and the README lists them all."""
+"""Service signatures are fixed and typed, and the README lists them all."""
 
 from __future__ import annotations
 
 import inspect
 import re
-import uuid
 from pathlib import Path
 from typing import Any
-
-import pytest
 
 import app.contracts as contracts
 from app import llm
@@ -22,16 +19,7 @@ from app.people import service as people_service
 
 README = (Path(contracts.__file__).parent / "README.md").read_text()
 SERVICES = {"jobs": jobs_service, "people": people_service, "matching": matching_service}
-ID = uuid.uuid4()
-# Modules whose service is built; their behaviour is tested in tests/<module>/.
-BUILT = {"people", "matching"}
-
-CALLS: list[tuple[Any, tuple[Any, ...], dict[str, Any]]] = [
-    (jobs_service.search, (), {"query": "python"}),
-    (jobs_service.count, (), {}),
-    (jobs_service.get, (ID,), {}),
-    (jobs_service.get_many, ([ID],), {}),
-]
+# Every service is built (P1-S2, P1-S3, P1-S6); behaviour is tested in tests/<module>/.
 
 
 def _public_functions(module: Any) -> list[str]:
@@ -40,25 +28,6 @@ def _public_functions(module: Any) -> list[str]:
         for name, obj in vars(module).items()
         if inspect.iscoroutinefunction(obj) and obj.__module__ == module.__name__ and name[0] != "_"
     ]
-
-
-@pytest.mark.parametrize(
-    ("function", "args", "kwargs"), CALLS, ids=lambda v: getattr(v, "__qualname__", "")
-)
-async def test_stub_raises_not_implemented(
-    function: Any, args: tuple[Any, ...], kwargs: dict[str, Any]
-) -> None:
-    with pytest.raises(NotImplementedError, match=r"built in P1-S\d"):
-        await function(None, *args, **kwargs)
-
-
-def test_every_service_function_is_exercised_above() -> None:
-    covered = {function for function, _, _ in CALLS}
-    for module_name, module in SERVICES.items():
-        if module_name in BUILT:
-            continue
-        for name in _public_functions(module):
-            assert getattr(module, name) in covered, f"{module.__name__}.{name} has no stub test"
 
 
 def test_service_functions_take_the_session_first_and_are_fully_typed() -> None:
