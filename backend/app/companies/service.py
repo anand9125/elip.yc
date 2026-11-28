@@ -1,6 +1,9 @@
 """The public interface of the `companies` module.
 
 Other modules call functions in this file and nothing else in this package.
+P3-S3 adds ``excluded_profile_ids_for_role`` (people the shortlist must not
+show a role again) and ``withdraw_introductions_for_profile``.
+
 Phase 1 needs only two reads: an organization's domain (for employer blocks)
 and the organization behind a public company (for job-to-people matching).
 """
@@ -13,6 +16,7 @@ from typing import Any
 from sqlalchemy import ColumnElement, Uuid, any_, delete, func, literal, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.companies.intros import service as _intros  # P3-S3
 from app.companies.models import Hire, Introduction, Organization, OrgMember, Role, Shortlist
 from app.companies.orgs import service as orgs_service  # P3-S1
 from app.companies.orgs.service import is_member_expr  # P3-S1: re-export for people.privacy
@@ -84,9 +88,7 @@ async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str
         "organizations": await userdata.rows(
             session, select(OrgMember).where(OrgMember.user_id == user_id)
         ),
-        "introductions": await userdata.rows(
-            session, select(Introduction).where(Introduction.profile_id.in_(pids))
-        ),
+        **await _intros.export_for_user(session, user_id),  # P3-S3: "introductions"
         "hires": await userdata.rows(
             session, select(Hire).where(Hire.introduction_id.in_(intro_ids))
         ),
@@ -111,13 +113,27 @@ async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata
                 .values(entries=func.array_remove(Shortlist.entries, mid))
             )
         intro_ids = select(Introduction.id).where(Introduction.profile_id.in_(pids))
-        out.entity_ids += list(await session.scalars(intro_ids))
         # Hires point at introductions with RESTRICT.
         await session.execute(delete(Hire).where(Hire.introduction_id.in_(intro_ids)))
-        await session.execute(delete(Introduction).where(Introduction.profile_id.in_(pids)))
-    await session.execute(
-        update(Introduction).where(Introduction.requested_by == user_id).values(requested_by=None)
-    )
+    # P3-S3: introductions (accepted ones survive anonymised, B39).
+    out.add(await _intros.delete_for_user(session, user_id))
     await session.execute(update(Role).where(Role.created_by == user_id).values(created_by=None))
     await session.execute(delete(OrgMember).where(OrgMember.user_id == user_id))
     return out
+
+
+# --- introductions (P3-S3) ----------------------------------------------------------
+
+
+async def excluded_profile_ids_for_role(
+    session: AsyncSession, role_id: uuid.UUID
+) -> set[uuid.UUID]:
+    """People who declined or did not reply to this role and have not asked to be
+    shown again. The shortlist leaves them out."""
+    return await _intros.excluded_profile_ids(session, role_id)
+
+
+async def withdraw_introductions_for_profile(session: AsyncSession, profile_id: uuid.UUID) -> int:
+    """Withdraw open requests to this person now (call when they hide or block).
+    The periodic task and every read do it anyway; this makes it immediate."""
+    return await _intros.withdraw_for_profile(session, profile_id)
