@@ -7,6 +7,8 @@ services:
   postgres:
     image: pgvector/pgvector:pg16
     restart: unless-stopped
+    # Parallel CREATE INDEX needs more than Docker's 64 MB default /dev/shm.
+    shm_size: 256mb
     environment:
       POSTGRES_USER: elip
       POSTGRES_PASSWORD: elip

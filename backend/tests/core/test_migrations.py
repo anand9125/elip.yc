@@ -27,7 +27,7 @@ EXPECTED_TABLES = {
     # agent
     "conversations", "messages", "memory_events",
     # delivery
-    "digests", "notifications", "tailored_resumes", "applications",
+    "digests", "notifications", "tailored_resumes", "applications", "digest_settings",
     # companies
     "organizations", "org_members", "roles", "shortlists", "introductions", "hires",
     # quality

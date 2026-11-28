@@ -8,7 +8,12 @@ text changes or the configured model changes.
 The backfill reads ``EMBEDDING_URL`` like everything else, so pointing it at a
 GPU server needs no code change::
 
-    EMBEDDING_URL=https://gpu-host:8080 uv run python -m app.jobs.cli embed-backfill
+    EMBEDDING_URL=https://gpu-host:8080 EMBEDDING_BULK_BATCH_SIZE=32 \
+        uv run python -m app.jobs.cli embed-backfill --batch 64
+
+On CPU, embed the India-or-remote subset first (B29)::
+
+    uv run python -m app.jobs.cli embed-backfill --scope india-or-remote
 """
 
 from __future__ import annotations
@@ -18,7 +23,7 @@ import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from sqlalchemy import Text, cast, func, or_, select
+from sqlalchemy import Text, and_, cast, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import llm
@@ -110,8 +115,28 @@ async def embed_jobs(
     return done
 
 
-def _missing(spec: llm.EmbeddingSpec):  # type: ignore[no-untyped-def]
+SCOPES = ("all", "india-or-remote")
+
+
+def _scope(scope: str):  # type: ignore[no-untyped-def]
+    """Extra conditions for a partial backfill (decision B29)."""
+    if scope == "all":
+        return ()
+    if scope == "india-or-remote":
+        # Doable from India: posted in India, or remote without naming where it
+        # hires. "Remote, United States" is not doable from India.
+        return (
+            or_(
+                Job.country_codes.contains(["IN"]),
+                and_(Job.work_mode == "remote", func.cardinality(Job.country_codes) == 0),
+            ),
+        )
+    raise ValueError(f"unknown backfill scope {scope!r}; choose one of {', '.join(SCOPES)}")
+
+
+def _missing(spec: llm.EmbeddingSpec, scope: str = "all"):  # type: ignore[no-untyped-def]
     return (
+        *_scope(scope),
         Job.closed_at.is_(None),
         Job.duplicate_of.is_(None),
         Job.enriched_hash.is_not(None),
@@ -123,10 +148,11 @@ def _missing(spec: llm.EmbeddingSpec):  # type: ignore[no-untyped-def]
     )
 
 
-async def count_missing(session: AsyncSession) -> int:
+async def count_missing(session: AsyncSession, scope: str = "all") -> int:
     spec = llm.embedding_spec()
     return int(
-        await session.scalar(select(func.count()).select_from(Job).where(*_missing(spec))) or 0
+        await session.scalar(select(func.count()).select_from(Job).where(*_missing(spec, scope)))
+        or 0
     )
 
 
@@ -149,14 +175,18 @@ async def backfill(
     limit: int | None = None,
     batch: int | None = None,
     order: str = "id",
+    scope: str = "all",
 ) -> BackfillResult:
     """Embed open jobs that have no vector for the current model, batch by batch.
 
     Resumable: each batch is committed, and the next run starts from whatever
     is still missing. ``limit`` caps how many are embedded in this call.
     ``order="spread"`` takes jobs in a hash order instead of by id, so a
-    small sample covers many companies.
+    small sample covers many companies. ``scope="india-or-remote"`` embeds
+    only jobs that are remote or can be done in India (B29); the default
+    ``"all"`` is the full-index GPU backfill.
     """
+    _scope(scope)  # validate before any work
     spec = llm.embedding_spec()
     batch = batch or get_jobs_settings().embed_batch
     result = BackfillResult()
@@ -164,7 +194,7 @@ async def backfill(
     last_id = None
     while limit is None or result.embedded < limit:
         size = batch if limit is None else min(batch, limit - result.embedded)
-        query = select(Job).where(*_missing(spec))
+        query = select(Job).where(*_missing(spec, scope))
         if order == "spread":
             query = query.order_by(func.md5(cast(Job.id, Text)))
         else:
@@ -188,5 +218,5 @@ async def backfill(
         )
         result.seconds = time.perf_counter() - started
     result.seconds = time.perf_counter() - started
-    result.remaining = await count_missing(session)
+    result.remaining = await count_missing(session, scope)
     return result

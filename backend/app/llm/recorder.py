@@ -41,6 +41,38 @@ def tagged(**tags: Any) -> Iterator[None]:
         _tags.reset(token)
 
 
+@dataclass
+class CostMeter:
+    """What the calls made inside one ``cost_scope()`` block cost."""
+
+    cost_usd: Decimal = Decimal(0)
+    calls: int = 0
+    by_purpose: dict[str, Decimal] = field(default_factory=dict)
+
+    def add(self, purpose: str, cost: Decimal | None) -> None:
+        self.calls += 1
+        amount = cost or Decimal(0)
+        self.cost_usd += amount
+        self.by_purpose[purpose] = self.by_purpose.get(purpose, Decimal(0)) + amount
+
+
+# Every meter open around the current task. Tasks started inside a block
+# inherit it (contextvars are copied, the meters are shared objects).
+_meters: ContextVar[tuple[CostMeter, ...]] = ContextVar("llm_cost_meters", default=())
+
+
+@contextmanager
+def cost_scope() -> Iterator[CostMeter]:
+    """Count the cost of every gateway call made in the block, including in
+    tasks started from it. Cached replies count as zero. Scopes nest."""
+    meter = CostMeter()
+    token = _meters.set((*_meters.get(), meter))
+    try:
+        yield meter
+    finally:
+        _meters.reset(token)
+
+
 def current_tags() -> dict[str, Any]:
     return dict(_tags.get() or {})
 
@@ -75,6 +107,19 @@ class CallRecord:
 
 async def record_call(record: CallRecord) -> None:
     cost = record.cost_usd if record.cost_usd is not None else cost_usd(record.model, record.usage)
+    for meter in _meters.get():
+        meter.add(record.purpose, cost)
+    if not record.meta.get("cached"):
+        from app.llm import budget
+
+        try:
+            await budget.add(record.provider, record.purpose, record.model, cost)
+        except Exception:
+            # The call already happened; refusing its result now would not
+            # unspend it. The next check reads the ledger again (fails closed).
+            logger.exception(
+                "could not add the call to the spend ledger", extra={"purpose": record.purpose}
+            )
     try:
         async with session_scope() as session:
             session.add(

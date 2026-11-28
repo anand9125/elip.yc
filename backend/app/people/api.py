@@ -33,7 +33,7 @@ from app.people.status import ResumeParseStatus
 
 router = APIRouter(prefix="/people", tags=["people"])
 
-Session = Annotated[AsyncSession, Depends(get_session)]
+Session = Annotated[AsyncSession, Depends(get_session, scope="function")]
 User = Annotated[CurrentUser, Depends(get_current_user)]
 Limit = Annotated[int, Query(ge=1, le=100)]
 Offset = Annotated[int, Query(ge=0)]

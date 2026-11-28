@@ -96,3 +96,19 @@ async def test_unchanged_text_is_not_embedded_again(db: AsyncSession) -> None:
     await embedding.backfill(db)
     jobs = list((await db.scalars(select(Job))).all())
     assert await embedding.embed_jobs(db, jobs) == 0
+
+
+async def test_backfill_scope_india_or_remote(db: AsyncSession) -> None:
+    await _ingest_without_vectors(db, 4)
+    rows = list((await db.scalars(select(Job).order_by(Job.id))).all())
+    rows[0].country_codes, rows[0].work_mode = ["IN"], "onsite"  # in India
+    rows[1].country_codes, rows[1].work_mode = [], "remote"  # remote, anywhere
+    rows[2].country_codes, rows[2].work_mode = ["US"], "remote"  # remote, US only
+    rows[3].country_codes, rows[3].work_mode = ["GB"], "onsite"
+    await db.commit()
+    assert await embedding.count_missing(db, "india-or-remote") == 2
+    result = await embedding.backfill(db, scope="india-or-remote")
+    assert (result.embedded, result.remaining) == (2, 0)
+    assert await embedding.count_missing(db) == 2  # the rest wait for the full backfill
+    with pytest.raises(ValueError):
+        await embedding.backfill(db, scope="mars")

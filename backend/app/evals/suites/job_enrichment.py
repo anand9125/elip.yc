@@ -1,8 +1,10 @@
-"""Adapter for ``app.jobs.enrich:enrich_posting(posting: JobData) -> JobData``.
+"""Adapter for ``app.jobs.enrich:enrich_posting(posting: RawPosting, company: CompanyData) -> JobData``.
 
-The posting is given as ingestion would hold it before enrichment: company,
-source ids, URL, title, plain-text description and the posted locations, with
-every structured field empty.
+The case input is stored as a ``JobData`` with every structured field empty:
+company, source ids, URL, title, plain-text description and the posted
+locations. It is turned into what a board connector gives enrichment: a
+``RawPosting`` (with no board-stated facts, so the text alone decides) and
+the company.
 """
 
 from __future__ import annotations
@@ -10,6 +12,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.contracts import JobData
+from app.jobs.connectors.base import RawPosting
 
 FIELDS = (
     "seniority",
@@ -25,7 +28,17 @@ FIELDS = (
 
 
 def build_call(case_input: dict[str, Any]) -> tuple[list[Any], dict[str, Any]]:
-    return [JobData.model_validate(case_input)], {}
+    data = JobData.model_validate(case_input)
+    posting = RawPosting(
+        source=data.source,
+        board_token=data.board_token or "",
+        external_id=data.external_id or "",
+        title=data.title,
+        description=data.description,
+        url=data.url,
+        locations=list(data.locations),
+    )
+    return [posting, data.company], {}
 
 
 def to_actual(result: Any) -> dict[str, Any]:

@@ -77,6 +77,10 @@ def get_engine() -> AsyncEngine:
 def get_sessionmaker() -> async_sessionmaker[AsyncSession]:
     global _sessionmaker
     if _sessionmaker is None:
+        # Every table's mapper, so a flush can resolve every foreign key in any
+        # process (API, worker, CLI, scripts). Imported here: app.models imports us.
+        from app import models  # noqa: F401
+
         _sessionmaker = async_sessionmaker(get_engine(), expire_on_commit=False)
     return _sessionmaker
 
@@ -106,7 +110,13 @@ async def session_scope() -> AsyncIterator[AsyncSession]:
 
 
 async def get_session() -> AsyncIterator[AsyncSession]:
-    """FastAPI dependency: one session per request, committed when it succeeds."""
+    """FastAPI dependency: one session per request, committed when it succeeds.
+
+    Declare it as ``Depends(get_session, scope="function")``: the commit must
+    happen before the response is sent. With FastAPI's default ("request")
+    scope it ran after, so a client that wrote and then read at once (the web
+    app saving a preference and reloading the list) could read the old rows.
+    """
     async with session_scope() as session:
         yield session
 

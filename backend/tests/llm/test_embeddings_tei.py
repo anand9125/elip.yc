@@ -93,13 +93,13 @@ def embedder(server: MockTei, **overrides: object) -> Embedder:
 async def test_request_shape_and_prefix() -> None:
     server = MockTei()
     outcome = await embedder(server).embed(["Staff engineer"], EmbedKind.DOCUMENT, EmbedLane.BULK)
-    assert server.requests == [
-        {"inputs": ["search_document: Staff engineer"], "dimensions": 768, "normalize": True}
-    ]
+    assert server.requests == [{"inputs": ["Staff engineer"], "dimensions": 768, "normalize": True}]
     assert outcome.vectors[0] is not None and len(outcome.vectors[0]) == 768
 
     await embedder(server).embed(["remote python"], EmbedKind.QUERY, EmbedLane.INTERACTIVE)
-    assert server.batches[-1] == ["search_query: remote python"]
+    assert server.batches[-1] == [
+        "Instruct: Given a job search query or a candidate profile, retrieve job postings that match it\nQuery: remote python"
+    ]
 
 
 async def test_api_key_is_sent_when_configured() -> None:
@@ -121,7 +121,7 @@ async def test_long_text_is_cut_to_the_input_limit() -> None:
         ["z" * 5000], EmbedKind.DOCUMENT, EmbedLane.BULK
     )
     sent = server.batches[0][0]
-    assert len(sent) == 100 and sent.startswith("search_document: zzz")
+    assert len(sent) == 100 and sent == "z" * 100
 
 
 # --- batching and dedupe -------------------------------------------------------
@@ -144,7 +144,7 @@ async def test_identical_texts_in_one_call_are_embedded_once() -> None:
     outcome = await embedder(server).embed(
         ["a", "b", "a", "a", "b"], EmbedKind.DOCUMENT, EmbedLane.BULK
     )
-    assert server.batches == [["search_document: a", "search_document: b"]]
+    assert server.batches == [["a", "b"]]
     assert outcome.unique_texts == 2
     assert outcome.vectors[0] == outcome.vectors[2] == outcome.vectors[3]
     assert outcome.vectors[1] == outcome.vectors[4]
@@ -159,7 +159,7 @@ async def test_concurrent_calls_share_a_batch_and_identical_texts() -> None:
         emb.embed(["c", "a"], EmbedKind.DOCUMENT, EmbedLane.BULK),
     )
     assert len(server.requests) == 1  # three callers, one HTTP request
-    assert sorted(server.batches[0]) == [f"search_document: {t}" for t in "abc"]
+    assert sorted(server.batches[0]) == list("abc")
     assert results[0].vectors[1] == results[1].vectors[0]  # "b" is the same vector for both
     assert emb.stats()["bulk"]["deduplicated"] == 3
 
@@ -169,7 +169,12 @@ async def test_the_same_text_as_document_and_query_is_two_inputs() -> None:
     emb = embedder(server)
     await emb.embed(["python"], EmbedKind.DOCUMENT, EmbedLane.BULK)
     await emb.embed(["python"], EmbedKind.QUERY, EmbedLane.BULK)
-    assert server.batches == [["search_document: python"], ["search_query: python"]]
+    assert server.batches == [
+        ["python"],
+        [
+            "Instruct: Given a job search query or a candidate profile, retrieve job postings that match it\nQuery: python"
+        ],
+    ]
 
 
 # --- 429 and 5xx ---------------------------------------------------------------
@@ -374,7 +379,7 @@ async def test_a_stuck_bulk_lane_does_not_delay_interactive() -> None:
 
     async def handle(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
-        if body["inputs"][0].startswith("search_document:"):
+        if not body["inputs"][0].startswith("Instruct:"):
             await hold.wait()  # bulk work is stuck behind a slow server
         return httpx.Response(200, json=[fake_embedding(t) for t in body["inputs"]])
 
@@ -409,3 +414,33 @@ async def test_lane_concurrency_is_bounded() -> None:
     server.hold.set()
     await task
     assert server.max_in_flight == 2 and len(server.requests) == 6
+
+
+async def test_query_task_is_a_parameter() -> None:
+    server = MockTei()
+    await embedder(server).embed(
+        ["staff engineer"], EmbedKind.QUERY, EmbedLane.INTERACTIVE, task="Find people"
+    )
+    assert server.batches[-1] == ["Instruct: Find people\nQuery: staff engineer"]
+
+
+async def test_each_lane_sends_its_own_timeout() -> None:
+    seen: list[object] = []
+
+    async def handle(request: httpx.Request) -> httpx.Response:
+        seen.append(request.extensions["timeout"]["read"])
+        body = json.loads(request.content)
+        return httpx.Response(200, json=[fake_embedding(t) for t in body["inputs"]])
+
+    backend = TeiBackend(
+        "http://tei.test", model="m", dim=768, transport=httpx.MockTransport(handle)
+    )
+    emb = Embedder(
+        backend,
+        make_settings(
+            embedding_bulk_timeout_seconds=321.0, embedding_interactive_timeout_seconds=7.0
+        ),
+    )
+    await emb.embed(["a"], EmbedKind.DOCUMENT, EmbedLane.BULK)
+    await emb.embed(["b"], EmbedKind.QUERY, EmbedLane.INTERACTIVE)
+    assert seen == [321.0, 7.0]

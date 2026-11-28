@@ -23,7 +23,6 @@ import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from functools import cache
-from pathlib import Path
 from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
@@ -41,6 +40,7 @@ from app.contracts import (
     ProfileData,
     SalaryValue,
 )
+from app.llm import prompts
 from app.matching import dealbreakers as rules
 from app.matching.grounding import (
     GAP_SOURCES,
@@ -60,13 +60,12 @@ PROMPT_VERSION = "judge.v2"
 MAX_DESCRIPTION_CHARS = 6000
 REASONING_EFFORT = "low"
 
-_PROMPTS = Path(__file__).parent / "prompts"
-
 
 @cache
 def load_prompt(version: str = PROMPT_VERSION) -> str:
+    """The judge's system prompt, through the registry (``app.llm.prompts``)."""
     name, _, number = version.partition(".")
-    return (_PROMPTS / f"{name}.{number}.md").read_text(encoding="utf-8")
+    return prompts.load("matching", name, int(number.removeprefix("v"))).text
 
 
 # ------------------------------------------------------- what the model returns
