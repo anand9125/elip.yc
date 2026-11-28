@@ -384,6 +384,10 @@ async def build_shortlist(session: AsyncSession, shortlist_id: uuid.UUID) -> Sho
     row.duration_ms = int((time.monotonic() - started) * 1000)
     row.counts = result.counts.model_dump(mode="json")
     await session.flush()
+    # P3-S6: each person's explanation for the company, written in the same task.
+    from app.companies.explain import service as explain_service
+
+    await explain_service.build_for_shortlist(session, role.id, entries)
     await audit.write(
         session, None, "shortlist.built", role.id,
         after={"id": str(row.id), "entries": len(entries), "run_id": str(result.run_id)},
@@ -398,6 +402,8 @@ async def get_shortlist(
     session: AsyncSession, member: Membership, actor_id: uuid.UUID, role_id: uuid.UUID
 ) -> ShortlistView:
     """The newest shortlist of the role, each person checked again right now."""
+    from app.companies.explain import service as explain_service  # P3-S6
+    from app.companies.explain.build import FALLBACK_HEADLINE  # P3-S6
     from app.jobs import service as jobs_service
     from app.matching import service as matching_service
     from app.people import service as people_service
@@ -444,12 +450,17 @@ async def get_shortlist(
         if view is None:
             continue
         fb = feedback.get(match.profile_id)
+        # P3-S6 (B43): the company reads its own explanation, never the judge's text;
+        # the guard below stays as a second line of defence.
+        explained = await explain_service.explanation_for(
+            session, role, match.profile_id, match_id=match.id, view=view
+        )
         safe = company_safe(
-            headline_reason=match.headline_reason,
-            reasons=match.reasons,
-            gaps=match.gaps,
-            to_check=match.to_check,
-            appeal=match.appeal,
+            headline_reason=explained.headline if explained else FALLBACK_HEADLINE,
+            reasons=[r.text for r in explained.reasons] if explained else [],
+            gaps=[],
+            to_check=[c.text for c in explained.to_check] if explained else [],
+            appeal=explained.appeal_text() if explained else None,
             preferences=await people_service.list_active_preferences(session, match.profile_id),
             blocked_domains=await people_service.list_blocked_domains(session, match.profile_id),
             job_text=job_text,
@@ -462,6 +473,7 @@ async def get_shortlist(
                 **safe,
                 feedback=ShortlistVerdict(fb.verdict) if fb else None,
                 feedback_reason=fb.reason if fb else None,
+                explanation=explained,  # P3-S6
             )
         )
     for entry in entries:

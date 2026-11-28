@@ -1,6 +1,7 @@
 """Imports every model so ``Base.metadata`` is complete (Alembic and tests use this)."""
 
 from app.agent import models as agent_models
+from app.agent.company import models as company_agent_models  # P3-S6
 from app.companies import models as companies_models
 from app.core import audit_models, auth_models
 from app.core.db import Base
@@ -18,6 +19,7 @@ __all__ = [
     "audit_models",
     "auth_models",
     "companies_models",
+    "company_agent_models",
     "delivery_models",
     "digest_models",
     "evals_models",

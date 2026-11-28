@@ -254,9 +254,12 @@ class ShortlistFeedback(Base):
 
 
 # P3-S1: the invitations table lives with the orgs subpackage.
+# P3-S6: stored company explanations live with the explain subpackage.
+from app.companies.explain.models import CompanyExplanationRow  # noqa: E402
 from app.companies.orgs.models import OrgInvitation  # noqa: E402
 
 __all__ = [
+    "CompanyExplanationRow",
     "Hire",
     "Introduction",
     "OrgInvitation",

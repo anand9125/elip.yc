@@ -16,6 +16,7 @@ from typing import Any
 from sqlalchemy import ColumnElement, Uuid, any_, delete, func, literal, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.companies.explain import service as _explain  # P3-S6
 from app.companies.intros import service as _intros  # P3-S3
 from app.companies.models import Hire, Introduction, Organization, OrgMember, Role, Shortlist
 from app.companies.orgs import service as orgs_service  # P3-S1
@@ -87,6 +88,7 @@ async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str
 
     return {
         **await roles_service.export_for_user(session, user_id),  # P3-S2
+        **await _explain.export_for_user(session, user_id),  # P3-S6: company explanations
         **await orgs_service.export_for_user(session, user_id),  # P3-S1: invitations
         "organizations": await userdata.rows(
             session, select(OrgMember).where(OrgMember.user_id == user_id)
@@ -107,6 +109,7 @@ async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata
 
     out = userdata.Deletion()
     out.add(await roles_service.delete_for_user(session, user_id))  # P3-S2
+    out.add(await _explain.delete_for_user(session, user_id))  # P3-S6
     # P3-S1: invitations; close organizations this person is the last owner of.
     out.add(await orgs_service.delete_for_user(session, user_id))
     pids = await _profile_ids(session, user_id)

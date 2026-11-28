@@ -93,8 +93,12 @@ async def list_for_user(session: AsyncSession, user_id: uuid.UUID) -> list[Conve
 async def get_owned(
     session: AsyncSession, user: CurrentUser, conversation_id: uuid.UUID
 ) -> Conversation:
-    """The conversation when ``user`` owns it; 404 otherwise (also for another user's)."""
-    return ensure_owned(user, await session.get(Conversation, conversation_id))
+    """The user's candidate conversation; 404 otherwise (also for another user's, and,
+    since P3-S6, for a company conversation, which has its own routes)."""
+    row = await session.get(Conversation, conversation_id)
+    if row is not None and row.side != ConversationSide.CANDIDATE.value:
+        row = None
+    return ensure_owned(user, row)
 
 
 async def messages(
