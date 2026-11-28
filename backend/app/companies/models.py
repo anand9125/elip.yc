@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, datetime
+from enum import StrEnum
 from typing import Any
 
 from sqlalchemy import (
@@ -11,8 +12,10 @@ from sqlalchemy import (
     Boolean,
     Date,
     DateTime,
+    Float,
     ForeignKey,
     Index,
+    Integer,
     String,
     Text,
     Uuid,
@@ -108,9 +111,24 @@ class Role(Base):
     )
 
 
+class ShortlistStatus(StrEnum):  # P3-S2
+    QUEUED = "queued"
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
+
+
+class ShortlistVerdict(StrEnum):  # P3-S2
+    INTERESTED = "interested"
+    NOT_A_FIT = "not_a_fit"
+
+
 class Shortlist(Base):
     __tablename__ = "shortlists"
-    __table_args__ = (Index("ix_shortlists_role_id_created_at", "role_id", "created_at"),)
+    __table_args__ = (
+        Index("ix_shortlists_role_id_created_at", "role_id", "created_at"),
+        enum_check("status", ShortlistStatus),  # P3-S2
+    )
 
     role_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("roles.id", ondelete="CASCADE"), nullable=False
@@ -121,6 +139,15 @@ class Shortlist(Base):
     entries: Mapped[list[uuid.UUID]] = mapped_column(  # match ids, best first
         ARRAY(Uuid), nullable=False, server_default="{}"
     )
+    # --- added by P3-S2 (migration p3s2_roles) --------------------------------------
+    status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="queued", server_default="queued"
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error: Mapped[str | None] = mapped_column(Text)
+    cost_usd: Mapped[float | None] = mapped_column(Float)
+    duration_ms: Mapped[int | None] = mapped_column(Integer)
+    counts: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # the run's FunnelCounts
 
 
 class Introduction(Base):
@@ -200,6 +227,32 @@ class Hire(Base):
     notes: Mapped[str | None] = mapped_column(Text)
 
 
+class ShortlistFeedback(Base):
+    """P3-S2. A member's verdict on one person for one role. Never shown to the person."""
+
+    __tablename__ = "shortlist_feedback"
+    __table_args__ = (
+        enum_check("verdict", ShortlistVerdict),
+        Index("uq_shortlist_feedback_role_id_profile_id", "role_id", "profile_id", unique=True),
+        Index("ix_shortlist_feedback_profile_id", "profile_id"),
+    )
+
+    role_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("roles.id", ondelete="CASCADE"), nullable=False
+    )
+    profile_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("profiles.id", ondelete="CASCADE"), nullable=False
+    )
+    match_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("matches.id", ondelete="SET NULL")
+    )
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL")
+    )
+    verdict: Mapped[str] = mapped_column(String(32), nullable=False)
+    reason: Mapped[str | None] = mapped_column(Text)
+
+
 # P3-S1: the invitations table lives with the orgs subpackage.
 from app.companies.orgs.models import OrgInvitation  # noqa: E402
 
@@ -211,4 +264,5 @@ __all__ = [
     "Organization",
     "Role",
     "Shortlist",
+    "ShortlistFeedback",
 ]
