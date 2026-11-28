@@ -12,6 +12,7 @@ Everything outside this package uses only what is exported here::
 No other module imports a provider SDK or calls the embedding server.
 """
 
+from app.llm import cache, prompts
 from app.llm.errors import (
     EmbeddingError,
     EmbeddingInputError,
@@ -31,6 +32,7 @@ from app.llm.gateway import (
     resolve_model,
     structured,
 )
+from app.llm.recorder import tagged
 from app.llm.types import EmbeddingSpec, EmbedKind, EmbedLane, Message, ModelTier
 
 __all__ = [
@@ -46,6 +48,7 @@ __all__ = [
     "Message",
     "ModelTier",
     "StructuredOutputError",
+    "cache",
     "chat",
     "chat_stream",
     "embed",
@@ -53,6 +56,8 @@ __all__ = [
     "embedding_stats",
     "fake_embedding",
     "fake_llm",
+    "prompts",
     "resolve_model",
     "structured",
+    "tagged",
 ]

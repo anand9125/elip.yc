@@ -11,15 +11,18 @@ import asyncio
 import logging
 import time
 from collections.abc import AsyncIterator, Sequence
+from decimal import Decimal
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
 from app.contracts.enums import LlmCallKind, LlmCallStatus
 from app.core.config import Settings, get_settings
+from app.llm import cache
 from app.llm.embeddings import Embedder, EmbeddingBackend, TeiBackend
 from app.llm.errors import EmbeddingInputError, LlmError, StructuredOutputError
 from app.llm.fake import FAKE_EMBEDDING_MODEL, FakeChatProvider, FakeEmbeddingBackend
+from app.llm.pricing import cost_usd
 from app.llm.providers.base import ChatProvider, ChatRequest
 from app.llm.recorder import CallRecord, record_call, request_hash
 from app.llm.retry import backoff_seconds
@@ -197,6 +200,40 @@ async def _complete_with_retries(
             await asyncio.sleep(delay)
 
 
+async def _cached(record: CallRecord) -> str | None:
+    """The cached reply for this call, or None. On a hit the row is marked cached, cost 0."""
+    if not cache.is_enabled():
+        return None
+    hit = await cache.lookup(record.request_hash)
+    if hit is None:
+        return None
+    record.cost_usd = Decimal(0)
+    record.usage = Usage(input_tokens=0, output_tokens=0, cached_input_tokens=0)
+    record.attempts = 0
+    record.meta.update(
+        cached=True,
+        cached_from=hit.created_at.isoformat(),
+        original_input_tokens=hit.usage.input_tokens,
+        original_output_tokens=hit.usage.output_tokens,
+        original_cost_usd=str(hit.original_cost_usd) if hit.original_cost_usd is not None else None,
+    )
+    return hit.response
+
+
+async def _remember(record: CallRecord, response: str) -> None:
+    if cache.is_enabled():
+        await cache.store(
+            record.request_hash,
+            kind=record.kind.value,
+            purpose=record.purpose,
+            model=record.model,
+            prompt_version=record.prompt_version,
+            response=response,
+            usage=record.usage,
+            cost_usd=cost_usd(record.model, record.usage),
+        )
+
+
 def _add(a: Usage, b: Usage) -> Usage:
     def total(x: int | None, y: int | None) -> int | None:
         return None if x is None and y is None else (x or 0) + (y or 0)
@@ -247,6 +284,9 @@ async def chat(
     )
     started = time.perf_counter()
     try:
+        cached = await _cached(record)
+        if cached is not None:
+            return cached
         completion, record.attempts = await _complete_with_retries(provider, request)
     except LlmError as exc:
         record.status, record.error = LlmCallStatus.ERROR, str(exc)
@@ -254,6 +294,7 @@ async def chat(
         raise
     else:
         record.usage = completion.usage
+        await _remember(record, completion.text)
         return completion.text
     finally:
         record.latency_ms = int((time.perf_counter() - started) * 1000)
@@ -389,11 +430,22 @@ async def structured[T: BaseModel](
     started = time.perf_counter()
     attempts = 0
     try:
+        cached = await _cached(record)
+        if cached is not None:
+            try:
+                return schema.model_validate_json(cached)
+            except ValidationError:
+                # The schema changed under the same name: ignore the entry and call.
+                logger.warning("cached reply no longer validates", extra={"purpose": purpose})
+                record.cost_usd, record.usage, record.attempts = None, Usage(), 1
+                record.meta = {"schema": schema.__name__, "repaired": False}
         completion, used = await _complete_with_retries(provider, request)
         attempts += used
         record.usage = completion.usage
         try:
-            return schema.model_validate_json(completion.text)
+            result = schema.model_validate_json(completion.text)
+            await _remember(record, completion.text)
+            return result
         except ValidationError as first_error:
             logger.warning(
                 "structured output failed validation; asking for a repair",
@@ -414,7 +466,9 @@ async def structured[T: BaseModel](
             attempts += used
             record.usage = _add(record.usage, second.usage)
             try:
-                return schema.model_validate_json(second.text)
+                repaired = schema.model_validate_json(second.text)
+                await _remember(record, second.text)
+                return repaired
             except ValidationError as second_error:
                 raise StructuredOutputError(
                     f"{schema.__name__} did not validate after one repair: "
@@ -426,7 +480,8 @@ async def structured[T: BaseModel](
             attempts += exc.attempts  # the provider attempts that led to the failure
         raise
     finally:
-        record.attempts = max(attempts, 1)
+        if not record.meta.get("cached"):
+            record.attempts = max(attempts, 1)
         record.latency_ms = int((time.perf_counter() - started) * 1000)
         await record_call(record)
 

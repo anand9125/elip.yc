@@ -937,6 +937,6 @@ def resolve_model(model: ModelTier | str) -> str:
 
 ``"smart"`` and ``"fast"`` map to the configured models; anything else is a model name.
 
-Everything `app.llm` exports: `FAKE_EMBEDDING_MODEL`, `EmbedKind`, `EmbedLane`, `EmbeddingError`, `EmbeddingInputError`, `EmbeddingQueueFullError`, `EmbeddingSpec`, `LlmConfigError`, `LlmError`, `Message`, `ModelTier`, `StructuredOutputError`, `chat`, `chat_stream`, `embed`, `embedding_spec`, `embedding_stats`, `fake_embedding`, `fake_llm`, `resolve_model`, `structured`.
+Everything `app.llm` exports: `FAKE_EMBEDDING_MODEL`, `EmbedKind`, `EmbedLane`, `EmbeddingError`, `EmbeddingInputError`, `EmbeddingQueueFullError`, `EmbeddingSpec`, `LlmConfigError`, `LlmError`, `Message`, `ModelTier`, `StructuredOutputError`, `cache`, `chat`, `chat_stream`, `embed`, `embedding_spec`, `embedding_stats`, `fake_embedding`, `fake_llm`, `prompts`, `resolve_model`, `structured`, `tagged`.
 
 <!-- generated:end -->
