@@ -31,6 +31,7 @@ EXPECTED_TABLES = {
     # companies
     "organizations", "org_members", "org_invitations", "roles", "shortlists", "introductions", "hires",
     "shortlist_feedback",  # P3-S2
+    "role_applications", "job_public_pages",  # P3-S4
     # quality
     "llm_calls", "llm_cache", "eval_runs", "eval_results", "audit_log",
 }  # fmt: skip

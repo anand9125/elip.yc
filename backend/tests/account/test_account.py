@@ -14,6 +14,9 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.models import Conversation, MemoryEvent, Message
+from app.companies.applications.models import (  # P3-S4
+    RoleApplication,
+)
 from app.companies.models import (
     Hire,
     Introduction,
@@ -173,6 +176,13 @@ async def make_full_person(db: AsyncSession, email: str) -> Person:
     db.add(intro)
     await db.flush()
     db.add(Hire(introduction_id=intro.id, base_salary=100, currency="USD", fee_amount=10))
+    db.add(  # P3-S4
+        RoleApplication(
+            role_id=role.id, organization_id=org.id, job_id=job_id, profile_id=pid,
+            introduction_id=intro.id, state="submitted", resume_source="primary",
+            consent_text="ok", submitted_at=datetime.now(UTC), opened_by=user.id,
+        )
+    )  # fmt: skip
     db.add(
         AuditLog(
             actor_id=user.id,
@@ -222,6 +232,8 @@ async def user_rows(db: AsyncSession, p: Person) -> dict[str, int]:
         "shortlists": "SELECT count(*) FROM shortlists WHERE :m = ANY(entries)",
         "shortlist_feedback": "SELECT count(*) FROM shortlist_feedback"
         " WHERE profile_id = :p OR created_by = :u",
+        "role_applications": "SELECT count(*) FROM role_applications"  # P3-S4
+        " WHERE profile_id = :p OR opened_by = :u",
         "audit_log": "SELECT count(*) FROM audit_log WHERE actor_id = :u OR entity_id = :u"
         " OR entity_id = :p OR before::text LIKE '%' || :e || '%'"
         " OR after::text LIKE '%' || :e || '%' OR after::text LIKE '%' || :u || '%'",
@@ -326,6 +338,7 @@ async def user_rows_ids(db: AsyncSession, p: Person) -> dict[str, list[str]]:
         "org_members": "SELECT id FROM org_members WHERE user_id = :u",
         "introductions": "SELECT id FROM introductions WHERE profile_id = :p",
         "shortlist_feedback": "SELECT id FROM shortlist_feedback WHERE profile_id = :p",
+        "role_applications": "SELECT id FROM role_applications WHERE profile_id = :p",  # P3-S4
         "hires": "SELECT h.id FROM hires h JOIN introductions i"
         " ON i.id = h.introduction_id WHERE i.profile_id = :p",
     }

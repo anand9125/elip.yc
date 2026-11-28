@@ -18,3 +18,8 @@ router.include_router(roles_router)  # P3-S2
 from app.companies.orgs.api import router as orgs_router  # noqa: E402
 
 router.include_router(orgs_router)
+
+# P3-S4: applications (company side). The candidate side is mounted by app.main.
+from app.companies.applications.api import company_router as _applications_router  # noqa: E402
+
+router.include_router(_applications_router)

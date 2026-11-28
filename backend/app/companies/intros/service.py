@@ -666,3 +666,70 @@ async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata
         update(Introduction).where(Introduction.requested_by == user_id).values(requested_by=None)
     )
     return out
+
+
+# --- applications (P3-S4) -----------------------------------------------------------
+
+WITHDRAWN_APPLICATION = "application_withdrawn"
+
+
+async def introduce_by_application(
+    session: AsyncSession, role_id: uuid.UUID, profile_id: uuid.UUID, at: datetime
+) -> tuple[uuid.UUID, bool]:
+    """An application to a hosted role counts as an accepted introduction (fee rules).
+
+    Links an accepted introduction the pair already has; turns an open request
+    into an accepted one dated ``at``; otherwise creates one, accepted at
+    ``at``. Returns ``(introduction id, made by this application)``.
+    """
+    rows = (
+        await session.scalars(
+            select(Introduction)
+            .where(
+                Introduction.role_id == role_id,
+                Introduction.profile_id == profile_id,
+                Introduction.withdrawn_at.is_(None),
+                Introduction.status.in_((ACCEPTED, REQUESTED)),
+            )
+            .order_by(Introduction.created_at)
+            .with_for_update()
+        )
+    ).all()
+    for row in rows:
+        if row.status == ACCEPTED:
+            return row.id, False
+    for row in rows:
+        row.status = ACCEPTED
+        row.decided_at = at
+        row.introduced_at = at
+        await session.flush()
+        await audit.record(
+            session,
+            "introduction.accepted",
+            row.id,
+            None,
+            {"status": ACCEPTED, "via": "application"},
+        )
+        return row.id, False
+    row = Introduction(
+        role_id=role_id,
+        profile_id=profile_id,
+        requested_by=None,
+        status=ACCEPTED,
+        decided_at=at,
+        introduced_at=at,
+    )
+    session.add(row)
+    await session.flush()
+    await audit.record(
+        session, "introduction.accepted", row.id, None, {"status": ACCEPTED, "via": "application"}
+    )
+    return row.id, True
+
+
+async def withdraw_application_introduction(session: AsyncSession, intro_id: uuid.UUID) -> None:
+    """The person withdrew the application that made this introduction before the
+    company opened it: the introduction is withdrawn too (invisible, no fee)."""
+    row = await session.get(Introduction, intro_id, with_for_update=True)
+    if row is not None and row.withdrawn_at is None:
+        await _withdraw(session, row, WITHDRAWN_APPLICATION)

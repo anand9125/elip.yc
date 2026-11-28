@@ -213,3 +213,20 @@ async def close_hosted_job(session: AsyncSession, job_id: uuid.UUID) -> None:
     if job.closed_at is None:
         job.closed_at = datetime.now(UTC)
         await session.flush()
+
+
+# --- public pages (P3-S4) ------------------------------------------------------------
+
+
+async def public_slug(session: AsyncSession, job_id: uuid.UUID) -> str:
+    """The public page slug of a hosted job (made on first use)."""
+    from app.jobs import public
+
+    return await public.public_slug(session, job_id)
+
+
+async def public_slugs(session: AsyncSession, job_ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """Existing public slugs of these jobs (none are made)."""
+    from app.jobs import public
+
+    return await public.public_slugs(session, job_ids)
