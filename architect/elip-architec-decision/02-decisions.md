@@ -31,6 +31,7 @@ lasting into this file.
 | A16 | Models | The orchestrator runs on Fable. Every worker session runs on Opus | DECIDED (Anand, 2026-11-28) |
 | A17 | Embeddings | OpenAI `text-embedding-3-small` at 768 dimensions for every vector. No GPU. The self-hosted TEI path stays in the code as a switchable provider | DECIDED (Anand, 2026-11-28) |
 | A18 | OpenAI budget | Total OpenAI spend for the whole project must never exceed 50 US dollars, not by one cent | DECIDED (Anand, 2026-11-28) |
+| A19 | Who decides | From here on every decision is the orchestrator's, including ones previously held for Anand. The limits Anand set stay fixed: the 50 US dollar OpenAI ceiling (A18), local git only (A10) | DECIDED (Anand, 2026-11-28) |
 
 ## B. Orchestrator decisions
 
@@ -74,3 +75,4 @@ lasting into this file.
 | B36 | 2026-11-28 | Open for Anand, needed before Phase 3: whether a hire record survives a candidate's account deletion in anonymised form for invoicing. Orchestrator's recommendation: yes | The fee is owed regardless of the candidate's later choices; today the record is deleted |
 | B37 | 2026-11-28 | Each module gets `export_for_user` and `delete_for_user` in its `service.py`, and `core/account.py` calls those instead of reading other modules' tables. Done in P2-S8 | Export and deletion must not silently miss tables that later steps add |
 | B38 | 2026-11-28 | `web/test-results/screenshots/` is not tracked in git. Screenshots from real runs, in their own folders, stay tracked | Every e2e run rewrites them, which caused 28 binary merge conflicts in one merge |
+| B39 | 2026-11-28 | Resolves B36 under A19: a hire record survives a candidate's account deletion in anonymised form (no name, no contact details, no link to a profile), keeping only what invoicing needs: the organization, role title, dates, base salary and fee | The fee is owed regardless of what the candidate does later, and the company's books must stay consistent |
