@@ -448,6 +448,10 @@ _FUNCTION_WORDS: dict[str, tuple[str, ...]] = {
     "data": ("analytics",),
     "research": ("research",),
 }
+# A ban ends with its clause: "not operations, but I like sales" bans operations only
+# (P2-S10: the check fires only on what the person actually ruled out).
+_CLAUSE_END = re.compile(r"[,.;:!?()]|\b(?:but|though|although|while|and i|i would|i'd)\b")
+_NOT_A_BAN = frozenset({"only", "just", "necessarily", "sure", "against", "opposed"})
 _NEGATION = re.compile(
     r"\b(not|never|no|don't|do not|won't|will not|rather not|no more|away from|out of)\b"
 )
@@ -473,7 +477,11 @@ def excluded_functions(preferences: Sequence[PreferenceData]) -> dict[str, Prefe
             continue
         text = fold(pref.statement)
         for match in _NEGATION.finditer(text):
-            tail = " " + " ".join(re.findall(r"[a-z0-9']+", text[match.end() :])[:6]) + " "
+            clause = _CLAUSE_END.split(text[match.end() :], maxsplit=1)[0]
+            said = re.findall(r"[a-z0-9']+", clause)[:6]
+            if said and said[0] in _NOT_A_BAN:
+                continue  # "not only sales" widens what they want; it bans nothing
+            tail = " " + " ".join(said) + " "
             for role, words in _FUNCTION_WORDS.items():
                 if any(f" {w} " in tail for w in words):
                     out.setdefault(role, pref)

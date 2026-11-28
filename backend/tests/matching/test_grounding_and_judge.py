@@ -163,4 +163,16 @@ async def test_judge_pair_makes_one_smart_call(db: AsyncSession) -> None:
     assert len(calls) == 1
     assert calls[0].model == llm.resolve_model("smart")
     assert json.dumps(calls[0].json_schema)  # structured output
-    assert PROMPT_VERSION == "judge.v5"
+    assert PROMPT_VERSION == "judge.v6"
+
+
+def test_judge_v6_states_the_function_and_strong_fit_principles() -> None:
+    """P2-S10: a level or speciality shift is not a different function; strong fit by default."""
+    from app.matching.judge import load_prompt
+
+    text = load_prompt()
+    assert "A different level or track inside the same function is the same" in text
+    assert "A speciality inside the same function is the same function" in text
+    assert "A preferred or listed degree field" in text
+    assert "Start from `strong_fit`" in text
+    assert load_prompt("judge.v5") != text  # v5 is kept unchanged
