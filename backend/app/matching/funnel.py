@@ -25,6 +25,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import time
 import uuid
 from collections.abc import Awaitable, Callable, Sequence
@@ -56,7 +57,7 @@ from app.contracts import (
     content_hash,
 )
 from app.matching import dealbreakers as rules
-from app.matching import store
+from app.matching import reach, store
 from app.matching.judge import PROMPT_VERSION, judge_pair_detailed
 from app.matching.models import Match, MatchRun
 from app.matching.rerank import score_job, similarity_from_rank
@@ -64,12 +65,17 @@ from app.matching.sources import MatchSources, get_sources
 
 logger = logging.getLogger(__name__)
 
-ENGINE_VERSION = "match-engine.v1"
+ENGINE_VERSION = "match-engine.v2"
 RETRIEVE_LIMIT = 200
+# Retrieval asks for more than it keeps: after the country filter (B25) the
+# per-job city check still drops some, and the 200 kept should all be takeable.
+RETRIEVE_FETCH = 400
+RERANK_PER_COMPANY = 3  # at most this many of one company are judged in a run
+KEPT_PER_COMPANY = 2  # at most this many of one company in a person's kept list
 RERANK_LIMIT = 30
 RULED_OUT_SAMPLE_PER_RULE = 3
 RULED_OUT_SEARCH_LIMIT = 100
-JUDGE_CONCURRENCY = 6
+JUDGE_CONCURRENCY = 10  # was 6 (P1-S8: shorter runs; see the report)
 QUERY_SKILLS = 10
 
 Progress = Callable[[str, FunnelCounts], Awaitable[None]]
@@ -164,6 +170,20 @@ def build_query(profile: ProfileData, preferences: Sequence[PreferenceData]) -> 
 def job_query(job: JobRecord) -> str:
     parts = [job.title, *job.skills[:QUERY_SKILLS], job.summary or job.description[:400]]
     return " ".join(p for p in parts if p)
+
+
+def reach_filters(filters: JobSearchFilters, place: reach.Place) -> JobSearchFilters:
+    """B25 at retrieval: only jobs in a country the person can work from, or that name none.
+
+    Jobs that name no country pass (the include-unknown rule), and so do remote
+    jobs that list the person's country. The city level is checked per job
+    after retrieval (:func:`app.matching.reach.check`).
+    """
+    if place.relocates or place.country is None:
+        return filters
+    allowed = {place.country, *place.countries_any_city}
+    countries = [c for c in filters.countries if c in allowed] if filters.countries else []
+    return filters.model_copy(update={"countries": sorted(countries or allowed)})
 
 
 # ------------------------------------------------------------------ helpers
@@ -266,6 +286,14 @@ async def _judge_all(
             counts.judge_cache_hits += 1
             # Re-apply the guard: the cached decision is still checked in code.
             verdict = _verdict_of(row)
+            if store.is_held_back(row):
+                # Held back for the company cap, not judged out: restore the
+                # kept verdict; _hold_back applies the cap again after judging.
+                before = await store.last_kept_version(session, row.id)
+                if before is not None:
+                    verdict = JudgeVerdict.model_validate(
+                        before.model_dump(include=set(JudgeVerdict.model_fields))
+                    )
             hit = rules.breaks_any(cand.preferences, cand.job)
             if verdict.status is MatchStatus.KEPT and hit is not None:
                 _, pref = hit
@@ -346,14 +374,123 @@ async def _finish(
     input_hash: str,
     started: float,
     meter: llm.CostMeter,
+    extra: dict[str, int] | None = None,
 ) -> None:
     run.input_hash = input_hash
-    store.write_counts(run, counts, "done")
+    store.write_counts(run, counts, "done", extra)
     # The gateway counted every call made inside this run's cost scope.
     run.cost_usd = meter.cost_usd
     run.duration_ms = int((time.monotonic() - started) * 1000)
     run.finished_at = datetime.now(UTC)
     await session.flush()
+
+
+# ------------------------------------------------------- the list a person sees
+
+
+_TITLE_TAIL = re.compile(r"\s*(\(.*?\)|\[.*?\])\s*|\s+[-–|,/]\s+.*$")
+
+
+def posting_key(job: JobRecord) -> tuple[str, str]:
+    """Same company and the same title once places and brackets are cut: one posting.
+
+    "Senior Backend Engineer (Bengaluru)" and "Senior Backend Engineer - Remote"
+    at one company are the same job posted twice; "Senior Engineer II" is not
+    "Senior Engineer I".
+    """
+    title = _TITLE_TAIL.sub(" ", job.title)
+    title = " ".join(re.sub(r"[^a-z0-9+#]+", " ", rules.fold(title)).split())
+    company = str(job.company_id) if job.company_id else rules.fold(job.company.name)
+    return company, title
+
+
+def _company(job: JobRecord) -> str:
+    return str(job.company_id) if job.company_id else rules.fold(job.company.name)
+
+
+def diversify(ranked: Sequence[_Candidate], limit: int) -> tuple[list[_Candidate], int, int]:
+    """The best ``limit`` candidates, one per posting, at most RERANK_PER_COMPANY per company.
+
+    Returns (chosen, near-duplicates collapsed, skipped for the company cap).
+    """
+    seen: set[tuple[str, str]] = set()
+    per_company: dict[str, int] = {}
+    chosen: list[_Candidate] = []
+    collapsed = capped = 0
+    for cand in ranked:
+        if len(chosen) >= limit:
+            break
+        key = posting_key(cand.job)
+        if key in seen:
+            collapsed += 1
+            continue
+        seen.add(key)
+        company = _company(cand.job)
+        if per_company.get(company, 0) >= RERANK_PER_COMPANY:
+            capped += 1
+            continue
+        per_company[company] = per_company.get(company, 0) + 1
+        chosen.append(cand)
+    return chosen, collapsed, capped
+
+
+_LABEL_RANK = {"strong_fit": 0, "fit": 1, "stretch": 2}
+
+
+async def _hold_back(
+    session: AsyncSession, src: MatchSources, profile_id: uuid.UUID, run: MatchRun
+) -> int:
+    """Keep at most KEPT_PER_COMPANY kept matches per company, best first; hold back the rest.
+
+    A held-back match is stored as ``ruled_out`` with a reason that starts
+    "held back" (the contract has no separate status yet), keeping the judge's
+    reasons so it can be restored.
+    """
+    kept = await store.kept_for_profile(session, profile_id)
+    if len(kept) <= KEPT_PER_COMPANY:
+        return 0
+    jobs = {j.id: j for j in await src.get_jobs(session, [r.job_id for r in kept])}
+    kept.sort(key=lambda r: (_LABEL_RANK.get(r.label or "", 3), -(r.score or 0), str(r.id)))
+    per_company: dict[str, int] = {}
+    held = 0
+    for row in kept:
+        job = jobs.get(row.job_id)
+        if job is None:
+            continue
+        company = _company(job)
+        per_company[company] = per_company.get(company, 0) + 1
+        if per_company[company] <= KEPT_PER_COMPANY:
+            continue
+        verdict = _verdict_of(row)
+        reason = (
+            f"{store.HELD_BACK_PREFIX} {KEPT_PER_COMPANY} better {job.company.name} jobs are already "
+            f"in your list (was {row.label or 'kept'})"
+        )
+        data = MatchData(
+            **{
+                **verdict.model_dump(),
+                "status": MatchStatus.RULED_OUT,
+                "label": None,
+                "appeal": None,
+                "ruled_out_reason": reason,
+                "headline_reason": f"Held back: {verdict.headline_reason}",
+            },
+            profile_id=profile_id,
+            job_id=job.id,
+            score=row.score,
+        )
+        # The judge hashes stay: the next run restores the kept verdict from
+        # match_history without a judge call, and the cap decides again.
+        await store.upsert_match(
+            session,
+            data,
+            run_id=run.id,
+            judged_profile_hash=row.judged_profile_hash,
+            judged_job_hash=row.judged_job_hash,
+            existing=row,
+        )
+        held += 1
+    return held
 
 
 # ------------------------------------------------------- person -> jobs
@@ -390,6 +527,7 @@ async def _run_profile(
 
     run = await _open_run(session, MatchSubjectKind.PROFILE, profile_id, trigger, options)
     counts = FunnelCounts()
+    extra: dict[str, int] = {}  # counts the contract has no field for yet, kept on the run
 
     # Stage 1: hard filter.
     open_jobs = await src.count_jobs(session, JobSearchFilters(exclude_company_domains=blocked))
@@ -397,14 +535,24 @@ async def _run_profile(
     counts.removed_by_dealbreaker = max(0, open_jobs - counts.eligible)
     await _report(options, "filtered", counts)
 
-    # Stage 2: retrieval.
+    # Stage 2: retrieval, only where the person can work from (B25).
+    place = reach.place_of(profile, preferences)
+    reachable = reach_filters(compiled.filters, place)
+    if reachable is not compiled.filters:
+        extra["removed_by_location"] = max(
+            0, counts.eligible - await src.count_jobs(session, reachable)
+        )
     query = build_query(profile, preferences)
     hits = await src.search_jobs(
-        session, query=query, filters=compiled.filters, limit=options.retrieve_limit
+        session,
+        query=query,
+        filters=reachable,
+        limit=max(options.retrieve_limit, min(RETRIEVE_FETCH, 2 * options.retrieve_limit)),
     )
     blocked_set = set(blocked)
     clean = []
     leaked: list[tuple[JobRecord, PreferenceData]] = []
+    unreachable: list[tuple[JobRecord, str]] = []
     for hit in hits:
         if (hit.job.company.domain or "").lower() in blocked_set or hit.job.closed_at is not None:
             continue
@@ -412,7 +560,12 @@ async def _run_profile(
         if broken is not None:
             leaked.append((hit.job, broken[1]))  # the filter let it through; the guard does not
             continue
+        where = reach.check(place, hit.job)
+        if where.blocks:
+            unreachable.append((hit.job, where.reason or "not where you live"))
+            continue
         clean.append(hit)
+    clean = clean[: options.retrieve_limit]
     counts.retrieved = len(clean)
     await _report(options, "retrieved", counts)
 
@@ -471,6 +624,29 @@ async def _run_profile(
             existing=existing_ruled.get((profile_id, job.id)),
         )
         counts.ruled_out += 1
+    # A few of what the city check removed, so the person can see why (B25).
+    existing_far = await store.existing_matches(
+        session, [profile_id], [j.id for j, _ in unreachable[:RULED_OUT_SAMPLE_PER_RULE]]
+    )
+    for job, reason in unreachable[:RULED_OUT_SAMPLE_PER_RULE]:
+        if job.id in ruled:
+            continue
+        await store.upsert_match(
+            session,
+            MatchData(
+                profile_id=profile_id,
+                job_id=job.id,
+                status=MatchStatus.RULED_OUT,
+                headline_reason=f"Ruled out: {reason}",
+                ruled_out_reason=reason,
+            ),
+            run_id=run.id,
+            judged_profile_hash=None,
+            judged_job_hash=None,
+            existing=existing_far.get((profile_id, job.id)),
+        )
+        counts.ruled_out += 1
+    extra["unreachable_in_retrieval"] = len(unreachable)
 
     # Stage 3: rerank.
     scored = []
@@ -495,19 +671,23 @@ async def _run_profile(
             )
         )
     scored.sort(key=lambda c: (-c.score, str(c.job.id)))
-    top = scored[: options.rerank_limit]
+    top, collapsed, capped = diversify(scored, options.rerank_limit)
+    extra["collapsed_duplicates"] = collapsed
+    extra["capped_per_company"] = capped
     counts.reranked = len(top)
     await _report(options, "reranked", counts)
 
     # Stage 4 and 5: judge and store.
     stored = await _judge_all(session, top, run, counts, options)
+
+    # Older kept matches must still keep today's dealbreakers and blocks.
+    await _recheck_kept(session, src, profile_id, dealbreakers, blocked_set, run, place)
+    # The list the person sees: at most KEPT_PER_COMPANY of one company.
+    extra["held_back"] = await _hold_back(session, src, profile_id, run)
     counts.kept = sum(1 for r in stored if r.status == MatchStatus.KEPT.value)
     counts.ruled_out += sum(1 for r in stored if r.status == MatchStatus.RULED_OUT.value)
 
-    # Older kept matches must still keep today's dealbreakers and blocks.
-    await _recheck_kept(session, src, profile_id, dealbreakers, blocked_set, run)
-
-    await _finish(session, run, counts, hash_, started, meter)
+    await _finish(session, run, counts, hash_, started, meter, extra)
     await _report(options, "done", counts)
     matches = [store.to_record(r) for r in stored]
     return _result(run, matches)
@@ -520,6 +700,7 @@ async def _recheck_kept(
     dealbreakers: Sequence[PreferenceRecord],
     blocked: set[str],
     run: MatchRun,
+    place: reach.Place,
 ) -> None:
     kept = [r for r in await store.kept_for_profile(session, profile_id) if r.run_id != run.id]
     if not kept:
@@ -532,8 +713,11 @@ async def _recheck_kept(
         hit = rules.breaks_any(dealbreakers, job)
         reason: str | None = None
         by: uuid.UUID | None = None
+        where = reach.check(place, job)
         if hit is not None:
             reason, by = rules.ruled_out_reason(hit[1], job), dealbreakers[hit[0]].id
+        elif where.blocks:
+            reason = where.reason  # B25: judged before the location rule existed
         elif (job.company.domain or "").lower() in blocked:
             reason = "you hid your profile from this employer"
         elif job.closed_at is not None:

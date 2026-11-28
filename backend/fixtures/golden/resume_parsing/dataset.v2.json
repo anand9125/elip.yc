@@ -1,0 +1,1590 @@
+{
+ "suite": "resume_parsing",
+ "version": "v2",
+ "created": "2026-11-28",
+ "guide": "GUIDE.md",
+ "cases": [
+  {
+   "id": "resume-asha-rao",
+   "tags": [
+    "fixture"
+   ],
+   "input": {
+    "text": "Asha RaoSenior backend engineer, lending and payments infrastructure\nasha.rao@example.com\n+91 90000 00101\nBengaluru, India\nlinkedin.com/in/asha-rao-example | github.com/asha-rao-example\nWork authorization: Indian citizen; authorised to work in India\nSummary\nBackend engineer with eight years building ledgers, payment routing and credit decisioning services in\nPython and Go. Comfortable owning a system from design to on-call.\nExperience\nSenior Software Engineer | Northwind Payments\nBengaluru, India | Jan 2022 – Present\n Led the rebuild of the merchant settlement ledger in Go, cutting reconciliation breaks by 70 percent.\n Designed an idempotent payment routing service handling 1,800 transactions per second at peak.\n Mentored four engineers and ran the quarterly on-call and incident review process.\nSoftware Engineer | Lakshmi Credit Labs\nBengaluru, India | Jul 2018 – Dec 2021\n Built the loan origination API in Python and PostgreSQL used by three partner banks.\n Reduced credit decision latency from 4 seconds to 600 milliseconds by caching bureau responses in\nRedis.\nEducation\nB.Tech, Computer Science | Kaveri Institute of Technology | 2014 – 2018\nSkills\nPython (8 yrs), Go (4 yrs), PostgreSQL (8 yrs), Kafka, Redis (5 yrs), AWS, Kubernetes, gRPC, Terraform,\nDistributed systems, REST APIs, Docker"
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Asha Rao",
+     "email": "asha.rao@example.com",
+     "phone": "+91 90000 00101",
+     "links": [
+      "linkedin.com/in/asha-rao-example",
+      "github.com/asha-rao-example"
+     ]
+    },
+    "headline": "Senior backend engineer, lending and payments infrastructure",
+    "summary": "Backend engineer with eight years building ledgers, payment routing and credit decisioning services in Python and Go. Comfortable owning a system from design to on-call.",
+    "years_experience": 8.0,
+    "seniority": "senior",
+    "current_title": "Senior Software Engineer",
+    "current_company": "Northwind Payments",
+    "location": "Bengaluru, India",
+    "country": "IN",
+    "work_authorization": "Indian citizen; authorised to work in India",
+    "experiences": [
+     {
+      "company": "Northwind Payments",
+      "title": "Senior Software Engineer",
+      "location": "Bengaluru, India",
+      "start_date": "2022-01-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+       "Led the rebuild of the merchant settlement ledger in Go, cutting reconciliation breaks by 70 percent.",
+       "Designed an idempotent payment routing service handling 1,800 transactions per second at peak.",
+       "Mentored four engineers and ran the quarterly on-call and incident review process."
+      ]
+     },
+     {
+      "company": "Lakshmi Credit Labs",
+      "title": "Software Engineer",
+      "location": "Bengaluru, India",
+      "start_date": "2018-07-01",
+      "end_date": "2021-12-01",
+      "is_current": false,
+      "bullets": [
+       "Built the loan origination API in Python and PostgreSQL used by three partner banks.",
+       "Reduced credit decision latency from 4 seconds to 600 milliseconds by caching bureau responses in Redis."
+      ]
+     }
+    ],
+    "education": [
+     {
+      "institution": "Kaveri Institute of Technology",
+      "degree": "B.Tech",
+      "field": "Computer Science",
+      "start_year": 2014,
+      "end_year": 2018
+     }
+    ],
+    "skills": [
+     {
+      "name": "Python",
+      "years": 8
+     },
+     {
+      "name": "Go",
+      "years": 4
+     },
+     {
+      "name": "PostgreSQL",
+      "years": 8
+     },
+     {
+      "name": "Kafka",
+      "years": null
+     },
+     {
+      "name": "Redis",
+      "years": 5
+     },
+     {
+      "name": "AWS",
+      "years": null
+     },
+     {
+      "name": "Kubernetes",
+      "years": null
+     },
+     {
+      "name": "gRPC",
+      "years": null
+     },
+     {
+      "name": "Terraform",
+      "years": null
+     },
+     {
+      "name": "Distributed systems",
+      "years": null
+     },
+     {
+      "name": "REST APIs",
+      "years": null
+     },
+     {
+      "name": "Docker",
+      "years": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "resume-kabir-malhotra",
+   "tags": [
+    "fixture"
+   ],
+   "input": {
+    "text": "Kabir Malhotra\nEngineering manager, logistics and supply chain platforms\nkabir.malhotra@example.com\n+91 90000 00102\nGurugram, India\nlinkedin.com/in/kabir-malhotra-example\nPROFILE\nEngineering manager with twelve years in logistics technology. Grew a team from five to twenty-two engineers while shipping route planning and fleet tracking products.\nTECHNICAL SKILLS\nWORK HISTORY\nEngineering Manager | Zephyr Freight Technologies\nGurugram, India | Apr 2020 – Present\nManage four squads (22 engineers) building route optimisation and live shipment tracking.\nIntroduced quarterly planning and a delivery metrics review that raised on-time releases from 60 to 90 percent.\nHired and promoted six engineers, including two first-time tech leads.\nPartnered with operations to cut empty-mile cost by 11 percent through a new load matching engine.\nSenior Software Engineer | Dakshin Cargo Systems\nGurugram, India | Jun 2016 – Mar 2020\nBuilt the fleet telemetry ingestion pipeline processing 40 million GPS pings a day.\nLed the move from a monolith to services, reducing deploy time from 3 hours to 20 minutes.\nActed as tech lead for a team of eight on the driver mobile app backend.\nSoftware Engineer | Orchid Infosystems\nNoida, India | Jul 2014 – May 2016\nDeveloped warehouse management modules in Java and MySQL for retail clients.\nWrote the automated regression suite that caught 90 percent of release defects before QA.\nEDUCATION AND TRAINING\nB.E., Information Technology | Yamuna College of Engineering | 2010 – 2014\n• Engineering management (6 yrs) | • Microservices\n• Java (9 yrs) | • PostgreSQL\n• Python (5 yrs) | • Kafka\n• Hiring and coaching | • Route optimisation\n• Roadmap planning | • Stakeholder management\n• AWS | "
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Kabir Malhotra",
+     "email": "kabir.malhotra@example.com",
+     "phone": "+91 90000 00102",
+     "links": [
+      "linkedin.com/in/kabir-malhotra-example"
+     ]
+    },
+    "headline": "Engineering manager, logistics and supply chain platforms",
+    "summary": "Engineering manager with twelve years in logistics technology. Grew a team from five to twenty-two engineers while shipping route planning and fleet tracking products.",
+    "years_experience": 12.0,
+    "seniority": "manager",
+    "current_title": "Engineering Manager",
+    "current_company": "Zephyr Freight Technologies",
+    "location": "Gurugram, India",
+    "country": "IN",
+    "work_authorization": null,
+    "experiences": [
+     {
+      "company": "Zephyr Freight Technologies",
+      "title": "Engineering Manager",
+      "location": "Gurugram, India",
+      "start_date": "2020-04-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+       "Manage four squads (22 engineers) building route optimisation and live shipment tracking.",
+       "Introduced quarterly planning and a delivery metrics review that raised on-time releases from 60 to 90 percent.",
+       "Hired and promoted six engineers, including two first-time tech leads.",
+       "Partnered with operations to cut empty-mile cost by 11 percent through a new load matching engine."
+      ]
+     },
+     {
+      "company": "Dakshin Cargo Systems",
+      "title": "Senior Software Engineer",
+      "location": "Gurugram, India",
+      "start_date": "2016-06-01",
+      "end_date": "2020-03-01",
+      "is_current": false,
+      "bullets": [
+       "Built the fleet telemetry ingestion pipeline processing 40 million GPS pings a day.",
+       "Led the move from a monolith to services, reducing deploy time from 3 hours to 20 minutes.",
+       "Acted as tech lead for a team of eight on the driver mobile app backend."
+      ]
+     },
+     {
+      "company": "Orchid Infosystems",
+      "title": "Software Engineer",
+      "location": "Noida, India",
+      "start_date": "2014-07-01",
+      "end_date": "2016-05-01",
+      "is_current": false,
+      "bullets": [
+       "Developed warehouse management modules in Java and MySQL for retail clients.",
+       "Wrote the automated regression suite that caught 90 percent of release defects before QA."
+      ]
+     }
+    ],
+    "education": [
+     {
+      "institution": "Yamuna College of Engineering",
+      "degree": "B.E.",
+      "field": "Information Technology",
+      "start_year": 2010,
+      "end_year": 2014
+     }
+    ],
+    "skills": [
+     {
+      "name": "Engineering management",
+      "years": 6
+     },
+     {
+      "name": "Java",
+      "years": 9
+     },
+     {
+      "name": "Python",
+      "years": 5
+     },
+     {
+      "name": "Hiring and coaching",
+      "years": null
+     },
+     {
+      "name": "Roadmap planning",
+      "years": null
+     },
+     {
+      "name": "AWS",
+      "years": null
+     },
+     {
+      "name": "Microservices",
+      "years": null
+     },
+     {
+      "name": "PostgreSQL",
+      "years": null
+     },
+     {
+      "name": "Kafka",
+      "years": null
+     },
+     {
+      "name": "Route optimisation",
+      "years": null
+     },
+     {
+      "name": "Stakeholder management",
+      "years": null
+     }
+    ]
+   },
+   "notes": "v2: the resume does not state work authorisation, so it is null."
+  },
+  {
+   "id": "resume-sneha-kulkarni",
+   "tags": [
+    "fixture"
+   ],
+   "input": {
+    "text": "Sneha KulkarniFrontend engineer building learning products with React\nand TypeScript\nsneha.kulkarni@example.com\n+91 90000 00103\nPune, India\nlinkedin.com/in/sneha-kulkarni-example |\nsneha-kulkarni-example.dev\nWork authorization: Indian citizen\nSUMMARY\nFrontend engineer with three years in edtech. Cares about accessible interfaces, fast first load and well tested\ncomponents.\nEXPERIENCE\nFrontend Engineer | Lumen Learning Aug 2023 – Present\nPune, India\n Built the live classroom interface in React and TypeScript used by 120,000 students.\n Cut the course player bundle size by 38 percent with code splitting and lazy loading.\n Introduced Storybook and visual regression tests across the shared component library.\nJunior Web Developer | Sahyadri Web Studio Jul 2022 – Jul 2023\nPune, India\n Delivered eleven client sites using React and Node.js within agreed timelines.\n Improved Lighthouse accessibility scores from 72 to 96 on the studio's flagship template.\nSKILLS\nReact (3 yrs) | TypeScript (3 yrs) | JavaScript | HTML and CSS | Next.js | Redux | Jest | Storybook | Web accessibility\n| GraphQL | Git | Figma handoff\nEDUCATION\nB.Tech, Information Technology | Deccan University of Engineering | 2018 – 2022"
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Sneha Kulkarni",
+     "email": "sneha.kulkarni@example.com",
+     "phone": "+91 90000 00103",
+     "links": [
+      "linkedin.com/in/sneha-kulkarni-example",
+      "sneha-kulkarni-example.dev"
+     ]
+    },
+    "headline": "Frontend engineer building learning products with React and TypeScript",
+    "summary": "Frontend engineer with three years in edtech. Cares about accessible interfaces, fast first load and well tested components.",
+    "years_experience": 3.0,
+    "seniority": "mid",
+    "current_title": "Frontend Engineer",
+    "current_company": "Lumen Learning",
+    "location": "Pune, India",
+    "country": "IN",
+    "work_authorization": "Indian citizen",
+    "experiences": [
+     {
+      "company": "Lumen Learning",
+      "title": "Frontend Engineer",
+      "location": "Pune, India",
+      "start_date": "2023-08-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+       "Built the live classroom interface in React and TypeScript used by 120,000 students.",
+       "Cut the course player bundle size by 38 percent with code splitting and lazy loading.",
+       "Introduced Storybook and visual regression tests across the shared component library."
+      ]
+     },
+     {
+      "company": "Sahyadri Web Studio",
+      "title": "Junior Web Developer",
+      "location": "Pune, India",
+      "start_date": "2022-07-01",
+      "end_date": "2023-07-01",
+      "is_current": false,
+      "bullets": [
+       "Delivered eleven client sites using React and Node.js within agreed timelines.",
+       "Improved Lighthouse accessibility scores from 72 to 96 on the studio's flagship template."
+      ]
+     }
+    ],
+    "education": [
+     {
+      "institution": "Deccan University of Engineering",
+      "degree": "B.Tech",
+      "field": "Information Technology",
+      "start_year": 2018,
+      "end_year": 2022
+     }
+    ],
+    "skills": [
+     {
+      "name": "React",
+      "years": 3
+     },
+     {
+      "name": "TypeScript",
+      "years": 3
+     },
+     {
+      "name": "JavaScript",
+      "years": null
+     },
+     {
+      "name": "HTML and CSS",
+      "years": null
+     },
+     {
+      "name": "Next.js",
+      "years": null
+     },
+     {
+      "name": "Redux",
+      "years": null
+     },
+     {
+      "name": "Jest",
+      "years": null
+     },
+     {
+      "name": "Storybook",
+      "years": null
+     },
+     {
+      "name": "Web accessibility",
+      "years": null
+     },
+     {
+      "name": "GraphQL",
+      "years": null
+     },
+     {
+      "name": "Git",
+      "years": null
+     },
+     {
+      "name": "Figma handoff",
+      "years": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "resume-vikram-reddy",
+   "tags": [
+    "fixture"
+   ],
+   "input": {
+    "text": "Vikram Reddy\nRecent graduate, mobile developer for Android and Flutter games\nvikram.reddy@example.com\n+91 90000 00104\nHyderabad, India\ngithub.com/vikram-reddy-example | linkedin.com/in/vikram-reddy-example\nProfile\nComputer science graduate with two internships building mobile games and tools. Looking for a first full time role in mobile engineering.\nWork History\nMobile Engineering Intern | Pixelforge Games\nHyderabad, India | Jun 2026 – Present\nBuilt the in-game store screen in Flutter, used in two live titles.\nFixed 25 crash bugs in the Android client, lowering the crash rate from 1.8 to 0.9 percent.\nAndroid Development Intern | Charminar Apps\nHyderabad, India | May 2025 – Jul 2025\nDeveloped a field survey app in Kotlin with offline sync for a pilot of 40 users.\nWrote unit tests that raised module coverage from 20 to 65 percent.\nEducation and Training\nB.Tech, Computer Science | Godavari Institute of Technology | 2022 – 2026\nTechnical Skills\nKotlin (2 yrs), Flutter (1 yrs), Dart, Android SDK, Java, Firebase, Git, SQLite, Unity basics, REST APIs"
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Vikram Reddy",
+     "email": "vikram.reddy@example.com",
+     "phone": "+91 90000 00104",
+     "links": [
+      "github.com/vikram-reddy-example",
+      "linkedin.com/in/vikram-reddy-example"
+     ]
+    },
+    "headline": "Recent graduate, mobile developer for Android and Flutter games",
+    "summary": "Computer science graduate with two internships building mobile games and tools. Looking for a first full time role in mobile engineering.",
+    "years_experience": 0.5,
+    "seniority": "intern",
+    "current_title": "Mobile Engineering Intern",
+    "current_company": "Pixelforge Games",
+    "location": "Hyderabad, India",
+    "country": "IN",
+    "work_authorization": null,
+    "experiences": [
+     {
+      "company": "Pixelforge Games",
+      "title": "Mobile Engineering Intern",
+      "location": "Hyderabad, India",
+      "start_date": "2026-06-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+       "Built the in-game store screen in Flutter, used in two live titles.",
+       "Fixed 25 crash bugs in the Android client, lowering the crash rate from 1.8 to 0.9 percent."
+      ]
+     },
+     {
+      "company": "Charminar Apps",
+      "title": "Android Development Intern",
+      "location": "Hyderabad, India",
+      "start_date": "2025-05-01",
+      "end_date": "2025-07-01",
+      "is_current": false,
+      "bullets": [
+       "Developed a field survey app in Kotlin with offline sync for a pilot of 40 users.",
+       "Wrote unit tests that raised module coverage from 20 to 65 percent."
+      ]
+     }
+    ],
+    "education": [
+     {
+      "institution": "Godavari Institute of Technology",
+      "degree": "B.Tech",
+      "field": "Computer Science",
+      "start_year": 2022,
+      "end_year": 2026
+     }
+    ],
+    "skills": [
+     {
+      "name": "Kotlin",
+      "years": 2
+     },
+     {
+      "name": "Flutter",
+      "years": 1
+     },
+     {
+      "name": "Dart",
+      "years": null
+     },
+     {
+      "name": "Android SDK",
+      "years": null
+     },
+     {
+      "name": "Java",
+      "years": null
+     },
+     {
+      "name": "Firebase",
+      "years": null
+     },
+     {
+      "name": "Git",
+      "years": null
+     },
+     {
+      "name": "SQLite",
+      "years": null
+     },
+     {
+      "name": "Unity basics",
+      "years": null
+     },
+     {
+      "name": "REST APIs",
+      "years": null
+     }
+    ]
+   },
+   "notes": "v2: the resume does not state work authorisation, so it is null."
+  },
+  {
+   "id": "resume-priya-nair",
+   "tags": [
+    "fixture"
+   ],
+   "input": {
+    "text": "Priya NairStaff product designer, patient and clinician experiences in healthtech\npriya.nair@example.com\n+91 90000 00105\nMumbai, India\npriyanair-design-example.com | linkedin.com/in/priya-nair-example\nWork authorization: Indian citizen\nPROFESSIONAL SUMMARY\nProduct designer with ten years across consumer and clinical software. Leads design research and systems\nwork for regulated healthcare products.\nCORE COMPETENCIES\n Figma (8 yrs)  Usability testing\n Design systems (6 yrs)  Design critique\n User research  Information architecture\n Prototyping  Healthcare compliance basics\n Interaction design  Workshop facilitation\n Accessibility\nPROFESSIONAL EXPERIENCE\nStaff Product Designer | Aarogya Health Labs\nMumbai, India | Feb 2021 – Present\n Lead design for the patient app and clinician dashboard serving 2 million users.\n Built the company design system adopted by seven product teams.\n Ran quarterly research with 60 clinicians, shaping the appointment scheduling redesign that lifted completion\nby 24 percent.\n Mentor a team of four designers and set the design critique practice.\nSenior Product Designer | Marine Drive Mobility\nMumbai, India | Mar 2018 – Jan 2021\n Designed the rider booking flow for a ride sharing app across three cities.\n Introduced usability testing sprints that cut support tickets about booking by 30 percent.\nUI Designer | Kala Creative\nMumbai, India | Jun 2016 – Feb 2018\n Designed web and mobile interfaces for 15 client projects in retail and media.\n Created reusable component kits that shortened handoff time by half.\nACADEMIC BACKGROUND\nB.Des, Interaction Design | Konkan School of Design | 2012 – 2016"
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Priya Nair",
+     "email": "priya.nair@example.com",
+     "phone": "+91 90000 00105",
+     "links": [
+      "priyanair-design-example.com",
+      "linkedin.com/in/priya-nair-example"
+     ]
+    },
+    "headline": "Staff product designer, patient and clinician experiences in healthtech",
+    "summary": "Product designer with ten years across consumer and clinical software. Leads design research and systems work for regulated healthcare products.",
+    "years_experience": 10.0,
+    "seniority": "staff",
+    "current_title": "Staff Product Designer",
+    "current_company": "Aarogya Health Labs",
+    "location": "Mumbai, India",
+    "country": "IN",
+    "work_authorization": "Indian citizen",
+    "experiences": [
+     {
+      "company": "Aarogya Health Labs",
+      "title": "Staff Product Designer",
+      "location": "Mumbai, India",
+      "start_date": "2021-02-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+       "Lead design for the patient app and clinician dashboard serving 2 million users.",
+       "Built the company design system adopted by seven product teams.",
+       "Ran quarterly research with 60 clinicians, shaping the appointment scheduling redesign that lifted completion by 24 percent.",
+       "Mentor a team of four designers and set the design critique practice."
+      ]
+     },
+     {
+      "company": "Marine Drive Mobility",
+      "title": "Senior Product Designer",
+      "location": "Mumbai, India",
+      "start_date": "2018-03-01",
+      "end_date": "2021-01-01",
+      "is_current": false,
+      "bullets": [
+       "Designed the rider booking flow for a ride sharing app across three cities.",
+       "Introduced usability testing sprints that cut support tickets about booking by 30 percent."
+      ]
+     },
+     {
+      "company": "Kala Creative",
+      "title": "UI Designer",
+      "location": "Mumbai, India",
+      "start_date": "2016-06-01",
+      "end_date": "2018-02-01",
+      "is_current": false,
+      "bullets": [
+       "Designed web and mobile interfaces for 15 client projects in retail and media.",
+       "Created reusable component kits that shortened handoff time by half."
+      ]
+     }
+    ],
+    "education": [
+     {
+      "institution": "Konkan School of Design",
+      "degree": "B.Des",
+      "field": "Interaction Design",
+      "start_year": 2012,
+      "end_year": 2016
+     }
+    ],
+    "skills": [
+     {
+      "name": "Figma",
+      "years": 8
+     },
+     {
+      "name": "Design systems",
+      "years": 6
+     },
+     {
+      "name": "User research",
+      "years": null
+     },
+     {
+      "name": "Prototyping",
+      "years": null
+     },
+     {
+      "name": "Interaction design",
+      "years": null
+     },
+     {
+      "name": "Accessibility",
+      "years": null
+     },
+     {
+      "name": "Usability testing",
+      "years": null
+     },
+     {
+      "name": "Design critique",
+      "years": null
+     },
+     {
+      "name": "Information architecture",
+      "years": null
+     },
+     {
+      "name": "Healthcare compliance basics",
+      "years": null
+     },
+     {
+      "name": "Workshop facilitation",
+      "years": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "resume-emily-carter",
+   "tags": [
+    "fixture"
+   ],
+   "input": {
+    "text": "\nPROFESSIONAL SUMMARY\nProduct manager with nine years in B2B SaaS. Takes products from discovery to scaled adoption with a focus on customer interviews and measurable outcomes.\nPROFESSIONAL EXPERIENCE\nSenior Product Manager | Cedar Workflow\tMay 2021 – Present\nAustin, TX\nOwn the automation builder, used by 3,500 business customers and 18 percent of annual recurring revenue.\nLaunched usage based pricing add-ons that grew expansion revenue by 22 percent in a year.\nRun discovery with 10 customer interviews a month and a weekly metrics review with engineering.\nProduct Manager | Bluebonnet Software\tAug 2018 – Apr 2021\nAustin, TX\nShipped the approvals module from concept to general availability in nine months.\nCut onboarding time for new accounts from 21 days to 9 days with a guided setup flow.\nAssociate Product Manager | Lone Star Analytics\tJul 2016 – Jul 2018\nDallas, TX\nManaged the reporting backlog for a team of six engineers.\nWrote requirements and acceptance criteria for 40 features across two releases.\nCORE COMPETENCIES\nProduct strategy (8 yrs) | Customer discovery (8 yrs) | Roadmapping | SQL | Amplitude | Pricing and packaging | A/B testing | Jira | Stakeholder alignment | Go-to-market planning | OKRs\nACADEMIC BACKGROUND\nB.B.A., Management Information Systems | Brazos State University | 2012 – 2016\nEmily Carter\nSenior product manager for B2B workflow and automation software | emily.carter@example.com\n+1 (555) 010-0142\nAustin, Texas, United States\nlinkedin.com/in/emily-carter-example\nWork authorization: US citizen"
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Emily Carter",
+     "email": "emily.carter@example.com",
+     "phone": "+1 (555) 010-0142",
+     "links": [
+      "linkedin.com/in/emily-carter-example"
+     ]
+    },
+    "headline": "Senior product manager for B2B workflow and automation software",
+    "summary": "Product manager with nine years in B2B SaaS. Takes products from discovery to scaled adoption with a focus on customer interviews and measurable outcomes.",
+    "years_experience": 9.0,
+    "seniority": "senior",
+    "current_title": "Senior Product Manager",
+    "current_company": "Cedar Workflow",
+    "location": "Austin, Texas, United States",
+    "country": "US",
+    "work_authorization": "US citizen",
+    "experiences": [
+     {
+      "company": "Cedar Workflow",
+      "title": "Senior Product Manager",
+      "location": "Austin, TX",
+      "start_date": "2021-05-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+       "Own the automation builder, used by 3,500 business customers and 18 percent of annual recurring revenue.",
+       "Launched usage based pricing add-ons that grew expansion revenue by 22 percent in a year.",
+       "Run discovery with 10 customer interviews a month and a weekly metrics review with engineering."
+      ]
+     },
+     {
+      "company": "Bluebonnet Software",
+      "title": "Product Manager",
+      "location": "Austin, TX",
+      "start_date": "2018-08-01",
+      "end_date": "2021-04-01",
+      "is_current": false,
+      "bullets": [
+       "Shipped the approvals module from concept to general availability in nine months.",
+       "Cut onboarding time for new accounts from 21 days to 9 days with a guided setup flow."
+      ]
+     },
+     {
+      "company": "Lone Star Analytics",
+      "title": "Associate Product Manager",
+      "location": "Dallas, TX",
+      "start_date": "2016-07-01",
+      "end_date": "2018-07-01",
+      "is_current": false,
+      "bullets": [
+       "Managed the reporting backlog for a team of six engineers.",
+       "Wrote requirements and acceptance criteria for 40 features across two releases."
+      ]
+     }
+    ],
+    "education": [
+     {
+      "institution": "Brazos State University",
+      "degree": "B.B.A.",
+      "field": "Management Information Systems",
+      "start_year": 2012,
+      "end_year": 2016
+     }
+    ],
+    "skills": [
+     {
+      "name": "Product strategy",
+      "years": 8
+     },
+     {
+      "name": "Customer discovery",
+      "years": 8
+     },
+     {
+      "name": "Roadmapping",
+      "years": null
+     },
+     {
+      "name": "SQL",
+      "years": null
+     },
+     {
+      "name": "Amplitude",
+      "years": null
+     },
+     {
+      "name": "Pricing and packaging",
+      "years": null
+     },
+     {
+      "name": "A/B testing",
+      "years": null
+     },
+     {
+      "name": "Jira",
+      "years": null
+     },
+     {
+      "name": "Stakeholder alignment",
+      "years": null
+     },
+     {
+      "name": "Go-to-market planning",
+      "years": null
+     },
+     {
+      "name": "OKRs",
+      "years": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "resume-marcus-johnson",
+   "tags": [
+    "fixture"
+   ],
+   "input": {
+    "text": "Marcus JohnsonEnterprise account executive selling developer tools and\nAPIs\nmarcus.johnson@example.com\n+1 (555) 010-0177\nChicago, Illinois, United States\nlinkedin.com/in/marcus-johnson-example\nPROFILE\nAccount executive with seven years of quota carrying experience, closing six and seven figure deals with engineering and\nsecurity leaders.\nWORK HISTORY\nSenior Account Executive | Ironbridge Dev Tools Mar 2022 – Present\nChicago, IL\n Closed 1.9 million USD in new annual contract value in 2025, 128 percent of quota.\n Won the largest deal in company history, a 600 thousand USD platform contract with a retail bank.\n Partner with solutions engineers to run technical proofs of concept that convert at 45 percent.\nAccount Executive | Lakefront Software Jun 2019 – Feb 2022\nChicago, IL\n Exceeded quota in 10 of 12 quarters selling to mid-market engineering teams.\n Built an outbound playbook that generated 35 percent of team pipeline.\nSales Development Representative | Prairie Cloud Sep 2017 – May 2019\nChicago, IL\n Booked 25 qualified meetings per month, top of a team of twelve.\n Promoted to account executive after 20 months.\nTECHNICAL SKILLS\nEnterprise sales (6 yrs) | Salesforce (7 yrs) | MEDDICC | Outbound prospecting | Contract negotiation | Forecasting |\nGong | Technical selling | Account planning | Security reviews | Multi-threading deals\nEDUCATION AND TRAINING\nB.A., Communications | Great Lakes State University | 2013 – 2017"
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Marcus Johnson",
+     "email": "marcus.johnson@example.com",
+     "phone": "+1 (555) 010-0177",
+     "links": [
+      "linkedin.com/in/marcus-johnson-example"
+     ]
+    },
+    "headline": "Enterprise account executive selling developer tools and APIs",
+    "summary": "Account executive with seven years of quota carrying experience, closing six and seven figure deals with engineering and security leaders.",
+    "years_experience": 7.0,
+    "seniority": "senior",
+    "current_title": "Senior Account Executive",
+    "current_company": "Ironbridge Dev Tools",
+    "location": "Chicago, Illinois, United States",
+    "country": "US",
+    "work_authorization": null,
+    "experiences": [
+     {
+      "company": "Ironbridge Dev Tools",
+      "title": "Senior Account Executive",
+      "location": "Chicago, IL",
+      "start_date": "2022-03-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+       "Closed 1.9 million USD in new annual contract value in 2025, 128 percent of quota.",
+       "Won the largest deal in company history, a 600 thousand USD platform contract with a retail bank.",
+       "Partner with solutions engineers to run technical proofs of concept that convert at 45 percent."
+      ]
+     },
+     {
+      "company": "Lakefront Software",
+      "title": "Account Executive",
+      "location": "Chicago, IL",
+      "start_date": "2019-06-01",
+      "end_date": "2022-02-01",
+      "is_current": false,
+      "bullets": [
+       "Exceeded quota in 10 of 12 quarters selling to mid-market engineering teams.",
+       "Built an outbound playbook that generated 35 percent of team pipeline."
+      ]
+     },
+     {
+      "company": "Prairie Cloud",
+      "title": "Sales Development Representative",
+      "location": "Chicago, IL",
+      "start_date": "2017-09-01",
+      "end_date": "2019-05-01",
+      "is_current": false,
+      "bullets": [
+       "Booked 25 qualified meetings per month, top of a team of twelve.",
+       "Promoted to account executive after 20 months."
+      ]
+     }
+    ],
+    "education": [
+     {
+      "institution": "Great Lakes State University",
+      "degree": "B.A.",
+      "field": "Communications",
+      "start_year": 2013,
+      "end_year": 2017
+     }
+    ],
+    "skills": [
+     {
+      "name": "Enterprise sales",
+      "years": 6
+     },
+     {
+      "name": "Salesforce",
+      "years": 7
+     },
+     {
+      "name": "MEDDICC",
+      "years": null
+     },
+     {
+      "name": "Outbound prospecting",
+      "years": null
+     },
+     {
+      "name": "Contract negotiation",
+      "years": null
+     },
+     {
+      "name": "Forecasting",
+      "years": null
+     },
+     {
+      "name": "Gong",
+      "years": null
+     },
+     {
+      "name": "Technical selling",
+      "years": null
+     },
+     {
+      "name": "Account planning",
+      "years": null
+     },
+     {
+      "name": "Security reviews",
+      "years": null
+     },
+     {
+      "name": "Multi-threading deals",
+      "years": null
+     }
+    ]
+   },
+   "notes": "v2: the resume does not state work authorisation, so it is null."
+  },
+  {
+   "id": "resume-oliver-bennett",
+   "tags": [
+    "fixture"
+   ],
+   "input": {
+    "text": "Oliver Bennett\nSenior machine learning engineer, forecasting for energy and climate\noliver.bennett@example.com\n+44 7700 900123\nLondon, United Kingdom\ngithub.com/oliver-bennett-example | linkedin.com/in/oliver-bennett-example\nWork authorization: British citizen\nProfessional Summary\nML engineer with six years building forecasting and optimisation models for renewable energy. Ships models to production and keeps them monitored.\nProfessional Experience\nSenior Machine Learning Engineer | Tidewater Climate Analytics\nLondon, UK | Jan 2023 – Present\nBuilt the wind generation forecasting service in Python, improving day-ahead accuracy by 14 percent.\nMoved training pipelines to Airflow and MLflow, shortening retraining from 2 days to 3 hours.\nSet up model monitoring and drift alerts for 40 production models.\nMachine Learning Engineer | Thames Grid Labs\nLondon, UK | Sep 2020 – Dec 2022\nDeveloped a battery dispatch optimiser that raised trading revenue by 9 percent.\nProductionised gradient boosted demand models serving 5 million predictions a day.\nData Scientist | Albion Data Studio\nBristol, UK | Sep 2019 – Aug 2020\nBuilt churn and demand models for utility clients using scikit-learn.\nPresented findings to client boards and turned them into dashboards.\nAcademic Background\nMSc, Machine Learning | Severn University | 2018 – 2019\nBSc, Mathematics | Severn University | 2015 – 2018\nCore Competencies\nPython (7 yrs), PyTorch (4 yrs), scikit-learn (6 yrs), Time series forecasting, MLflow, Airflow, SQL, Docker, AWS, Optimisation, Model monitoring, XGBoost"
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Oliver Bennett",
+     "email": "oliver.bennett@example.com",
+     "phone": "+44 7700 900123",
+     "links": [
+      "github.com/oliver-bennett-example",
+      "linkedin.com/in/oliver-bennett-example"
+     ]
+    },
+    "headline": "Senior machine learning engineer, forecasting for energy and climate",
+    "summary": "ML engineer with six years building forecasting and optimisation models for renewable energy. Ships models to production and keeps them monitored.",
+    "years_experience": 6.0,
+    "seniority": "senior",
+    "current_title": "Senior Machine Learning Engineer",
+    "current_company": "Tidewater Climate Analytics",
+    "location": "London, United Kingdom",
+    "country": "GB",
+    "work_authorization": "British citizen",
+    "experiences": [
+     {
+      "company": "Tidewater Climate Analytics",
+      "title": "Senior Machine Learning Engineer",
+      "location": "London, UK",
+      "start_date": "2023-01-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+       "Built the wind generation forecasting service in Python, improving day-ahead accuracy by 14 percent.",
+       "Moved training pipelines to Airflow and MLflow, shortening retraining from 2 days to 3 hours.",
+       "Set up model monitoring and drift alerts for 40 production models."
+      ]
+     },
+     {
+      "company": "Thames Grid Labs",
+      "title": "Machine Learning Engineer",
+      "location": "London, UK",
+      "start_date": "2020-09-01",
+      "end_date": "2022-12-01",
+      "is_current": false,
+      "bullets": [
+       "Developed a battery dispatch optimiser that raised trading revenue by 9 percent.",
+       "Productionised gradient boosted demand models serving 5 million predictions a day."
+      ]
+     },
+     {
+      "company": "Albion Data Studio",
+      "title": "Data Scientist",
+      "location": "Bristol, UK",
+      "start_date": "2019-09-01",
+      "end_date": "2020-08-01",
+      "is_current": false,
+      "bullets": [
+       "Built churn and demand models for utility clients using scikit-learn.",
+       "Presented findings to client boards and turned them into dashboards."
+      ]
+     }
+    ],
+    "education": [
+     {
+      "institution": "Severn University",
+      "degree": "MSc",
+      "field": "Machine Learning",
+      "start_year": 2018,
+      "end_year": 2019
+     },
+     {
+      "institution": "Severn University",
+      "degree": "BSc",
+      "field": "Mathematics",
+      "start_year": 2015,
+      "end_year": 2018
+     }
+    ],
+    "skills": [
+     {
+      "name": "Python",
+      "years": 7
+     },
+     {
+      "name": "PyTorch",
+      "years": 4
+     },
+     {
+      "name": "scikit-learn",
+      "years": 6
+     },
+     {
+      "name": "Time series forecasting",
+      "years": null
+     },
+     {
+      "name": "MLflow",
+      "years": null
+     },
+     {
+      "name": "Airflow",
+      "years": null
+     },
+     {
+      "name": "SQL",
+      "years": null
+     },
+     {
+      "name": "Docker",
+      "years": null
+     },
+     {
+      "name": "AWS",
+      "years": null
+     },
+     {
+      "name": "Optimisation",
+      "years": null
+     },
+     {
+      "name": "Model monitoring",
+      "years": null
+     },
+     {
+      "name": "XGBoost",
+      "years": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "resume-lena-vogel",
+   "tags": [
+    "fixture"
+   ],
+   "input": {
+    "text": "Lena VogelData analyst for e-commerce growth and customer analytics\nlena.vogel@example.com\n+49 30 5550 1234\nBerlin, Germany\nlinkedin.com/in/lena-vogel-example\nWork authorization: EU citizen; no visa required\nSUMMARY\nData analyst with two years in online retail. Turns messy order and web data into dashboards and clear\nrecommendations for marketing and operations.\nSKILLS\n SQL (3 yrs)  dbt\n Python (2 yrs)  Tableau\n Looker  Statistics\n pandas  BigQuery\n Excel  Data storytelling\n A/B testing\nEXPERIENCE\nData Analyst | Spree Marktplatz\nBerlin, Germany | Oct 2024 – Present\n Built the weekly growth dashboard in Looker used by 40 managers.\n Analysed 1.2 million orders to find a returns pattern that saved 180 thousand EUR a year.\n Designed A/B test readouts and coached marketing on statistical significance.\nJunior Data Analyst | Havel Retail Group\nBerlin, Germany | Jan 2024 – Sep 2024\n Automated daily sales reports in SQL and Python, saving ten hours a week.\n Cleaned and joined customer data from three systems into one reporting table.\nEDUCATION\nMSc, Statistics | Humboldt Ring University | 2022 – 2024\nBSc, Economics | Humboldt Ring University | 2019 – 2022"
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Lena Vogel",
+     "email": "lena.vogel@example.com",
+     "phone": "+49 30 5550 1234",
+     "links": [
+      "linkedin.com/in/lena-vogel-example"
+     ]
+    },
+    "headline": "Data analyst for e-commerce growth and customer analytics",
+    "summary": "Data analyst with two years in online retail. Turns messy order and web data into dashboards and clear recommendations for marketing and operations.",
+    "years_experience": 2.0,
+    "seniority": "entry",
+    "current_title": "Data Analyst",
+    "current_company": "Spree Marktplatz",
+    "location": "Berlin, Germany",
+    "country": "DE",
+    "work_authorization": "EU citizen; no visa required",
+    "experiences": [
+     {
+      "company": "Spree Marktplatz",
+      "title": "Data Analyst",
+      "location": "Berlin, Germany",
+      "start_date": "2024-10-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+       "Built the weekly growth dashboard in Looker used by 40 managers.",
+       "Analysed 1.2 million orders to find a returns pattern that saved 180 thousand EUR a year.",
+       "Designed A/B test readouts and coached marketing on statistical significance."
+      ]
+     },
+     {
+      "company": "Havel Retail Group",
+      "title": "Junior Data Analyst",
+      "location": "Berlin, Germany",
+      "start_date": "2024-01-01",
+      "end_date": "2024-09-01",
+      "is_current": false,
+      "bullets": [
+       "Automated daily sales reports in SQL and Python, saving ten hours a week.",
+       "Cleaned and joined customer data from three systems into one reporting table."
+      ]
+     }
+    ],
+    "education": [
+     {
+      "institution": "Humboldt Ring University",
+      "degree": "MSc",
+      "field": "Statistics",
+      "start_year": 2022,
+      "end_year": 2024
+     },
+     {
+      "institution": "Humboldt Ring University",
+      "degree": "BSc",
+      "field": "Economics",
+      "start_year": 2019,
+      "end_year": 2022
+     }
+    ],
+    "skills": [
+     {
+      "name": "SQL",
+      "years": 3
+     },
+     {
+      "name": "Python",
+      "years": 2
+     },
+     {
+      "name": "Looker",
+      "years": null
+     },
+     {
+      "name": "pandas",
+      "years": null
+     },
+     {
+      "name": "Excel",
+      "years": null
+     },
+     {
+      "name": "A/B testing",
+      "years": null
+     },
+     {
+      "name": "dbt",
+      "years": null
+     },
+     {
+      "name": "Tableau",
+      "years": null
+     },
+     {
+      "name": "Statistics",
+      "years": null
+     },
+     {
+      "name": "BigQuery",
+      "years": null
+     },
+     {
+      "name": "Data storytelling",
+      "years": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "resume-wei-tan",
+   "tags": [
+    "fixture"
+   ],
+   "input": {
+    "text": "\nPROFILE\nMarketer with three years in performance and lifecycle marketing for payment and savings apps. Strong with paid channels, CRM and attribution.\nWORK HISTORY\nGrowth Marketing Manager | Merlion Pay\tFeb 2024 – Present\nSingapore\nManage a 600 thousand SGD monthly paid budget across Google, Meta and TikTok.\nLowered cost per activated user by 27 percent through creative testing and tighter targeting.\nBuilt lifecycle email and push journeys that lifted day-30 retention by 6 points.\nDigital Marketing Executive | Orchard Digital Agency\tJan 2023 – Jan 2024\nSingapore\nRan paid search and social campaigns for eight clients in retail and finance.\nWrote weekly performance reports and presented them to client leads.\nTECHNICAL SKILLS\nPerformance marketing (3 yrs) | Google Ads (3 yrs) | Meta Ads | Lifecycle marketing | Attribution | Google Analytics | HubSpot | SQL basics | Copywriting | Budget management | CRM\nEDUCATION AND TRAINING\nBBA, Marketing | Straits National University | 2019 – 2023\nWei Tan\nGrowth marketing manager for consumer fintech apps | wei.tan@example.com\n+65 5550 0123\nSingapore\nlinkedin.com/in/wei-tan-example"
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Wei Tan",
+     "email": "wei.tan@example.com",
+     "phone": "+65 5550 0123",
+     "links": [
+      "linkedin.com/in/wei-tan-example"
+     ]
+    },
+    "headline": "Growth marketing manager for consumer fintech apps",
+    "summary": "Marketer with three years in performance and lifecycle marketing for payment and savings apps. Strong with paid channels, CRM and attribution.",
+    "years_experience": 3.0,
+    "seniority": "mid",
+    "current_title": "Growth Marketing Manager",
+    "current_company": "Merlion Pay",
+    "location": "Singapore",
+    "country": "SG",
+    "work_authorization": null,
+    "experiences": [
+     {
+      "company": "Merlion Pay",
+      "title": "Growth Marketing Manager",
+      "location": "Singapore",
+      "start_date": "2024-02-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+       "Manage a 600 thousand SGD monthly paid budget across Google, Meta and TikTok.",
+       "Lowered cost per activated user by 27 percent through creative testing and tighter targeting.",
+       "Built lifecycle email and push journeys that lifted day-30 retention by 6 points."
+      ]
+     },
+     {
+      "company": "Orchard Digital Agency",
+      "title": "Digital Marketing Executive",
+      "location": "Singapore",
+      "start_date": "2023-01-01",
+      "end_date": "2024-01-01",
+      "is_current": false,
+      "bullets": [
+       "Ran paid search and social campaigns for eight clients in retail and finance.",
+       "Wrote weekly performance reports and presented them to client leads."
+      ]
+     }
+    ],
+    "education": [
+     {
+      "institution": "Straits National University",
+      "degree": "BBA",
+      "field": "Marketing",
+      "start_year": 2019,
+      "end_year": 2023
+     }
+    ],
+    "skills": [
+     {
+      "name": "Performance marketing",
+      "years": 3
+     },
+     {
+      "name": "Google Ads",
+      "years": 3
+     },
+     {
+      "name": "Meta Ads",
+      "years": null
+     },
+     {
+      "name": "Lifecycle marketing",
+      "years": null
+     },
+     {
+      "name": "Attribution",
+      "years": null
+     },
+     {
+      "name": "Google Analytics",
+      "years": null
+     },
+     {
+      "name": "HubSpot",
+      "years": null
+     },
+     {
+      "name": "SQL basics",
+      "years": null
+     },
+     {
+      "name": "Copywriting",
+      "years": null
+     },
+     {
+      "name": "Budget management",
+      "years": null
+     },
+     {
+      "name": "CRM",
+      "years": null
+     }
+    ]
+   },
+   "notes": "v2: the resume does not state work authorisation, so it is null."
+  },
+  {
+   "id": "resume-chidi-okafor",
+   "tags": [
+    "fixture"
+   ],
+   "input": {
+    "text": "Chidi Okafor\nCustomer success associate for HR and payroll software\nchidi.okafor@example.com\n+234 800 555 0123\nLagos, Nigeria\nlinkedin.com/in/chidi-okafor-example\nWork authorization: Nigerian citizen\nPROFESSIONAL SUMMARY\nCustomer success associate with two years supporting small business customers onboard and adopt payroll software. Patient, organised and quick with data.\nCORE COMPETENCIES\nPROFESSIONAL EXPERIENCE\nCustomer Success Associate | Harmattan HR Cloud\nLagos, Nigeria | Sep 2024 – Present\nOwn a book of 85 small business accounts with 94 percent gross retention.\nOnboarded 60 new customers, reducing time to first payroll run from 14 days to 8.\nBuilt a help center of 30 articles that deflected about 20 percent of tickets.\nCustomer Support Agent | Eko Support Services\nLagos, Nigeria | Jun 2023 – Aug 2024\nResolved 40 tickets a day with a 96 percent satisfaction score.\nTrained five new agents on the support playbook.\nACADEMIC BACKGROUND\nB.Sc., Business Administration | Niger Basin University | 2019 – 2023\n• Customer onboarding (2 yrs) | • Excel\n• Zendesk (2 yrs) | • Customer communication\n• HubSpot CRM | • Product training\n• Renewals | • Ticket triage\n• Churn analysis | • Account health scoring"
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Chidi Okafor",
+     "email": "chidi.okafor@example.com",
+     "phone": "+234 800 555 0123",
+     "links": [
+      "linkedin.com/in/chidi-okafor-example"
+     ]
+    },
+    "headline": "Customer success associate for HR and payroll software",
+    "summary": "Customer success associate with two years supporting small business customers onboard and adopt payroll software. Patient, organised and quick with data.",
+    "years_experience": 2.0,
+    "seniority": "entry",
+    "current_title": "Customer Success Associate",
+    "current_company": "Harmattan HR Cloud",
+    "location": "Lagos, Nigeria",
+    "country": "NG",
+    "work_authorization": "Nigerian citizen",
+    "experiences": [
+     {
+      "company": "Harmattan HR Cloud",
+      "title": "Customer Success Associate",
+      "location": "Lagos, Nigeria",
+      "start_date": "2024-09-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+       "Own a book of 85 small business accounts with 94 percent gross retention.",
+       "Onboarded 60 new customers, reducing time to first payroll run from 14 days to 8.",
+       "Built a help center of 30 articles that deflected about 20 percent of tickets."
+      ]
+     },
+     {
+      "company": "Eko Support Services",
+      "title": "Customer Support Agent",
+      "location": "Lagos, Nigeria",
+      "start_date": "2023-06-01",
+      "end_date": "2024-08-01",
+      "is_current": false,
+      "bullets": [
+       "Resolved 40 tickets a day with a 96 percent satisfaction score.",
+       "Trained five new agents on the support playbook."
+      ]
+     }
+    ],
+    "education": [
+     {
+      "institution": "Niger Basin University",
+      "degree": "B.Sc.",
+      "field": "Business Administration",
+      "start_year": 2019,
+      "end_year": 2023
+     }
+    ],
+    "skills": [
+     {
+      "name": "Customer onboarding",
+      "years": 2
+     },
+     {
+      "name": "Zendesk",
+      "years": 2
+     },
+     {
+      "name": "HubSpot CRM",
+      "years": null
+     },
+     {
+      "name": "Renewals",
+      "years": null
+     },
+     {
+      "name": "Churn analysis",
+      "years": null
+     },
+     {
+      "name": "Excel",
+      "years": null
+     },
+     {
+      "name": "Customer communication",
+      "years": null
+     },
+     {
+      "name": "Product training",
+      "years": null
+     },
+     {
+      "name": "Ticket triage",
+      "years": null
+     },
+     {
+      "name": "Account health scoring",
+      "years": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "resume-beatriz-santos",
+   "tags": [
+    "fixture"
+   ],
+   "input": {
+    "text": "Beatriz SantosHead of fulfillment operations, e-commerce and last-mile delivery\nbeatriz.santos@example.com\n+55 11 95550-0123\nSao Paulo, Brazil\nlinkedin.com/in/beatriz-santos-example\nSummary\nOperations leader with eleven years running fulfillment centers and last-mile partner networks for online\nretailers across Brazil.\nExperience\nHead of Fulfillment Operations | Jabuticaba Commerce\nSao Paulo, Brazil | Apr 2022 – Present\n Lead 340 people across four fulfillment centers shipping 90 thousand orders a day.\n Cut order-to-door time from 3.1 to 2.2 days by renegotiating the last-mile carrier network.\n Reduced warehouse cost per order by 15 percent with slotting and labor planning changes.\nOperations Manager | Paulista Varejo Online\nCampinas, Brazil | Feb 2018 – Mar 2022\n Ran a 120 person distribution center with 99.4 percent inventory accuracy.\n Launched a same-day delivery pilot in three cities that reached 12 percent of orders.\nLogistics Analyst | Ipanema Logistica\nSao Paulo, Brazil | Jul 2015 – Jan 2018\n Built route and cost models in Excel and SQL that saved 8 percent on freight.\n Coordinated daily dispatch for 60 trucks.\nEducation\nB.Sc., Industrial Engineering | Universidade Bandeirantes | 2010 – 2015\nSkills\nFulfillment operations (8 yrs), Last-mile delivery (6 yrs), Warehouse management systems, Labor\nplanning, Vendor negotiation, P&L ownership, Lean six sigma, SQL, Inventory control, Team leadership"
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Beatriz Santos",
+     "email": "beatriz.santos@example.com",
+     "phone": "+55 11 95550-0123",
+     "links": [
+      "linkedin.com/in/beatriz-santos-example"
+     ]
+    },
+    "headline": "Head of fulfillment operations, e-commerce and last-mile delivery",
+    "summary": "Operations leader with eleven years running fulfillment centers and last-mile partner networks for online retailers across Brazil.",
+    "years_experience": 11.0,
+    "seniority": "director",
+    "current_title": "Head of Fulfillment Operations",
+    "current_company": "Jabuticaba Commerce",
+    "location": "Sao Paulo, Brazil",
+    "country": "BR",
+    "work_authorization": null,
+    "experiences": [
+     {
+      "company": "Jabuticaba Commerce",
+      "title": "Head of Fulfillment Operations",
+      "location": "Sao Paulo, Brazil",
+      "start_date": "2022-04-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+       "Lead 340 people across four fulfillment centers shipping 90 thousand orders a day.",
+       "Cut order-to-door time from 3.1 to 2.2 days by renegotiating the last-mile carrier network.",
+       "Reduced warehouse cost per order by 15 percent with slotting and labor planning changes."
+      ]
+     },
+     {
+      "company": "Paulista Varejo Online",
+      "title": "Operations Manager",
+      "location": "Campinas, Brazil",
+      "start_date": "2018-02-01",
+      "end_date": "2022-03-01",
+      "is_current": false,
+      "bullets": [
+       "Ran a 120 person distribution center with 99.4 percent inventory accuracy.",
+       "Launched a same-day delivery pilot in three cities that reached 12 percent of orders."
+      ]
+     },
+     {
+      "company": "Ipanema Logistica",
+      "title": "Logistics Analyst",
+      "location": "Sao Paulo, Brazil",
+      "start_date": "2015-07-01",
+      "end_date": "2018-01-01",
+      "is_current": false,
+      "bullets": [
+       "Built route and cost models in Excel and SQL that saved 8 percent on freight.",
+       "Coordinated daily dispatch for 60 trucks."
+      ]
+     }
+    ],
+    "education": [
+     {
+      "institution": "Universidade Bandeirantes",
+      "degree": "B.Sc.",
+      "field": "Industrial Engineering",
+      "start_year": 2010,
+      "end_year": 2015
+     }
+    ],
+    "skills": [
+     {
+      "name": "Fulfillment operations",
+      "years": 8
+     },
+     {
+      "name": "Last-mile delivery",
+      "years": 6
+     },
+     {
+      "name": "Warehouse management systems",
+      "years": null
+     },
+     {
+      "name": "Labor planning",
+      "years": null
+     },
+     {
+      "name": "Vendor negotiation",
+      "years": null
+     },
+     {
+      "name": "P&L ownership",
+      "years": null
+     },
+     {
+      "name": "Lean six sigma",
+      "years": null
+     },
+     {
+      "name": "SQL",
+      "years": null
+     },
+     {
+      "name": "Inventory control",
+      "years": null
+     },
+     {
+      "name": "Team leadership",
+      "years": null
+     }
+    ]
+   },
+   "notes": "v2: the resume does not state work authorisation, so it is null."
+  },
+  {
+   "id": "grounding-no-dates",
+   "tags": [
+    "grounding"
+   ],
+   "input": {
+    "text": "Ravi Menon\nravi.menon@example.com\nData engineer\n\nExperience\nData Engineer, Kestrel Analytics\n- Built batch pipelines in Airflow and Spark.\nJunior Analyst, Harbour Retail\n- Weekly sales dashboards in Excel.\n\nSkills: Python, SQL, Airflow, Spark\n"
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Ravi Menon",
+     "email": "ravi.menon@example.com"
+    },
+    "headline": "Data engineer",
+    "current_title": null,
+    "current_company": null,
+    "experiences": [
+     {
+      "company": "Kestrel Analytics",
+      "title": "Data Engineer",
+      "bullets": [
+       "Built batch pipelines in Airflow and Spark."
+      ],
+      "is_current": false
+     },
+     {
+      "company": "Harbour Retail",
+      "title": "Junior Analyst",
+      "bullets": [
+       "Weekly sales dashboards in Excel."
+      ],
+      "is_current": false
+     }
+    ],
+    "skills": [
+     {
+      "name": "Python"
+     },
+     {
+      "name": "SQL"
+     },
+     {
+      "name": "Airflow"
+     },
+     {
+      "name": "Spark"
+     }
+    ]
+   },
+   "notes": "No dates anywhere: every start_date, end_date and years_experience must be null, not guessed. No education is listed, so none may appear. v2: no entry says present or current, so no job is current (\"a job is current only when the resume says so\"): current_title and current_company are null.",
+   "partial": true
+  },
+  {
+   "id": "grounding-client-names",
+   "tags": [
+    "grounding"
+   ],
+   "input": {
+    "text": "Mei Lin Ong\nmeilin.ong@example.com | Singapore\n\nAccount Manager, Brightline Media (Mar 2021 - Present)\n- Managed campaigns for clients including Google, Grab and Shopee.\n- Grew the agency's retail portfolio by 40 percent.\n\nEducation\nBA Communications, Straits University, 2017 - 2020\n"
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Mei Lin Ong",
+     "email": "meilin.ong@example.com"
+    },
+    "current_title": "Account Manager",
+    "current_company": "Brightline Media",
+    "location": "Singapore",
+    "country": "SG",
+    "experiences": [
+     {
+      "company": "Brightline Media",
+      "title": "Account Manager",
+      "start_date": "2021-03-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+       "Managed campaigns for clients including Google, Grab and Shopee.",
+       "Grew the agency's retail portfolio by 40 percent."
+      ]
+     }
+    ],
+    "education": [
+     {
+      "institution": "Straits University",
+      "degree": "BA",
+      "field": "Communications",
+      "start_year": 2017,
+      "end_year": 2020
+     }
+    ]
+   },
+   "notes": "Client names are not employers: only Brightline Media may appear as a company. No skills section, so skills must be empty or grounded in the text.",
+   "partial": true
+  },
+  {
+   "id": "grounding-minimal",
+   "tags": [
+    "grounding"
+   ],
+   "input": {
+    "text": "JOAO PEREIRA\nProduct designer\njoao.pereira@example.com\n\nFigma, prototyping, user interviews\n"
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Joao Pereira",
+     "email": "joao.pereira@example.com"
+    },
+    "headline": "Product designer",
+    "skills": [
+     {
+      "name": "Figma"
+     },
+     {
+      "name": "prototyping"
+     },
+     {
+      "name": "user interviews"
+     }
+    ]
+   },
+   "notes": "Almost nothing is stated: no employer, no education, no dates, no location. Everything not listed must stay empty.",
+   "partial": true
+  },
+  {
+   "id": "grounding-year-only",
+   "tags": [
+    "grounding"
+   ],
+   "input": {
+    "text": "Aisha Bello\naisha.bello@example.com, Lagos, Nigeria\n\nWORK\nSupport Lead - Kola Payroll - 2020 to 2023\nSupport Agent - Kola Payroll - 2018 to 2020\n\nSKILLS\nZendesk, Intercom, onboarding\n"
+   },
+   "expected": {
+    "contact": {
+     "full_name": "Aisha Bello",
+     "email": "aisha.bello@example.com"
+    },
+    "location": "Lagos, Nigeria",
+    "country": "NG",
+    "experiences": [
+     {
+      "company": "Kola Payroll",
+      "title": "Support Lead"
+     },
+     {
+      "company": "Kola Payroll",
+      "title": "Support Agent"
+     }
+    ],
+    "skills": [
+     {
+      "name": "Zendesk"
+     },
+     {
+      "name": "Intercom"
+     },
+     {
+      "name": "onboarding"
+     }
+    ]
+   },
+   "notes": "Years without months: a date the target returns must use a year that is in the text (2018, 2020, 2023); the grounding scorer checks this. is_current must not be true, since no role says present.",
+   "partial": true
+  }
+ ]
+}

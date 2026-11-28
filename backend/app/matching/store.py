@@ -183,13 +183,23 @@ async def last_completed_run(
 
 
 def read_counts(run: MatchRun) -> FunnelCounts:
-    raw = dict(run.counts or {})
-    raw.pop("stage", None)
+    raw = {k: v for k, v in (run.counts or {}).items() if k in FunnelCounts.model_fields}
     return FunnelCounts.model_validate(raw)
 
 
-def write_counts(run: MatchRun, counts: FunnelCounts, stage: str) -> None:
-    run.counts = {**counts.model_dump(), "stage": stage}
+def read_extra_counts(run: MatchRun) -> dict[str, int]:
+    """Counts kept on the run that ``FunnelCounts`` has no field for (held back, ...)."""
+    return {
+        k: int(v)
+        for k, v in (run.counts or {}).items()
+        if k not in FunnelCounts.model_fields and k != "stage" and isinstance(v, int)
+    }
+
+
+def write_counts(
+    run: MatchRun, counts: FunnelCounts, stage: str, extra: dict[str, int] | None = None
+) -> None:
+    run.counts = {**(extra or {}), **counts.model_dump(), "stage": stage}
 
 
 async def list_for_profile(
@@ -246,3 +256,23 @@ async def list_for_job(
     status_rank = case((Match.status == MatchStatus.KEPT.value, 0), else_=1)
     query = query.order_by(status_rank, label_rank, Match.score.desc().nulls_last(), Match.id)
     return [to_record(row) for row in await session.scalars(query)]
+
+
+HELD_BACK_PREFIX = "held back:"
+
+
+def is_held_back(row: Match) -> bool:
+    return row.status == MatchStatus.RULED_OUT.value and (row.ruled_out_reason or "").startswith(
+        HELD_BACK_PREFIX
+    )
+
+
+async def last_kept_version(session: AsyncSession, match_id: uuid.UUID) -> MatchData | None:
+    """The newest kept version of a match in ``match_history`` (what a held-back match was)."""
+    row = await session.scalar(
+        select(MatchHistory)
+        .where(MatchHistory.match_id == match_id, MatchHistory.status == MatchStatus.KEPT.value)
+        .order_by(MatchHistory.version.desc())
+        .limit(1)
+    )
+    return MatchData.model_validate(row.data) if row is not None else None

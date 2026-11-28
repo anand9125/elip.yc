@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -19,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.contracts import MatchStatus, MatchTrigger, PreferenceKind
 from app.core.errors import NotFoundError
 from app.matching import dealbreakers as rules
-from app.matching import grounding, service
+from app.matching import funnel, grounding, reach, service
 from app.matching.models import Match, MatchHistory, MatchRun
 from tests.matching.conftest import judge_calls, profile_id_for
 from tests.matching.fixture_sources import FixtureSources
@@ -44,6 +45,11 @@ async def assert_no_kept_match_breaks_a_dealbreaker(
         for pref in dealbreakers:
             outcome = rules.evaluate(pref, jobs[match.job_id])
             assert outcome is not rules.Outcome.BREAKS, (jobs[match.job_id].title, pref.statement)
+    profile = await sources.get_profile(session, profile_id)
+    for match in kept:  # and B25: nothing the person cannot work from
+        assert not reach.check_pair(profile, prefs, jobs[match.job_id]).blocks
+    companies = Counter(jobs[m.job_id].company.name for m in kept)
+    assert max(companies.values(), default=0) <= funnel.KEPT_PER_COMPANY
     return len(kept)
 
 
@@ -54,7 +60,8 @@ async def test_no_kept_match_breaks_a_dealbreaker_for_any_fixture_person(
     for email in EMAILS:
         pid = await profile_id_for(seeded, email)
         result = await service.run_for_profile(seeded, pid, MatchTrigger.ON_DEMAND)
-        assert result.counts.judged > 0
+        # B25: some people can take few or none of the 300 fixture jobs.
+        assert result.counts.judged == result.counts.reranked
         total_kept += await assert_no_kept_match_breaks_a_dealbreaker(seeded, sources, pid)
     assert total_kept > 0
 
@@ -67,7 +74,8 @@ async def test_a_run_stores_kept_and_ruled_out_with_all_fields(
     c = result.counts
     assert c.eligible + c.removed_by_dealbreaker == 300
     assert c.removed_by_dealbreaker >= 70  # Asha: no fintech, and 70 fixture jobs are fintech
-    assert c.retrieved <= 200 and c.reranked == 30 and c.judged == 30
+    assert c.retrieved <= 200 and c.reranked == min(30, c.retrieved) and c.judged == c.reranked
+    assert c.judged > 0
     assert c.kept > 0 and c.ruled_out > 0
     assert result.duration_ms > 0
 
@@ -195,7 +203,7 @@ async def test_run_for_job_returns_a_ranked_shortlist(seeded: AsyncSession) -> N
         assert result.counts.retrieved == 12
         assert result.counts.judged + result.counts.judge_cache_hits == result.counts.reranked
         kept = [m for m in result.matches if m.status is MatchStatus.KEPT]
-        assert kept and all(m.appeal for m in kept)
+        assert all(m.appeal for m in kept)
         assert [m.score for m in kept] == sorted((m.score or 0 for m in kept), reverse=True)
         again = await service.run_for_job(seeded, job_id, MatchTrigger.ON_DEMAND)
         assert again.skipped

@@ -5,7 +5,7 @@ timeout_seconds = 120
 
 [dataset]
 path = "match"          # backend/fixtures/golden/match/dataset.<version>.json
-version = "v1"
+version = "v2"
 
 [target]
 path = "app.matching.judge:judge_pair"      # built by P1-S6
@@ -26,10 +26,13 @@ params = { min_words = 2, min_share = 0.5 }
 name = "reason_quality"
 params = { model = "smart", case_pass = 3 }
 
-# Thresholds. The golden set is 60 pairs: 36 ruled_out (22 by a dealbreaker),
-# 22 stretch, 2 fit, 0 strong_fit; 29 are marked borderline. Two careful human
-# readers agreed on 55 of 60 (92 percent) before adjudication, which caps what
-# any judge can be expected to reach on exact labels.
+# Thresholds. Golden set v2 (P1-S8): 167 pairs on real jobs from the index,
+# labelled under B25: 99 ruled_out (16 by a dealbreaker, 43 because the
+# person cannot work from there), 30 stretch, 25 fit, 13 strong_fit; 69 marked
+# borderline. Two blind labellers agreed on 158 of 167 labels (94.6 percent)
+# and on 166 of 167 keep-or-rule-out decisions before resolution.
+# v1 thresholds are unchanged: v2 has many more positives, so the same bars
+# are harder to meet, not easier.
 [thresholds.hard_failures]
 max = 0
 why = "A kept job that breaks a dealbreaker is the one mistake the product must never make (decision: dealbreakers are hard). Zero, always."

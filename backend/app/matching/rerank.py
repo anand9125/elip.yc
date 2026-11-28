@@ -8,8 +8,10 @@ explained line by line:
 * ``title``: how many words of the job title appear in the person's own
   titles and headline (the cheapest strong signal of "same profession");
 * ``skills``: how many of the person's skills the job names;
-* ``place``: 1 when the job is in the person's country, 0.8 when it is
-  remote and open to it, 0.5 when unknown, 0 when it is somewhere else;
+* ``place``: from the B25 check (:mod:`app.matching.reach`): 1 in the
+  person's city or remote in their country, 0.9 elsewhere in a country their
+  rules accept, 0.6 when the data cannot say, 0.2 for another city of their
+  country with no work mode, 0 when they cannot work from there;
 * ``preferences``: the weighted share of soft preferences the job meets
   (unknown counts half);
 * ``seniority``: 1 at the same level, falling by a third per step;
@@ -33,6 +35,7 @@ from app.contracts import (
     Seniority,
     WorkMode,
 )
+from app.matching import reach
 from app.matching.dealbreakers import fold, soft_overlap
 
 WEIGHTS = {
@@ -121,6 +124,12 @@ def place_fit(country: str | None, job: JobRecord) -> float:
     return 0.0
 
 
+def place_score(result: reach.ReachResult) -> float:
+    if result.reach is reach.Reach.YES:
+        return 1.0 if result.same_city or result.to_check is None else 0.9
+    return {reach.Reach.UNCLEAR: 0.6, reach.Reach.UNLIKELY: 0.2}.get(result.reach, 0.0)
+
+
 def skill_overlap(skills: Sequence[str], job_text: str) -> float:
     if not skills:
         return 0.0
@@ -164,7 +173,7 @@ def score_job(
         {
             "similarity": max(0.0, min(1.0, similarity)),
             "title": title_overlap(titles, job.title),
-            "place": place_fit(profile.country, job),
+            "place": place_score(reach.check_pair(profile, preferences, job)),
             "skills": skill_overlap([s.name for s in profile.skills], job_words),
             "preferences": soft_overlap(preferences, job),
             "seniority": seniority_fit(profile.seniority, job.seniority),

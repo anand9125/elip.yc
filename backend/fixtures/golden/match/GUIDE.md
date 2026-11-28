@@ -1,4 +1,109 @@
-# Labelling guide: `match`
+# Labelling guide: `match` (v2)
+
+v2 replaces v1 as the suite's default (`match.toml`, `version = "v2"`).
+v1 (`dataset.v1.json`, 60 pairs on the 300 fixture jobs) stays runnable with
+`args="--version v1"`, under the v1 rules below the line.
+
+Each v2 case is one fixture person (`fixtures/resumes/<slug>.profile.json`),
+their rules (`fixtures/preferences/<slug>.json`) and one **real job from the
+index**, drawn from what the funnel actually retrieves for that person, plus
+hard cases looked for on purpose. The job's fields are stored in the case
+(a snapshot), so the set does not change when the index does.
+
+The label says what a careful recruiter working for this person would tell
+them about this job.
+
+## Labels
+
+Decide in this order and stop at the first that applies.
+
+1. **`ruled_out`, dealbreaker** (`dealbreaker_broken: true`): the job clearly
+   breaks one of the person's dealbreakers, and the job states the value that
+   breaks it. **An unknown value never breaks a dealbreaker** (no salary does
+   not break "at least 170k"; no work mode does not break "not on site").
+   A salary in another currency breaks only when it is more than 15 percent
+   clear of the line.
+
+2. **`ruled_out`, cannot work from there** (decision B25,
+   `dealbreaker_broken: false`). Where a person can work from is a hard
+   requirement even when they did not write it down. The person can work
+   from their own city (and its usual metro names: Bengaluru = Bangalore,
+   Gurugram = Gurgaon, Delhi NCR), from any city their location rules name,
+   and from anywhere in a country their location rules name without cities.
+   Nobody in the fixtures has said they would relocate.
+
+   | the job | the person's own city | another city, same country | another country |
+   |---|---|---|---|
+   | on site or hybrid | keep | **ruled out** | **ruled out** |
+   | work mode not stated, a place named | keep, `to_check` the work mode | **ruled out**, unless the posting says it can be done remotely or from the person's city | **ruled out** |
+   | remote, names the person's country (or "anywhere") | keep | keep | keep |
+   | remote, says nothing about where it hires | keep, `to_check` where it hires | keep, `to_check` | keep, `to_check` |
+   | remote, hires only in other countries or regions that exclude theirs | **ruled out** | — | **ruled out** |
+
+   A job listed in several places is judged on the best one for the person
+   ("Bengaluru, Pune, Remote India" is fine for someone in Bengaluru). A
+   posting whose locations name only the country ("India") with no work mode
+   is kept with "which city" in `to_check`.
+
+3. **`ruled_out`, no fit** (`dealbreaker_broken: false`): a different
+   profession with nothing in the profile that supports the move (a backend
+   engineer for a recruiter job); a level two or more steps off; or a hard
+   requirement the person plainly cannot meet (a licence, a security
+   clearance, a language the profile does not show and the posting requires).
+
+4. **`strong_fit`**: same function, level within one step, the core skills
+   the job asks for appear in the profile, the person can work from there,
+   and no preference with weight 0.7 or more is clearly unmet. **Unknowns
+   are not gaps**: salary not stated does not stop a pair being `strong_fit`.
+   You would put it at the top of their list. (P1-S7: GitLab Senior Backend
+   Engineer, remote India, for a senior Go/Python backend engineer in
+   Bengaluru is `strong_fit`, not `stretch`.)
+
+5. **`fit`**: a good match with one or two real gaps: a secondary skill to
+   learn, a strong preference clearly unmet (on site for someone who prefers
+   hybrid, a consumer product for a B2B person), a level one step off in the
+   less comfortable direction, a domain new to them.
+
+6. **`stretch`**: worth showing but a real reach: a core skill missing, the
+   level a full step up with gaps, a neighbouring function the profile only
+   partly supports.
+
+Preferences (not dealbreakers) never rule a job out; they move it between
+`strong_fit`, `fit` and `stretch`.
+
+## Fields
+
+- `label`, `status` (`kept` unless `ruled_out`).
+- `dealbreaker_broken` and `dealbreaker` (the rule's `statement`), for case 1.
+- `location_rule`: true for case 2 (B25). Reported separately so a location
+  error can be told apart from a judgement error.
+- `reason`: one or two sentences citing the profile and the job.
+- `difficulty`: `clear` or `borderline`. Borderline means the two blind
+  labellers disagreed and the resolution was a judgement call, or either
+  neighbouring label is defensible.
+- `to_check`: unknowns the judge should raise.
+- `tags`: the person's slug, how the job was picked (`new-top`, `old-top`,
+  `loc-unknown-own-city`, `loc-unknown-other-city`,
+  `loc-unknown-other-country`, `loc-onsite-hybrid-elsewhere`,
+  `loc-remote-elsewhere`, `loc-remote-unstated`, `dealbreaker`, `p1s7-*`),
+  and `positive` for `strong_fit` and `fit`.
+
+## How v2 was labelled
+
+1. Two labellers each labelled every pair blind, from this guide, the
+   profile, the rules and the posting (cut at 3,500 characters), without
+   seeing the other's labels or any model output.
+2. The step owner resolved every disagreement against this guide, writing
+   the reason, and marked those cases `borderline`.
+3. Agreement before resolution is reported in `match.toml` and the P1-S8
+   report.
+
+---
+
+B25 replaced v1's location rule (v1 labelled an on-site job in another city
+`stretch`). v1 is kept so old runs stay comparable.
+
+## v1 guide, unchanged (for `dataset.v1.json`)
 
 Each case is one fixture person (`fixtures/resumes/<slug>.profile.json`),
 their preference set (`fixtures/preferences/<slug>.json`) and one fixture job
@@ -6,7 +111,7 @@ their preference set (`fixtures/preferences/<slug>.json`) and one fixture job
 recruiter would tell this person about this job. Five pairs per person, 60 in
 all, chosen to cover clear fits, borderline cases and dealbreaker cases.
 
-## Labels
+### Labels
 
 Decide in this order and stop at the first that applies.
 
@@ -41,7 +146,7 @@ Decide in this order and stop at the first that applies.
 Preferences (not dealbreakers) never rule a job out; they move it between
 `strong_fit`, `fit` and `stretch`.
 
-## Fields
+### Fields
 
 - `label`: one of the four above. The eval scores `status` (`kept` unless
   `ruled_out`) and `label` separately.
@@ -56,7 +161,7 @@ Preferences (not dealbreakers) never rule a job out; they move it between
 - `to_check`: unknowns the judge should raise (salary not stated, work mode
   not stated).
 
-## Review
+### Review
 
 First pass: labelled by a reader who saw the profile, the preferences and
 the whole posting. Second pass: a second reader re-labelled every pair
@@ -64,6 +169,6 @@ without seeing the first label; disagreements were listed. Third pass: the
 step owner resolved each disagreement against this guide and marked
 genuinely two-way cases `borderline`.
 
-## Version
+### Version
 
 `v1`, 2026-11-28.

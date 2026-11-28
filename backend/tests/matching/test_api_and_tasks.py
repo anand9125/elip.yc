@@ -48,7 +48,7 @@ async def test_start_a_run_read_progress_and_list_matches(
     assert progress.status_code == 200
     done = progress.json()
     assert done["state"] == "done" and done["stage"] == "done"
-    assert done["counts"]["judged"] == 30 and done["counts"]["kept"] > 0
+    assert done["counts"]["judged"] == done["counts"]["reranked"] > 0 and done["counts"]["kept"] > 0
     assert done["duration_ms"] > 0
 
     listed = await client.get(

@@ -11,10 +11,13 @@ in code:
    and every gap whose quote is not in the job (logged);
 2. adds a ``to_check`` line for each dealbreaker the job's data cannot settle;
 3. overrides a ``kept`` verdict to ``ruled_out`` when the job breaks a
-   dealbreaker that can be checked in code.
+   dealbreaker that can be checked in code;
+4. overrides a ``kept`` verdict to ``ruled_out`` when the person clearly
+   cannot work from where the job is (B25, :mod:`app.matching.reach`), and
+   adds the location question to ``to_check`` when the data cannot settle it.
 
-So a kept verdict from ``judge_pair`` never breaks a checkable dealbreaker,
-and every reason and gap it returns carries a verified citation.
+So a kept verdict from ``judge_pair`` never breaks a checkable dealbreaker or
+B25, and every reason and gap it returns carries a verified citation.
 """
 
 from __future__ import annotations
@@ -42,6 +45,7 @@ from app.contracts import (
 )
 from app.llm import prompts
 from app.matching import dealbreakers as rules
+from app.matching import reach
 from app.matching.grounding import (
     GAP_SOURCES,
     REASON_SOURCES,
@@ -56,8 +60,8 @@ logger = logging.getLogger(__name__)
 
 PURPOSE = "match.judge"
 PROMPT_NAME = "judge"
-PROMPT_VERSION = "judge.v2"
-MAX_DESCRIPTION_CHARS = 6000
+PROMPT_VERSION = "judge.v4"
+MAX_DESCRIPTION_CHARS = 5000
 REASONING_EFFORT = "low"
 
 
@@ -181,11 +185,18 @@ def build_messages(
     preferences: Sequence[PreferenceData],
     job: JobData,
     unknown: Sequence[str],
+    location: str | None = None,
 ) -> list[llm.Message]:
     unsettled = "\n".join(f"- {line}" for line in unknown) or "(nothing)"
+    if location is None:
+        place = reach.place_of(profile, preferences)
+        location = reach.describe(place, reach.check(place, job), job)
+    checked = "\n".join(f"- {line}" for line in rules.checked_rules(preferences, job)) or "(none)"
     user = (
         f"## Profile (source `profile`)\n{profile_text(profile)}\n\n"
         f"## Rules (source `preference`)\n{render_preferences(preferences)}\n\n"
+        f"## Location check\n{location}\n\n"
+        f"## Rules checked against the job data\n{checked}\n\n"
         f"## Not settled by the job data\n{unsettled}\n\n"
         f"## Job (source `job`)\n{render_job(job)}"
     )
@@ -207,6 +218,23 @@ def _dedupe(items: Sequence[str]) -> list[str]:
             seen.add(key)
             out.append(item)
     return out
+
+
+_TOPICS = {
+    "work mode": ("work mode", "remote", "hybrid", "office", "on site", "onsite"),
+    "city": ("city", "based in", "where"),
+}
+
+
+def _covers(lines: Sequence[str], new: str) -> bool:
+    """True when a to_check line already asks the same question (one work-mode line, not three)."""
+    folded = rules.fold(new)
+    for words in _TOPICS.values():
+        if any(w in folded for w in words) and any(
+            any(w in rules.fold(line) for w in words) for line in lines
+        ):
+            return True
+    return False
 
 
 def finish(
@@ -254,6 +282,17 @@ def finish(
         )
     elif hit is not None and broken is None:
         _, broken = hit
+
+    where = reach.check_pair(profile, preferences, job)
+    if where.blocks and status is MatchStatus.KEPT:
+        status, label, overridden = MatchStatus.RULED_OUT, None, True
+        ruled_reason = where.reason
+        logger.warning(
+            "judge kept a job the person cannot work from (B25); overridden",
+            extra={"job": job.title, "reason": where.reason},
+        )
+    if where.to_check and status is MatchStatus.KEPT and not _covers(to_check, where.to_check):
+        to_check = _dedupe([*to_check, where.to_check])
 
     verdict = JudgeVerdict(
         status=status,
