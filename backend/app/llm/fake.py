@@ -66,6 +66,7 @@ _STOPWORDS = frozenset(
     ]
 )
 _PREFIXES = ("search_document: ", "search_query: ")
+_INSTRUCT = re.compile(r"\AInstruct: [^\n]*\nQuery: ")
 
 
 # --- embeddings --------------------------------------------------------------
@@ -78,8 +79,9 @@ def fake_embedding(text: str, dim: int = 768) -> list[float]:
     summed, so two texts that share words get similar vectors. That keeps
     retrieval tests meaningful ("python backend" really is nearer to a Python
     job than to a sales job) while staying a pure function of the text.
-    The ``search_document:`` / ``search_query:`` prefix is ignored.
+    The query instruction (and the old ``search_*:`` prefixes) are ignored.
     """
+    text = _INSTRUCT.sub("", text, count=1)
     for prefix in _PREFIXES:
         if text.startswith(prefix):
             text = text[len(prefix) :]
@@ -110,7 +112,9 @@ class FakeEmbeddingBackend:
         self.dim = dim
         self.batches: list[list[str]] = []
 
-    async def embed_batch(self, inputs: list[str], *, max_retries: int) -> list[list[float]]:
+    async def embed_batch(
+        self, inputs: list[str], *, max_retries: int, timeout: float | None = None
+    ) -> list[list[float]]:
         self.batches.append(list(inputs))
         return [fake_embedding(text, self.dim) for text in inputs]
 

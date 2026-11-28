@@ -101,7 +101,7 @@ def ungrounded_facts(after: str, before: str, source: str, forbidden: list[str])
             and number not in before
         ):
             found.append(number)
-    for name in _CAPITAL.findall(after):
+    for name in (n for n in _CAPITAL.findall(after) if n != "I"):
         if any(f" {w} " not in allowed for w in _norm(name).split()):
             found.append(name)
     for term in forbidden:

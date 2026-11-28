@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import re
 from functools import cache
-from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -28,11 +27,11 @@ from app.contracts import (
     WorkMode,
 )
 from app.jobs.connectors import RawPosting
+from app.llm import prompts
 
 PROMPT_NAME = "job_enrichment"
 PROMPT_VERSION = f"{PROMPT_NAME}.v1"
 PURPOSE = "jobs.enrich"
-PROMPTS = Path(__file__).parent / "prompts"
 
 HEAD_CHARS = 4000
 TAIL_CHARS = 1500
@@ -43,7 +42,9 @@ MIN_YEARLY = 1000  # a yearly salary below this is a per-hour or per-day figure
 
 @cache
 def load_prompt(version: str = PROMPT_VERSION) -> str:
-    return (PROMPTS / f"{version}.md").read_text()
+    """The enrichment system prompt, through the registry (``app.llm.prompts``)."""
+    name, _, number = version.partition(".")
+    return prompts.load("jobs", name, int(number.removeprefix("v"))).text
 
 
 class EnrichmentResult(BaseModel):

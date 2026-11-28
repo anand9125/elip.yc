@@ -5,10 +5,9 @@ from __future__ import annotations
 import uuid
 from collections.abc import Sequence
 from datetime import UTC, datetime
-from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import case, select, text
+from sqlalchemy import case, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.contracts import (
@@ -191,25 +190,6 @@ def read_counts(run: MatchRun) -> FunnelCounts:
 
 def write_counts(run: MatchRun, counts: FunnelCounts, stage: str) -> None:
     run.counts = {**counts.model_dump(), "stage": stage}
-
-
-async def judge_cost_since(session: AsyncSession, since: datetime, purpose: str) -> float:
-    """What the judge calls cost since ``since``, from the gateway's ``llm_calls`` rows.
-
-    The gateway does not hand the cost back to the caller, so this sums its
-    rows for our purpose over the run's time window. Two runs judging at the
-    same moment in one database would each count the other's calls; the
-    worker runs one match task per subject at a time (task lock), and the
-    measurement scripts run profiles one after another.
-    """
-    total = await session.scalar(
-        text(
-            "SELECT coalesce(sum(cost_usd), 0) FROM llm_calls "
-            "WHERE purpose = :purpose AND created_at >= :since"
-        ),
-        {"purpose": purpose, "since": since},
-    )
-    return float(total or Decimal(0))
 
 
 async def list_for_profile(

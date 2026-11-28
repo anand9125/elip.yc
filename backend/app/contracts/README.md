@@ -943,20 +943,24 @@ async def embed(
     lane: EmbedLane | str,
     *,
     purpose: str = "embed",
+    task: str | None = None,
 ) -> list[list[float]]:
 ```
 
 One 768-dimension unit vector per text, in order.
 
-``kind`` is ``"document"`` for stored text (jobs, profiles) or ``"query"``
-for a search; it selects the ``search_document:`` / ``search_query:``
-prefix. ``lane`` is ``"interactive"`` when a user is waiting or ``"bulk"``
-for ingestion and backfills.
+    ``kind`` is ``"document"`` for stored text (jobs, profiles), sent as is,
+    or ``"query"`` for a search, sent as ``Instruct: <task>
+Query: <text>``
+    (decision B27). ``task`` defaults to ``JOB_SEARCH_TASK``; use
+    ``PEOPLE_SEARCH_TASK`` to find people. ``lane`` is ``"interactive"`` when a user is waiting or ``"bulk"``
+    for ingestion and backfills.
 
-Raises ``EmbeddingInputError`` when some texts cannot be embedded (empty,
-or rejected by the server); its ``indices`` name them and its ``vectors``
-hold the rest. Raises ``EmbeddingQueueFullError`` when the interactive lane
-is full, and ``EmbeddingError`` when the server fails after the retries.
+    Raises ``EmbeddingInputError`` when some texts cannot be embedded (empty,
+    or rejected by the server); its ``indices`` name them and its ``vectors``
+    hold the rest. Raises ``EmbeddingQueueFullError`` when the interactive lane
+    is full, and ``EmbeddingError`` when the server fails after the retries.
+    
 
 #### `llm.embedding_spec`
 
@@ -983,6 +987,6 @@ def resolve_model(model: ModelTier | str) -> str:
 
 ``"smart"`` and ``"fast"`` map to the configured models; anything else is a model name.
 
-Everything `app.llm` exports: `FAKE_EMBEDDING_MODEL`, `EmbedKind`, `EmbedLane`, `EmbeddingError`, `EmbeddingInputError`, `EmbeddingQueueFullError`, `EmbeddingSpec`, `LlmConfigError`, `LlmError`, `Message`, `ModelTier`, `StructuredOutputError`, `cache`, `chat`, `chat_stream`, `embed`, `embedding_spec`, `embedding_stats`, `fake_embedding`, `fake_llm`, `prompts`, `resolve_model`, `structured`, `tagged`.
+Everything `app.llm` exports: `FAKE_EMBEDDING_MODEL`, `JOB_SEARCH_TASK`, `PEOPLE_SEARCH_TASK`, `CostMeter`, `EmbedKind`, `EmbedLane`, `EmbeddingError`, `EmbeddingInputError`, `EmbeddingQueueFullError`, `EmbeddingSpec`, `LlmConfigError`, `LlmError`, `Message`, `ModelTier`, `StructuredOutputError`, `cache`, `chat`, `chat_stream`, `cost_scope`, `embed`, `embedding_spec`, `embedding_stats`, `fake_embedding`, `fake_llm`, `prompts`, `resolve_model`, `structured`, `tagged`.
 
 <!-- generated:end -->

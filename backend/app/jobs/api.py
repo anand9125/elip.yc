@@ -33,7 +33,7 @@ class JobSearchResponse(Contract):
 
 @router.post("/search", response_model=JobSearchResponse)
 async def search(
-    body: JobSearchRequest, session: Annotated[AsyncSession, Depends(get_session)]
+    body: JobSearchRequest, session: Annotated[AsyncSession, Depends(get_session, scope="function")]
 ) -> JobSearchResponse:
     """Search open jobs by meaning and keywords, with hard filters."""
     hits = await service.search(
@@ -45,7 +45,7 @@ async def search(
 
 @router.get("/search", response_model=JobSearchResponse)
 async def search_get(
-    session: Annotated[AsyncSession, Depends(get_session)],
+    session: Annotated[AsyncSession, Depends(get_session, scope="function")],
     q: Annotated[str | None, Query(max_length=500)] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0, le=10_000)] = 0,
@@ -56,7 +56,7 @@ async def search_get(
 
 @router.get("/{job_id}", response_model=JobRecord)
 async def get_job(
-    job_id: uuid.UUID, session: Annotated[AsyncSession, Depends(get_session)]
+    job_id: uuid.UUID, session: Annotated[AsyncSession, Depends(get_session, scope="function")]
 ) -> JobRecord:
     """One job, open or closed."""
     return await service.get(session, job_id)

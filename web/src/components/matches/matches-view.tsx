@@ -1,0 +1,433 @@
+"use client";
+
+import {
+  AlertTriangle,
+  Ban,
+  Bookmark,
+  Check,
+  CircleHelp,
+  ExternalLink,
+  EyeOff,
+  Loader2,
+  MapPin,
+  RefreshCw,
+  Search,
+  ThumbsDown,
+} from "lucide-react";
+import Link from "next/link";
+import * as React from "react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { browserApi, errorMessage } from "@/lib/api/client";
+import type { FeedbackAction, MatchView, RunStatus } from "@/lib/api/people";
+import { cn } from "@/lib/utils";
+import { label } from "@/lib/vocab";
+
+const POLL_MS = 1200;
+
+type Load =
+  | { kind: "loading" }
+  | { kind: "no-profile" }
+  | { kind: "ready"; profileId: string; run: RunStatus | null; kept: MatchView[]; ruled: MatchView[] }
+  | { kind: "error"; message: string };
+
+export function MatchesView() {
+  const [state, setState] = React.useState<Load>({ kind: "loading" });
+  const [tab, setTab] = React.useState<"kept" | "ruled">("kept");
+  const [starting, setStarting] = React.useState(false);
+
+  const loadMatches = React.useCallback(async (profileId: string, run: RunStatus | null) => {
+    const api = browserApi();
+    const [kept, ruled] = await Promise.all([
+      api.GET("/api/matching/profiles/{profile_id}/matches", {
+        params: { path: { profile_id: profileId }, query: { status: "kept", limit: 100 } },
+      }),
+      api.GET("/api/matching/profiles/{profile_id}/matches", {
+        params: { path: { profile_id: profileId }, query: { status: "ruled_out", limit: 200 } },
+      }),
+    ]);
+    setState({ kind: "ready", profileId, run, kept: kept.data?.items ?? [], ruled: ruled.data?.items ?? [] });
+  }, []);
+
+  React.useEffect(() => {
+    void (async () => {
+      const api = browserApi();
+      const profile = await api.GET("/api/people/profile");
+      if (!profile.data) {
+        setState(profile.response.status === 404 ? { kind: "no-profile" } : { kind: "error", message: errorMessage(profile.error) });
+        return;
+      }
+      const latest = await api.GET("/api/matching/profiles/{profile_id}/runs/latest", {
+        params: { path: { profile_id: profile.data.id } },
+      });
+      await loadMatches(profile.data.id, latest.data ?? null);
+    })();
+  }, [loadMatches]);
+
+  // Poll a running run until it ends, then load its matches.
+  const runningId = state.kind === "ready" && state.run?.state === "running" ? state.run.run_id : null;
+  const profileId = state.kind === "ready" ? state.profileId : null;
+  React.useEffect(() => {
+    if (!runningId || !profileId) return;
+    const timer = window.setInterval(async () => {
+      const { data } = await browserApi().GET("/api/matching/runs/{run_id}", { params: { path: { run_id: runningId } } });
+      if (!data) return;
+      if (data.state === "running") {
+        setState((s) => (s.kind === "ready" ? { ...s, run: data } : s));
+      } else {
+        window.clearInterval(timer);
+        await loadMatches(profileId, data);
+      }
+    }, POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [runningId, profileId, loadMatches]);
+
+  async function start() {
+    if (state.kind !== "ready") return;
+    setStarting(true);
+    const { data, error } = await browserApi().POST("/api/matching/profiles/{profile_id}/runs", {
+      params: { path: { profile_id: state.profileId } },
+      body: { trigger: "on_demand" },
+    });
+    setStarting(false);
+    if (data) setState({ ...state, run: data });
+    else setState({ kind: "error", message: errorMessage(error, "The run could not be started.") });
+  }
+
+  async function feedback(match: MatchView, action: FeedbackAction) {
+    const { data } = await browserApi().POST("/api/matching/matches/{match_id}/feedback", {
+      params: { path: { match_id: match.id } },
+      body: { action },
+    });
+    if (!data) return;
+    setState((s) =>
+      s.kind === "ready"
+        ? { ...s, kept: s.kept.map((m) => (m.id === match.id ? { ...m, feedback: action } : m)) }
+        : s,
+    );
+  }
+
+  if (state.kind === "loading") {
+    return (
+      <p className="text-muted-foreground flex items-center gap-2 text-sm" role="status">
+        <Loader2 className="size-4 animate-spin" /> Loading your matches…
+      </p>
+    );
+  }
+  if (state.kind === "error") {
+    return (
+      <p role="alert" className="text-destructive flex items-center gap-2 text-sm">
+        <AlertTriangle className="size-4" /> {state.message}
+      </p>
+    );
+  }
+  if (state.kind === "no-profile") {
+    return (
+      <div className="mx-auto flex max-w-lg flex-col items-center gap-3 py-10 text-center">
+        <h2 className="text-lg font-semibold">Add your resume first</h2>
+        <p className="text-muted-foreground text-sm">Matches are found from your profile and the rules you set.</p>
+        <Link href="/resume" className={buttonVariants()}>
+          Add your resume
+        </Link>
+      </div>
+    );
+  }
+
+  const { run, kept, ruled } = state;
+  const running = run?.state === "running" || starting;
+  const visible = kept.filter((m) => m.feedback !== "dismissed" && m.feedback !== "not_for_me");
+  const hidden = kept.length - visible.length;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <RunSummary run={run} />
+        <Button onClick={start} disabled={running} className="sm:self-start">
+          {running ? <Loader2 className="animate-spin" /> : run ? <RefreshCw /> : <Search />}
+          {run ? "Find matches again" : "Find matches"}
+        </Button>
+      </div>
+
+      {run?.state === "running" && <Funnel run={run} />}
+      {run?.state === "failed" && (
+        <div role="alert" className="border-destructive/30 bg-destructive/10 flex items-start gap-3 rounded-lg border p-4 text-sm">
+          <AlertTriangle className="text-destructive mt-0.5 size-4 shrink-0" />
+          <div>
+            <p className="font-medium">This run failed.</p>
+            <p className="text-muted-foreground">
+              Nothing was lost: your earlier matches are below. Try again in a minute. If it keeps failing, the
+              matching service may be down.
+            </p>
+          </div>
+        </div>
+      )}
+      {run?.state === "skipped" && (
+        <p role="status" className="bg-secondary/60 rounded-lg border p-3 text-sm">
+          Nothing changed since your last run: same profile, same rules, same open jobs. These are the same matches.
+        </p>
+      )}
+
+      {run && run.state !== "running" && (
+        <>
+          <div role="tablist" aria-label="Matches" className="bg-secondary inline-flex w-fit gap-1 rounded-lg p-1">
+            <TabButton active={tab === "kept"} onClick={() => setTab("kept")}>
+              Matches ({visible.length})
+            </TabButton>
+            <TabButton active={tab === "ruled"} onClick={() => setTab("ruled")}>
+              Set aside ({ruled.length})
+            </TabButton>
+          </div>
+          {tab === "kept" ? (
+            visible.length === 0 ? (
+              <NoMatches run={run} hidden={hidden} />
+            ) : (
+              <>
+                <ol className="flex flex-col gap-4" aria-label="Matches">
+                  {visible.map((m) => (
+                    <MatchCard key={m.id} match={m} onFeedback={(a) => void feedback(m, a)} />
+                  ))}
+                </ol>
+                {hidden > 0 && (
+                  <p className="text-muted-foreground text-sm">
+                    {hidden} you dismissed or marked “not for me” {hidden === 1 ? "is" : "are"} hidden.
+                  </p>
+                )}
+              </>
+            )
+          ) : (
+            <SetAside ruled={ruled} />
+          )}
+        </>
+      )}
+
+      {!run && (
+        <div className="text-muted-foreground mx-auto flex max-w-lg flex-col gap-2 py-8 text-center text-sm">
+          <p>Press “Find matches” to search the open jobs for you.</p>
+          <p>
+            We filter by your dealbreakers, find the closest jobs, and read each one against your profile. It takes
+            about a minute.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TabButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      onClick={onClick}
+      className={cn("rounded-md px-3 py-1.5 text-sm", active ? "bg-card font-medium shadow-sm" : "text-muted-foreground")}
+    >
+      {children}
+    </button>
+  );
+}
+
+function RunSummary({ run }: { run: RunStatus | null }) {
+  if (!run) return <p className="text-muted-foreground text-sm">No search yet.</p>;
+  const when = new Date(run.finished_at ?? run.started_at);
+  const seconds = run.duration_ms != null ? Math.max(1, Math.round(run.duration_ms / 1000)) : null;
+  return (
+    <p className="text-muted-foreground text-sm" data-testid="run-summary">
+      {run.state === "running"
+        ? "Searching now…"
+        : `Last searched ${when.toLocaleString()}${seconds ? `, in ${seconds} s` : ""}. ${run.counts.kept} kept, ${run.counts.ruled_out} set aside.`}
+    </p>
+  );
+}
+
+const STAGES: Array<{ key: string; label: string; count: (r: RunStatus) => string }> = [
+  { key: "queued", label: "Starting", count: () => "" },
+  { key: "filtered", label: "Open jobs that pass your dealbreakers", count: (r) => r.counts.eligible.toLocaleString() },
+  { key: "retrieved", label: "Closest to your profile", count: (r) => String(r.counts.retrieved) },
+  { key: "reranked", label: "Shortlisted", count: (r) => String(r.counts.reranked) },
+  { key: "judging", label: "Read one by one", count: (r) => `${r.counts.judged} of ${r.counts.reranked}` },
+];
+
+function Funnel({ run }: { run: RunStatus }) {
+  const current = Math.max(0, STAGES.findIndex((s) => s.key === run.stage));
+  return (
+    <ol className="bg-card flex flex-col gap-2 rounded-lg border p-4 text-sm" aria-label="Progress" data-testid="funnel">
+      {STAGES.map((stage, i) => {
+        const state = i < current ? "done" : i === current ? "active" : "waiting";
+        return (
+          <li key={stage.key} className={cn("flex items-center gap-3", state === "waiting" && "text-muted-foreground")}>
+            <span className="grid size-5 place-items-center">
+              {state === "done" ? (
+                <Check className="text-success size-4" />
+              ) : state === "active" ? (
+                <Loader2 className="text-primary size-4 animate-spin" />
+              ) : (
+                <span className="bg-border size-2 rounded-full" />
+              )}
+            </span>
+            <span className="flex-1">{stage.label}</span>
+            {state !== "waiting" && <span className="tabular-nums">{stage.count(run)}</span>}
+          </li>
+        );
+      })}
+      {run.counts.removed_by_dealbreaker > 0 && (
+        <li className="text-muted-foreground pl-8 text-xs">
+          {run.counts.removed_by_dealbreaker.toLocaleString()} open jobs removed by your dealbreakers.
+        </li>
+      )}
+    </ol>
+  );
+}
+
+function NoMatches({ run, hidden }: { run: RunStatus; hidden: number }) {
+  return (
+    <div className="mx-auto flex max-w-lg flex-col gap-2 py-8 text-center text-sm" data-testid="no-matches">
+      <h2 className="text-base font-semibold">No matches this time</h2>
+      <p className="text-muted-foreground">
+        {hidden > 0
+          ? "You have hidden every match from this run."
+          : `We read ${run.counts.judged + run.counts.judge_cache_hits} jobs closely and none was a fit we would put forward.`}{" "}
+        See “Set aside” for why, or loosen a dealbreaker in Settings.
+      </p>
+    </div>
+  );
+}
+
+const LABEL_STYLE: Record<string, string> = {
+  strong_fit: "border-success/30 bg-success/10 text-success",
+  fit: "border-primary/30 bg-primary/10 text-primary",
+  stretch: "text-muted-foreground",
+};
+
+/** 'Claim [profile: "quote"]' -> { claim, source, quote }. */
+function parseCited(text: string): { claim: string; source?: string; quote?: string } {
+  const m = text.match(/^(.*?)\s*\[(profile|preference|job): "(.*)"\]\s*$/s);
+  return m ? { claim: m[1]!, source: m[2], quote: m[3] } : { claim: text };
+}
+
+function Cited({ text }: { text: string }) {
+  const c = parseCited(text);
+  return (
+    <li>
+      {c.claim}
+      {c.quote && (
+        <span className="text-muted-foreground mt-0.5 block text-xs">
+          From your {c.source === "job" ? "job posting" : c.source}: “{c.quote}”
+        </span>
+      )}
+    </li>
+  );
+}
+
+function MatchCard({ match, onFeedback }: { match: MatchView; onFeedback: (a: FeedbackAction) => void }) {
+  const job = match.job;
+  const reasons = match.reasons ?? [];
+  const gaps = match.gaps ?? [];
+  const toCheck = match.to_check ?? [];
+  const place = job ? [job.locations.slice(0, 2).join(" · "), job.work_mode ? label(job.work_mode) : null].filter(Boolean).join(" — ") : "";
+  return (
+    <li className="bg-card flex flex-col gap-4 rounded-xl border p-4 sm:p-5" data-testid="match-card">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-muted-foreground text-sm">{job?.company_name}</p>
+          <h3 className="text-base font-semibold">{job?.title ?? "A job"}</h3>
+          {place && (
+            <p className="text-muted-foreground mt-0.5 flex items-center gap-1 text-sm">
+              <MapPin className="size-3.5 shrink-0" /> {place}
+            </p>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {match.label && <Badge className={LABEL_STYLE[match.label]} variant="outline">{label(match.label)}</Badge>}
+          {match.feedback === "saved" && (
+            <Badge variant="secondary">
+              <Bookmark /> Saved
+            </Badge>
+          )}
+        </div>
+      </div>
+      <p className="text-sm font-medium">{match.headline_reason}</p>
+      <div className="grid gap-4 text-sm md:grid-cols-3">
+        {reasons.length > 0 && (
+          <div>
+            <h4 className="mb-1 font-medium">Why it fits</h4>
+            <ul className="flex list-disc flex-col gap-1.5 pl-5">{reasons.map((r, i) => <Cited key={i} text={r} />)}</ul>
+          </div>
+        )}
+        {gaps.length > 0 && (
+          <div>
+            <h4 className="mb-1 font-medium">What might be missing</h4>
+            <ul className="flex list-disc flex-col gap-1.5 pl-5">{gaps.map((g, i) => <Cited key={i} text={g} />)}</ul>
+          </div>
+        )}
+        {toCheck.length > 0 && (
+          <div>
+            <h4 className="mb-1 flex items-center gap-1 font-medium">
+              <CircleHelp className="size-3.5" /> Check before you apply
+            </h4>
+            <ul className="flex list-disc flex-col gap-1.5 pl-5">{toCheck.map((t, i) => <li key={i}>{t}</li>)}</ul>
+          </div>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+        {job?.url && (
+          <a href={job.url} target="_blank" rel="noreferrer" className={buttonVariants({ size: "sm" })}>
+            <ExternalLink /> View posting
+          </a>
+        )}
+        <Button size="sm" variant="outline" onClick={() => onFeedback("saved")} disabled={match.feedback === "saved"}>
+          <Bookmark /> {match.feedback === "saved" ? "Saved" : "Save"}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => onFeedback("dismissed")}>
+          <EyeOff /> Dismiss
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => onFeedback("not_for_me")}>
+          <ThumbsDown /> Not for me
+        </Button>
+      </div>
+    </li>
+  );
+}
+
+function SetAside({ ruled }: { ruled: MatchView[] }) {
+  if (ruled.length === 0) {
+    return <p className="text-muted-foreground py-6 text-center text-sm">Nothing was set aside in this run.</p>;
+  }
+  const groups = new Map<string, { title: string; byRule: boolean; items: MatchView[] }>();
+  for (const m of ruled) {
+    const key = m.rule ? `rule:${m.rule.id}` : "judge";
+    const title = m.rule ? `Your dealbreaker: “${m.rule.statement}”` : "Not a fit on a close read of the posting";
+    const group = groups.get(key) ?? { title, byRule: Boolean(m.rule), items: [] };
+    group.items.push(m);
+    groups.set(key, group);
+  }
+  const ordered = [...groups.values()].sort((a, b) => Number(b.byRule) - Number(a.byRule) || b.items.length - a.items.length);
+  return (
+    <div className="flex flex-col gap-6" data-testid="set-aside">
+      <p className="text-muted-foreground text-sm">
+        These open jobs came close but were ruled out. Each one shows the rule that ruled it out. A dealbreaker
+        sample, not every job it removed.
+      </p>
+      {ordered.map((group) => (
+        <section key={group.title} className="flex flex-col gap-2">
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <Ban className="text-destructive size-4" /> {group.title}{" "}
+            <span className="text-muted-foreground font-normal">({group.items.length})</span>
+          </h3>
+          <ul className="flex flex-col divide-y rounded-lg border">
+            {group.items.map((m) => (
+              <li key={m.id} className="bg-card flex flex-col gap-1 p-3 text-sm sm:flex-row sm:items-baseline sm:gap-4" data-testid="set-aside-item">
+                <div className="min-w-0 flex-1">
+                  <span className="font-medium">{m.job?.title}</span>{" "}
+                  <span className="text-muted-foreground">at {m.job?.company_name}</span>
+                </div>
+                <div className="text-muted-foreground sm:max-w-[50%] sm:text-right">{m.ruled_out_reason}</div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}

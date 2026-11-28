@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Started by Playwright (web/playwright.config.ts): the API and the worker on
+# the e2e database, with the fake LLM and embedding providers and their
+# product-shaped replies (app/core/fake_replies.py). The database is
+# `<DB_NAME>_e2e`, created, migrated and seeded with the fixtures here, so the
+# e2e never touches the real job index.
+set -euo pipefail
+cd "$(dirname "$0")/../backend"
+port=$1
+log=$2
+export LLM_PROVIDER=fake EMBEDDING_PROVIDER=fake FAKE_REPLIES=true
+uv run python -m app.core.db_admin migrate >/dev/null
+uv run python -m scripts.seed >/dev/null
+uv run python -m app.core.worker >"${log%.log}.worker.log" 2>&1 &
+worker=$!
+trap 'kill $worker 2>/dev/null || true' EXIT INT TERM
+uv run uvicorn app.main:app --host 127.0.0.1 --port "$port" >"$log" 2>&1

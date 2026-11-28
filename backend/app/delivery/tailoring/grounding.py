@@ -192,7 +192,7 @@ def _capitalised_names(text: str) -> list[str]:
         prefix = text[: match.start()].rstrip()
         if prefix == "" or prefix[-1] in ".!?:;•-–—(\n":
             sentence_start = True
-        if token:
+        if token and token != "I":
             is_acronym = len(token) >= 2 and sum(c.isupper() for c in token) >= 2
             is_capital = token[0].isupper()
             if is_acronym or (is_capital and not sentence_start):

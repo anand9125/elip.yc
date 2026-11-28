@@ -1,7 +1,7 @@
 """Delivery: tailored resume drafting status, grounding drops, one open draft per pair.
 
 Revision ID: p2s3_tailoring
-Revises: p1s2_jobs
+Revises: p2s4_digest_settings
 Create Date: 2026-11-28
 """
 
@@ -13,7 +13,7 @@ from sqlalchemy.dialects import postgresql
 from alembic import op
 
 revision: str = "p2s3_tailoring"
-down_revision: str | Sequence[str] | None = "p1s2_jobs"
+down_revision: str | Sequence[str] | None = "p2s4_digest_settings"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

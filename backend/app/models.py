@@ -5,6 +5,7 @@ from app.companies import models as companies_models
 from app.core import audit_models, auth_models
 from app.core.db import Base
 from app.delivery import models as delivery_models
+from app.delivery.digest import models as digest_models
 from app.evals import models as evals_models
 from app.jobs import models as jobs_models
 from app.llm import models as llm_models
@@ -18,6 +19,7 @@ __all__ = [
     "auth_models",
     "companies_models",
     "delivery_models",
+    "digest_models",
     "evals_models",
     "jobs_models",
     "llm_models",

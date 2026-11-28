@@ -111,3 +111,57 @@ async def test_job_runs_are_for_admins(seeded: AsyncSession, client: httpx.Async
     assert (
         await client.get(f"/api/matching/runs/{started.json()['run_id']}", headers=asha)
     ).status_code == 403
+
+
+async def test_match_cards_feedback_and_latest_run(
+    seeded: AsyncSession, client: httpx.AsyncClient
+) -> None:
+    pid = await profile_id_for(seeded, ASHA)
+    await seeded.commit()
+    headers = {"X-Dev-User": ASHA}
+    assert (
+        await client.get(f"/api/matching/profiles/{pid}/runs/latest", headers=headers)
+    ).status_code == 404
+
+    started = await client.post(f"/api/matching/profiles/{pid}/runs", headers=headers)
+    await _drain()
+    latest = await client.get(f"/api/matching/profiles/{pid}/runs/latest", headers=headers)
+    assert latest.json()["run_id"] == started.json()["run_id"]
+    assert latest.json()["state"] == "done"
+
+    items = (await client.get(f"/api/matching/profiles/{pid}/matches", headers=headers)).json()[
+        "items"
+    ]
+    first = items[0]
+    assert first["job"]["title"] and first["job"]["company_name"]
+    assert first["feedback"] is None
+    ruled = (
+        await client.get(
+            f"/api/matching/profiles/{pid}/matches",
+            params={"status": "ruled_out", "limit": 200},
+            headers=headers,
+        )
+    ).json()["items"]
+    with_rule = [m for m in ruled if m["ruled_out_by"]]
+    assert with_rule and all(m["rule"]["statement"] for m in with_rule)
+
+    saved = await client.post(
+        f"/api/matching/matches/{first['id']}/feedback", json={"action": "saved"}, headers=headers
+    )
+    assert saved.status_code == 201, saved.text
+    await client.post(
+        f"/api/matching/matches/{first['id']}/feedback",
+        json={"action": "not_for_me", "reason": "too far"},
+        headers=headers,
+    )
+    again = (await client.get(f"/api/matching/profiles/{pid}/matches", headers=headers)).json()[
+        "items"
+    ]
+    assert next(m for m in again if m["id"] == first["id"])["feedback"] == "not_for_me"
+
+    other = {"X-Dev-User": "wei.tan@example.com"}
+    assert (
+        await client.post(
+            f"/api/matching/matches/{first['id']}/feedback", json={"action": "saved"}, headers=other
+        )
+    ).status_code == 403

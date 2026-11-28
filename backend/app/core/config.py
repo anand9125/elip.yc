@@ -53,6 +53,11 @@ class Settings(BaseSettings):
 
     # --- LLM (chat and structured output) ----------------------------------
     llm_provider: Literal["openai", "fake"] = "openai"
+    # With the fake provider: register product-shaped replies (app.core.fake_replies).
+    fake_replies: bool = False
+    # The project-wide OpenAI cap (A18, B31): the gateway refuses real calls at this total.
+    llm_hard_budget_usd: float = 45.0
+    llm_budget_database: str = "elip_budget"
     openai_api_key: SecretStr | None = None
     openai_base_url: str | None = None
     llm_model_smart: str = "gpt-6.2-sol"
@@ -61,20 +66,29 @@ class Settings(BaseSettings):
     llm_max_retries: int = 3
 
     # --- embeddings --------------------------------------------------------
-    embedding_provider: Literal["tei", "fake"] = "tei"
+    # openai (A17, the default): text-embedding-3-small. tei: self-hosted Qwen3. fake: tests.
+    embedding_provider: Literal["openai", "tei", "fake"] = "openai"
+    embedding_openai_model: str = "text-embedding-3-small"
+    embedding_openai_version: str = "v1"  # stored with OpenAI vectors; TEI keeps embedding_version
+    embedding_openai_batch_size: int = (
+        64  # texts per request; stays under the 300k-token request cap
+    )
     embedding_url: str = "http://localhost:8544"
     embedding_api_key: SecretStr | None = None
     embedding_model: str = "Qwen/Qwen3-Embedding-0.6B"
     embedding_dim: int = 768
-    embedding_version: str = "v1"
+    embedding_version: str = "v2"
     embedding_timeout_seconds: float = 60.0
+    # Per-lane request timeouts. A CPU server needs minutes for a bulk batch.
+    embedding_interactive_timeout_seconds: float = 30.0
+    embedding_bulk_timeout_seconds: float = 600.0
     embedding_max_chars: int = 12_000
     embedding_interactive_batch_size: int = 8
     embedding_interactive_window_ms: int = 5
     embedding_interactive_concurrency: int = 2
     embedding_interactive_queue_size: int = 256
     embedding_interactive_max_retries: int = 2
-    embedding_bulk_batch_size: int = 32
+    embedding_bulk_batch_size: int = 8  # CPU-safe; set 32 or more on a GPU
     embedding_bulk_window_ms: int = 50
     embedding_bulk_concurrency: int = 2
     embedding_bulk_queue_size: int = 4096

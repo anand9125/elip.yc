@@ -1,9 +1,13 @@
 """The public interface of the `delivery` module.
 
 Other modules call functions in this file and nothing else in this package.
-No other module calls `delivery` yet, so there are no signatures here. The step
-that builds this module adds them and documents them in
-``app/contracts/README.md``.
+
+``notify(session, user_id, kind, payload)`` adds an in-app notification in the
+caller's transaction and returns its id.
 """
 
 from __future__ import annotations
+
+from app.delivery.digest.notifications import notify
+
+__all__ = ["notify"]

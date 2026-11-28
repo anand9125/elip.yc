@@ -79,14 +79,14 @@ test("sign in with an emailed code, use the shell, sign out", async ({ page }) =
   await typeCode(page, code);
   await expect(page).toHaveURL(/\/matches$/);
   await expect(page.getByRole("heading", { level: 1, name: "Matches" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "No matches yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Add your resume first" })).toBeVisible();
   await shot(page, "05-shell-matches-1280");
 
   // Every route, through the navigation.
   const nav = page.getByRole("navigation", { name: "Main" }).first();
   for (const [label, empty, file] of [
     ["Chat", "No conversations yet", "06-shell-chat-1280"],
-    ["Resume", "No resume yet", "07-shell-resume-1280"],
+    ["Resume", null, "07-shell-resume-1280"],
     ["Settings", null, "08-shell-settings-1280"],
   ] as const) {
     await nav.getByRole("link", { name: label }).click();

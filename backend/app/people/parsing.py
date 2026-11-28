@@ -10,11 +10,10 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from functools import cache
-from pathlib import Path
 
 from app import llm
 from app.contracts import ProfileData
-from app.llm import Message, ModelTier
+from app.llm import Message, ModelTier, prompts
 from app.people.extract import ResumeUnreadableError
 from app.people.grounding import GroundingDrop, RawResume, ground_profile
 
@@ -34,12 +33,11 @@ MAX_INPUT_CHARS = 30_000
 # short but real resume ("name, email, three skills") must still parse here.
 MIN_PARSE_LETTERS = 20
 
-_PROMPTS = Path(__file__).parent / "prompts"
-
 
 @cache
 def load_prompt(name: str = PROMPT_NAME, version: int = PROMPT_VERSION_NUMBER) -> str:
-    return (_PROMPTS / f"{name}.v{version}.md").read_text(encoding="utf-8")
+    """The parser's system prompt, through the registry (``app.llm.prompts``)."""
+    return prompts.load("people", name, version).text
 
 
 @dataclass

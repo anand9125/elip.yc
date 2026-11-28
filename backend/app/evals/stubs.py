@@ -15,6 +15,7 @@ import re
 
 from app.contracts import (
     SENIORITY_RANK,
+    CompanyData,
     ContactData,
     JobData,
     JudgeVerdict,
@@ -29,12 +30,22 @@ from app.contracts import (
     SalaryValue,
     Seniority,
 )
+from app.jobs.connectors.base import RawPosting
 
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 
 
-async def enrich_posting(posting: JobData) -> JobData:
-    return posting.model_copy()
+async def enrich_posting(posting: RawPosting, company: CompanyData) -> JobData:
+    return JobData(
+        company=company,
+        source=posting.source,
+        board_token=posting.board_token,
+        external_id=posting.external_id,
+        url=posting.url,
+        title=posting.title,
+        description=posting.description,
+        locations=list(posting.locations),
+    )
 
 
 async def parse_resume_text(text: str) -> ProfileData:

@@ -7,7 +7,9 @@ import path from "node:path";
  * read from the API's log (the console email sender), and walks the shell.
  * Ports come from the environment, then ../.env.session, as `make` does.
  *
- * Run: `pnpm e2e` (Postgres up and migrated first: `make infra && make db`).
+ * Run: `make e2e` (Postgres up first: `make infra`). The API and the worker
+ * run on `<DB_NAME>_e2e` with the fake LLM (scripts/e2e-backend.sh), which is
+ * created, migrated and seeded with the fixtures on each start.
  */
 function sessionEnv(): Record<string, string> {
   try {
@@ -30,6 +32,7 @@ const apiPort = env("API_PORT", "8100");
 const webPort = env("WEB_PORT", "3100");
 const apiUrl = `http://localhost:${apiPort}`;
 const webUrl = `http://localhost:${webPort}`;
+const e2eDb = `${env("DB_NAME", "elip_dev")}_e2e`;
 export const API_LOG = path.resolve(__dirname, "e2e/.logs/api.log");
 
 export default defineConfig({
@@ -50,11 +53,12 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: `mkdir -p e2e/.logs && cd ../backend && exec uv run uvicorn app.main:app --host 127.0.0.1 --port ${apiPort} > ${API_LOG} 2>&1`,
+      command: `mkdir -p e2e/.logs && exec ../scripts/e2e-backend.sh ${apiPort} ${API_LOG}`,
       url: `${apiUrl}/health`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: 180_000,
       env: {
+        DB_NAME: e2eDb,
         LOG_FORMAT: "json",
         LOG_LEVEL: "INFO",
         // Every run signs in from 127.0.0.1; keep the per-IP limit out of the way.

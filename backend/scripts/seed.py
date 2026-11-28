@@ -46,6 +46,7 @@ from app.people.models import (
     ProfileSkill,
     Resume,
 )
+from app.people.status import ResumeParseStatus
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
@@ -223,6 +224,9 @@ async def seed_people(session: AsyncSession, files: FileStore) -> None:
                 sha256=stored.sha256,
                 parsed_json=data.model_dump(mode="json"),
                 is_primary=True,
+                # Seeded resumes are already parsed; without this they would read "pending".
+                parse_status=ResumeParseStatus.DONE.value,
+                parsed_at=datetime.now(UTC),
             )
         )
         for pref in preferences:

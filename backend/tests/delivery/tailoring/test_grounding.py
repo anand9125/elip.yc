@@ -121,3 +121,11 @@ def test_two_edits_on_the_same_text_keep_the_first() -> None:
     )
     kept, dropped = _ground(HONEST_BULLET, second)
     assert len(kept) == 1 and dropped[0].rule == "duplicate"
+
+
+def test_the_pronoun_i_is_not_a_name() -> None:
+    edit = HONEST_SUMMARY.model_copy(
+        update={"after": "Comfortable owning a system I designed, from design to on-call."}
+    )
+    kept, dropped = _ground(edit)
+    assert len(kept) == 1, dropped
