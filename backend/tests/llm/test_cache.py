@@ -96,3 +96,36 @@ async def test_tagged_adds_meta(db: AsyncSession) -> None:
     rows = await llm_calls(db)
     assert rows[0].meta["eval_run_id"] == "r1"
     assert "eval_run_id" not in rows[1].meta
+
+
+@pytest.mark.parametrize(
+    "purpose",
+    [
+        "people.parse_resume",
+        "agent.memory.extract",
+        "agent.turn",
+        "agent.reply",
+        "delivery.tailor_resume",
+    ],
+)
+async def test_replies_with_a_persons_data_are_never_cached(
+    db: AsyncSession, cache_on: None, purpose: str
+) -> None:
+    """B34, enforced in the gateway by purpose."""
+    await llm.chat(MESSAGES, purpose=purpose)
+    await llm.chat(MESSAGES, purpose=purpose)
+    assert len(gateway.fake_llm.requests) == 2
+    assert await db.scalar(select(LlmCacheEntry)) is None
+
+
+def test_personal_purposes_match_by_prefix_only() -> None:
+    assert cache.is_personal("agent.turn") and cache.is_personal("people.parse_resume")
+    assert not cache.is_personal("agentic.x") and not cache.is_personal("match.judge")
+    assert not cache.is_personal("jobs.enrich")
+
+
+async def test_eval_fixture_cases_may_use_the_cache(db: AsyncSession, cache_on: None) -> None:
+    with cache.fixture_data():
+        await llm.chat(MESSAGES, purpose="agent.memory.extract")
+        await llm.chat(MESSAGES, purpose="agent.memory.extract")
+    assert len(gateway.fake_llm.requests) == 1

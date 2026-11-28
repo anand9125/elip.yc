@@ -70,6 +70,9 @@ async def test_seed_loads_everything(db: AsyncSession, tmp_path: Path) -> None:
     resume = (await db.scalars(select(Resume).limit(1))).one()
     assert resume.is_primary and resume.parsed_json
     assert resume.parse_status == "done" and resume.parsed_at is not None
+    # Seeded resumes carry their extracted text, as an upload would (P2-S8).
+    texts = (await db.scalars(select(Resume.parsed_text))).all()
+    assert len(texts) == 12 and all(t and len(t) > 200 for t in texts)
     assert len(await LocalFileStore(tmp_path).get(resume.file_key)) == resume.size_bytes
 
 

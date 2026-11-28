@@ -5,6 +5,10 @@ Off unless ``LLM_CACHE_ENABLED=true``; tests leave it off. It covers
 still writes an ``llm_calls`` row, with ``meta.cached = true`` and cost 0,
 so the cost report shows the hit without counting its money twice.
 
+Replies that carry a person's data (``PERSONAL_PURPOSES``: resume parsing,
+memory extraction, agent turns, tailoring) never use it (B34). The eval runner
+alone lifts that for its fixture cases with :func:`fixture_data`.
+
 Skip it for one block of calls with :func:`bypass`::
 
     with llm.cache.bypass():
@@ -48,7 +52,14 @@ class CacheSettings(BaseSettings):
     ttl_days: float | None = None  # LLM_CACHE_TTL_DAYS; None keeps entries forever
 
 
+# B34: replies to these purposes carry a person's data (their resume, their
+# words, their drafts). They are never read from or written to the cache, so a
+# cached copy cannot outlive the person's account. A purpose matches an entry
+# exactly or as a dotted prefix ("agent" covers "agent.turn").
+PERSONAL_PURPOSES = ("people.parse_resume", "agent", "delivery.tailor_resume")
+
 _override: bool | None = None
+_fixture_data: ContextVar[bool] = ContextVar("llm_cache_fixture_data", default=False)
 _bypass: ContextVar[bool] = ContextVar("llm_cache_bypass", default=False)
 
 
@@ -66,6 +77,28 @@ def is_enabled() -> bool:
     if get_settings().is_test:
         return False  # tests opt in with set_enabled(True)
     return CacheSettings().enabled
+
+
+def is_personal(purpose: str) -> bool:
+    return any(purpose == p or purpose.startswith(p + ".") for p in PERSONAL_PURPOSES)
+
+
+def allows(purpose: str) -> bool:
+    """Whether a call with this purpose may use the cache right now."""
+    if not is_enabled():
+        return False
+    return not is_personal(purpose) or _fixture_data.get()
+
+
+@contextmanager
+def fixture_data() -> Iterator[None]:
+    """The eval runner only: the inputs in this block are labelled fixtures, not a
+    real person's data, so personal purposes may use the cache (when it is on)."""
+    token = _fixture_data.set(True)
+    try:
+        yield
+    finally:
+        _fixture_data.reset(token)
 
 
 @contextmanager

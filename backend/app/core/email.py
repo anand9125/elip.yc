@@ -21,12 +21,9 @@ from dataclasses import dataclass, field
 from email.message import EmailMessage as MimeMessage
 from email.utils import formatdate, make_msgid
 from functools import lru_cache
-from typing import Literal, Protocol
+from typing import Protocol
 
-from pydantic import SecretStr
-from pydantic_settings import BaseSettings, SettingsConfigDict
-
-from app.core.config import ENV_FILES, get_settings
+from app.core.config import Settings, get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -73,18 +70,6 @@ class ConsoleEmailSender:
         )
 
 
-class EmailProviderSettings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=ENV_FILES, env_file_encoding="utf-8", extra="ignore")
-
-    email_provider: Literal["console", "smtp"] = "console"
-    smtp_host: str = "localhost"
-    smtp_port: int = 587
-    smtp_username: str | None = None
-    smtp_password: SecretStr | None = None
-    smtp_security: Literal["starttls", "ssl", "none"] = "starttls"
-    smtp_timeout_seconds: float = 20.0
-
-
 def to_mime(message: EmailMessage, default_sender: str) -> MimeMessage:
     mime = MimeMessage()
     mime["From"] = message.sender or default_sender
@@ -104,7 +89,7 @@ def to_mime(message: EmailMessage, default_sender: str) -> MimeMessage:
 class SmtpEmailSender:
     """Sends over SMTP. Blocking smtplib runs in a thread so the event loop stays free."""
 
-    def __init__(self, settings: EmailProviderSettings, default_sender: str) -> None:
+    def __init__(self, settings: Settings, default_sender: str) -> None:
         self.settings = settings
         self.default_sender = default_sender
 
@@ -136,9 +121,10 @@ class SmtpEmailSender:
         logger.info("email (smtp)", extra={"to": message.to, "subject": message.subject})
 
 
-def make_email_sender(provider: EmailProviderSettings | None = None) -> EmailSender:
-    provider = provider or EmailProviderSettings()
-    default_sender = get_settings().email_from
+def make_email_sender(settings: Settings | None = None) -> EmailSender:
+    """The sender ``settings`` (default: the app settings) ask for."""
+    provider = settings or get_settings()
+    default_sender = provider.email_from
     if provider.email_provider == "smtp":
         return SmtpEmailSender(provider, default_sender)
     return ConsoleEmailSender(default_sender=default_sender)

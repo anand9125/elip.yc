@@ -246,7 +246,8 @@ async def run_suite(
     metrics: dict[str, Any] = {}
     checks: list[ThresholdResult] = []
     try:
-        with llm.tagged(eval_run_id=str(run_id), eval_suite=suite.name):
+        # Eval cases are labelled fixtures, not people: B34 does not apply to them.
+        with llm.tagged(eval_run_id=str(run_id), eval_suite=suite.name), cache.fixture_data():
             await asyncio.gather(*(one(c) for c in cases))
         outcomes.sort(key=lambda o: o.case.id)
         for name_, scorer in scorers.items():
