@@ -14,7 +14,19 @@ from sqlalchemy import ColumnElement, Uuid, any_, delete, func, literal, select,
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.companies.models import Hire, Introduction, Organization, OrgMember, Role, Shortlist
+from app.companies.orgs import service as orgs_service  # P3-S1
+from app.companies.orgs.service import is_member_expr  # P3-S1: re-export for people.privacy
 from app.core import userdata
+
+__all__ = [
+    "delete_for_user",
+    "export_for_user",
+    "get_organization_domain",
+    "is_member_expr",
+    "organization_domain_expr",
+    "organization_exists_expr",
+    "organization_for_company",
+]
 
 
 def organization_domain_expr(organization_id: uuid.UUID) -> ColumnElement[str | None]:
@@ -68,6 +80,7 @@ async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str
     pids = await _profile_ids(session, user_id)
     intro_ids = select(Introduction.id).where(Introduction.profile_id.in_(pids))
     return {
+        **await orgs_service.export_for_user(session, user_id),  # P3-S1: invitations
         "organizations": await userdata.rows(
             session, select(OrgMember).where(OrgMember.user_id == user_id)
         ),
@@ -87,6 +100,8 @@ async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata
     from app.matching import service as matching_service
 
     out = userdata.Deletion()
+    # P3-S1: invitations; close organizations this person is the last owner of.
+    out.add(await orgs_service.delete_for_user(session, user_id))
     pids = await _profile_ids(session, user_id)
     if pids:
         for mid in await matching_service.match_ids_for_profiles(session, pids):
