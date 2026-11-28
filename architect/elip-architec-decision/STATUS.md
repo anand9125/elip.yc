@@ -27,13 +27,13 @@ running.
 
 | Step | Name | State | Branch | Report | Merged |
 |---|---|---|---|---|---|
-| P2-S1 | Memory | verified; on `integrate-p2`, lands on main with P2-S6 | `p2-s1-memory` | `reports/P2-S1.md` | |
+| P2-S1 | Memory | merged | `p2-s1-memory` | `reports/P2-S1.md` | 2026-11-28 |
 | P2-S3 | Resume tailoring | merged | `p2-s3-tailoring` | `reports/P2-S3.md` | 2026-11-28, `7f3c92b` |
 | P2-S4 | Digest and notifications | merged | `p2-s4-digest` | `reports/P2-S4.md` | 2026-11-28 |
-| P2-S6 | Candidate agent | returned for integration with memory and tailoring | `p2-s6-agent` | `reports/P2-S6.md` | |
+| P2-S6 | Candidate agent | merged | `p2-s6-agent` | `reports/P2-S6.md` | 2026-11-28 |
 | P2-S2 | Matches UI | done inside P1-S7; polish is in P2-S5 | | | |
 | P2-S5 | Settings, privacy, notifications UI, matches polish | merged | `p2-s5-settings` | `reports/P2-S5.md` | 2026-11-28 |
-| P2-S7 | Chat UI and resume tailoring UI | planned (after P2-S6 and P2-S3 merge) | | | |
+| P2-S7 | Chat UI and resume tailoring UI | running | `p2-s7-chat-ui` | | |
 | P2-S8 | Integration | planned | | | |
 
 ## Phases 3 to 5
@@ -77,3 +77,6 @@ Planned in `03-phases.md`.
 | 2026-11-28 | P2-S3 Resume tailoring: real run passes every threshold on 24 drafts (0 ungrounded facts, 0.47 US dollars). Merged as `7f3c92b`; 595 backend tests pass |
 | 2026-11-28 | P2-S1 Memory: real run passes after one fix (0.01 US dollars). P2-S6 Candidate agent: 33 of 34 eval cases pass (0.43 US dollars). Merged together on `integrate-p2`: 675 pass, 1 fails (a test that assumed tailoring did not exist). P2-S6 returned to fix it and to rerun its conversations with real memory |
 | 2026-11-28 | P2-S5 Settings and privacy reported "done" (0 spend). Merged; 603 backend, 16 web and 7 browser tests pass. Decisions B34 to B37 follow from its report |
+| 2026-11-28 | P2-S6 came back integrated with real memory and tailoring: four real conversations, preference rows created, replaced and closed correctly, no invented job facts (0.60 US dollars this round). Merged with P2-S1; 686 backend, 16 web and 7 browser tests pass on main |
+| 2026-11-28 | For P2-S8: memory stores one statement under two dimensions and repeats the "noted" line; a work-mode statement stored as `other`; the agent calls `remember` on almost every turn; the first interview skips "what next" when rules exist |
+| 2026-11-28 | P2-S7 Chat and tailoring screens launched on a copy of the real index |
