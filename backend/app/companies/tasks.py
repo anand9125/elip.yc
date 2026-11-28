@@ -5,3 +5,5 @@ the pattern. Every task must be idempotent.
 """
 
 from __future__ import annotations
+
+from app.companies.roles import tasks as roles_tasks  # noqa: F401  (P3-S2)

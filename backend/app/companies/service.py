@@ -67,7 +67,10 @@ async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str
     """``organizations`` (memberships), ``introductions`` and ``hires`` about the person."""
     pids = await _profile_ids(session, user_id)
     intro_ids = select(Introduction.id).where(Introduction.profile_id.in_(pids))
+    from app.companies.roles import service as roles_service  # P3-S2
+
     return {
+        **await roles_service.export_for_user(session, user_id),  # P3-S2
         "organizations": await userdata.rows(
             session, select(OrgMember).where(OrgMember.user_id == user_id)
         ),
@@ -84,9 +87,11 @@ async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata
     """Delete memberships, introductions and hires about the person, and take the
     person's matches out of every shortlist. Roles they created stay with the
     company and lose their author. (Whether a hire survives anonymised is B36.)"""
+    from app.companies.roles import service as roles_service  # P3-S2
     from app.matching import service as matching_service
 
     out = userdata.Deletion()
+    out.add(await roles_service.delete_for_user(session, user_id))  # P3-S2
     pids = await _profile_ids(session, user_id)
     if pids:
         for mid in await matching_service.match_ids_for_profiles(session, pids):
