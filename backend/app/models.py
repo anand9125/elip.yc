@@ -5,6 +5,7 @@ from app.agent.company import models as company_agent_models  # P3-S6
 from app.companies import models as companies_models
 from app.companies.applications import models as applications_models  # P3-S4
 from app.core import audit_models, auth_models
+from app.core import quotas as quota_models  # L3: usage_events
 from app.core.db import Base
 from app.delivery import models as delivery_models
 from app.delivery.digest import models as digest_models
@@ -31,4 +32,5 @@ __all__ = [
     "llm_models",
     "matching_models",
     "people_models",
+    "quota_models",
 ]

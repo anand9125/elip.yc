@@ -107,6 +107,16 @@ class Settings(BaseSettings):
     smtp_security: Literal["starttls", "ssl", "none"] = "starttls"
     smtp_timeout_seconds: float = 20.0
 
+    # --- paid-action limits per day (L3, app.core.quotas) -------------------
+    quota_match_run: int = 20
+    quota_chat_turn: int = 200
+    quota_company_chat_turn: int = 500
+    quota_tailoring_draft: int = 30
+    quota_resume_upload: int = 20
+    quota_role_create: int = 30
+    quota_role_publish: int = 30
+    quota_shortlist_refresh: int = 50
+
     # --- web and auth ------------------------------------------------------
     cors_origins: list[str] = Field(default_factory=list)
     dev_auth_enabled: bool = True

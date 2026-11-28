@@ -18,6 +18,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from sqlalchemy.exc import DBAPIError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.logging import get_request_id
@@ -181,6 +182,15 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(NotImplementedError)
     async def _not_implemented(_: Request, exc: NotImplementedError) -> JSONResponse:
         return error_response(501, "not_implemented", str(exc) or "This is not built yet.")
+
+    @app.exception_handler(DBAPIError)
+    async def _database(_: Request, exc: DBAPIError) -> JSONResponse:
+        # L3: text with a NUL byte (``\u0000`` in JSON, ``%00`` in a query) is refused
+        # by PostgreSQL. It is the caller's input, so a 400, not a 500.
+        if "NUL (0x00)" in str(exc.orig):
+            return error_response(400, "bad_request", "Text cannot contain NUL characters.")
+        logger.exception("database error", exc_info=exc)
+        return error_response(500, "internal_error", "Something went wrong.")
 
     @app.exception_handler(Exception)
     async def _unhandled(_: Request, exc: Exception) -> JSONResponse:

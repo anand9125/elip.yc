@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import html
 import uuid
 from datetime import UTC, datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -119,18 +120,44 @@ _DONE_PAGE = (
     "<p>You can turn it back on in your settings.</p></body></html>"
 )
 
+# L3: the email link only opens this page. Mail scanners and link previews
+# fetch every link with GET, so a GET must never change anything.
+_CONFIRM_PAGE = (
+    "<!doctype html><html><body style='font-family:Arial,sans-serif;max-width:480px;"
+    "margin:40px auto'><p>Stop the morning email?</p>"
+    "<form method='post' action='/api/delivery/digest/unsubscribe?token={token}'>"
+    "<input type='hidden' name='confirm' value='1'>"
+    "<button type='submit'>Stop the morning email</button></form>"
+    "<p>You can turn it back on in your settings.</p></body></html>"
+)
+
 
 @router.get("/digest/unsubscribe", response_class=HTMLResponse)
-async def unsubscribe_page(session: Session, token: Annotated[str, Query()]) -> HTMLResponse:
-    """The link in the email. Turns the digest off; no sign-in needed."""
-    await _unsubscribe(session, token)
-    return HTMLResponse(_DONE_PAGE)
+async def unsubscribe_page(token: Annotated[str, Query()]) -> HTMLResponse:
+    """The link in the email: a confirm page. It changes nothing; the button POSTs."""
+    if read_token(token) is None:
+        raise BadRequestError("This unsubscribe link is not valid.", code="invalid_token")
+    return HTMLResponse(_CONFIRM_PAGE.format(token=html.escape(token, quote=True)))
 
 
-@router.post("/digest/unsubscribe", status_code=204)
-async def unsubscribe_one_click(session: Session, token: Annotated[str, Query()]) -> None:
-    """RFC 8058 one-click unsubscribe (``List-Unsubscribe-Post``)."""
+@router.post(
+    "/digest/unsubscribe",
+    status_code=204,
+    response_class=Response,
+    responses={200: {"content": {"text/html": {}}}},
+)
+async def unsubscribe_one_click(
+    request: Request, session: Session, token: Annotated[str, Query()]
+) -> Response:
+    """Turn the digest off: RFC 8058 one-click (``List-Unsubscribe-Post``, 204), or
+    the confirm page's button (``confirm=1``, the done page)."""
     await _unsubscribe(session, token)
+    confirmed = False
+    if "form" in request.headers.get("content-type", ""):
+        confirmed = (await request.form()).get("confirm") == "1"
+    if confirmed:
+        return HTMLResponse(_DONE_PAGE)
+    return Response(status_code=204)
 
 
 @router.get("/notifications", response_model=list[NotificationView])

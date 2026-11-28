@@ -25,6 +25,7 @@ from app.core.config import get_settings
 from app.core.db import check_database, dispose_engine
 from app.core.errors import ErrorResponse, install_error_handlers
 from app.core.logging import RequestContextMiddleware, configure_logging
+from app.core.security_headers import SecurityHeadersMiddleware
 from app.delivery.api import router as delivery_router
 from app.evals.api import router as evals_router
 from app.jobs.api import router as jobs_router
@@ -96,6 +97,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
         expose_headers=["X-Request-ID"],
     )
+    app.add_middleware(SecurityHeadersMiddleware)  # L3
     app.add_middleware(RequestContextMiddleware)
     install_error_handlers(app)
 

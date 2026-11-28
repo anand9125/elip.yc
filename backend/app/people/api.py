@@ -23,7 +23,7 @@ from app.contracts import (
     ProfileRecord,
     ProfileVisibility,
 )
-from app.core import users
+from app.core import quotas, users
 from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 from app.core.errors import NotFoundError
@@ -117,6 +117,7 @@ async def upload_resume(
     data = await file.read(MAX_RESUME_BYTES + 1)
     if len(data) > MAX_RESUME_BYTES:
         raise ResumeTooLargeError()
+    await quotas.spend(session, "resume_upload", user_id=user.id)  # L3
     result = await resumes.upload(session, user.id, data, file.filename)
     return UploadOut(resume=ResumeOut.model_validate(result.resume), duplicate=result.duplicate)
 

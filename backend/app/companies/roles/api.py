@@ -24,6 +24,7 @@ from app.companies.roles.schemas import (
     ShortlistView,
     UpdateRole,
 )
+from app.core import quotas
 from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 
@@ -53,6 +54,7 @@ async def _member_for_role(
 async def create_role(
     body: CreateRole, session: Session, user: User, member: CurrentMember
 ) -> RoleView:
+    await quotas.spend(session, "role_create", organization_id=member.organization_id)  # L3
     return await service.create_role(session, member, user.id, body.description)
 
 
@@ -78,6 +80,7 @@ async def update_role(
 @router.post("/{role_id}/publish")
 async def publish_role(role_id: uuid.UUID, session: Session, user: User) -> RoleView:
     member = await _member_for_role(session, user, role_id)
+    await quotas.spend(session, "role_publish", organization_id=member.organization_id)  # L3
     return await service.publish_role(session, member, user.id, role_id)
 
 
@@ -102,6 +105,7 @@ async def get_shortlist(role_id: uuid.UUID, session: Session, user: User) -> Sho
 @router.post("/{role_id}/shortlist/refresh", status_code=202)
 async def refresh_shortlist(role_id: uuid.UUID, session: Session, user: User) -> Refreshed:
     member = await _member_for_role(session, user, role_id)
+    await quotas.spend(session, "shortlist_refresh", organization_id=member.organization_id)  # L3
     return Refreshed(
         shortlist_id=await service.refresh_shortlist(session, member, user.id, role_id)
     )

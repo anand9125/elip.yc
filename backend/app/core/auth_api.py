@@ -12,7 +12,7 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.contracts.enums import AuthProvider
-from app.core import auth_codes, auth_google
+from app.core import auth_codes, auth_google, ratelimit
 from app.core.auth import CurrentUser, get_current_user
 from app.core.auth_config import get_auth_settings
 from app.core.auth_models import User
@@ -68,8 +68,20 @@ class SignedOutResponse(BaseModel):
 
 
 def safe_next(value: str | None) -> str:
-    """Only same-site relative paths; anything else becomes ``/``."""
-    if not value or not value.startswith("/") or value.startswith("//") or "\\" in value:
+    """Only same-site relative paths; anything else becomes ``/``.
+
+    Browsers drop tabs and newlines from a URL and read a backslash as a
+    slash, so ``/\t/evil.test`` and ``/\\evil.test`` would leave the site (L3):
+    any control character, space or backslash is refused, as is ``//``.
+    """
+    if (
+        not value
+        or len(value) > 2000
+        or not value.startswith("/")
+        or value.startswith("//")
+        or "\\" in value
+        or any(ord(ch) <= 0x20 or ord(ch) == 0x7F for ch in value)
+    ):
         return "/"
     return value
 
@@ -110,6 +122,10 @@ async def _start_session(
 ) -> SessionResponse:
     if not user.is_active:
         raise UnauthorizedError("This account is disabled.")
+    # A browser that signs in again never keeps the session it came with (L3).
+    old = request.cookies.get(get_auth_settings().session_cookie_name)
+    if old:
+        await revoke_session(db, old)
     issued = await create_session(
         db, user, user_agent=request.headers.get("user-agent"), ip_address=client_ip(request)
     )
@@ -125,8 +141,16 @@ async def _start_session(
 async def verify_code(
     body: VerifyCodeBody, request: Request, response: Response, db: DbSession
 ) -> SessionResponse:
-    """Check the code; on success start a session (cookies) and return the user."""
-    user = await auth_codes.verify_code(db, str(body.email), body.code)
+    """Check the code; on success start a session (cookies) and return the user.
+
+    429 after too many wrong codes from one address, across all emails."""
+    ip = client_ip(request)
+    ratelimit.wrong_codes_per_ip.check(ip)
+    try:
+        user = await auth_codes.verify_code(db, str(body.email), body.code)
+    except auth_codes.CodeRejectedError:
+        ratelimit.wrong_codes_per_ip.record(ip)
+        raise
     return await _start_session(db, user, request, response)
 
 
@@ -222,6 +246,9 @@ async def google_callback(
     if not user.is_active:
         return fail("account_disabled")
     redirect = RedirectResponse(f"{web}{safe_next(account.next_path)}", status_code=302)
+    old = request.cookies.get(settings.session_cookie_name)
+    if old:
+        await revoke_session(db, old)
     issued = await create_session(
         db, user, user_agent=request.headers.get("user-agent"), ip_address=client_ip(request)
     )

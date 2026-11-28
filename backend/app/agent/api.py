@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agent import conversations as service
 from app.agent import events
 from app.agent.store import ConversationView, MessageView
+from app.core import quotas
 from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 
@@ -77,6 +78,8 @@ async def post_message(
     from ``GET .../messages``.
     """
     await service.check_can_post(session, user, conversation_id)
+    await quotas.spend(session, "chat_turn", user_id=user.id)  # L3
+    await session.commit()
     turn = service.start_turn(user, conversation_id, body.content)
 
     async def stream() -> AsyncIterator[str]:

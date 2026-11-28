@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, Response, status
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import quotas
 from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 from app.core.errors import NotFoundError
@@ -73,6 +74,7 @@ async def start_draft(body: DraftIn, session: Session, user: User) -> TailoredRe
     profile = await people_service.get_profile_for_user(session, user.id)
     if profile is None:
         raise NotFoundError("Make a profile first.")
+    await quotas.spend(session, "tailoring_draft", user_id=user.id)  # L3
     view = await service.create_draft(session, profile_id=profile.id, job_id=body.job_id)
     await session.commit()
     return view

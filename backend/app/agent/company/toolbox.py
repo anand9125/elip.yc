@@ -34,6 +34,7 @@ from app.contracts import (
     Seniority,
     WorkMode,
 )
+from app.core import quotas
 from app.core.errors import AppError
 from app.llm.tools import ToolSpec
 
@@ -319,6 +320,8 @@ class DbCompanyToolBox(CompanyBaseToolBox):
     async def tool_draft_role(self, args: DraftRoleArgs) -> dict[str, Any]:
         from app.companies.roles import service as roles
 
+        org = self.member.organization_id  # L3: the organization's daily limits
+        await quotas.spend(self.session, "role_create", organization_id=org)
         view = await roles.create_role(self.session, self.member, self._actor, args.description)
         self.changed.add(view.id)
         await self._set_role(view.id)
@@ -353,6 +356,8 @@ class DbCompanyToolBox(CompanyBaseToolBox):
 
         role_id = self._role(args.role_id)
         self._check_publish(role_id)
+        org = self.member.organization_id
+        await quotas.spend(self.session, "role_publish", organization_id=org)  # L3
         view = await roles.publish_role(self.session, self.member, self._actor, role_id)
         await self._set_role(view.id)
         return {**role_view(view), "shortlist": "building"}
@@ -403,6 +408,8 @@ class DbCompanyToolBox(CompanyBaseToolBox):
     async def tool_refresh_shortlist(self, args: RoleArgs) -> dict[str, Any]:
         from app.companies.roles import service as roles
 
+        org = self.member.organization_id
+        await quotas.spend(self.session, "shortlist_refresh", organization_id=org)  # L3
         shortlist_id = await roles.refresh_shortlist(
             self.session, self.member, self._actor, self._role(args.role_id)
         )

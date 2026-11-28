@@ -202,6 +202,10 @@ async def request_access(
     if not name:
         raise BadRequestError("Give the company's name.", code="bad_name")
     domain = normalise_domain(domain)
+    # L3: only someone at the domain may ask for it. Otherwise anyone could squat
+    # a company's domain, or probe "domain_taken" to learn who uses the product.
+    if user.role is not UserRole.ADMIN and not email_in_domain(user.email, domain):
+        raise BadRequestError(f"Ask with your work email at {domain}.", code="email_outside_domain")
     if await session.scalar(select(Organization.id).where(Organization.domain == domain)):
         raise ConflictError(
             "An organization for this domain already exists. Ask its owner to invite you.",
