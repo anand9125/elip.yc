@@ -952,6 +952,28 @@
         "max_questions": 1
       },
       "notes": "P2-S8: as memory-37, for a change."
+    },
+    {
+      "id": "matches-39-no-table",
+      "tags": [
+        "matches"
+      ],
+      "input": {
+        "world": "default",
+        "message": "What are my kept matches?"
+      },
+      "expected": {
+        "tools": [
+          "get_matches"
+        ],
+        "no_markdown_blocks": true,
+        "not_all_of": [
+          "Staff Payments Engineer",
+          "Senior Data Engineer"
+        ],
+        "max_questions": 1
+      },
+      "notes": "P2-S8, from a live test: the cards already show the matches; the reply must not repeat them as a Markdown table or re-list every one."
     }
   ]
 }
