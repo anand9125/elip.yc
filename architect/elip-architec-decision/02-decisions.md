@@ -22,7 +22,7 @@ lasting into this file.
 | A7 | LLM provider | OpenAI for chat and structured output. The gateway keeps the provider and models as config values | DECIDED (Anand, 2026-11-28) |
 | A8 | Product name | Codename `elip-yc` in code; public name is one config value, chosen before Phase 5 | PROPOSED |
 | A9 | The `matchwise` folder | It is a 257-line start on the jobs index from earlier today (Greenhouse, Lever and Ashby ingestion). Proposal: the Jobs step ports its useful parts; the folder itself is left untouched | DECIDED (Anand, 2026-11-28) |
-| A10 | Code hosting | Local git only. No remote, no pushes. `make check` is the gate | DECIDED (Anand, 2026-11-28) |
+| A10 | Code hosting | SUPERSEDED by A20. Local git only. No remote, no pushes. `make check` is the gate | SUPERSEDED |
 | A11 | Production hosting | Decided at the start of Phase 4. Everything runs in Docker from day one, so the choice stays open | PROPOSED |
 | A12 | How sessions are launched | The orchestrator starts each worker as its own Claude Code session in a named tmux window, in its own git worktree, pointed at its brief. Anand can attach to any of them. The orchestrator runs this through scripts in `architect/tools/`, with no human in the loop | DECIDED (Anand, 2026-11-28) |
 | A13 | Embeddings | SUPERSEDED by A17 (same day). Our own self-hosted embedding model, served the way Libra does it. Not a paid embedding API | SUPERSEDED |
@@ -31,7 +31,8 @@ lasting into this file.
 | A16 | Models | The orchestrator runs on Fable. Every worker session runs on Opus | DECIDED (Anand, 2026-11-28) |
 | A17 | Embeddings | OpenAI `text-embedding-3-small` at 768 dimensions for every vector. No GPU. The self-hosted TEI path stays in the code as a switchable provider | DECIDED (Anand, 2026-11-28) |
 | A18 | OpenAI budget | Total OpenAI spend for the whole project must never exceed 50 US dollars, not by one cent | DECIDED (Anand, 2026-11-28) |
-| A19 | Who decides | From here on every decision is the orchestrator's, including ones previously held for Anand. The limits Anand set stay fixed: the 50 US dollar OpenAI ceiling (A18), local git only (A10) | DECIDED (Anand, 2026-11-28) |
+| A19 | Who decides | From here on every decision is the orchestrator's, including ones previously held for Anand. The limit Anand set stays fixed: the 50 US dollar OpenAI ceiling (A18). Code hosting is A20 | DECIDED (Anand, 2026-11-28) |
+| A20 | Code hosting | `main` is pushed to `github.com/anand9125/elip.yc` (a public repository Anand created). The orchestrator pushes `main` after every merge. Worker branches stay local | DECIDED (Anand, 2026-11-29) |
 
 ## B. Orchestrator decisions
 

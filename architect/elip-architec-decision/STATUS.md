@@ -115,3 +115,4 @@ Planned in `03-phases.md`.
 | 2026-11-29 | P3-S5 reported "done" (no spend): fees, invoices, refunds, claims, ledger, anonymised hires. Returned to integrate with introductions and roles |
 | 2026-11-29 | P2-S9 reported "done" (0.38 US dollars): the full candidate walk-through passed in a real browser; five bugs found and fixed. Returned to integrate with main. Rough edges logged for Phase 4: thin results for some profiles, a country-wide on-site job kept with a check, memory splitting one sentence into several rules, no "I will tell you when the search is done" |
 | 2026-11-29 | B43: company-facing explanations are generated separately from the candidate-facing judge text (P3-S6). P3-S6 launched |
+| 2026-11-29 | Anand asked for the code on GitHub. History scanned for secrets (none found), then `main` pushed to `github.com/anand9125/elip.yc`, which is public. A20 replaces A10: `main` is pushed after every merge |
