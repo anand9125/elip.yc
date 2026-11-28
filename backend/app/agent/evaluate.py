@@ -21,11 +21,11 @@ from app.agent import conversations as service
 from app.agent import loop, ports
 from app.agent.toolbox import (
     BaseToolBox,
+    ExplainArgs,
     FeedbackArgs,
     GetMatchesArgs,
     HideArgs,
     JobArgs,
-    MatchArgs,
     NoArgs,
     RememberArgs,
     SearchJobsArgs,
@@ -64,10 +64,12 @@ class FixtureToolBox(BaseToolBox):
             return _failed(self.fail[name])
         return await super().run(name, arguments)
 
-    def _match(self, match_id: uuid.UUID) -> dict[str, Any]:
+    def _match(self, match_id: uuid.UUID | None, job_id: uuid.UUID | None = None) -> dict[str, Any]:
         for match in self.world["matches"]:
-            if match["match_id"] == str(match_id):
+            if match["match_id"] == str(match_id) or (job_id and match["job_id"] == str(job_id)):
                 return dict(match)
+        if job_id is not None:
+            raise ToolFailure("That job has no stored match for you.")
         raise ToolFailure("No such match for you.")
 
     async def tool_remember(self, args: RememberArgs) -> dict[str, Any]:
@@ -98,8 +100,8 @@ class FixtureToolBox(BaseToolBox):
         ]
         return {"matches": out[: args.limit]}
 
-    async def tool_explain_match(self, args: MatchArgs) -> dict[str, Any]:
-        return self._match(args.match_id)
+    async def tool_explain_match(self, args: ExplainArgs) -> dict[str, Any]:
+        return self._match(args.match_id, args.job_id)
 
     async def tool_find_matches(self, args: NoArgs) -> dict[str, Any]:
         self.actions.append(("find_matches", {}))

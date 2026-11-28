@@ -24,7 +24,7 @@ from app.core.db import get_session
 
 router = APIRouter(prefix="/agent", tags=["agent"])
 
-Session = Annotated[AsyncSession, Depends(get_session)]
+Session = Annotated[AsyncSession, Depends(get_session, scope="function")]
 User = Annotated[CurrentUser, Depends(get_current_user)]
 
 

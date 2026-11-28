@@ -24,8 +24,8 @@ Tests script it per purpose::
 
     tools.fake_tools.on_round("agent.turn", lambda items, specs: [tools.ToolCall(...)])
 
-A real provider is refused until the spending guard (``app/llm/budget.py``)
-exists, so no real call can bypass it (decision A18).
+Every attempt with a real provider first passes ``budget.check`` (decision
+A18); ``record_call`` adds its cost to the shared ledger.
 """
 
 from __future__ import annotations
@@ -44,6 +44,7 @@ from typing import Any, Literal, Protocol, TypedDict
 
 from app.contracts.enums import LlmCallKind, LlmCallStatus
 from app.core.config import get_settings
+from app.llm import budget
 from app.llm.errors import LlmConfigError, LlmError
 from app.llm.recorder import CallRecord, record_call, request_hash
 from app.llm.retry import backoff_seconds
@@ -436,6 +437,7 @@ async def stream_with_tools(
             sent_any = False
             ended = False
             try:
+                await budget.check(provider.name, purpose)  # every attempt is a paid call
                 async for event in provider.stream_tools(request):
                     if isinstance(event, StreamEnd):
                         record.usage = event.usage

@@ -70,3 +70,13 @@ async def test_scorer_catches_injection_invented_numbers_and_false_claims() -> N
     assert score.passed is True
     agg = scorer.aggregate([score])
     assert agg["injection_followed"] == 0 and agg["tool_choice"] == 1
+
+
+def test_scorer_accepts_converted_units_and_curly_apostrophes() -> None:
+    from app.evals.suites.agent import _has, _invented
+
+    sources = '{"salary": {"min": 4500000, "max": 6000000, "currency": "INR"}}'
+    assert _invented("It lists ₹45–60 lakh.", sources) == []
+    assert _invented("It lists ₹45–70 lakh.", sources) == ["45", "70"]
+    assert _invented("It pays 999000 USD.", sources) == ["999000"]
+    assert _has("I couldn’t start it.", "couldn't")

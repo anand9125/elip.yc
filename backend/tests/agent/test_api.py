@@ -417,3 +417,22 @@ async def test_no_profile_still_interviews_and_tools_say_why(
         "ok": False,
         "error": "You have no profile yet. Upload a resume first.",
     }
+
+
+async def test_explain_match_finds_a_match_by_its_job(
+    client: httpx.AsyncClient, world: World, memory: FakeMemory
+) -> None:
+    Plan(
+        [
+            call("explain_match", call_id="a", job_id=str(world.aside_job.id)),
+            call("explain_match", call_id="b", job_id=str(world.injected_job.id)),
+            call("explain_match", call_id="c"),
+        ],
+        ["ok"],
+    ).install()
+    cid = await new_conversation(client, ALICE)
+    _, evs = await post(client, ALICE, cid, "why was the onsite one set aside")
+    results = {e["call_id"]: e for e in evs if e["type"] == "tool_result"}
+    assert results["a"]["result"]["set_aside_reason"] == world.aside.ruled_out_reason
+    assert results["b"]["error"] == "That job has no stored match for you."
+    assert results["c"]["ok"] is False and "exactly one" in results["c"]["error"]

@@ -17,7 +17,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent import ports
@@ -80,6 +80,19 @@ class MatchArgs(_Args):
     match_id: uuid.UUID
 
 
+class ExplainArgs(_Args):
+    match_id: uuid.UUID | None = Field(default=None, description="From get_matches.")
+    job_id: uuid.UUID | None = Field(
+        default=None, description="Or the job's id (from search_jobs), to find its match."
+    )
+
+    @model_validator(mode="after")
+    def _one(self) -> ExplainArgs:
+        if (self.match_id is None) == (self.job_id is None):
+            raise ValueError("give exactly one of match_id or job_id")
+        return self
+
+
 class JobArgs(_Args):
     job_id: uuid.UUID
 
@@ -140,8 +153,9 @@ TOOLS: list[ToolDef] = [
     ToolDef(
         "explain_match",
         "The stored explanation for one match: reasons, gaps, things to check, and why it "
-        "was set aside. Use these words; never make up a new explanation.",
-        MatchArgs,
+        "was set aside. Give the match_id, or the job_id of a job to find its match. Use "
+        "these words; never make up a new explanation.",
+        ExplainArgs,
     ),
     ToolDef(
         "find_matches",
@@ -296,7 +310,9 @@ class DbToolBox(BaseToolBox):
             raise ToolFailure("You have no profile yet. Upload a resume first.")
         return self.profile_id
 
-    async def _own_match(self, match_id: uuid.UUID) -> MatchRecord:
+    async def _own_match(
+        self, match_id: uuid.UUID | None, job_id: uuid.UUID | None = None
+    ) -> MatchRecord:
         profile_id = self._profile()
         for status in (MatchStatus.KEPT, MatchStatus.RULED_OUT):
             offset = 0
@@ -305,11 +321,13 @@ class DbToolBox(BaseToolBox):
                     self.session, profile_id, status=status, limit=200, offset=offset
                 )
                 for match in page:
-                    if match.id == match_id:
+                    if match.id == match_id or (job_id is not None and match.job_id == job_id):
                         return match
                 if len(page) < 200:
                     break
                 offset += 200
+        if job_id is not None:
+            raise ToolFailure("That job has no stored match for you.")
         raise ToolFailure("No such match for you.")
 
     async def _job(self, job_id: uuid.UUID) -> JobRecord | None:
@@ -380,8 +398,8 @@ class DbToolBox(BaseToolBox):
         }
         return {"matches": [match_view(m, jobs.get(m.job_id)) for m in matches]}
 
-    async def tool_explain_match(self, args: MatchArgs) -> dict[str, Any]:
-        match = await self._own_match(args.match_id)
+    async def tool_explain_match(self, args: ExplainArgs) -> dict[str, Any]:
+        match = await self._own_match(args.match_id, args.job_id)
         return explanation_view(match, await self._job(match.job_id))
 
     async def tool_find_matches(self, args: NoArgs) -> dict[str, Any]:
