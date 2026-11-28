@@ -38,7 +38,6 @@ CALLS: list[tuple[Any, tuple[Any, ...], dict[str, Any]]] = [
     (people_service.search_profiles, (), {"organization_id": ID}),
     (matching_service.run_for_profile, (ID, MatchTrigger.ON_DEMAND), {}),
     (matching_service.run_for_job, (ID, MatchTrigger.ON_DEMAND), {}),
-    (matching_service.list_matches, (ID,), {}),
 ]
 
 
@@ -62,6 +61,9 @@ async def test_stub_raises_not_implemented(
 
 def test_every_service_function_is_exercised_above() -> None:
     covered = {function for function, _, _ in CALLS}
+    # Built for real (P1-S6); it reads only its own module's tables, so it cannot
+    # fail through another module's stub. Its tests are in tests/matching.
+    covered.add(matching_service.list_matches)
     for module in SERVICES.values():
         for name in _public_functions(module):
             assert getattr(module, name) in covered, f"{module.__name__}.{name} has no stub test"
