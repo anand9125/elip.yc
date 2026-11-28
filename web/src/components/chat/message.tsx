@@ -33,7 +33,17 @@ import {
 import { cn } from "@/lib/utils";
 import { label } from "@/lib/vocab";
 
-export function Message({ item, onRetry, retryDisabled }: { item: ChatItem; onRetry?: () => void; retryDisabled?: boolean }) {
+export function Message({
+  item,
+  onRetry,
+  retryDisabled,
+  speaker = "Your recruiter",
+}: {
+  item: ChatItem;
+  onRetry?: () => void;
+  retryDisabled?: boolean;
+  speaker?: string;
+}) {
   if (item.kind === "user") {
     return (
       <div className="flex justify-end" data-testid="user-message">
@@ -44,10 +54,20 @@ export function Message({ item, onRetry, retryDisabled }: { item: ChatItem; onRe
       </div>
     );
   }
-  return <Reply item={item} onRetry={onRetry} retryDisabled={retryDisabled} />;
+  return <Reply item={item} onRetry={onRetry} retryDisabled={retryDisabled} speaker={speaker} />;
 }
 
-function Reply({ item, onRetry, retryDisabled }: { item: AssistantItem; onRetry?: () => void; retryDisabled?: boolean }) {
+function Reply({
+  item,
+  onRetry,
+  retryDisabled,
+  speaker,
+}: {
+  item: AssistantItem;
+  onRetry?: () => void;
+  retryDisabled?: boolean;
+  speaker: string;
+}) {
   const memory = memoryNotes(item);
   const streaming = item.status === "streaming";
   const lastText = [...item.parts].reverse().find((p) => p.type === "text");
@@ -67,7 +87,7 @@ function Reply({ item, onRetry, retryDisabled }: { item: AssistantItem; onRetry?
       data-status={item.status}
       aria-busy={streaming}
     >
-      <span className="sr-only">Your recruiter said:</span>
+      <span className="sr-only">{speaker} said:</span>
       {memory.learned.length > 0 && <MemoryNote learned={memory.learned} />}
       {memory.error && (
         <p className="text-muted-foreground text-xs" data-testid="memory-error">

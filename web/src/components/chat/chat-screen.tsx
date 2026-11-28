@@ -326,6 +326,7 @@ export function ChatScreen({
                       : undefined
                   }
                   retryDisabled={streaming}
+                  speaker={company ? "Your hiring assistant" : "Your recruiter"}
                 />
               ))}
             {notice && (
