@@ -15,6 +15,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.company.models import CompanyConversation  # P3-S6
 from app.agent.models import Conversation, MemoryEvent, Message
+from app.companies.applications.models import (  # P3-S4
+    RoleApplication,
+)
 from app.companies.explain.models import CompanyExplanationRow  # P3-S6
 from app.companies.hires.models import PriorContactClaim
 from app.companies.models import (
@@ -186,6 +189,13 @@ async def make_full_person(db: AsyncSession, email: str) -> Person:
     db.add(intro)
     await db.flush()
     db.add(Hire(introduction_id=intro.id, base_salary=100, currency="USD", fee_amount=10))
+    db.add(  # P3-S4
+        RoleApplication(
+            role_id=role.id, organization_id=org.id, job_id=job_id, profile_id=pid,
+            introduction_id=intro.id, state="submitted", resume_source="primary",
+            consent_text="ok", submitted_at=datetime.now(UTC), opened_by=user.id,
+        )
+    )  # fmt: skip
     db.add(  # P3-S5
         PriorContactClaim(
             introduction_id=intro.id,
@@ -250,6 +260,8 @@ async def user_rows(db: AsyncSession, p: Person) -> dict[str, int]:
         "shortlists": "SELECT count(*) FROM shortlists WHERE :m = ANY(entries)",
         "shortlist_feedback": "SELECT count(*) FROM shortlist_feedback"
         " WHERE profile_id = :p OR created_by = :u",
+        "role_applications": "SELECT count(*) FROM role_applications"  # P3-S4
+        " WHERE profile_id = :p OR opened_by = :u",
         "company_explanations": "SELECT count(*) FROM company_explanations"  # P3-S6
         " WHERE profile_id = :p",
         "company_conversations": "SELECT count(*) FROM company_conversations x"  # P3-S6
@@ -362,6 +374,7 @@ async def user_rows_ids(db: AsyncSession, p: Person) -> dict[str, list[str]]:
         "org_members": "SELECT id FROM org_members WHERE user_id = :u",
         "introductions": "SELECT id FROM introductions WHERE profile_id = :p",
         "shortlist_feedback": "SELECT id FROM shortlist_feedback WHERE profile_id = :p",
+        "role_applications": "SELECT id FROM role_applications WHERE profile_id = :p",  # P3-S4
         "company_explanations": "SELECT id FROM company_explanations WHERE profile_id = :p",
         "company_conversations": "SELECT x.id FROM company_conversations x JOIN conversations c"
         " ON c.id = x.conversation_id WHERE c.user_id = :u",

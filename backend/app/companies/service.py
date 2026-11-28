@@ -16,6 +16,7 @@ from typing import Any
 from sqlalchemy import ColumnElement, Uuid, any_, delete, func, literal, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.companies.applications import service as _applications  # P3-S4
 from app.companies.explain import service as _explain  # P3-S6
 from app.companies.hires import service as hires_service  # P3-S5
 from app.companies.intros import service as _intros  # P3-S3
@@ -25,6 +26,7 @@ from app.companies.orgs.service import is_member_expr  # P3-S1: re-export for pe
 from app.core import userdata
 
 __all__ = [
+    "applied_job_ids",
     "delete_for_user",
     "export_for_user",
     "get_organization_domain",
@@ -32,6 +34,7 @@ __all__ = [
     "organization_domain_expr",
     "organization_exists_expr",
     "organization_for_company",
+    "role_info_for_job",
 ]
 
 
@@ -93,6 +96,7 @@ async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str
             session, select(OrgMember).where(OrgMember.user_id == user_id)
         ),
         **await _intros.export_for_user(session, user_id),  # P3-S3: "introductions"
+        **await _applications.export_for_user(session, user_id),  # P3-S4
         **await hires_service.export_for_user(session, user_id),  # P3-S5: hires, claims, refunds
     }
 
@@ -119,6 +123,8 @@ async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata
                 .where(literal(mid, Uuid) == any_(Shortlist.entries))
                 .values(entries=func.array_remove(Shortlist.entries, mid))
             )
+    # P3-S4: applications first (withdrawing an unopened one withdraws its introduction).
+    out.add(await _applications.delete_for_user(session, user_id))
     # P3-S3: introductions (accepted ones survive anonymised, B39).
     out.add(await _intros.delete_for_user(session, user_id))
     await session.execute(update(Role).where(Role.created_by == user_id).values(created_by=None))
@@ -141,3 +147,9 @@ async def withdraw_introductions_for_profile(session: AsyncSession, profile_id: 
     """Withdraw open requests to this person now (call when they hide or block).
     The periodic task and every read do it anyway; this makes it immediate."""
     return await _intros.withdraw_for_profile(session, profile_id)
+
+
+# --- applications (P3-S4) -----------------------------------------------------------
+
+role_info_for_job = _applications.role_info_for_job
+applied_job_ids = _applications.applied_job_ids

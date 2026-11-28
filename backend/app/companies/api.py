@@ -24,3 +24,8 @@ from app.companies.hires.api import admin_router as hires_admin_router  # noqa: 
 from app.companies.hires.api import router as hires_router  # noqa: E402
 
 router.include_router(hires_router)
+
+# P3-S4: applications (company side). The candidate side is mounted by app.main.
+from app.companies.applications.api import company_router as _applications_router  # noqa: E402
+
+router.include_router(_applications_router)

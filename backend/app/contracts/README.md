@@ -729,6 +729,22 @@ async def close_hosted_job(session: AsyncSession, job_id: uuid.UUID) -> None:
 
 Close a hosted job: it is never recommended again. Closing twice is a no-op.
 
+#### `jobs.service.public_slug`
+
+```python
+async def public_slug(session: AsyncSession, job_id: uuid.UUID) -> str:
+```
+
+The public page slug of a hosted job (made on first use).
+
+#### `jobs.service.public_slugs`
+
+```python
+async def public_slugs(session: AsyncSession, job_ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
+```
+
+Existing public slugs of these jobs (none are made).
+
 ### `people.service` (`app/people/service.py`)
 
 #### `people.service.get_profile`
