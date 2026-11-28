@@ -7,7 +7,7 @@
 import { expect, test } from "@playwright/test";
 import path from "node:path";
 
-import { blankPdf, shot, signIn } from "./helpers/session";
+import { blankPdf, runDigest, shot, signIn } from "./helpers/session";
 
 const RESUME = path.resolve(__dirname, "../../backend/fixtures/resumes/asha-rao.pdf");
 const DESKTOP = { width: 1280, height: 800 };
@@ -98,17 +98,53 @@ test("resume, preferences, matches, set aside and feedback", async ({ page }) =>
   const cards = page.getByTestId("match-card");
   expect(await cards.count()).toBeGreaterThan(0);
   const first = cards.first();
+  // Collapsed by default: company, title, place, label and the headline; no reasons yet.
+  await expect(page.getByTestId("run-summary")).toBeVisible();
+  await expect(cards.locator('[data-open="true"]')).toHaveCount(0);
+  await expect(first.getByText("Why it fits")).toBeHidden();
+  await shot(page, "matches-01-collapsed-1280");
+  await page.setViewportSize(PHONE);
+  await shot(page, "matches-02-collapsed-360");
+  await page.setViewportSize(DESKTOP);
+  // Open with the keyboard.
+  const opener = first.locator("button[aria-expanded]").first();
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  await expect(opener).toHaveAttribute("aria-expanded", "true");
   await expect(first.getByText("Why it fits")).toBeVisible();
   await expect(first.getByText(/From your profile/)).toBeVisible();
   await expect(first.getByRole("link", { name: "View posting" })).toHaveAttribute("href", /^https?:\/\//);
+  await shot(page, "matches-03-expanded-1280");
+  await page.setViewportSize(PHONE);
+  await shot(page, "matches-04-expanded-360");
+  await page.setViewportSize(DESKTOP);
+  await page.keyboard.press("Space");
+  await expect(opener).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Enter");
   await shot(page, "flow-07-matches-1280");
+
+  // Filter by label: every card shown carries that label; "All" brings them back.
+  const total = await cards.count();
+  const filter = page.getByTestId("label-filter");
+  for (const name of ["Strong fit", "Fit", "Stretch"]) {
+    const button = filter.getByRole("button", { name: new RegExp(`^${name} \\d+$`) });
+    const n = Number((await button.innerText()).match(/(\d+)$/)?.[1] ?? 0);
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(cards).toHaveCount(n);
+    if (n > 0) expect((await cards.allInnerTexts()).every((t) => t.includes(name))).toBe(true);
+  }
+  await filter.getByRole("button", { name: /^All \d+$/ }).click();
+  await expect(cards).toHaveCount(total);
+  await page.getByRole("button", { name: "Expand all" }).click();
+  await expect(cards.locator('[aria-expanded="false"]')).toHaveCount(0);
 
   // No kept match is a fintech company or an on-site job.
   const text = (await page.getByRole("list", { name: "Matches" }).innerText()).toLowerCase();
   expect(text).not.toContain("on-site");
 
   // Feedback.
-  await first.getByRole("button", { name: "Save" }).click();
+  await first.getByRole("button", { name: "Save", exact: true }).click();
   await expect(first.getByText("Saved").first()).toBeVisible();
   const before = await cards.count();
   await cards.nth(before > 1 ? 1 : 0).getByRole("button", { name: "Not for me" }).click();
@@ -137,6 +173,22 @@ test("resume, preferences, matches, set aside and feedback", async ({ page }) =>
   await page.getByRole("button", { name: "Find matches again" }).click();
   await expect(page.getByText(/Nothing changed since your last run/)).toBeVisible({ timeout: 60_000 });
   await shot(page, "flow-11-nothing-changed-1280");
+
+  // The morning email: its notification opens exactly its matches.
+  const sent = runDigest(email, "2026-11-28");
+  expect(sent.status).toBe("sent");
+  expect(sent.matches.length).toBeGreaterThan(0);
+  await page.goto("/matches");
+  await expect(page.getByTestId("bell").first()).toHaveAccessibleName(/Notifications, 1 unread/);
+  await page.getByTestId("bell").first().click();
+  await expect(page).toHaveURL(/\/notifications$/);
+  await expect(page.getByTestId("notification").first()).toContainText(/new match/);
+  await page.getByTestId("notification").first().getByRole("link").click();
+  await expect(page).toHaveURL(/\/matches\?.*only=/);
+  await expect(page.getByTestId("digest-filter")).toBeVisible();
+  await expect(cards).toHaveCount(sent.matches.length);
+  await shot(page, "notifications-03-digest-matches-1280");
+  await expect(page.getByTestId("bell").first()).toHaveAccessibleName("Notifications");
 
   // Preferences live in Settings too; chat is still an empty state.
   await page.goto("/settings");

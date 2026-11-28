@@ -15,6 +15,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   const [session, providers] = await Promise.all([getSession(), getProviders()]);
   if (session.state === "signed-in") redirect(next);
   const error = typeof params.error === "string" ? params.error : undefined;
+  const deleted = params.deleted === "1";
 
   return (
     <main className="flex min-h-dvh flex-col">
@@ -23,6 +24,11 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
       </header>
       <div className="flex flex-1 items-start justify-center px-4 pt-6 pb-16 sm:items-center sm:pt-0">
         <div className="bg-card w-full max-w-sm rounded-xl border p-6 shadow-sm sm:p-8">
+          {deleted && (
+            <p role="status" className="bg-secondary mb-5 rounded-md p-3 text-sm" data-testid="account-deleted">
+              Your account and everything about it has been deleted. You have been signed out everywhere.
+            </p>
+          )}
           <SignInForm next={next} googleEnabled={providers.google} initialError={error} />
           {session.state === "unavailable" && (
             <p role="status" className="text-muted-foreground mt-2 text-xs">

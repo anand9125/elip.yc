@@ -1,7 +1,8 @@
-import { browserApi } from "@/lib/api/client";
+import { browserApi, markLeaving } from "@/lib/api/client";
 
 /** End the session on the server, then go to sign-in whatever happened. */
 export async function signOut(everywhere = false): Promise<void> {
+  markLeaving();
   try {
     await browserApi().POST(everywhere ? "/api/auth/sign-out-everywhere" : "/api/auth/sign-out");
   } finally {

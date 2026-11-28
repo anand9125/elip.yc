@@ -15,6 +15,7 @@ from app import models as _all_models  # noqa: F401  (every table's mapper, so F
 from app.agent.api import router as agent_router
 from app.companies.api import router as companies_router
 from app.core import fake_replies
+from app.core.account import router as account_router
 from app.core.auth import CurrentUser, get_current_user
 from app.core.auth_api import router as auth_router
 from app.core.config import get_settings
@@ -32,6 +33,7 @@ VERSION = "0.1.0"
 
 MODULE_ROUTERS = (
     auth_router,
+    account_router,
     people_router,
     jobs_router,
     matching_router,

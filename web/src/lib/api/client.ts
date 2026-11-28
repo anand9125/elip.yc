@@ -53,6 +53,13 @@ const NO_REDIRECT_ON_401 = ["/api/auth/email/", "/api/auth/sign-out"];
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
+// Set while signing out or deleting the account: the 401s of requests still in
+// flight are expected then, and must not send the person to sign-in with `next`.
+let leaving = false;
+export function markLeaving(): void {
+  leaving = true;
+}
+
 export const sessionMiddleware: Middleware = {
   onRequest({ request }) {
     if (!SAFE_METHODS.has(request.method) && typeof document !== "undefined") {
@@ -62,7 +69,7 @@ export const sessionMiddleware: Middleware = {
     return request;
   },
   onResponse({ request, response }) {
-    if (response.status !== 401 || typeof window === "undefined") return response;
+    if (response.status !== 401 || typeof window === "undefined" || leaving) return response;
     const path = new URL(request.url).pathname;
     if (NO_REDIRECT_ON_401.some((prefix) => path.startsWith(prefix))) return response;
     window.location.assign(signInUrl(window.location.pathname + window.location.search));
