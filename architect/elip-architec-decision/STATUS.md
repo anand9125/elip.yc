@@ -35,16 +35,16 @@ and P3-S5 queued for the next free slots.
 | P2-S7 | Chat UI and resume tailoring UI | merged | `p2-s7-chat-ui` | `reports/P2-S7.md` | 2026-11-28 |
 | P2-S8 | Backend hardening | merged | `p2-s8-hardening` | `reports/P2-S8.md` | 2026-11-29, `2b1e968` |
 | P2-S9 | Phase 2 gate: web picks up backend changes, full candidate flow proven | running | `p2-s9-gate` | | |
-| P2-S10 | Match judge v6 (added) | running | `p2-s10-judge` | | |
+| P2-S10 | Match judge v6 (added) | merged | `p2-s10-judge` | `reports/P2-S10.md` | 2026-11-29 |
 
 ## Phase 3: Company product (early start)
 
 | Step | Name | State | Branch | Report | Merged |
 |---|---|---|---|---|---|
-| P3-S1 | Organizations, members and access | running | `p3-s1-orgs` | | |
+| P3-S1 | Organizations, members and access | merged | `p3-s1-orgs` | `reports/P3-S1.md` | 2026-11-29, `717a2eb` |
 | P3-S2 | Roles and shortlists | running | `p3-s2-roles` | | |
-| P3-S3 | Introductions | queued (launches when a slot frees) | | | |
-| P3-S5 | Hires and fees | queued (launches when a slot frees) | | | |
+| P3-S3 | Introductions | running | `p3-s3-intros` | | |
+| P3-S5 | Hires and fees | running | `p3-s5-hires` | | |
 | P3-S4 | Hosted applications and public job pages | planned | | | |
 | P3-S6 | Company agent: role intake by conversation | planned | | | |
 | P3-S7 | Company dashboard UI | planned (after P2-S9) | | | |
@@ -106,3 +106,7 @@ Planned in `03-phases.md`.
 | 2026-11-29 | P2-S8 reported "done with gaps" (2.61 US dollars): memory 79 of 79, agent no longer calls `remember` needlessly, judge v5 keeps no ruled-out job, real digest sent. Gaps: strong fit recall 3 of 13 unchanged; 11 jobs over-ruled-out on a too-wide function rule. Merged as `2b1e968`; 758 backend, 36 web and 10 browser tests pass |
 | 2026-11-29 | A19: Anand handed every decision to the orchestrator. B39 resolves the hire-record question. P2-S10 added for the judge gaps (3 US dollar limit, hold-out set) |
 | 2026-11-29 | Launched P2-S9, P2-S10, P3-S1 and P3-S2. `elip_real` and `elip_dev` replaced with the P2-S8 database; old session databases dropped |
+| 2026-11-29 | P3-S1 reported "done" in about 15 minutes (26 tests, no spend). Merged as `717a2eb`; 783 backend and 36 web tests pass |
+| 2026-11-29 | P2-S10 reported "blocked on the final full run": its permission check refused the command. The orchestrator ran it (1.11 US dollars): every threshold passes; status accuracy 0.98 (v5 0.94), label accuracy 0.84 (0.82), strong fit 8 of 13 (3), labellers-kept-judge-ruled-out 3 (11), ruled-out-kept 0. Hold-out of 25: status 0.96 (same as v5), label 0.72 (v5 0.80). Merged. Known issue for P4-S3: v6 over-labels, 9 "fit" pairs called "strong fit" |
+| 2026-11-29 | Correction: the 1.29 US dollars the orchestrator read as a wasted baseline run was the session's three planned subset runs. Total for P2-S10: 2.39 |
+| 2026-11-29 | P3-S3 and P3-S5 launched |

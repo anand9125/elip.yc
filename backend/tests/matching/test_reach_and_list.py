@@ -257,3 +257,23 @@ def test_a_kept_stretch_in_an_unwanted_function_is_ruled_out() -> None:
     assert "an operations role" in (result.verdict.ruled_out_reason or "")
     eng = paytm.model_copy(update={"role_type": RoleType.ENGINEERING})
     assert finish(raw, KABIR, [KABIR_RULE], eng, []).verdict.status is MatchStatus.KEPT
+
+
+def test_excluded_functions_fire_only_on_what_was_ruled_out() -> None:
+    """P2-S10: the ban ends with its clause, and "not only" bans nothing."""
+    from app.matching import dealbreakers as rules
+
+    def said(statement: str) -> set[str]:
+        return set(
+            rules.excluded_functions([KABIR_RULE.model_copy(update={"statement": statement})])
+        )
+
+    assert said("Not operations, but I would enjoy sales or marketing work.") == {"operations"}
+    assert said("Not only engineering; product management is fine too.") == set()
+    assert said("I want to stay in customer success.") == set()
+    assert said("I only want engineering work, not support or sales.") == {
+        "customer_success",
+        "sales",
+    }
+    # Wanting a track is a preference, not a ban on the other track.
+    assert said("I want to keep leading engineering teams as a manager.") == set()

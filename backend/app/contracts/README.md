@@ -1081,6 +1081,26 @@ Delete memberships, introductions and hires about the person, and take the
 person's matches out of every shortlist. Roles they created stay with the
 company and lose their author. (Whether a hire survives anonymised is B36.)
 
+#### `companies.service.excluded_profile_ids_for_role`
+
+```python
+async def excluded_profile_ids_for_role(
+    session: AsyncSession, role_id: uuid.UUID
+) -> set[uuid.UUID]:
+```
+
+People who declined or did not reply to this role and have not asked to be
+shown again. The shortlist leaves them out.
+
+#### `companies.service.withdraw_introductions_for_profile`
+
+```python
+async def withdraw_introductions_for_profile(session: AsyncSession, profile_id: uuid.UUID) -> int:
+```
+
+Withdraw open requests to this person now (call when they hide or block).
+The periodic task and every read do it anyway; this makes it immediate.
+
 ### `delivery.service` (`app/delivery/service.py`)
 
 #### `delivery.service.export_for_user`

@@ -2,7 +2,7 @@
 one open request per pair, and an anonymised row survives account deletion.
 
 Revision ID: p3s3_introductions
-Revises: p2s3_tailoring
+Revises: p3s1_orgs
 Create Date: 2026-11-29
 """
 
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "p3s3_introductions"
-down_revision: str | Sequence[str] | None = "p2s3_tailoring"
+down_revision: str | Sequence[str] | None = "p3s1_orgs"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

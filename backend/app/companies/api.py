@@ -10,3 +10,8 @@ router = APIRouter(prefix="/companies", tags=["companies"])
 from app.companies.intros.api import company_router as _intros_router  # noqa: E402
 
 router.include_router(_intros_router)
+
+# P3-S1: organizations, members, invitations and access.
+from app.companies.orgs.api import router as orgs_router  # noqa: E402
+
+router.include_router(orgs_router)

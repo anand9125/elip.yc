@@ -13,7 +13,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.companies.access import require_member
+from app.companies.access import CurrentMember
 from app.companies.intros import service
 from app.companies.intros.schemas import (
     CandidateIntroduction,
@@ -40,9 +40,8 @@ candidate_router = APIRouter(prefix="/introductions", tags=["introductions"])
 
 @company_router.post("", status_code=201)
 async def request_introduction(
-    body: RequestBody, session: DbSession, user: User_
+    body: RequestBody, session: DbSession, user: User_, membership: CurrentMember
 ) -> CompanyIntroduction:
-    membership = await require_member(session, user)
     view, messages = await service.request_introduction(
         session,
         membership,
@@ -58,9 +57,8 @@ async def request_introduction(
 
 @company_router.get("")
 async def list_for_role(
-    session: DbSession, user: User_, role_id: Annotated[uuid.UUID, Query()]
+    session: DbSession, membership: CurrentMember, role_id: Annotated[uuid.UUID, Query()]
 ) -> list[CompanyIntroduction]:
-    membership = await require_member(session, user)
     out = await service.list_for_role(session, membership, role_id)
     await session.commit()  # expiries and withdrawals found while listing
     return out
@@ -68,9 +66,8 @@ async def list_for_role(
 
 @company_router.get("/{intro_id}")
 async def read_for_company(
-    intro_id: uuid.UUID, session: DbSession, user: User_
+    intro_id: uuid.UUID, session: DbSession, membership: CurrentMember
 ) -> CompanyIntroduction:
-    membership = await require_member(session, user)
     view = await service.get_for_company(session, membership, intro_id)
     await session.commit()
     return view
