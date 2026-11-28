@@ -5,9 +5,10 @@ Updated by the orchestrator on every launch, report, return and merge.
 States: `planned` → `briefed` → `running` → `reported` → `merged`
 (or `returned` when sent back for fixes, `blocked` when stuck).
 
-**Now:** Phase 2 is at its gate: P2-S9 (gate) and P2-S10 (judge v6) are
-running. Phase 3 has started beside them: P3-S1 and P3-S2 running, P3-S3
-and P3-S5 queued for the next free slots.
+**Now:** Phases 1 and 2 are complete (Phase 2 gate passed 2026-11-29).
+Phase 3 is running: organizations, introductions and roles are merged;
+hires is integrating; the company agent, the company screens and hosted
+applications are being built.
 
 ## Phase 1: Core engine
 
@@ -34,7 +35,7 @@ and P3-S5 queued for the next free slots.
 | P2-S5 | Settings, privacy, notifications UI, matches polish | merged | `p2-s5-settings` | `reports/P2-S5.md` | 2026-11-28 |
 | P2-S7 | Chat UI and resume tailoring UI | merged | `p2-s7-chat-ui` | `reports/P2-S7.md` | 2026-11-28 |
 | P2-S8 | Backend hardening | merged | `p2-s8-hardening` | `reports/P2-S8.md` | 2026-11-29, `2b1e968` |
-| P2-S9 | Phase 2 gate: web picks up backend changes, full candidate flow proven | reported; integrating with main | `p2-s9-gate` | `reports/P2-S9.md` | |
+| P2-S9 | Phase 2 gate: web picks up backend changes, full candidate flow proven | merged | `p2-s9-gate` | `reports/P2-S9.md` | 2026-11-29, `e8f8781` |
 | P2-S10 | Match judge v6 (added) | merged | `p2-s10-judge` | `reports/P2-S10.md` | 2026-11-29 |
 
 ## Phase 3: Company product (early start)
@@ -45,10 +46,10 @@ and P3-S5 queued for the next free slots.
 | P3-S2 | Roles and shortlists | merged | `p3-s2-roles` | `reports/P3-S2.md` | 2026-11-29, `0242848` |
 | P3-S3 | Introductions | merged | `p3-s3-intros` | `reports/P3-S3.md` | 2026-11-29, `897d5e6` |
 | P3-S5 | Hires and fees | reported; integrating with main | `p3-s5-hires` | `reports/P3-S5.md` | |
-| P3-S4 | Hosted applications and public job pages | planned | | | |
+| P3-S4 | Hosted applications and public job pages (backend) | running | `p3-s4-applications` | | |
 | P3-S6 | Company agent and company-facing explanations | running | `p3-s6-company-agent` | | |
-| P3-S7 | Company dashboard UI | planned (after P2-S9) | | | |
-| P3-S8 | Admin console | planned | | | |
+| P3-S7 | Company screens, first pass | running | `p3-s7-company-ui` | | |
+| P3-S8 | Second web pass: hires and fees, company chat, admin console, public job pages | planned (after P3-S5, P3-S6, P3-S4) | | | |
 | P3-S9 | Integration | planned | | | |
 
 ## Phases 4 and 5
@@ -116,3 +117,5 @@ Planned in `03-phases.md`.
 | 2026-11-29 | P2-S9 reported "done" (0.38 US dollars): the full candidate walk-through passed in a real browser; five bugs found and fixed. Returned to integrate with main. Rough edges logged for Phase 4: thin results for some profiles, a country-wide on-site job kept with a check, memory splitting one sentence into several rules, no "I will tell you when the search is done" |
 | 2026-11-29 | B43: company-facing explanations are generated separately from the candidate-facing judge text (P3-S6). P3-S6 launched |
 | 2026-11-29 | Anand asked for the code on GitHub. History scanned for secrets (none found), then `main` pushed to `github.com/anand9125/elip.yc`, which is public. A20 replaces A10: `main` is pushed after every merge |
+| 2026-11-29 | P2-S9 integrated with main cleanly (833 backend, 48 web, 10 browser tests). Merged as `e8f8781` and pushed. **Phase 2 gate passed:** the candidate side works end to end, proven by a real walk-through from sign-in to account deletion |
+| 2026-11-29 | P3-S7 (company screens) and P3-S4 (hosted applications and public job pages, backend) launched |
