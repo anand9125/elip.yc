@@ -97,3 +97,26 @@ when Phase 1 closes and records it in `02-decisions.md`.
 
 Briefs for a phase are written when the phase before it reaches its gate, so
 they reflect what was actually built.
+
+## Re-cut of the remaining work (A21, B44, 2026-11-29)
+
+Anand decided the product is completed and polished locally before any
+production work. The remaining order is:
+
+| Phase | Name | Gate |
+|---|---|---|
+| 3 | Company product | A company gets access, posts a role, gets a shortlist, is introduced, records a hire, in the browser |
+| 4-local | Complete and polished | Every flow on both sides works, reads well and looks right on the local machine; Anand has a checklist to test it all |
+| 6 | Production | Starts only when Anand says so: deployment, hosting, domain, real email provider, monitoring |
+
+Phase 4-local steps:
+
+| Step | What |
+|---|---|
+| L1 | Local operations: a mail inbox for all emails, scheduled jobs under `make dev`, `make demo` |
+| L2 | Quality pass: match rough edges, memory, agent follow-through, measured with the evals |
+| L3 | Security and privacy review, with tests |
+| L4 | UI and UX pass across every screen, both sides |
+| L5 | Launch surface: landing pages, pricing, questions, terms and privacy, the product name |
+| L6 | Final local gate: both sides walked end to end, and a test checklist for Anand |
+

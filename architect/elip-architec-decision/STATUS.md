@@ -119,3 +119,5 @@ Planned in `03-phases.md`.
 | 2026-11-29 | Anand asked for the code on GitHub. History scanned for secrets (none found), then `main` pushed to `github.com/anand9125/elip.yc`, which is public. A20 replaces A10: `main` is pushed after every merge |
 | 2026-11-29 | P2-S9 integrated with main cleanly (833 backend, 48 web, 10 browser tests). Merged as `e8f8781` and pushed. **Phase 2 gate passed:** the candidate side works end to end, proven by a real walk-through from sign-in to account deletion |
 | 2026-11-29 | P3-S7 (company screens) and P3-S4 (hosted applications and public job pages, backend) launched |
+| 2026-11-29 | A21: Anand decided local first. The remaining work is re-cut (B44): Phase 3, then Phase 4-local "Complete and polished" (L1 to L6), then production only on Anand's word |
+

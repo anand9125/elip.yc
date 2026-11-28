@@ -211,8 +211,9 @@ class Hire(Base):
         Index("uq_hires_introduction_id", "introduction_id", unique=True),
     )
 
-    introduction_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("introductions.id", ondelete="RESTRICT"), nullable=False
+    # P3-S5: nullable, so the hire survives the candidate's account deletion (B39).
+    introduction_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("introductions.id", ondelete="RESTRICT")
     )
     offer_signed_date: Mapped[date | None] = mapped_column(Date)
     start_date: Mapped[date | None] = mapped_column(Date)
@@ -225,6 +226,21 @@ class Hire(Base):
         String(32), nullable=False, default=HireStatus.REPORTED.value, server_default="reported"
     )
     notes: Mapped[str | None] = mapped_column(Text)
+    # P3-S5: what invoicing needs without the introduction, and the report.
+    organization_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("organizations.id", ondelete="RESTRICT"), index=True
+    )
+    role_title: Mapped[str | None] = mapped_column(Text)  # the introduced role
+    hired_role_title: Mapped[str | None] = mapped_column(Text)  # when hired into another
+    introduced_on: Mapped[date | None] = mapped_column(Date)  # the fee-carrying introduction
+    reported_on: Mapped[date | None] = mapped_column(Date)
+    reported_late: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
+    reported_by: Mapped[uuid.UUID | None] = mapped_column(Uuid)  # plain id
+    paid_on: Mapped[date | None] = mapped_column(Date)
+    closed_reason: Mapped[str | None] = mapped_column(Text)  # why refunded, waived or void
+    anonymised_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class ShortlistFeedback(Base):
@@ -254,14 +270,27 @@ class ShortlistFeedback(Base):
 
 
 # P3-S1: the invitations table lives with the orgs subpackage.
+# P3-S5: invoices, ledger, refunds and prior-contact claims live with hires.
+from app.companies.hires.models import (  # noqa: E402
+    HireInvoice,
+    HireLedgerEntry,
+    HireRefundRequest,
+    InvoiceSequence,
+    PriorContactClaim,
+)
 from app.companies.orgs.models import OrgInvitation  # noqa: E402
 
 __all__ = [
     "Hire",
+    "HireInvoice",
+    "HireLedgerEntry",
+    "HireRefundRequest",
     "Introduction",
+    "InvoiceSequence",
     "OrgInvitation",
     "OrgMember",
     "Organization",
+    "PriorContactClaim",
     "Role",
     "Shortlist",
     "ShortlistFeedback",

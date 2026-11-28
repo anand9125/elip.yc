@@ -284,6 +284,7 @@ class HireStatus(StrEnum):
     PAID = "paid"
     REFUNDED = "refunded"
     WAIVED_PRIOR_CONTACT = "waived_prior_contact"
+    VOID = "void"  # P3-S5
 
 
 # --- quality ----------------------------------------------------------------
