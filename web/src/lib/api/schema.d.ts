@@ -784,10 +784,35 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Drafts
+         * @description The caller's tailored resumes, newest first. Empty without a profile.
+         */
+        get: operations["delivery_list_drafts"];
         put?: never;
         /** Start Draft */
         post: operations["delivery_start_draft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/delivery/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Applications
+         * @description The caller's applications, newest first. Empty without a profile.
+         */
+        get: operations["delivery_list_applications"];
+        put?: never;
+        /** Apply */
+        post: operations["delivery_apply"];
         delete?: never;
         options?: never;
         head?: never;
@@ -879,23 +904,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/delivery/applications": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Apply */
-        post: operations["delivery_apply"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -913,11 +921,51 @@ export interface components {
              */
             tailored_resume_id: string;
         };
+        /** ApplicationList */
+        ApplicationList: {
+            /** Items */
+            items: components["schemas"]["ApplicationSummary"][];
+        };
         /**
          * ApplicationStatus
          * @enum {string}
          */
         ApplicationStatus: "draft" | "submitted" | "withdrawn" | "rejected" | "hired";
+        /** ApplicationSummary */
+        ApplicationSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Profile Id
+             * Format: uuid
+             */
+            profile_id: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Tailored Resume Id */
+            tailored_resume_id: string | null;
+            channel: components["schemas"]["ApplicationChannel"];
+            status: components["schemas"]["ApplicationStatus"];
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Posting Url */
+            posting_url?: string | null;
+            /**
+             * Created
+             * @default true
+             */
+            created: boolean;
+            /** Job Title */
+            job_title?: string | null;
+            /** Company Name */
+            company_name?: string | null;
+        };
         /** ApplicationView */
         ApplicationView: {
             /**
@@ -1231,6 +1279,31 @@ export interface components {
              * @default 0
              */
             ruled_out: number;
+            /**
+             * Removed By Location
+             * @default 0
+             */
+            removed_by_location: number;
+            /**
+             * Unreachable In Retrieval
+             * @default 0
+             */
+            unreachable_in_retrieval: number;
+            /**
+             * Collapsed Duplicates
+             * @default 0
+             */
+            collapsed_duplicates: number;
+            /**
+             * Capped Per Company
+             * @default 0
+             */
+            capped_per_company: number;
+            /**
+             * Held Back
+             * @default 0
+             */
+            held_back: number;
         };
         /** HealthResponse */
         HealthResponse: {
@@ -1554,6 +1627,11 @@ export interface components {
             /** Ruled Out By */
             ruled_out_by?: string | null;
             /**
+             * Held Back
+             * @default false
+             */
+            held_back: boolean;
+            /**
              * Id
              * Format: uuid
              */
@@ -1573,6 +1651,18 @@ export interface components {
             job?: components["schemas"]["JobCard"] | null;
             rule?: components["schemas"]["RuleRef"] | null;
             feedback?: components["schemas"]["MatchFeedbackAction"] | null;
+        };
+        /**
+         * MemoryNote
+         * @description What memory did with one user message, rebuilt from ``memory_events``.
+         */
+        MemoryNote: {
+            /** Learned */
+            learned: string[];
+            /** Created */
+            created: string[];
+            /** Closed */
+            closed: string[];
         };
         /** MessageList */
         MessageList: {
@@ -1616,6 +1706,7 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            memory_update?: components["schemas"]["MemoryNote"] | null;
         };
         /** NotificationView */
         NotificationView: {
@@ -2079,11 +2170,52 @@ export interface components {
             /** Accepted */
             accepted?: boolean | null;
         };
+        /** TailoredResumeList */
+        TailoredResumeList: {
+            /** Items */
+            items: components["schemas"]["TailoredResumeSummary"][];
+        };
         /**
          * TailoredResumeStatus
          * @enum {string}
          */
         TailoredResumeStatus: "draft" | "approved" | "rejected";
+        /**
+         * TailoredResumeSummary
+         * @description One row of the person's tailored-resume list: no edits, the job named.
+         */
+        TailoredResumeSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Job Title */
+            job_title: string | null;
+            /** Company Name */
+            company_name: string | null;
+            status: components["schemas"]["TailoredResumeStatus"];
+            draft_status: components["schemas"]["DraftStatus"];
+            /** Edit Count */
+            edit_count: number;
+            /** Applied */
+            applied: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** TailoredResumeView */
         TailoredResumeView: {
             /**
@@ -4755,6 +4887,56 @@ export interface operations {
             };
         };
     };
+    delivery_list_drafts: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredResumeList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     delivery_start_draft: {
         parameters: {
             query?: never;
@@ -4778,6 +4960,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TailoredResumeView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delivery_list_applications: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delivery_apply: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationView"];
                 };
             };
             /** @description Unauthorized */
@@ -5043,60 +5329,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    delivery_apply: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Dev-User"?: string | null;
-                "X-Dev-Role"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ApplicationIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApplicationView"];
                 };
             };
             /** @description Unauthorized */

@@ -32,10 +32,12 @@ from app.delivery.tailoring import drafting
 from app.delivery.tailoring.grounding import profile_text
 from app.delivery.tailoring.render import apply_edits, render_pdf
 from app.delivery.tailoring.schemas import (
+    ApplicationSummary,
     ApplicationView,
     DraftStatus,
     DroppedEdit,
     TailoredEdit,
+    TailoredResumeSummary,
     TailoredResumeView,
 )
 from app.jobs import service as jobs_service
@@ -335,3 +337,81 @@ async def record_application(
     await session.flush()
     await session.refresh(app_row)
     return _application_view(app_row, job, created=True)
+
+
+# --- lists ---------------------------------------------------------------------------
+
+
+async def _jobs(session: AsyncSession, job_ids: list[uuid.UUID]) -> dict[uuid.UUID, JobRecord]:
+    return {j.id: j for j in await jobs_service.get_many(session, list(dict.fromkeys(job_ids)))}
+
+
+async def list_for_profile(
+    session: AsyncSession, profile_id: uuid.UUID
+) -> list[TailoredResumeSummary]:
+    rows = list(
+        await session.scalars(
+            select(TailoredResume)
+            .where(TailoredResume.profile_id == profile_id)
+            .order_by(TailoredResume.created_at.desc(), TailoredResume.id.desc())
+        )
+    )
+    applied = set(
+        await session.scalars(
+            select(Application.tailored_resume_id).where(Application.profile_id == profile_id)
+        )
+    )
+    jobs = await _jobs(session, [r.job_id for r in rows])
+    out: list[TailoredResumeSummary] = []
+    for r in rows:
+        job = jobs.get(r.job_id)
+        out.append(
+            TailoredResumeSummary(
+                id=r.id,
+                job_id=r.job_id,
+                job_title=job.title if job else None,
+                company_name=job.company.name if job else None,
+                status=TailoredResumeStatus(r.status),
+                draft_status=DraftStatus(r.draft_status),
+                edit_count=len(r.edits or []),
+                applied=r.id in applied,
+                created_at=r.created_at,
+                updated_at=r.updated_at,
+            )
+        )
+    return out
+
+
+async def list_applications(
+    session: AsyncSession, profile_id: uuid.UUID
+) -> list[ApplicationSummary]:
+    rows = list(
+        await session.scalars(
+            select(Application)
+            .where(Application.profile_id == profile_id)
+            .order_by(Application.created_at.desc(), Application.id.desc())
+        )
+    )
+    jobs = await _jobs(session, [r.job_id for r in rows])
+    out: list[ApplicationSummary] = []
+    for r in rows:
+        job = jobs.get(r.job_id)
+        view = ApplicationView(
+            id=r.id,
+            profile_id=r.profile_id,
+            job_id=r.job_id,
+            tailored_resume_id=r.tailored_resume_id,
+            channel=ApplicationChannel(r.channel),
+            status=ApplicationStatus(r.status),
+            submitted_at=r.submitted_at,
+            posting_url=None if job is None or _is_hosted(job) else job.url,
+            created=False,
+        )
+        out.append(
+            ApplicationSummary(
+                **view.model_dump(),
+                job_title=job.title if job else None,
+                company_name=job.company.name if job else None,
+            )
+        )
+    return out

@@ -282,6 +282,8 @@ function ProfileReview({
       setDraft(toData(data));
       setSaved("saved");
       setShowPrefs(true);
+      // Lead straight on to what they want next.
+      requestAnimationFrame(() => document.getElementById("preferences")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } else {
       setSaved("error");
       setSaveError(errorMessage(error, "Your profile could not be saved. Check the fields and try again."));
@@ -501,6 +503,13 @@ function ProfileReview({
             <p className="text-muted-foreground max-w-prose text-sm">
               Dealbreakers rule a job out. Preferences only change the order. You can change these any time in
               Settings.
+            </p>
+            <p className="mt-2 max-w-prose text-sm" data-testid="prefs-chat-option">
+              Rather talk it through?{" "}
+              <Link href="/chat/new" className="text-primary font-medium underline underline-offset-4">
+                Tell your recruiter in Chat
+              </Link>{" "}
+              and it fills these in for you.
             </p>
           </div>
           <PreferencesEditor profileId={stage.profile.id} />

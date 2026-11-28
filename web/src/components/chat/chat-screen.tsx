@@ -331,28 +331,32 @@ function FirstTime({ onPick, disabled, hasProfile }: { onPick: (text: string) =>
         Tell your recruiter the job you want, what you will not take, or ask about your matches. It remembers what
         you say, and you can change it any time in Settings.
       </p>
-      {hasProfile === false && (
-        <p className="bg-secondary/60 max-w-md rounded-lg border p-3 text-sm">
-          Your recruiter knows more once your resume is in.{" "}
-          <Link href="/resume" className="text-primary font-medium underline underline-offset-4">
+      {hasProfile === false ? (
+        <div className="bg-secondary/60 flex max-w-md flex-col items-center gap-3 rounded-lg border p-4 text-sm" data-testid="chat-needs-resume">
+          <p>
+            <span className="font-medium">Start with your resume.</span> Your recruiter needs it to find matches,
+            tailor your resume and remember what you want.
+          </p>
+          <Link href="/resume" className={buttonVariants()}>
             Add your resume
           </Link>
-        </p>
+        </div>
+      ) : (
+        <ul className="flex max-w-xl flex-wrap justify-center gap-2" aria-label="Ways to start">
+          {STARTERS.map((s) => (
+            <li key={s}>
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => onPick(s)}
+                className="bg-card hover:bg-secondary focus-visible:outline-ring rounded-full border px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+              >
+                {s}
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
-      <ul className="flex max-w-xl flex-wrap justify-center gap-2" aria-label="Ways to start">
-        {STARTERS.map((s) => (
-          <li key={s}>
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={() => onPick(s)}
-              className="bg-card hover:bg-secondary focus-visible:outline-ring rounded-full border px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
-            >
-              {s}
-            </button>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
@@ -398,6 +402,9 @@ function Composer({
         <textarea
           id="chat-input"
           ref={inputRef}
+          // Writing and grammar extensions add a style (caret-color) to text fields
+          // before React hydrates; that is not our markup, so do not warn about it.
+          suppressHydrationWarning
           rows={1}
           value={value}
           // Not `disabled`: a disabled field drops focus. Read-only keeps it.

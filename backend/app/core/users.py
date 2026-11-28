@@ -18,3 +18,13 @@ async def get_user_email(session: AsyncSession, user_id: uuid.UUID) -> str | Non
 async def find_user_id_by_email(session: AsyncSession, email: str) -> uuid.UUID | None:
     """The user with this email (any case), or None."""
     return await session.scalar(select(User.id).where(func.lower(User.email) == email.lower()))
+
+
+async def set_name_if_missing(session: AsyncSession, user_id: uuid.UUID, name: str | None) -> None:
+    """Give the account a name (from the person's saved profile) when it has none yet."""
+    name = (name or "").strip()
+    if not name:
+        return
+    user = await session.get(User, user_id)
+    if user is not None and not user.name:
+        user.name = name[:200]

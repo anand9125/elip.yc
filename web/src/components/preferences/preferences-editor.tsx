@@ -36,8 +36,17 @@ const LISTS: Partial<Record<Dimension, readonly string[]>> = {
 const RELOCATE_YES = "Willing to relocate for the right role";
 const RELOCATE_NO = "Not willing to relocate";
 
-function isRelocation(p: PreferenceData) {
+export function isRelocation(p: PreferenceData) {
   return p.dimension === "other" && typeof p.value === "string" && /relocat/i.test(p.value);
+}
+
+// The same reading as the matcher (backend/app/matching/reach.py, _NO_RELOCATE):
+// a relocation note with a negation means "will not relocate", whoever wrote it.
+const NO_RELOCATE = /\b(not|no|won'?t|never|don'?t|staying|stay)\b/i;
+
+/** "yes" or "no" for a relocation note: from this form or from memory ("will not relocate"). */
+export function relocationAnswer(p: PreferenceData): "yes" | "no" {
+  return NO_RELOCATE.test(`${typeof p.value === "string" ? p.value : ""} ${p.statement ?? ""}`) ? "no" : "yes";
 }
 
 /** Add, change and remove dealbreakers and preferences for one profile. */
@@ -161,7 +170,7 @@ function RelocationQuestion({
   current: PreferenceRecord | null;
   onSave: (body: PreferenceData) => Promise<string | null>;
 }) {
-  const value = current ? (current.value === RELOCATE_NO ? "no" : "yes") : null;
+  const value = current ? relocationAnswer(current) : null;
   const [busy, setBusy] = React.useState(false);
   async function choose(answer: "yes" | "no") {
     if (answer === value) return;

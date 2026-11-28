@@ -57,6 +57,20 @@ class TextFormatter(logging.Formatter):
         request_id = get_request_id()
         prefix = f"[{request_id[-8:]}] " if request_id else ""
         base = f"{record.levelname:<7} {record.name}: {prefix}{record.getMessage()}"
+        # Extras too, so a console email or a task's ids are readable in a terminal:
+        # short values on the line, multi-line text (an email body) indented below it.
+        blocks: list[str] = []
+        for key, value in record.__dict__.items():
+            if key in _STANDARD_ATTRS or key.startswith("_"):
+                continue
+            if isinstance(value, str) and "\n" in value:
+                blocks.append(
+                    f"  {key}:\n" + "\n".join(f"    {line}" for line in value.splitlines())
+                )
+            else:
+                base += f" {key}={value}"
+        if blocks:
+            base += "\n" + "\n".join(blocks)
         if record.exc_info:
             base += "\n" + self.formatException(record.exc_info)
         return base

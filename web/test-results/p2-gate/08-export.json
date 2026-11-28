@@ -1,0 +1,2954 @@
+{
+  "export_version": 2,
+  "exported_at": "2026-11-28T19:18:35.511478+00:00",
+  "account": {
+    "user": {
+      "id": "01a2238c-93f2-74ba-8c52-5764c9830fff",
+      "email": "priya.gate.1795892741@example.com",
+      "name": "Priya Nair",
+      "role": "candidate",
+      "is_active": true,
+      "last_seen_at": "2026-11-28T19:05:45.268886+00:00",
+      "created_at": "2026-11-28T19:05:44.986147+00:00",
+      "updated_at": "2026-11-28T19:14:02.119477+00:00"
+    },
+    "sign_in_methods": [
+      {
+        "id": "01a2238c-9414-7715-ad6d-38fc15149d00",
+        "user_id": "01a2238c-93f2-74ba-8c52-5764c9830fff",
+        "provider": "email_otp",
+        "subject": "priya.gate.1795892741@example.com",
+        "created_at": "2026-11-28T19:05:44.986147+00:00",
+        "updated_at": "2026-11-28T19:05:44.986147+00:00"
+      }
+    ],
+    "sessions": [
+      {
+        "id": "01a2238c-9436-7116-bd79-8dc9c7d68b3b",
+        "user_id": "01a2238c-93f2-74ba-8c52-5764c9830fff",
+        "expires_at": "2026-12-28T19:05:45.268753+00:00",
+        "revoked_at": null,
+        "last_used_at": "2026-11-28T19:05:45.268778+00:00",
+        "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.0.0 Safari/537.36",
+        "ip_address": "127.0.0.1",
+        "created_at": "2026-11-28T19:05:44.986147+00:00",
+        "updated_at": "2026-11-28T19:05:44.986147+00:00"
+      }
+    ],
+    "organizations": []
+  },
+  "profile": {
+    "record": {
+      "contact": {
+        "full_name": "Priya Nair",
+        "email": "priya.nair@example.com",
+        "phone": "+91 90000 00105",
+        "links": [
+          "priyanair-design-example.com",
+          "linkedin.com/in/priya-nair-example"
+        ]
+      },
+      "headline": "Staff product designer, patient and clinician experiences in healthtech",
+      "summary": "Product designer with ten years across consumer and clinical software. Leads design research and systems work for regulated healthcare products.",
+      "years_experience": 10.0,
+      "seniority": "staff",
+      "current_title": "Staff Product Designer",
+      "current_company": "Aarogya Health Labs",
+      "location": "Mumbai, India",
+      "country": "IN",
+      "work_authorization": "Indian citizen",
+      "experiences": [
+        {
+          "company": "Aarogya Health Labs",
+          "title": "Staff Product Designer",
+          "location": "Mumbai, India",
+          "start_date": "2021-02-01",
+          "end_date": null,
+          "is_current": true,
+          "bullets": [
+            "Lead design for the patient app and clinician dashboard serving 2 million users.",
+            "Built the company design system adopted by seven product teams.",
+            "Ran quarterly research with 60 clinicians, shaping the appointment scheduling redesign that lifted completion by 24 percent.",
+            "Mentor a team of four designers and set the design critique practice."
+          ]
+        },
+        {
+          "company": "Marine Drive Mobility",
+          "title": "Senior Product Designer",
+          "location": "Mumbai, India",
+          "start_date": "2018-03-01",
+          "end_date": "2021-01-01",
+          "is_current": false,
+          "bullets": [
+            "Designed the rider booking flow for a ride sharing app across three cities.",
+            "Introduced usability testing sprints that cut support tickets about booking by 30 percent."
+          ]
+        },
+        {
+          "company": "Kala Creative",
+          "title": "UI Designer",
+          "location": "Mumbai, India",
+          "start_date": "2016-06-01",
+          "end_date": "2018-02-01",
+          "is_current": false,
+          "bullets": [
+            "Designed web and mobile interfaces for 15 client projects in retail and media.",
+            "Created reusable component kits that shortened handoff time by half."
+          ]
+        }
+      ],
+      "education": [
+        {
+          "institution": "Konkan School of Design",
+          "degree": "B.Des",
+          "field": "Interaction Design",
+          "start_year": 2012,
+          "end_year": 2016
+        }
+      ],
+      "skills": [
+        {
+          "name": "Figma",
+          "years": 8.0
+        },
+        {
+          "name": "Usability testing",
+          "years": null
+        },
+        {
+          "name": "Design systems",
+          "years": 6.0
+        },
+        {
+          "name": "Design critique",
+          "years": null
+        },
+        {
+          "name": "User research",
+          "years": null
+        },
+        {
+          "name": "Information architecture",
+          "years": null
+        },
+        {
+          "name": "Prototyping",
+          "years": null
+        },
+        {
+          "name": "Healthcare compliance basics",
+          "years": null
+        },
+        {
+          "name": "Interaction design",
+          "years": null
+        },
+        {
+          "name": "Workshop facilitation",
+          "years": null
+        },
+        {
+          "name": "Accessibility",
+          "years": null
+        }
+      ],
+      "id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "user_id": "01a2238c-93f2-74ba-8c52-5764c9830fff",
+      "visibility": "visible",
+      "content_hash": "40c5b7db39bcfa984422ce25e436aa15f307994e803bb136746a33b19923b11c",
+      "created_at": "2026-11-28T19:06:45.810203Z",
+      "updated_at": "2026-11-28T19:06:55.598626Z"
+    },
+    "row": {
+      "id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "user_id": "01a2238c-93f2-74ba-8c52-5764c9830fff",
+      "full_name": "Priya Nair",
+      "contact_email": "priya.nair@example.com",
+      "phone": "+91 90000 00105",
+      "links": [
+        "priyanair-design-example.com",
+        "linkedin.com/in/priya-nair-example"
+      ],
+      "headline": "Staff product designer, patient and clinician experiences in healthtech",
+      "summary": "Product designer with ten years across consumer and clinical software. Leads design research and systems work for regulated healthcare products.",
+      "years_experience": 10.0,
+      "seniority": "staff",
+      "current_title": "Staff Product Designer",
+      "current_company": "Aarogya Health Labs",
+      "location": "Mumbai, India",
+      "country": "IN",
+      "work_authorization": "Indian citizen",
+      "visibility": "visible",
+      "content_hash": "40c5b7db39bcfa984422ce25e436aa15f307994e803bb136746a33b19923b11c",
+      "embedding_model": "openai/text-embedding-3-small",
+      "embedding_version": "v1",
+      "embedding_dim": 768,
+      "embedding_hash": "293f685e36642e9c07acccd991e78ec011a7a1729389f9018d0b311f398c0828",
+      "created_at": "2026-11-28T19:06:45.810203+00:00",
+      "updated_at": "2026-11-28T19:06:55.598626+00:00"
+    },
+    "experiences": [
+      {
+        "id": "01a22394-2923-71cb-aa98-75c1ed425501",
+        "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+        "position": 0,
+        "company": "Aarogya Health Labs",
+        "title": "Staff Product Designer",
+        "location": "Mumbai, India",
+        "start_date": "2021-02-01",
+        "end_date": null,
+        "is_current": true,
+        "bullets": [
+          "Lead design for the patient app and clinician dashboard serving 2 million users.",
+          "Built the company design system adopted by seven product teams.",
+          "Ran quarterly research with 60 clinicians, shaping the appointment scheduling redesign that lifted completion by 24 percent.",
+          "Mentor a team of four designers and set the design critique practice."
+        ],
+        "created_at": "2026-11-28T19:14:02.119477+00:00",
+        "updated_at": "2026-11-28T19:14:02.119477+00:00"
+      },
+      {
+        "id": "01a22394-2923-71cc-aace-ba1987089c5d",
+        "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+        "position": 1,
+        "company": "Marine Drive Mobility",
+        "title": "Senior Product Designer",
+        "location": "Mumbai, India",
+        "start_date": "2018-03-01",
+        "end_date": "2021-01-01",
+        "is_current": false,
+        "bullets": [
+          "Designed the rider booking flow for a ride sharing app across three cities.",
+          "Introduced usability testing sprints that cut support tickets about booking by 30 percent."
+        ],
+        "created_at": "2026-11-28T19:14:02.119477+00:00",
+        "updated_at": "2026-11-28T19:14:02.119477+00:00"
+      },
+      {
+        "id": "01a22394-2923-71cd-bdce-27dcf2b69e77",
+        "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+        "position": 2,
+        "company": "Kala Creative",
+        "title": "UI Designer",
+        "location": "Mumbai, India",
+        "start_date": "2016-06-01",
+        "end_date": "2018-02-01",
+        "is_current": false,
+        "bullets": [
+          "Designed web and mobile interfaces for 15 client projects in retail and media.",
+          "Created reusable component kits that shortened handoff time by half."
+        ],
+        "created_at": "2026-11-28T19:14:02.119477+00:00",
+        "updated_at": "2026-11-28T19:14:02.119477+00:00"
+      }
+    ],
+    "education": [
+      {
+        "id": "01a22394-291f-70e3-a9de-992fe6777ed7",
+        "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+        "position": 0,
+        "institution": "Konkan School of Design",
+        "degree": "B.Des",
+        "field": "Interaction Design",
+        "start_year": 2012,
+        "end_year": 2016,
+        "created_at": "2026-11-28T19:14:02.119477+00:00",
+        "updated_at": "2026-11-28T19:14:02.119477+00:00"
+      }
+    ],
+    "skills": [
+      {
+        "id": "01a22394-2927-71ed-9b11-9f9bc32a17ba",
+        "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+        "position": 0,
+        "name": "Figma",
+        "normalized_name": "figma",
+        "years": 8.0,
+        "created_at": "2026-11-28T19:14:02.119477+00:00",
+        "updated_at": "2026-11-28T19:14:02.119477+00:00"
+      },
+      {
+        "id": "01a22394-2927-71ee-9566-c8b006e6375f",
+        "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+        "position": 1,
+        "name": "Usability testing",
+        "normalized_name": "usability testing",
+        "years": null,
+        "created_at": "2026-11-28T19:14:02.119477+00:00",
+        "updated_at": "2026-11-28T19:14:02.119477+00:00"
+      },
+      {
+        "id": "01a22394-2927-71ef-844b-99a2d8e34366",
+        "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+        "position": 2,
+        "name": "Design systems",
+        "normalized_name": "design systems",
+        "years": 6.0,
+        "created_at": "2026-11-28T19:14:02.119477+00:00",
+        "updated_at": "2026-11-28T19:14:02.119477+00:00"
+      },
+      {
+        "id": "01a22394-2927-71f0-bbe8-a8c0b9131a04",
+        "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+        "position": 3,
+        "name": "Design critique",
+        "normalized_name": "design critique",
+        "years": null,
+        "created_at": "2026-11-28T19:14:02.119477+00:00",
+        "updated_at": "2026-11-28T19:14:02.119477+00:00"
+      },
+      {
+        "id": "01a22394-2927-71f1-a01e-b137090e0382",
+        "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+        "position": 4,
+        "name": "User research",
+        "normalized_name": "user research",
+        "years": null,
+        "created_at": "2026-11-28T19:14:02.119477+00:00",
+        "updated_at": "2026-11-28T19:14:02.119477+00:00"
+      },
+      {
+        "id": "01a22394-2927-71f2-9b11-91fb50698c4a",
+        "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+        "position": 5,
+        "name": "Information architecture",
+        "normalized_name": "information architecture",
+        "years": null,
+        "created_at": "2026-11-28T19:14:02.119477+00:00",
+        "updated_at": "2026-11-28T19:14:02.119477+00:00"
+      },
+      {
+        "id": "01a22394-2927-71f3-9649-e094755df1c7",
+        "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+        "position": 6,
+        "name": "Prototyping",
+        "normalized_name": "prototyping",
+        "years": null,
+        "created_at": "2026-11-28T19:14:02.119477+00:00",
+        "updated_at": "2026-11-28T19:14:02.119477+00:00"
+      },
+      {
+        "id": "01a22394-2927-71f4-8690-e82501e32323",
+        "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+        "position": 7,
+        "name": "Healthcare compliance basics",
+        "normalized_name": "healthcare compliance basics",
+        "years": null,
+        "created_at": "2026-11-28T19:14:02.119477+00:00",
+        "updated_at": "2026-11-28T19:14:02.119477+00:00"
+      },
+      {
+        "id": "01a22394-2927-71f5-a107-613de84f6009",
+        "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+        "position": 8,
+        "name": "Interaction design",
+        "normalized_name": "interaction design",
+        "years": null,
+        "created_at": "2026-11-28T19:14:02.119477+00:00",
+        "updated_at": "2026-11-28T19:14:02.119477+00:00"
+      },
+      {
+        "id": "01a22394-2927-71f6-aa34-0d265cd1b59f",
+        "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+        "position": 9,
+        "name": "Workshop facilitation",
+        "normalized_name": "workshop facilitation",
+        "years": null,
+        "created_at": "2026-11-28T19:14:02.119477+00:00",
+        "updated_at": "2026-11-28T19:14:02.119477+00:00"
+      },
+      {
+        "id": "01a22394-2927-71f7-b34c-85a81e0e4d54",
+        "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+        "position": 10,
+        "name": "Accessibility",
+        "normalized_name": "accessibility",
+        "years": null,
+        "created_at": "2026-11-28T19:14:02.119477+00:00",
+        "updated_at": "2026-11-28T19:14:02.119477+00:00"
+      }
+    ]
+  },
+  "resumes": [
+    {
+      "id": "01a2238d-81d6-7734-bded-8f881d296943",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "file_key": "resumes/01a2238d-81cc-7287-b825-ecb7c35ccbed/01a2238d-81d6-7734-bded-8f881d296943.pdf",
+      "file_name": "priya-nair.pdf",
+      "content_type": "application/pdf",
+      "size_bytes": 3394,
+      "sha256": "c2c7a6378c601541d99b02201ebbca4996626b8a710c9521bdf2a5b0bc20b5fa",
+      "parsed_text": "Priya NairStaff product designer, patient and clinician experiences in healthtech\npriya.nair@example.com\n+91 90000 00105\nMumbai, India\npriyanair-design-example.com | linkedin.com/in/priya-nair-example\nWork authorization: Indian citizen\nPROFESSIONAL SUMMARY\nProduct designer with ten years across consumer and clinical software. Leads design research and systems\nwork for regulated healthcare products.\nCORE COMPETENCIES\n Figma (8 yrs)  Usability testing\n Design systems (6 yrs)  Design critique\n User research  Information architecture\n Prototyping  Healthcare compliance basics\n Interaction design  Workshop facilitation\n Accessibility\nPROFESSIONAL EXPERIENCE\nStaff Product Designer | Aarogya Health Labs\nMumbai, India | Feb 2021 – Present\n Lead design for the patient app and clinician dashboard serving 2 million users.\n Built the company design system adopted by seven product teams.\n Ran quarterly research with 60 clinicians, shaping the appointment scheduling redesign that lifted completion\nby 24 percent.\n Mentor a team of four designers and set the design critique practice.\nSenior Product Designer | Marine Drive Mobility\nMumbai, India | Mar 2018 – Jan 2021\n Designed the rider booking flow for a ride sharing app across three cities.\n Introduced usability testing sprints that cut support tickets about booking by 30 percent.\nUI Designer | Kala Creative\nMumbai, India | Jun 2016 – Feb 2018\n Designed web and mobile interfaces for 15 client projects in retail and media.\n Created reusable component kits that shortened handoff time by half.\nACADEMIC BACKGROUND\nB.Des, Interaction Design | Konkan School of Design | 2012 – 2016",
+      "parsed_json": {
+        "skills": [
+          {
+            "name": "Figma",
+            "years": 8.0
+          },
+          {
+            "name": "Usability testing",
+            "years": null
+          },
+          {
+            "name": "Design systems",
+            "years": 6.0
+          },
+          {
+            "name": "Design critique",
+            "years": null
+          },
+          {
+            "name": "User research",
+            "years": null
+          },
+          {
+            "name": "Information architecture",
+            "years": null
+          },
+          {
+            "name": "Prototyping",
+            "years": null
+          },
+          {
+            "name": "Healthcare compliance basics",
+            "years": null
+          },
+          {
+            "name": "Interaction design",
+            "years": null
+          },
+          {
+            "name": "Workshop facilitation",
+            "years": null
+          },
+          {
+            "name": "Accessibility",
+            "years": null
+          }
+        ],
+        "contact": {
+          "email": "priya.nair@example.com",
+          "links": [
+            "priyanair-design-example.com",
+            "linkedin.com/in/priya-nair-example"
+          ],
+          "phone": "+91 90000 00105",
+          "full_name": "Priya Nair"
+        },
+        "country": "IN",
+        "summary": "Product designer with ten years across consumer and clinical software. Leads design research and systems work for regulated healthcare products.",
+        "headline": "Staff product designer, patient and clinician experiences in healthtech",
+        "location": "Mumbai, India",
+        "education": [
+          {
+            "field": "Interaction Design",
+            "degree": "B.Des",
+            "end_year": 2016,
+            "start_year": 2012,
+            "institution": "Konkan School of Design"
+          }
+        ],
+        "seniority": "staff",
+        "experiences": [
+          {
+            "title": "Staff Product Designer",
+            "bullets": [
+              "Lead design for the patient app and clinician dashboard serving 2 million users.",
+              "Built the company design system adopted by seven product teams.",
+              "Ran quarterly research with 60 clinicians, shaping the appointment scheduling redesign that lifted completion by 24 percent.",
+              "Mentor a team of four designers and set the design critique practice."
+            ],
+            "company": "Aarogya Health Labs",
+            "end_date": null,
+            "location": "Mumbai, India",
+            "is_current": true,
+            "start_date": "2021-02-01"
+          },
+          {
+            "title": "Senior Product Designer",
+            "bullets": [
+              "Designed the rider booking flow for a ride sharing app across three cities.",
+              "Introduced usability testing sprints that cut support tickets about booking by 30 percent."
+            ],
+            "company": "Marine Drive Mobility",
+            "end_date": "2021-01-01",
+            "location": "Mumbai, India",
+            "is_current": false,
+            "start_date": "2018-03-01"
+          },
+          {
+            "title": "UI Designer",
+            "bullets": [
+              "Designed web and mobile interfaces for 15 client projects in retail and media.",
+              "Created reusable component kits that shortened handoff time by half."
+            ],
+            "company": "Kala Creative",
+            "end_date": "2018-02-01",
+            "location": "Mumbai, India",
+            "is_current": false,
+            "start_date": "2016-06-01"
+          }
+        ],
+        "current_title": "Staff Product Designer",
+        "current_company": "Aarogya Health Labs",
+        "years_experience": 10.0,
+        "work_authorization": "Indian citizen"
+      },
+      "is_primary": true,
+      "parse_status": "done",
+      "parse_error": null,
+      "parsed_at": "2026-11-28T19:06:55.224510+00:00",
+      "parse_prompt_version": "resume_parse.v2",
+      "grounding_drops": [],
+      "created_at": "2026-11-28T19:06:45.810203+00:00",
+      "updated_at": "2026-11-28T19:06:55.222616+00:00"
+    }
+  ],
+  "preferences": [
+    {
+      "id": "01a2238e-6c05-7504-a3cb-2e5fa84edf1c",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "kind": "preference",
+      "dimension": "seniority",
+      "operator": "in",
+      "value": [
+        "staff"
+      ],
+      "weight": 0.5,
+      "statement": "lead or principal",
+      "source_message_id": "01a2238e-598c-767a-b40a-8db08a0e24bf",
+      "active": true,
+      "superseded_by": null,
+      "closed_at": null,
+      "created_at": "2026-11-28T19:07:41.334628+00:00",
+      "updated_at": "2026-11-28T19:07:41.334628+00:00"
+    },
+    {
+      "id": "01a2238e-6c0a-70c8-9dd6-95db06c4a271",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "kind": "preference",
+      "dimension": "role_type",
+      "operator": "in",
+      "value": [
+        "design"
+      ],
+      "weight": 0.5,
+      "statement": "product designer",
+      "source_message_id": "01a2238e-598c-767a-b40a-8db08a0e24bf",
+      "active": true,
+      "superseded_by": null,
+      "closed_at": null,
+      "created_at": "2026-11-28T19:07:41.334628+00:00",
+      "updated_at": "2026-11-28T19:07:41.334628+00:00"
+    },
+    {
+      "id": "01a2238e-6c0d-70ee-ad09-8da1b2829644",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "kind": "preference",
+      "dimension": "industry",
+      "operator": "in",
+      "value": [
+        "healthcare"
+      ],
+      "weight": 0.5,
+      "statement": "healthtech company",
+      "source_message_id": "01a2238e-598c-767a-b40a-8db08a0e24bf",
+      "active": true,
+      "superseded_by": null,
+      "closed_at": null,
+      "created_at": "2026-11-28T19:07:41.334628+00:00",
+      "updated_at": "2026-11-28T19:07:41.334628+00:00"
+    },
+    {
+      "id": "01a2238e-9a69-7390-a797-03c2b886645d",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "kind": "dealbreaker",
+      "dimension": "other",
+      "operator": "matches",
+      "value": "will not work in gambling or betting",
+      "weight": 1.0,
+      "statement": "I will never work in gambling or betting",
+      "source_message_id": "01a2238e-8eeb-75ee-832d-aa38627d0607",
+      "active": true,
+      "superseded_by": null,
+      "closed_at": null,
+      "created_at": "2026-11-28T19:07:54.999129+00:00",
+      "updated_at": "2026-11-28T19:07:54.999129+00:00"
+    },
+    {
+      "id": "01a2238e-9a75-723b-8855-2ba0a52930bf",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "kind": "dealbreaker",
+      "dimension": "work_mode",
+      "operator": "not_in",
+      "value": [
+        "onsite"
+      ],
+      "weight": 1.0,
+      "statement": "I won't take a fully onsite job.",
+      "source_message_id": "01a2238e-8eeb-75ee-832d-aa38627d0607",
+      "active": false,
+      "superseded_by": null,
+      "closed_at": "2026-11-28T19:10:00.895690+00:00",
+      "created_at": "2026-11-28T19:07:54.999129+00:00",
+      "updated_at": "2026-11-28T19:09:57.692130+00:00"
+    },
+    {
+      "id": "01a2238e-d15a-75ee-8bd2-e6e329d56a1c",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "kind": "preference",
+      "dimension": "location",
+      "operator": "in",
+      "value": {
+        "cities": [
+          "Mumbai"
+        ],
+        "countries": []
+      },
+      "weight": 0.5,
+      "statement": "I want to stay in Mumbai",
+      "source_message_id": "01a2238e-bfde-73ea-bc78-3617f1300ed3",
+      "active": true,
+      "superseded_by": null,
+      "closed_at": null,
+      "created_at": "2026-11-28T19:08:07.530602+00:00",
+      "updated_at": "2026-11-28T19:08:07.530602+00:00"
+    },
+    {
+      "id": "01a2238e-d156-700a-84fe-795e5b33fae7",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "kind": "dealbreaker",
+      "dimension": "other",
+      "operator": "matches",
+      "value": "will not relocate",
+      "weight": 1.0,
+      "statement": "I will not relocate",
+      "source_message_id": "01a2238e-bfde-73ea-bc78-3617f1300ed3",
+      "active": true,
+      "superseded_by": null,
+      "closed_at": null,
+      "created_at": "2026-11-28T19:08:07.530602+00:00",
+      "updated_at": "2026-11-28T19:08:07.530602+00:00"
+    }
+  ],
+  "employer_blocks": [],
+  "digest_settings": {
+    "id": "01a22390-a67b-750d-a7ea-10d5f87c53f9",
+    "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+    "enabled": true,
+    "hour": 7,
+    "timezone": "Asia/Kolkata",
+    "next_due_at": "2026-11-29T01:30:00+00:00",
+    "last_enqueued_date": null,
+    "created_at": "2026-11-28T19:10:12.064409+00:00",
+    "updated_at": "2026-11-28T19:10:12.064409+00:00"
+  },
+  "matches": [
+    {
+      "status": "kept",
+      "label": "strong_fit",
+      "headline_reason": "This principal design role builds on your experience leading complex, regulated products, though fintech would be new.",
+      "reasons": [
+        "Leading design for patients and clinicians gives you experience designing for distinct audiences in a regulated setting. [profile: \"Lead design for the patient app and clinician dashboard\"]",
+        "You’ve built a design system that seven teams adopted, matching the role’s cross-team design systems work. [profile: \"Built the company design system adopted by seven product teams.\"]",
+        "You already mentor designers and set critique practices, both relevant to raising design quality as a principal IC. [profile: \"Mentor a team of four designers and set the design critique practice.\"]"
+      ],
+      "gaps": [
+        "Your profile shows regulated healthcare design, but not experience with financial concepts or markets. [job: \"Develop a deep understanding of financial concepts\"]"
+      ],
+      "to_check": [
+        "The role is listed as remote, but hiring locations aren’t stated. Can you work from Mumbai, India, without relocating?"
+      ],
+      "appeal": "Figure offers the principal-level design role you’re looking for, with room to apply your regulated-product experience, build shared design patterns, and mentor designers.",
+      "ruled_out_reason": null,
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a2221c-4e5c-7454-b5fc-97cd233af387",
+      "score": 0.72746,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cb0-76c2-b492-265a37bc3a48",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.185478Z",
+      "history": [
+        {
+          "id": "01a22395-9493-745f-9739-0d523ae2f41e",
+          "match_id": "01a2238f-4cb0-76c2-b492-265a37bc3a48",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "kept",
+          "label": "strong_fit",
+          "data": {
+            "gaps": [
+              "Your profile doesn’t show experience designing for investing, lending, or capital markets. [job: \"investing, lending, borrowing, digital assets, capital markets, and emerging financial infrastructure\"]"
+            ],
+            "label": "strong_fit",
+            "score": 0.728191,
+            "appeal": "Figure offers principal-level ownership of complex workflows and a chance to shape shared design patterns, building on your work in regulated healthcare.",
+            "job_id": "01a2221c-4e5c-7454-b5fc-97cd233af387",
+            "status": "kept",
+            "reasons": [
+              "Your work on regulated healthcare products transfers to designing clear experiences under financial regulations. [profile: \"Leads design research and systems work for regulated healthcare products.\"]",
+              "You’ve built a design system that multiple teams use, matching Figure’s need for reusable patterns. [profile: \"Built the company design system adopted by seven product teams.\"]",
+              "You already mentor designers and lead critique, both part of Figure’s expectations for a principal designer. [profile: \"Mentor a team of four designers and set the design critique practice.\"]"
+            ],
+            "to_check": [
+              "The role is posted as remote without eligible countries listed; can you work from Mumbai, India, without relocating?"
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "This principal design role matches your work on complex, regulated products, though it shifts from healthcare to fintech.",
+            "ruled_out_reason": null
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "kept",
+      "label": "strong_fit",
+      "headline_reason": "The design work fits your research and systems experience, but confirm you can work from Mumbai five days a week.",
+      "reasons": [
+        "You already lead design for a patient app and clinician dashboard serving 2 million users. [profile: \"clinician dashboard serving 2 million users\"]",
+        "You’ve used research to shape a redesign and measure its impact. [profile: \"Ran quarterly research with 60 clinicians\"]",
+        "You’ve built a design system adopted across seven product teams. [profile: \"design system adopted by seven product teams\"]"
+      ],
+      "gaps": [
+        "The profile doesn’t show digital asset or Web3 experience; this is a nice-to-have. [job: \"Experience working in and passion for digital assets and Web3 technologies\"]",
+        "The profile doesn’t show an interest in using AI or LLMs in the design process. [job: \"A passion for exploring AI and LLMs to incorporate into your process\"]"
+      ],
+      "to_check": [
+        "Can you work from a Mumbai office five days a week? The posting mentions a Bangalore office but doesn’t say where this role is based, and you won’t relocate."
+      ],
+      "appeal": "The role offers end-to-end ownership of institutional fintech products and a chance to build on your experience with design systems and regulated products.",
+      "ruled_out_reason": null,
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22212-0ed3-7612-a081-0ca601fde11b",
+      "score": 0.674296,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a22395-949c-723c-8843-907771c2c895",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:15:05.434112Z",
+      "updated_at": "2026-11-28T19:15:05.434112Z",
+      "history": []
+    },
+    {
+      "status": "kept",
+      "label": "fit",
+      "headline_reason": "Your product design and systems experience fits, but SeekOut puts more emphasis on building new products from scratch.",
+      "reasons": [
+        "You bring ten years of product design experience across consumer and clinical software. [profile: \"ten years across consumer and clinical software\"]",
+        "You’ve built a design system that seven product teams adopted. [profile: \"Built the company design system adopted by seven product teams.\"]",
+        "You’ve used usability testing sprints to improve an existing product workflow. [profile: \"Introduced usability testing sprints that cut support tickets\"]"
+      ],
+      "gaps": [
+        "Your profile shows redesigns and systems work, but not a new product or feature launched from scratch. [job: \"Proven success delivering 0→1 products or features in fast-moving, ambiguous environments.\"]",
+        "Your profile does not show experience designing AI- or ML-driven product interactions. [job: \"Design precedent-setting AI and ML-driven product experiences\"]"
+      ],
+      "to_check": [
+        "The posting says remote and mentions an India office; can you work from Mumbai without relocating?",
+        "A portfolio is required; do you have case studies that show visual craft, rapid iteration, and shipped work?"
+      ],
+      "appeal": "SeekOut offers a chance to apply your design systems and complex workflow experience to new AI recruiting products.",
+      "ruled_out_reason": null,
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22230-349e-70e9-989f-2c11dcf4a42e",
+      "score": 0.709992,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cb4-77b3-8ed6-d2aea2cd1e6e",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.193221Z",
+      "history": [
+        {
+          "id": "01a22395-949a-762c-a4f5-d28bbe5dd94f",
+          "match_id": "01a2238f-4cb4-77b3-8ed6-d2aea2cd1e6e",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "kept",
+          "label": "fit",
+          "data": {
+            "gaps": [
+              "Your profile shows redesigns and systems work, but doesn’t establish that you’ve launched a product or feature from scratch. [job: \"Proven success delivering 0→1 products or features in fast-moving, ambiguous environments.\"]",
+              "Your profile doesn’t show experience designing AI or ML product features. [job: \"Design precedent-setting AI and ML-driven product experiences where there is no established playbook, balancing usability, trust, and delight.\"]"
+            ],
+            "label": "fit",
+            "score": 0.710472,
+            "appeal": "The role offers a chance to bring your design systems and usability experience to new AI recruiting products with complex workflows.",
+            "job_id": "01a22230-349e-70e9-989f-2c11dcf4a42e",
+            "status": "kept",
+            "reasons": [
+              "You’ve led product design for both consumer and clinician workflows. [profile: \"Lead design for the patient app and clinician dashboard\"]",
+              "You built a design system that seven product teams adopted. [profile: \"Built the company design system adopted by seven product teams.\"]",
+              "You’ve used usability testing sprints to improve a live product. [profile: \"Introduced usability testing sprints that cut support tickets\"]"
+            ],
+            "to_check": [
+              "The role is remote and works with SeekOut’s Seattle and India offices; can you work from Mumbai without relocating?"
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "Your design systems and usability work fit, but SeekOut wants a track record of launching products or features from scratch.",
+            "ruled_out_reason": null
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "Tide lists other cities and doesn’t say you can work from Mumbai.",
+      "reasons": [
+        "You’ve led design for complex products in a regulated industry. [profile: \"Leads design research and systems work for regulated healthcare products.\"]",
+        "You’ve built a design system that scaled across product teams. [profile: \"Built the company design system adopted by seven product teams.\"]"
+      ],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "Mumbai isn’t listed, and the posting doesn’t state a remote option.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22234-fedd-750f-b8c8-96fb893c30ef",
+      "score": 0.751478,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4ca3-7771-89d4-8350a812a5a0",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.180558Z",
+      "history": [
+        {
+          "id": "01a22395-948e-730c-8734-0d0ec341668f",
+          "match_id": "01a2238f-4ca3-7771-89d4-8350a812a5a0",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "The profile shows usability testing and measured outcomes, but not quantitative experimentation. [job: \"quantitative insights, experimentation and product metrics\"]"
+            ],
+            "label": null,
+            "score": 0.751935,
+            "appeal": null,
+            "job_id": "01a22234-fedd-750f-b8c8-96fb893c30ef",
+            "status": "ruled_out",
+            "reasons": [
+              "You lead design for complex products in a regulated industry. [profile: \"systems work for regulated healthcare products\"]",
+              "You built a design system that seven product teams adopted. [profile: \"Built the company design system adopted by seven product teams.\"]"
+            ],
+            "to_check": [
+              "Check: work mode not stated; you said: \"I won't take a fully onsite job.\"",
+              "Mumbai isn’t listed; can you do the role from Mumbai without relocating?"
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "Tide lists other cities and doesn’t say you can work from Mumbai.",
+            "ruled_out_reason": "Mumbai isn’t listed, and remote work from Mumbai isn’t stated."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "The role is listed in Bengaluru, and the posting doesn’t say you can work from Mumbai.",
+      "reasons": [
+        "You already lead product design for both a patient app and a clinician dashboard. [profile: \"Lead design for the patient app and clinician dashboard\"]",
+        "You built a design system that seven product teams adopted. [profile: \"Built the company design system adopted by seven product teams.\"]"
+      ],
+      "gaps": [
+        "Your profile doesn’t show hands-on use of AI-powered design tools. [job: \"Demonstrated, hands-on experience using AI-powered design tools\"]"
+      ],
+      "to_check": [
+        "Listed in Bengaluru with no work mode stated; can you do the role from Mumbai without relocating?"
+      ],
+      "appeal": null,
+      "ruled_out_reason": "Based in Bengaluru, with no stated option to work from Mumbai.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22227-46ba-7724-a594-6383f7517740",
+      "score": 0.750776,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cae-74df-89b7-0850fc62540c",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.183235Z",
+      "history": [
+        {
+          "id": "01a22395-9490-764a-8421-e7448e3fb415",
+          "match_id": "01a2238f-4cae-74df-89b7-0850fc62540c",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "Your profile doesn’t show hands-on use of AI-powered design tools. [job: \"Demonstrated, hands-on experience using AI-powered design tools\"]"
+            ],
+            "label": null,
+            "score": 0.7514,
+            "appeal": null,
+            "job_id": "01a22227-46ba-7724-a594-6383f7517740",
+            "status": "ruled_out",
+            "reasons": [
+              "You already lead product design at staff level. [profile: \"Staff Product Designer at Aarogya Health Labs\"]",
+              "You built a design system that helped seven product teams work consistently. [profile: \"design system adopted by seven product teams\"]"
+            ],
+            "to_check": [
+              "Check: work mode not stated; you said: \"I won't take a fully onsite job.\"",
+              "The role is listed in Bengaluru; can you work from Mumbai without relocating?"
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "Okta lists this role in Bengaluru and doesn’t say you can work from Mumbai.",
+            "ruled_out_reason": "Based in Bengaluru, with no stated option to work from Mumbai."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "The role is remote within Europe, so it doesn’t let you stay based in Mumbai.",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "Remote in Europe only; the 60-day work-abroad allowance does not allow a permanent Mumbai base.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22238-16b3-72da-8837-646e70725cea",
+      "score": 0.724401,
+      "ruled_out_by": "01a2238e-d156-700a-84fe-795e5b33fae7",
+      "held_back": false,
+      "id": "01a2238f-4cb2-7257-974e-34fedc63a88b",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.189787Z",
+      "history": [
+        {
+          "id": "01a22395-9497-71f1-bebb-7730bcf2bc1d",
+          "match_id": "01a2238f-4cb2-7257-974e-34fedc63a88b",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "Your profile doesn’t show financial product design experience, which Wayflyer lists as a bonus. [job: \"Experience designing lending, underwriting, credit, risk, payments, or financial products.\"]",
+              "Your profile doesn’t show AI-assisted or code-based prototyping. [job: \"Prototype early and often, with AI tools or code, to test ideas before they cost engineering time.\"]"
+            ],
+            "label": null,
+            "score": 0.72488,
+            "appeal": null,
+            "job_id": "01a22238-16b3-72da-8837-646e70725cea",
+            "status": "ruled_out",
+            "reasons": [
+              "Your experience designing patient and clinician tools transfers to complex product workflows. [profile: \"Lead design for the patient app and clinician dashboard\"]",
+              "You’ve built a design system that multiple product teams adopted. [profile: \"Built the company design system adopted by seven product teams.\"]"
+            ],
+            "to_check": [],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "Wayflyer lists this role as remote within Europe, so it doesn’t support staying based in Mumbai.",
+            "ruled_out_reason": "Remote in Europe only, not from Mumbai."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "This director role requires experience leading design managers; your profile shows staff-level design leadership and mentorship.",
+      "reasons": [
+        "You built a design system that seven product teams adopted. [profile: \"design system adopted by seven product teams\"]",
+        "Your clinician research informed a redesign with a measurable improvement in completion. [profile: \"lifted completion by 24 percent\"]"
+      ],
+      "gaps": [
+        "Your profile shows designer mentorship, not four years leading design managers and multidisciplinary teams in B2B SaaS. [job: \"4+ years leading design managers and multi-disciplinary teams in B2B SaaS.\"]",
+        "Your profile does not show experience designing AI-powered or agent-driven products. [job: \"Experience shaping AI-powered or agent-driven product experiences\"]"
+      ],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "A director-level design management role, beyond the staff-level scope shown in your profile.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22222-92f7-7306-94b4-a83770ed6fee",
+      "score": 0.642702,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cb6-71c1-ae7c-7b62bdd4864b",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.197718Z",
+      "history": [
+        {
+          "id": "01a22395-949f-732f-b219-ff5b2e32cf70",
+          "match_id": "01a2238f-4cb6-71c1-ae7c-7b62bdd4864b",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "Your profile shows designer mentoring, but not four years leading design managers and multidisciplinary teams in B2B SaaS. [job: \"4+ years leading design managers and multi-disciplinary teams in B2B SaaS.\"]"
+            ],
+            "label": null,
+            "score": 0.64321,
+            "appeal": null,
+            "job_id": "01a22222-92f7-7306-94b4-a83770ed6fee",
+            "status": "ruled_out",
+            "reasons": [
+              "You built a design system that seven product teams adopted. [profile: \"Built the company design system adopted by seven product teams.\"]",
+              "Your clinician research helped improve scheduling completion by 24 percent. [profile: \"the appointment scheduling redesign that lifted completion by 24 percent\"]"
+            ],
+            "to_check": [],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "This director role calls for managing design managers, while your profile shows staff-level design leadership and mentoring.",
+            "ruled_out_reason": "A director role managing design managers, beyond your staff-level scope."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "The role is listed in San Francisco, and the posting doesn’t say you can work from Mumbai.",
+      "reasons": [
+        "You’ve built a design system that seven product teams adopted. [profile: \"Built the company design system adopted by seven product teams.\"]",
+        "You already mentor designers and lead design critique. [profile: \"Mentor a team of four designers and set the design critique practice.\"]"
+      ],
+      "gaps": [
+        "Your profile doesn’t show experience designing and shipping AI-powered features. [job: \"Experience designing and shipping features powered by AI.\"]"
+      ],
+      "to_check": [
+        "Listed in San Francisco with no work mode stated; can you work from Mumbai without relocating?"
+      ],
+      "appeal": null,
+      "ruled_out_reason": "Listed in San Francisco with no stated option to work from Mumbai.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a2220f-3d26-7724-900e-68c9b0d14e4e",
+      "score": 0.607481,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cb9-7340-a655-410786e2a19d",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.200083Z",
+      "history": [
+        {
+          "id": "01a22395-94a1-7382-91aa-080e641d543b",
+          "match_id": "01a2238f-4cb9-7340-a655-410786e2a19d",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "Your profile doesn’t show experience designing and shipping AI-powered features. [job: \"Experience designing and shipping features powered by AI.\"]"
+            ],
+            "label": null,
+            "score": 0.607485,
+            "appeal": null,
+            "job_id": "01a2220f-3d26-7724-900e-68c9b0d14e4e",
+            "status": "ruled_out",
+            "reasons": [
+              "You’ve built a design system that several product teams use. [profile: \"Built the company design system adopted by seven product teams.\"]",
+              "You already mentor designers and lead design critique. [profile: \"Mentor a team of four designers and set the design critique practice.\"]"
+            ],
+            "to_check": [
+              "Check: work mode not stated; you said: \"I won't take a fully onsite job.\"",
+              "The role is listed in San Francisco; can it be done from Mumbai without relocating?"
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "The role is listed in San Francisco, and the posting doesn’t say you can work from Mumbai.",
+            "ruled_out_reason": "Listed in San Francisco, with no option to work from Mumbai stated."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "The role is listed in Bengaluru and doesn’t say you can work from Mumbai.",
+      "reasons": [
+        "You’ve built a design system that seven product teams adopted. [profile: \"Built the company design system adopted by seven product teams.\"]",
+        "Your experience mentoring designers and leading critiques fits the design lead responsibilities. [profile: \"Mentor a team of four designers and set the design critique practice.\"]"
+      ],
+      "gaps": [
+        "Your profile shows dashboard and workflow design, but not the requested depth of SaaS platform experience. [job: \"8–10 years of proven experience designing SaaS platforms (web and mobile)\"]"
+      ],
+      "to_check": [
+        "The role is listed in Bengaluru with no work mode stated; can you do it from Mumbai without relocating?"
+      ],
+      "appeal": null,
+      "ruled_out_reason": "Listed in Bengaluru with no stated option to work from Mumbai",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22221-1a60-76b8-95b8-d894ca2ea6a6",
+      "score": 0.595581,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cbc-756a-9a75-30c364ebee40",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.202144Z",
+      "history": [
+        {
+          "id": "01a22395-94a3-721f-a8c4-165624d16cea",
+          "match_id": "01a2238f-4cbc-756a-9a75-30c364ebee40",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "Your profile shows ten years in design, but doesn’t establish eight or more years designing SaaS platforms. [job: \"8–10 years of proven experience designing SaaS platforms (web and mobile)\"]"
+            ],
+            "label": null,
+            "score": 0.596531,
+            "appeal": null,
+            "job_id": "01a22221-1a60-76b8-95b8-d894ca2ea6a6",
+            "status": "ruled_out",
+            "reasons": [
+              "You’ve built and scaled a design system across seven product teams. [profile: \"Built the company design system adopted by seven product teams.\"]",
+              "You already mentor designers and lead design critique. [profile: \"Mentor a team of four designers and set the design critique practice.\"]"
+            ],
+            "to_check": [
+              "Check: work mode not stated; you said: \"I won't take a fully onsite job.\"",
+              "The role is listed in Bengaluru; can you work from Mumbai without relocating?"
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "The role is listed in Bengaluru, and the posting doesn’t say you can work from Mumbai.",
+            "ruled_out_reason": "Listed in Bengaluru, with no stated option to work from Mumbai."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "This is a product management role, not the product design role you’re looking for.",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "A product management role, not a product design role.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22226-7420-75ca-89ea-bbcd25a0157c",
+      "score": 0.544762,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a22395-94a5-76ca-9b51-a7c0caea028d",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:15:05.434112Z",
+      "updated_at": "2026-11-28T19:15:05.434112Z",
+      "history": []
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "Canonical limits this remote role to EMEA, so you can’t do it from Mumbai.",
+      "reasons": [
+        "You’ve built a design system used across multiple product teams. [profile: \"Built the company design system adopted by seven product teams.\"]",
+        "You’ve used research with specialist users to guide a redesign. [profile: \"Ran quarterly research with 60 clinicians\"]"
+      ],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "Remote only within EMEA, not from Mumbai.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22213-a5e2-761e-b992-9b91a81161be",
+      "score": 0.528018,
+      "ruled_out_by": "01a2238e-d156-700a-84fe-795e5b33fae7",
+      "held_back": false,
+      "id": "01a2238f-4cbd-7013-af30-6d39a3903dcf",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.206509Z",
+      "history": [
+        {
+          "id": "01a22395-94a8-7428-9b04-4251c9a90e34",
+          "match_id": "01a2238f-4cbd-7013-af30-6d39a3903dcf",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [],
+            "label": null,
+            "score": 0.528622,
+            "appeal": null,
+            "job_id": "01a22213-a5e2-761e-b992-9b91a81161be",
+            "status": "ruled_out",
+            "reasons": [
+              "You’ve built a design system that scaled across product teams. [profile: \"Built the company design system adopted by seven product teams.\"]",
+              "You’ve used research with specialist users to guide a redesign. [profile: \"Ran quarterly research with 60 clinicians, shaping the appointment scheduling redesign\"]"
+            ],
+            "to_check": [],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": "01a2238e-d156-700a-84fe-795e5b33fae7",
+            "headline_reason": "The role is remote, but Canonical limits it to EMEA, so you can’t work from Mumbai.",
+            "ruled_out_reason": "Remote only within EMEA, not from Mumbai."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "Canonical limits this remote role to EMEA, so you can’t do it from Mumbai.",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "Remote only in EMEA, which excludes Mumbai.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22213-a5e2-7644-8df8-7edcb70c1af2",
+      "score": 0.524527,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cbf-7369-9ccc-ad9ef39b093c",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.208823Z",
+      "history": [
+        {
+          "id": "01a22395-94a9-7633-b325-5c15d6779cb4",
+          "match_id": "01a2238f-4cbf-7369-9ccc-ad9ef39b093c",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "Your profile lists Figma but doesn’t show Storybook or design token workflows. [job: \"Expertise in Figma, Storybook and design token workflows\"]"
+            ],
+            "label": null,
+            "score": 0.525411,
+            "appeal": null,
+            "job_id": "01a22213-a5e2-7644-8df8-7edcb70c1af2",
+            "status": "ruled_out",
+            "reasons": [
+              "You built a design system that seven product teams adopted. [profile: \"Built the company design system adopted by seven product teams.\"]",
+              "You’ve built reusable components that made handoff faster. [profile: \"Created reusable component kits that shortened handoff time by half.\"]"
+            ],
+            "to_check": [],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": "01a2238e-d156-700a-84fe-795e5b33fae7",
+            "headline_reason": "Canonical’s remote role is limited to EMEA, so you can’t do it from Mumbai.",
+            "ruled_out_reason": "Remote in EMEA only, not from Mumbai"
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "Canonical limits this remote role to EMEA, so you can’t do it from Mumbai.",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "Remote only within EMEA, which excludes India.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22213-a5e2-7647-bb3a-4e6e72d90451",
+      "score": 0.46452,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cc1-7791-b751-2ab98e16fc00",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.210284Z",
+      "history": [
+        {
+          "id": "01a22395-94ab-764a-83b9-d34f490fb8f0",
+          "match_id": "01a2238f-4cc1-7791-b751-2ab98e16fc00",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "Your profile doesn’t show experience evolving brand guidelines. [job: \"evolving our brand guidelines\"]"
+            ],
+            "label": null,
+            "score": 0.465055,
+            "appeal": null,
+            "job_id": "01a22213-a5e2-7647-bb3a-4e6e72d90451",
+            "status": "ruled_out",
+            "reasons": [
+              "You built a design system used by seven product teams. [profile: \"Built the company design system adopted by seven product teams.\"]",
+              "Your experience designing web and mobile interfaces aligns with the role’s UI work. [profile: \"Designed web and mobile interfaces for 15 client projects\"]"
+            ],
+            "to_check": [],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "Canonical’s remote role is limited to EMEA, so you can’t do it from Mumbai.",
+            "ruled_out_reason": "Remote only within EMEA, not from Mumbai"
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "This is a customer education and product adoption role, not a product design role.",
+      "reasons": [
+        "Your regulated healthcare design experience gives you relevant industry context. [profile: \"systems work for regulated healthcare products\"]",
+        "Your clinician research aligns with the role’s work gathering customer feedback. [profile: \"Ran quarterly research with 60 clinicians\"]"
+      ],
+      "gaps": [
+        "Your profile does not show the required hands-on experience with either Veeva product. [job: \"Recent hands-on experience with Veeva EDC and/or Veeva DQS.\"]",
+        "Your healthcare design experience does not establish five years in clinical data management. [job: \"5+ years working in the Clinical Management space\"]"
+      ],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "A customer-facing product education and adoption role, not product design.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22237-0ec1-7807-a301-50f97da0996b",
+      "score": 0.458425,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cc2-7558-abe1-20bac7c6e13b",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.211850Z",
+      "history": [
+        {
+          "id": "01a22395-94ac-7408-a019-c0d3e59eb25e",
+          "match_id": "01a2238f-4cc2-7558-abe1-20bac7c6e13b",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "Your profile doesn’t show recent hands-on experience with either required Veeva product. [job: \"Recent hands-on experience with Veeva EDC and/or Veeva DQS.\"]",
+              "Your profile shows healthcare design experience, but not five years in clinical management. [job: \"5+ years working in the Clinical Management space\"]"
+            ],
+            "label": null,
+            "score": 0.458557,
+            "appeal": null,
+            "job_id": "01a22237-0ec1-7807-a301-50f97da0996b",
+            "status": "ruled_out",
+            "reasons": [],
+            "to_check": [],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "This is a customer-facing product education and adoption role, not a product design role.",
+            "ruled_out_reason": "a product education and customer adoption role, not product design"
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "Despite the title, this is a software architecture role, not a product design role.",
+      "reasons": [],
+      "gaps": [
+        "Your experience is in product design, not in architecting large-scale cloud applications. [job: \"7+ years of experience in software architecture, principal engineering, or system design roles for large-scale distributed cloud applications.\"]",
+        "Your design systems work does not show the cloud platform engineering expertise this role requires. [job: \"Deep expertise in cloud-native architectures (AWS preferred), API design, distributed systems, and multi-tenant SaaS platforms.\"]"
+      ],
+      "to_check": [
+        "The role is remote, but hiring locations aren’t stated. Can Storyblok hire you in Mumbai, India, without relocation?"
+      ],
+      "appeal": null,
+      "ruled_out_reason": "A software architecture engineering role, not a product design role.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22232-b05c-76cc-ab29-ac0f68c42276",
+      "score": 0.457721,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cc4-75a0-9c2a-0a3eb2a6c2fd",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.213393Z",
+      "history": [
+        {
+          "id": "01a22395-94ae-7237-a04a-63225f95f48a",
+          "match_id": "01a2238f-4cc4-75a0-9c2a-0a3eb2a6c2fd",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "Your profile does not show the required experience in software architecture or engineering for large-scale cloud applications. [job: \"7+ years of experience in software architecture, principal engineering, or system design roles for large-scale distributed cloud applications.\"]",
+              "Your profile does not show expertise in cloud architecture, API design, distributed systems, or multi-tenant SaaS. [job: \"Deep expertise in cloud-native architectures (AWS preferred), API design, distributed systems, and multi-tenant SaaS platforms.\"]"
+            ],
+            "label": null,
+            "score": 0.458164,
+            "appeal": null,
+            "job_id": "01a22232-b05c-76cc-ab29-ac0f68c42276",
+            "status": "ruled_out",
+            "reasons": [
+              "You’ve set standards across product teams, though your work focused on design rather than software architecture. [profile: \"Built the company design system adopted by seven product teams.\"]",
+              "You bring experience leading design for both patient and clinician products. [profile: \"Lead design for the patient app and clinician dashboard\"]"
+            ],
+            "to_check": [
+              "The role is posted as remote, but can you work from Mumbai, India, without relocating?"
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "Despite the title, this is a cloud software architecture role, not a product design role.",
+            "ruled_out_reason": "A software architecture role, not a product design role."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "This is a product management role, not a product design role.",
+      "reasons": [],
+      "gaps": [
+        "Your profile shows design leadership, not five years of product management. [job: \"5+ years of product management experience in fintech and/or B2B products\"]",
+        "Your profile does not show payments processing or cross-border payouts experience. [job: \"Experience in payments processing (acquiring/issuing) or cross-border payouts\"]"
+      ],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "a product management role rather than a product design role",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a2223a-3110-767f-9522-753247971334",
+      "score": 0.451965,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cc6-743f-805e-039933cf0ad5",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.214979Z",
+      "history": [
+        {
+          "id": "01a22395-94b0-75c9-a768-f695f663e6e9",
+          "match_id": "01a2238f-4cc6-743f-805e-039933cf0ad5",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "Your profile shows product design experience, not the required product management experience. [job: \"5+ years of product management experience in fintech and/or B2B products\"]",
+              "Your profile does not show payments processing or cross-border payout experience. [job: \"Experience in payments processing (acquiring/issuing) or cross-border payouts\"]"
+            ],
+            "label": null,
+            "score": 0.452147,
+            "appeal": null,
+            "job_id": "01a2223a-3110-767f-9522-753247971334",
+            "status": "ruled_out",
+            "reasons": [
+              "Your clinician research is relevant to the role’s emphasis on understanding customer needs. [profile: \"Ran quarterly research with 60 clinicians\"]",
+              "Your dashboard design experience overlaps with the role’s work on merchant dashboards. [profile: \"Lead design for the patient app and clinician dashboard\"]"
+            ],
+            "to_check": [
+              "Check: work mode not stated; you said: \"I won't take a fully onsite job.\""
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "This is a product management role, not a product design role.",
+            "ruled_out_reason": "a product management role rather than a product design role"
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "This role owns the authentication roadmap and KPIs rather than leading product design.",
+      "reasons": [
+        "Your clinician research experience aligns with the role’s emphasis on understanding customer needs. [profile: \"Ran quarterly research with 60 clinicians\"]",
+        "You’ve led design for two user groups, relevant to a product serving both IT admins and end users. [profile: \"Lead design for the patient app and clinician dashboard\"]"
+      ],
+      "gaps": [
+        "Your profile shows design leadership, not the required product management experience owning strategy and execution. [job: \"5+ years of product management experience owning strategy and execution for SaaS, enterprise, or security products.\"]",
+        "Your profile does not show deep expertise in identity and authentication. [job: \"Deep domain knowledge in identity and authentication\"]"
+      ],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "A product management role, not a product design role.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22222-92f7-7312-a84e-58c32192524c",
+      "score": 0.451304,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cc7-7738-b6a5-458473c57353",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.216864Z",
+      "history": [
+        {
+          "id": "01a22395-94b1-7281-8a19-58de95849aa5",
+          "match_id": "01a2238f-4cc7-7738-b6a5-458473c57353",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "Your profile shows design leadership, not the required product management experience. [job: \"5+ years of product management experience owning strategy and execution for SaaS, enterprise, or security products.\"]",
+              "Your profile does not show the required depth in identity and authentication. [job: \"Deep domain knowledge in identity and authentication, including several of the following: certificate-based authentication, Kerberos, MFA, FIDO and passwordless, Zero Trust, and continuous authentication.\"]"
+            ],
+            "label": null,
+            "score": 0.451895,
+            "appeal": null,
+            "job_id": "01a22222-92f7-7312-a84e-58c32192524c",
+            "status": "ruled_out",
+            "reasons": [],
+            "to_check": [],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "This is a product management role, not a product design role.",
+            "ruled_out_reason": "A product management role rather than a product design role."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "Harvey lists this role in San Francisco and doesn’t say you can work from Mumbai.",
+      "reasons": [
+        "Your experience building a design system across teams overlaps with the role’s work on scalable design libraries. [profile: \"Built the company design system adopted by seven product teams.\"]",
+        "Your mentoring and critique experience matches the role’s responsibility for giving designers feedback. [profile: \"Mentor a team of four designers and set the design critique practice.\"]"
+      ],
+      "gaps": [
+        "The role requires dedicated brand design experience; your background is in product and UI design. [job: \"8–10+ years of brand design experience in high-quality, craft-driven environments\"]",
+        "Your profile shows web and mobile design, but not print, outdoor, experiential, or campaign design. [job: \"Proven ability to design across web, print, OOH, experiential, presentations, and campaign systems\"]"
+      ],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "Based in San Francisco, with no stated option to work from Mumbai.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a2221f-e041-72ae-a87a-ff8797d7e01e",
+      "score": 0.449957,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cc9-7644-99e9-6ac3c7094744",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.218298Z",
+      "history": [
+        {
+          "id": "01a22395-94b3-7513-b989-76fa7599744f",
+          "match_id": "01a2238f-4cc9-7644-99e9-6ac3c7094744",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [],
+            "label": null,
+            "score": 0.450076,
+            "appeal": null,
+            "job_id": "01a2221f-e041-72ae-a87a-ff8797d7e01e",
+            "status": "ruled_out",
+            "reasons": [],
+            "to_check": [
+              "Check: work mode not stated; you said: \"I won't take a fully onsite job.\"",
+              "Listed in San Francisco; can the role be done from Mumbai without relocating?"
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "The role is listed in San Francisco and doesn’t say you can work from Mumbai.",
+            "ruled_out_reason": "Listed in San Francisco, with no stated option to work from Mumbai."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "The role is listed in Bengaluru, and the posting doesn’t say you can work from Mumbai.",
+      "reasons": [
+        "Your experience mentoring designers and leading critiques overlaps with the role’s coaching and review duties. [profile: \"Mentor a team of four designers and set the design critique practice.\"]",
+        "You’ve built a shared design system, which is relevant to creating reusable visual standards across products. [profile: \"Built the company design system adopted by seven product teams.\"]"
+      ],
+      "gaps": [
+        "Your profile shows product design leadership, not art direction for launches and advertising campaigns. [job: \"Set creative direction for product marketing content, GTMs, feature launches, and advertising campaigns across countries\"]",
+        "Your profile doesn’t show experience producing brand campaigns or videos with generative AI. [job: \"Push Midjourney, Nano Banana, Runway, Higgsfield, and Seedance past generic output to brand-quality videos, campaigns, and product identities.\"]"
+      ],
+      "to_check": [
+        "Listed in Bengaluru with no work mode stated; can the role be done from Mumbai without relocating?"
+      ],
+      "appeal": null,
+      "ruled_out_reason": "Based in Bengaluru, with no stated option to work from Mumbai.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a2222c-38b4-771c-a2b7-daccd4fcd7f0",
+      "score": 0.435184,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4ccb-72b1-aee8-8c0993b20f49",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.219824Z",
+      "history": [
+        {
+          "id": "01a22395-94b4-71aa-be5b-85291dbb856d",
+          "match_id": "01a2238f-4ccb-72b1-aee8-8c0993b20f49",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [],
+            "label": null,
+            "score": 0.435858,
+            "appeal": null,
+            "job_id": "01a2222c-38b4-771c-a2b7-daccd4fcd7f0",
+            "status": "ruled_out",
+            "reasons": [
+              "You already mentor designers and lead design critiques. [profile: \"Mentor a team of four designers and set the design critique practice.\"]",
+              "You’ve built a design system that multiple teams adopted. [profile: \"Built the company design system adopted by seven product teams.\"]"
+            ],
+            "to_check": [
+              "Check: work mode not stated; you said: \"I won't take a fully onsite job.\"",
+              "The role is listed in Bengaluru; can it be done from Mumbai without relocating?"
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "The role is listed in Bengaluru, and the posting doesn’t say you can work from Mumbai.",
+            "ruled_out_reason": "Listed in Bengaluru with no stated option to work from Mumbai"
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "This is a technical product management role, not a product design role.",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [
+        "The role is posted as remote, but hiring locations aren’t stated. Can you work from Mumbai without relocating?"
+      ],
+      "appeal": null,
+      "ruled_out_reason": "A product management role, not a product design role.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22216-6e06-7265-965d-78700a91804a",
+      "score": 0.43397,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4ccc-761b-a697-3a827410e474",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.221217Z",
+      "history": [
+        {
+          "id": "01a22395-94b6-756b-a952-6dcf6375fab3",
+          "match_id": "01a2238f-4ccc-761b-a697-3a827410e474",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "The posting calls for owning the Search Quality strategy and roadmap, which your profile does not show. [job: \"Lead Search Quality first. Own its strategy and roadmap\"]",
+              "The posting calls for bringing ML models into production, which your profile does not show. [job: \"from candidate generation and recall to LLM-assisted interpretation — from idea to production\"]"
+            ],
+            "label": null,
+            "score": 0.434478,
+            "appeal": null,
+            "job_id": "01a22216-6e06-7265-965d-78700a91804a",
+            "status": "ruled_out",
+            "reasons": [
+              "Your design system work shows experience aligning multiple product teams around a shared system. [profile: \"design system adopted by seven product teams\"]",
+              "Your scheduling redesign shows experience tying product improvements to measurable outcomes. [profile: \"lifted completion by 24 percent\"]"
+            ],
+            "to_check": [
+              "The role is posted as remote, but hiring locations aren’t stated. Can you work from Mumbai, India, without relocating?"
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "This is a product management role for ML-powered search, not a product design role.",
+            "ruled_out_reason": "A product management role, not a product design role"
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "This role is about designing brand campaigns, not the product experiences you lead.",
+      "reasons": [
+        "Your web and mobile interface experience is relevant to the role’s in-product design work. [profile: \"Designed web and mobile interfaces for 15 client projects\"]",
+        "Your experience building a shared design system supports consistent visual work across teams. [profile: \"Built the company design system adopted by seven product teams.\"]"
+      ],
+      "gaps": [
+        "Your profile shows ten years in product and UI design, not the requested depth in multidisciplinary graphic design. [job: \"8+ years of experience as a graphic designer working across multiple disciplines (brand, marketing, digital, social, campaigns, content, etc.).\"]",
+        "Your profile does not show campaign asset production across social, print, and motion. [job: \"Translate ideas into polished, production-ready assets across digital, social, print, and motion formats.\"]"
+      ],
+      "to_check": [
+        "The role is listed as NYC or remote; can Suno contract with someone based in Mumbai without relocation?"
+      ],
+      "appeal": null,
+      "ruled_out_reason": "a brand campaign graphic design role, not a product design role",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22233-3eb2-77d3-9432-1fcb7334e444",
+      "score": 0.431529,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cce-7479-abca-0aad502f3be4",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.222663Z",
+      "history": [
+        {
+          "id": "01a22395-94b7-77ea-b0fb-777229126cd0",
+          "match_id": "01a2238f-4cce-7479-abca-0aad502f3be4",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "Your ten years are in product and UI design; the posting asks for eight or more years in multidisciplinary graphic design. [job: \"8+ years of experience as a graphic designer working across multiple disciplines (brand, marketing, digital, social, campaigns, content, etc.).\"]",
+              "Your profile does not show brand campaign work or creative assets for artist partnerships. [job: \"Design and execute multidisciplinary creative work that evolves Suno’s brand across campaigns, artist partnerships, in-product moments, and brand activations.\"]"
+            ],
+            "label": null,
+            "score": 0.43209,
+            "appeal": null,
+            "job_id": "01a22233-3eb2-77d3-9432-1fcb7334e444",
+            "status": "ruled_out",
+            "reasons": [
+              "Your web and mobile interface work gives you some overlap with the role’s digital design work. [profile: \"Designed web and mobile interfaces for 15 client projects\"]",
+              "Your experience building a shared design system is relevant to keeping design consistent across teams. [profile: \"Built the company design system adopted by seven product teams.\"]"
+            ],
+            "to_check": [
+              "Listed as NYC and remote, with no hiring region stated; can you take this contract from Mumbai without relocating?"
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "This is a brand campaigns role, not a product design role.",
+            "ruled_out_reason": "a brand and campaign graphic design role"
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "Linear’s remote role is limited to North American or European time zones, so you can’t do it from Mumbai.",
+      "reasons": [
+        "Your clinician interviews are relevant to the role’s user discovery work. [profile: \"Ran quarterly research with 60 clinicians\"]",
+        "You bring the hands-on software design experience Linear looks for. [profile: \"Lead design for the patient app and clinician dashboard\"]"
+      ],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "Remote only within North American or European time zones, not from Mumbai.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22223-64d7-72d1-927b-cd6624863877",
+      "score": 0.431299,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cd0-7556-b40b-95f8a2e5f64e",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.224308Z",
+      "history": [
+        {
+          "id": "01a22395-94b9-76b7-acb1-6f45c7245975",
+          "match_id": "01a2238f-4cd0-7556-b40b-95f8a2e5f64e",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [],
+            "label": null,
+            "score": 0.431375,
+            "appeal": null,
+            "job_id": "01a22223-64d7-72d1-927b-cd6624863877",
+            "status": "ruled_out",
+            "reasons": [
+              "Your clinician research experience aligns with the role’s emphasis on user interviews. [profile: \"Ran quarterly research with 60 clinicians\"]",
+              "Your design leadership meets the posting’s call for prior design experience. [profile: \"Lead design for the patient app and clinician dashboard\"]"
+            ],
+            "to_check": [],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": "01a2238e-d156-700a-84fe-795e5b33fae7",
+            "headline_reason": "Linear’s remote role is limited to North American or European time zones, so you can’t take it from Mumbai.",
+            "ruled_out_reason": "Working from Mumbai is outside the posted hiring regions, and you won’t relocate."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "Linear hires for this remote role only in the US and Europe, so you can’t take it from Mumbai without relocating.",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "Remote only in the US and Europe; you won’t relocate from Mumbai.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22223-64d7-72cf-9178-8f104231d6cd",
+      "score": 0.429066,
+      "ruled_out_by": "01a2238e-d156-700a-84fe-795e5b33fae7",
+      "held_back": false,
+      "id": "01a2238f-4cd2-70ff-af73-f2236d911652",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.226277Z",
+      "history": [
+        {
+          "id": "01a22395-94bb-72c5-a84e-0d0b6ec6595e",
+          "match_id": "01a2238f-4cd2-70ff-af73-f2236d911652",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [],
+            "label": null,
+            "score": 0.429226,
+            "appeal": null,
+            "job_id": "01a22223-64d7-72cf-9178-8f104231d6cd",
+            "status": "ruled_out",
+            "reasons": [],
+            "to_check": [],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": "01a2238e-d156-700a-84fe-795e5b33fae7",
+            "headline_reason": "Linear hires for this role only in the US and Europe, so you can’t do it from Mumbai.",
+            "ruled_out_reason": "Remote only in the US and Europe, not from Mumbai."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "This is a full-stack engineering role, not a product design role.",
+      "reasons": [
+        "Your experience designing web and mobile interfaces overlaps with the role’s UI focus. [profile: \"Designed web and mobile interfaces\"]",
+        "Your design systems work overlaps with the team’s focus on reusable UI components. [profile: \"Built the company design system\"]"
+      ],
+      "gaps": [
+        "Your ten years are in design; the profile does not show full-stack software development experience. [job: \"8+ years of full stack software development experience\"]",
+        "Your profile does not show JavaScript expertise. [job: \"Expertise in Javascript\"]",
+        "Your profile does not show backend programming experience. [job: \"Experience with backend languages like PHP, Python, Java or NodeJS.\"]"
+      ],
+      "to_check": [
+        "The posting lists India but does not state the work mode. Can you work from Mumbai without relocating?"
+      ],
+      "appeal": null,
+      "ruled_out_reason": "A full-stack engineering role, not product design.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22226-0a3d-763a-8a2c-4a5bbe07e851",
+      "score": 0.413137,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cd4-708a-9d1b-067bd1c9a51e",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.228040Z",
+      "history": [
+        {
+          "id": "01a22395-94bc-7085-a45c-fcbe752fedc6",
+          "match_id": "01a2238f-4cd4-708a-9d1b-067bd1c9a51e",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "Your profile shows ten years in product design, not full-stack software development. [job: \"8+ years of full stack software development experience\"]",
+              "Your design systems experience does not show JavaScript development. [job: \"Expertise in Javascript\"]"
+            ],
+            "label": null,
+            "score": 0.413142,
+            "appeal": null,
+            "job_id": "01a22226-0a3d-763a-8a2c-4a5bbe07e851",
+            "status": "ruled_out",
+            "reasons": [],
+            "to_check": [
+              "Check: work mode not stated; you said: \"I won't take a fully onsite job.\"",
+              "The posting lists India; can you work from Mumbai without relocating?"
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "This is a full-stack engineering role, not a product design role.",
+            "ruled_out_reason": "A full-stack software engineering role, not product design."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "This is a hands-on software engineering lead role, not a product design role.",
+      "reasons": [],
+      "gaps": [
+        "Your profile shows ten years in design, not lead software engineering. [job: \"8+ years as a Lead Software Engineer\"]",
+        "Your profile does not show experience with the role’s core engineering stack. [job: \"C# / .NET and Typescript / Angular\"]"
+      ],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "A software engineering role, not a product design role.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22212-21a5-77f5-978f-27f914ee7964",
+      "score": 0.409482,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cd6-7212-8b9a-5861e89b13a8",
+      "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:08:26.419760Z",
+      "history": []
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "This role owns the product roadmap for loan onboarding rather than leading product design.",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [
+        "The role is listed as remote, but can you work from Mumbai, India, without relocating?"
+      ],
+      "appeal": null,
+      "ruled_out_reason": "a product management role, not a product design role",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a2221c-4e5c-745d-8c96-266b4a671355",
+      "score": 0.403894,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cd8-70b6-916d-fb4fb76b679c",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.229519Z",
+      "history": [
+        {
+          "id": "01a22395-94be-7654-8451-82649107f200",
+          "match_id": "01a2238f-4cd8-70b6-916d-fb4fb76b679c",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "The role requires fintech, lending, or capital markets product management experience that your profile does not show. [job: \"5–7+ years of product management in fintech, lending, or capital markets, owning platform, data, or regulatory compliance products\"]",
+              "Your profile does not show the required knowledge of loan sales and secondary mortgage markets. [job: \"Deep understanding of loan sales and secondary mortgage markets\"]"
+            ],
+            "label": null,
+            "score": 0.404116,
+            "appeal": null,
+            "job_id": "01a2221c-4e5c-745d-8c96-266b4a671355",
+            "status": "ruled_out",
+            "reasons": [
+              "Your clinician research aligns with the role’s emphasis on turning user feedback into product improvements. [profile: \"Ran quarterly research with 60 clinicians\"]",
+              "Your design experience in regulated healthcare is relevant to working with compliance teams. [profile: \"systems work for regulated healthcare products\"]"
+            ],
+            "to_check": [
+              "The role is listed as remote, but hiring locations aren’t stated. Can Figure hire you in Mumbai without relocation?"
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "This is a product management role in lending, not the product design work you do.",
+            "ruled_out_reason": "A product management role, not a product design role."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "The role lists San Francisco and New York City, with no option stated to work from Mumbai.",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "Based in San Francisco or New York City, not Mumbai",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a2222a-29fc-7789-95a6-338e6024089b",
+      "score": 0.403521,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cda-77b5-bda1-ff82c015a163",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.231069Z",
+      "history": [
+        {
+          "id": "01a22395-94c0-7674-a370-ce035a2a8216",
+          "match_id": "01a2238f-4cda-77b5-bda1-ff82c015a163",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [],
+            "label": null,
+            "score": 0.403308,
+            "appeal": null,
+            "job_id": "01a2222a-29fc-7789-95a6-338e6024089b",
+            "status": "ruled_out",
+            "reasons": [],
+            "to_check": [
+              "Check: work mode not stated; you said: \"I won't take a fully onsite job.\"",
+              "Posted for San Francisco and New York City; can you work from Mumbai without relocating?"
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "The role is listed in San Francisco and New York City, and the posting doesn’t say you can work from Mumbai.",
+            "ruled_out_reason": "Listed in San Francisco and New York City, with no stated option to work from Mumbai."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "This is a product strategy and operations role, not a product design role.",
+      "reasons": [],
+      "gaps": [
+        "Your profile does not show ownership of portfolio planning and governance. [job: \"Operate portfolio planning, product prioritization list and dashboard (internal: GPL), governance, dependencies, risks, and Product Business Reviews.\"]",
+        "Your profile does not show ownership of executive or board-level product reporting. [job: \"Own executive, SLT, and Board-level Product reporting.\"]"
+      ],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "A product strategy and operations role, not product design.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22222-92f7-7309-93be-b921ed272818",
+      "score": 0.402398,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cdc-74bd-a2d2-8a61d6b2c313",
+      "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:08:26.419760Z",
+      "history": []
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "This is a broking product management role, not a product design role.",
+      "reasons": [
+        "Your work on patient and clinician interfaces overlaps with the role’s focus on user experience. [profile: \"Lead design for the patient app and clinician dashboard\"]",
+        "Your clinician research experience overlaps with the role’s work on understanding user needs. [profile: \"Ran quarterly research with 60 clinicians\"]"
+      ],
+      "gaps": [
+        "The role asks for ownership of product vision, roadmap, and strategy; your profile shows design leadership. [job: \"Define the product vision, roadmap, and strategy aligned with business and regulatory goals.\"]",
+        "Your profile does not show the required three years in broking, capital markets, or wealthtech. [job: \"minimum 3 years in Broking, Capital Markets, or\nWealthTech domain.\"]"
+      ],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "A broking product management role, not product design",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22229-c205-74fb-a3f6-af271477009c",
+      "score": 0.401732,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a22395-94c1-7634-a981-62adfdf75129",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:15:05.434112Z",
+      "updated_at": "2026-11-28T19:15:05.434112Z",
+      "history": []
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "This is a six-month product management internship, not a staff-level product design role.",
+      "reasons": [
+        "Your clinician research experience overlaps with the internship’s focus on understanding users. [profile: \"Ran quarterly research with 60 clinicians\"]",
+        "You’ve measured how a product change affected task completion. [profile: \"scheduling redesign that lifted completion by 24 percent.\"]"
+      ],
+      "gaps": [
+        "The profile doesn’t show spreadsheet-based analysis in Excel or Google Sheets. [job: \"Comfort working with data using tools such as Excel or Google Sheets.\"]"
+      ],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "A product management internship, not staff-level product design",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a2221e-705f-71be-801e-a53ed9aa96c2",
+      "score": 0.396707,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cdd-75b4-ad2f-295f15bf445c",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.234594Z",
+      "history": [
+        {
+          "id": "01a22395-94c3-7744-992e-234e4bec0bc7",
+          "match_id": "01a2238f-4cdd-75b4-ad2f-295f15bf445c",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [],
+            "label": null,
+            "score": 0.397293,
+            "appeal": null,
+            "job_id": "01a2221e-705f-71be-801e-a53ed9aa96c2",
+            "status": "ruled_out",
+            "reasons": [],
+            "to_check": [],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "This is a product management internship, not a staff-level product design role.",
+            "ruled_out_reason": "A product management internship, several levels below staff product design."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "The role is listed in San Francisco and New York City, with no stated option to work from Mumbai.",
+      "reasons": [
+        "Your clinician research experience aligns with the role’s emphasis on understanding user needs. [profile: \"Ran quarterly research with 60 clinicians\"]",
+        "Your design systems work aligns with the team’s goal of making experiences consistent across products. [profile: \"Built the company design system adopted by seven product teams.\"]"
+      ],
+      "gaps": [
+        "Your profile shows product design experience, not four years of product management. [job: \"4+ years of product management experience.\"]",
+        "Your profile does not show experience with productivity or knowledge work products. [job: \"Experience with productivity and knowledge work products.\"]"
+      ],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "Listed in San Francisco and New York City, with no stated Mumbai work option",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a2222a-29fc-77a8-8a55-575bbdf01165",
+      "score": 0.395396,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4cdf-7033-a5b3-de9d79938b88",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.235993Z",
+      "history": [
+        {
+          "id": "01a22395-94c4-747e-a9a3-745f235dfb7c",
+          "match_id": "01a2238f-4cdf-7033-a5b3-de9d79938b88",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [],
+            "label": null,
+            "score": 0.395389,
+            "appeal": null,
+            "job_id": "01a2222a-29fc-77a8-8a55-575bbdf01165",
+            "status": "ruled_out",
+            "reasons": [],
+            "to_check": [
+              "Check: work mode not stated; you said: \"I won't take a fully onsite job.\"",
+              "Listed in San Francisco and New York City; can you work from Mumbai without relocating?"
+            ],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "The role is listed in San Francisco and New York City, with no indication you can work from Mumbai.",
+            "ruled_out_reason": "Listed in San Francisco and New York City, with no Mumbai work option stated."
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "This is a product management role, not the product design work you want to continue.",
+      "reasons": [
+        "Your design systems work shows experience building shared tools that multiple teams adopt. [profile: \"Built the company design system adopted by seven product teams.\"]",
+        "Your clinician research shows you can turn user needs into measurable workflow improvements. [profile: \"shaping the appointment scheduling redesign that lifted completion by 24 percent\"]"
+      ],
+      "gaps": [
+        "Your profile shows product design leadership, not product management experience on developer platforms. [job: \"Have 7+ years of product management on developer tools, infrastructure, or internal developer platforms.\"]"
+      ],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "a product management role, not product design",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22233-425e-7152-ba7e-3529331ee3f4",
+      "score": 0.389694,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4ce1-750e-b093-7d867ec2ca5e",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:35.237393Z",
+      "history": [
+        {
+          "id": "01a22395-94c6-7694-8db8-35fd9149b8b7",
+          "match_id": "01a2238f-4ce1-750e-b093-7d867ec2ca5e",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [
+              "Your profile shows design leadership, not the developer-tools product management experience the posting asks for. [job: \"Have 7+ years of product management on developer tools, infrastructure, or internal developer platforms.\"]"
+            ],
+            "label": null,
+            "score": 0.390208,
+            "appeal": null,
+            "job_id": "01a22233-425e-7152-ba7e-3529331ee3f4",
+            "status": "ruled_out",
+            "reasons": [],
+            "to_check": [],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": null,
+            "headline_reason": "This is a product management role, not a product design role.",
+            "ruled_out_reason": "a product management role, not a product design role"
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "The role is listed in Bengaluru and doesn’t say you can work from Mumbai.",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [
+        "Check: work mode not stated; you said: \"I won't take a fully onsite job.\"",
+        "The role is listed in Bengaluru; can you work from Mumbai without relocating?"
+      ],
+      "appeal": null,
+      "ruled_out_reason": "Based in Bengaluru, with no stated option to work from Mumbai.",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22227-46ba-7727-8491-2f2299f0a78a",
+      "score": 0.389512,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-4ce2-704f-aa0c-ae6dc9e6378f",
+      "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:08:26.419760Z",
+      "history": []
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "Ruled out: on site in Bengaluru, Karnataka, Pune, Maharashtra",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "on site in Bengaluru, Karnataka, Pune, Maharashtra",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22224-9b31-7513-a3b0-f8f9c974d199",
+      "score": null,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-1917-71c5-a91d-1ec6f1f5813b",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:20.766202Z",
+      "history": [
+        {
+          "id": "01a22395-5c43-774e-a313-d3b58969329a",
+          "match_id": "01a2238f-1917-71c5-a91d-1ec6f1f5813b",
+          "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+          "version": 1,
+          "status": "ruled_out",
+          "label": null,
+          "data": {
+            "gaps": [],
+            "label": null,
+            "score": null,
+            "appeal": null,
+            "job_id": "01a22224-9b31-7513-a3b0-f8f9c974d199",
+            "status": "ruled_out",
+            "reasons": [],
+            "to_check": [],
+            "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+            "ruled_out_by": "01a2238e-9a75-723b-8855-2ba0a52930bf",
+            "headline_reason": "Ruled out: on site; you said: \"I won't take a fully onsite job.\"",
+            "ruled_out_reason": "on site; you said: \"I won't take a fully onsite job.\""
+          },
+          "created_at": "2026-11-28T19:15:05.434112+00:00",
+          "updated_at": "2026-11-28T19:15:05.434112+00:00"
+        }
+      ]
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "Ruled out: hybrid in SF Office, NYC Office",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "hybrid in SF Office, NYC Office",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a2220d-923a-70d3-8539-95678f118cb9",
+      "score": null,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-191f-7151-b435-167e397ba2bf",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:15:20.762236Z",
+      "history": []
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "Ruled out: on site in Bengaluru, Karnataka, Pune, Maharashtra",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "on site in Bengaluru, Karnataka, Pune, Maharashtra",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22224-9b31-751b-b38f-76b9cbdc5a0c",
+      "score": null,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a22395-5c50-74da-acdb-4ce8d82d2427",
+      "run_id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "created_at": "2026-11-28T19:15:05.434112Z",
+      "updated_at": "2026-11-28T19:15:05.434112Z",
+      "history": []
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "Ruled out: on site; you said: \"I won't take a fully onsite job.\"",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "on site; you said: \"I won't take a fully onsite job.\"",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22239-5336-70ca-8bf6-840eb7a7e3e5",
+      "score": null,
+      "ruled_out_by": "01a2238e-9a75-723b-8855-2ba0a52930bf",
+      "held_back": false,
+      "id": "01a2238f-1910-7435-b168-a11a132fad2e",
+      "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:08:26.419760Z",
+      "history": []
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "Ruled out: on site; you said: \"I won't take a fully onsite job.\"",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "on site; you said: \"I won't take a fully onsite job.\"",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a2222c-e17d-7407-94dc-9a9a1f29caca",
+      "score": null,
+      "ruled_out_by": "01a2238e-9a75-723b-8855-2ba0a52930bf",
+      "held_back": false,
+      "id": "01a2238f-191a-7039-9ab2-437a772a1ba0",
+      "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:08:26.419760Z",
+      "history": []
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "Ruled out: remote only in North America, which does not include where you live",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "remote only in North America, which does not include where you live",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a22223-64d7-72d6-9d4a-484a5cde9b5a",
+      "score": null,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-1923-74e8-ac47-f1f8a04744bb",
+      "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:08:26.419760Z",
+      "history": []
+    },
+    {
+      "status": "ruled_out",
+      "label": null,
+      "headline_reason": "Ruled out: hybrid in San Francisco",
+      "reasons": [],
+      "gaps": [],
+      "to_check": [],
+      "appeal": null,
+      "ruled_out_reason": "hybrid in San Francisco",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a2223a-e134-7413-84c0-d5463415d075",
+      "score": null,
+      "ruled_out_by": null,
+      "held_back": false,
+      "id": "01a2238f-1927-714d-ada3-8e97446a3c91",
+      "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+      "created_at": "2026-11-28T19:08:26.419760Z",
+      "updated_at": "2026-11-28T19:08:26.419760Z",
+      "history": []
+    }
+  ],
+  "match_runs": [
+    {
+      "id": "01a2238f-099a-75ce-92fa-b91aecb6973d",
+      "subject_kind": "profile",
+      "subject_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "trigger": "on_demand",
+      "input_hash": "2bb3d14e0d02f34f09a0e34d5d2772e20f03dfbed2efea711d5bacd6820615a5",
+      "skipped": false,
+      "counts": {
+        "kept": 2,
+        "stage": "done",
+        "judged": 30,
+        "eligible": 31247,
+        "reranked": 30,
+        "held_back": 0,
+        "retrieved": 200,
+        "ruled_out": 34,
+        "judge_cache_hits": 0,
+        "capped_per_company": 2,
+        "removed_by_location": 28773,
+        "collapsed_duplicates": 3,
+        "removed_by_dealbreaker": 7291,
+        "unreachable_in_retrieval": 185
+      },
+      "cost_usd": 0.16711,
+      "duration_ms": 17207,
+      "started_at": "2026-11-28T19:08:26.414023+00:00",
+      "finished_at": "2026-11-28T19:08:43.625984+00:00",
+      "error": null,
+      "created_at": "2026-11-28T19:08:25.384374+00:00",
+      "updated_at": "2026-11-28T19:08:26.419760+00:00"
+    },
+    {
+      "id": "01a22395-206d-70fb-9d94-2a547d4d007b",
+      "subject_kind": "profile",
+      "subject_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "trigger": "daily",
+      "input_hash": "b1e9cf2108ede1ed2f12473384b6919153ce7279dc55962609e56cc1ab5e5f80",
+      "skipped": false,
+      "counts": {
+        "kept": 3,
+        "stage": "done",
+        "judged": 30,
+        "eligible": 38538,
+        "reranked": 30,
+        "held_back": 0,
+        "retrieved": 167,
+        "ruled_out": 30,
+        "judge_cache_hits": 0,
+        "capped_per_company": 0,
+        "removed_by_location": 35345,
+        "collapsed_duplicates": 3,
+        "removed_by_dealbreaker": 0,
+        "unreachable_in_retrieval": 233
+      },
+      "cost_usd": 0.163949,
+      "duration_ms": 29811,
+      "started_at": "2026-11-28T19:15:05.450275+00:00",
+      "finished_at": "2026-11-28T19:15:35.244581+00:00",
+      "error": null,
+      "created_at": "2026-11-28T19:15:05.434112+00:00",
+      "updated_at": "2026-11-28T19:15:05.434112+00:00"
+    }
+  ],
+  "feedback": [],
+  "conversations": [
+    {
+      "id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+      "user_id": "01a2238c-93f2-74ba-8c52-5764c9830fff",
+      "side": "candidate",
+      "subject_kind": "profile",
+      "subject_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "title": "Hi, I just saved my resume. Can you help me set up my search?",
+      "created_at": "2026-11-28T19:07:29.374262+00:00",
+      "updated_at": "2026-11-28T19:09:57.685239+00:00",
+      "messages": [
+        {
+          "id": "01a2238e-2b27-7374-8e13-aedd706869c5",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "role": "user",
+          "content": "Hi, I just saved my resume. Can you help me set up my search?",
+          "tool_calls": null,
+          "tool_results": null,
+          "attachments": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "created_at": "2026-11-28T19:07:29.449432+00:00",
+          "updated_at": "2026-11-28T19:07:29.449432+00:00"
+        },
+        {
+          "id": "01a2238e-2b27-7375-8ab3-9eef6420513c",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "role": "assistant",
+          "content": "Yes, I can help you set up your search. What kind of role would you like next?",
+          "tool_calls": null,
+          "tool_results": null,
+          "attachments": null,
+          "input_tokens": 2019,
+          "output_tokens": 24,
+          "created_at": "2026-11-28T19:07:31.980618+00:00",
+          "updated_at": "2026-11-28T19:07:31.980618+00:00"
+        },
+        {
+          "id": "01a2238e-598c-767a-b40a-8db08a0e24bf",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "role": "user",
+          "content": "I want a lead or principal product designer role, ideally at a healthtech company.",
+          "tool_calls": null,
+          "tool_results": null,
+          "attachments": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "created_at": "2026-11-28T19:07:41.325575+00:00",
+          "updated_at": "2026-11-28T19:07:41.325575+00:00"
+        },
+        {
+          "id": "01a2238e-598c-767b-b41e-881a0f1e20a4",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "role": "assistant",
+          "content": "Got it: you’re looking for a lead or principal product designer role, ideally at a healthtech company. Is there anything that would make you rule out a role right away?",
+          "tool_calls": null,
+          "tool_results": null,
+          "attachments": null,
+          "input_tokens": 2153,
+          "output_tokens": 40,
+          "created_at": "2026-11-28T19:07:46.068491+00:00",
+          "updated_at": "2026-11-28T19:07:46.068491+00:00"
+        },
+        {
+          "id": "01a2238e-8eeb-75ee-832d-aa38627d0607",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "role": "user",
+          "content": "Two dealbreakers: I will never work in gambling or betting, and I won't take a fully onsite job.",
+          "tool_calls": null,
+          "tool_results": null,
+          "attachments": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "created_at": "2026-11-28T19:07:54.988782+00:00",
+          "updated_at": "2026-11-28T19:07:54.988782+00:00"
+        },
+        {
+          "id": "01a2238e-8eeb-75ef-a120-4df855c4b1a3",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "role": "assistant",
+          "content": "Got it: no gambling or betting companies, and no fully onsite roles. Where would you like to work, and would you prefer remote, hybrid, or either?",
+          "tool_calls": null,
+          "tool_results": null,
+          "attachments": null,
+          "input_tokens": 2262,
+          "output_tokens": 37,
+          "created_at": "2026-11-28T19:07:57.957802+00:00",
+          "updated_at": "2026-11-28T19:07:57.957802+00:00"
+        },
+        {
+          "id": "01a2238e-bfde-73ea-bc78-3617f1300ed3",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "role": "user",
+          "content": "Remote or hybrid is fine. I will not relocate, I want to stay in Mumbai.",
+          "tool_calls": null,
+          "tool_results": null,
+          "attachments": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "created_at": "2026-11-28T19:08:07.519988+00:00",
+          "updated_at": "2026-11-28T19:08:07.519988+00:00"
+        },
+        {
+          "id": "01a2238e-bfde-73eb-8450-c0b57a76a420",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "role": "assistant",
+          "content": "Got it: you want to stay in Mumbai and won’t relocate. You’re looking for a lead or principal product designer role, ideally in healthtech, with remote work or a hybrid setup in Mumbai. Gambling and betting are out. Want me to find matches?",
+          "tool_calls": null,
+          "tool_results": null,
+          "attachments": null,
+          "input_tokens": 2354,
+          "output_tokens": 57,
+          "created_at": "2026-11-28T19:08:11.999279+00:00",
+          "updated_at": "2026-11-28T19:08:11.999279+00:00"
+        },
+        {
+          "id": "01a2238f-007b-72b5-9356-812fe36b45c9",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "role": "user",
+          "content": "Yes, that's all right. Please find matches.",
+          "tool_calls": null,
+          "tool_results": null,
+          "attachments": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "created_at": "2026-11-28T19:08:24.060472+00:00",
+          "updated_at": "2026-11-28T19:08:24.060472+00:00"
+        },
+        {
+          "id": "01a2238f-09a2-76e3-a05f-e7f677e2ab00",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "find_matches",
+              "call_id": "call_638dfdd8cd8945ffbf6892e0c625977d",
+              "arguments": {}
+            }
+          ],
+          "tool_results": null,
+          "attachments": null,
+          "input_tokens": 2402,
+          "output_tokens": 14,
+          "created_at": "2026-11-28T19:08:25.384374+00:00",
+          "updated_at": "2026-11-28T19:08:25.384374+00:00"
+        },
+        {
+          "id": "01a2238f-09a3-73bd-bc5a-12454f2d7355",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "role": "tool",
+          "content": "",
+          "tool_calls": null,
+          "tool_results": [
+            {
+              "ok": true,
+              "name": "find_matches",
+              "result": {
+                "state": "queued",
+                "run_id": "01a2238f-099a-75ce-92fa-b91aecb6973d"
+              },
+              "call_id": "call_638dfdd8cd8945ffbf6892e0c625977d"
+            }
+          ],
+          "attachments": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "created_at": "2026-11-28T19:08:25.384374+00:00",
+          "updated_at": "2026-11-28T19:08:25.384374+00:00"
+        },
+        {
+          "id": "01a2238f-007b-72b6-aa3e-56d0e7bf7ea5",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "role": "assistant",
+          "content": "I’ve started your match search. It’s queued to run in the background, so there are no new results yet.",
+          "tool_calls": null,
+          "tool_results": null,
+          "attachments": null,
+          "input_tokens": 4870,
+          "output_tokens": 42,
+          "created_at": "2026-11-28T19:08:28.268136+00:00",
+          "updated_at": "2026-11-28T19:08:28.268136+00:00"
+        },
+        {
+          "id": "01a22390-6e2d-77ab-bf3a-fcda08a51f8e",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "role": "user",
+          "content": "I've changed my mind about onsite work. A fully onsite job in Mumbai would be fine now.",
+          "tool_calls": null,
+          "tool_results": null,
+          "attachments": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "created_at": "2026-11-28T19:09:57.679520+00:00",
+          "updated_at": "2026-11-28T19:09:57.679520+00:00"
+        },
+        {
+          "id": "01a22390-6e2d-77ac-b829-9b886f94e83f",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "role": "assistant",
+          "content": "Got it: fully onsite jobs in Mumbai are fine now, and you’re still not looking to relocate. Want me to run a fresh search that includes onsite roles in Mumbai?",
+          "tool_calls": null,
+          "tool_results": null,
+          "attachments": null,
+          "input_tokens": 2512,
+          "output_tokens": 39,
+          "created_at": "2026-11-28T19:10:00.908590+00:00",
+          "updated_at": "2026-11-28T19:10:00.908590+00:00"
+        }
+      ],
+      "memory_events": [
+        {
+          "id": "01a2238e-34eb-7133-9982-bde8e0384322",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "message_id": "01a2238e-2b27-7374-8e13-aedd706869c5",
+          "learned": "",
+          "created_preference_ids": [],
+          "closed_preference_ids": [],
+          "created_at": "2026-11-28T19:07:29.636548+00:00",
+          "updated_at": "2026-11-28T19:07:29.636548+00:00"
+        },
+        {
+          "id": "01a2238e-6c09-767b-9c95-a515a8e13088",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "message_id": "01a2238e-598c-767a-b40a-8db08a0e24bf",
+          "learned": "Noted a preference: \"lead or principal\".",
+          "created_preference_ids": [
+            "01a2238e-6c05-7504-a3cb-2e5fa84edf1c"
+          ],
+          "closed_preference_ids": [],
+          "created_at": "2026-11-28T19:07:41.334628+00:00",
+          "updated_at": "2026-11-28T19:07:41.334628+00:00"
+        },
+        {
+          "id": "01a2238e-6c0c-7018-b01a-23c7bd366d6b",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "message_id": "01a2238e-598c-767a-b40a-8db08a0e24bf",
+          "learned": "Noted a preference: \"product designer\".",
+          "created_preference_ids": [
+            "01a2238e-6c0a-70c8-9dd6-95db06c4a271"
+          ],
+          "closed_preference_ids": [],
+          "created_at": "2026-11-28T19:07:41.334628+00:00",
+          "updated_at": "2026-11-28T19:07:41.334628+00:00"
+        },
+        {
+          "id": "01a2238e-6c0f-7372-b73a-b56cc52974ef",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "message_id": "01a2238e-598c-767a-b40a-8db08a0e24bf",
+          "learned": "Noted a preference: \"healthtech company\".",
+          "created_preference_ids": [
+            "01a2238e-6c0d-70ee-ad09-8da1b2829644"
+          ],
+          "closed_preference_ids": [],
+          "created_at": "2026-11-28T19:07:41.334628+00:00",
+          "updated_at": "2026-11-28T19:07:41.334628+00:00"
+        },
+        {
+          "id": "01a2238e-9a6f-7682-8d0e-392a0bc838c6",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "message_id": "01a2238e-8eeb-75ee-832d-aa38627d0607",
+          "learned": "Noted a dealbreaker: \"I will never work in gambling or betting\".",
+          "created_preference_ids": [
+            "01a2238e-9a69-7390-a797-03c2b886645d"
+          ],
+          "closed_preference_ids": [],
+          "created_at": "2026-11-28T19:07:54.999129+00:00",
+          "updated_at": "2026-11-28T19:07:54.999129+00:00"
+        },
+        {
+          "id": "01a2238e-9a7c-7419-baa4-8e9c964c75b6",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "message_id": "01a2238e-8eeb-75ee-832d-aa38627d0607",
+          "learned": "Noted a dealbreaker: \"I won't take a fully onsite job.\".",
+          "created_preference_ids": [
+            "01a2238e-9a75-723b-8855-2ba0a52930bf"
+          ],
+          "closed_preference_ids": [],
+          "created_at": "2026-11-28T19:07:54.999129+00:00",
+          "updated_at": "2026-11-28T19:07:54.999129+00:00"
+        },
+        {
+          "id": "01a2238e-d159-73d2-b84c-0a2e2c04c5eb",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "message_id": "01a2238e-bfde-73ea-bc78-3617f1300ed3",
+          "learned": "Noted a dealbreaker: \"I will not relocate\".",
+          "created_preference_ids": [
+            "01a2238e-d156-700a-84fe-795e5b33fae7"
+          ],
+          "closed_preference_ids": [],
+          "created_at": "2026-11-28T19:08:07.530602+00:00",
+          "updated_at": "2026-11-28T19:08:07.530602+00:00"
+        },
+        {
+          "id": "01a2238e-d15b-7531-934d-73e951e21d17",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "message_id": "01a2238e-bfde-73ea-bc78-3617f1300ed3",
+          "learned": "Noted a preference: \"I want to stay in Mumbai\".",
+          "created_preference_ids": [
+            "01a2238e-d15a-75ee-8bd2-e6e329d56a1c"
+          ],
+          "closed_preference_ids": [],
+          "created_at": "2026-11-28T19:08:07.530602+00:00",
+          "updated_at": "2026-11-28T19:08:07.530602+00:00"
+        },
+        {
+          "id": "01a2238f-05a4-74db-a6bc-a107663c3338",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "message_id": "01a2238f-007b-72b5-9356-812fe36b45c9",
+          "learned": "",
+          "created_preference_ids": [],
+          "closed_preference_ids": [],
+          "created_at": "2026-11-28T19:08:24.182201+00:00",
+          "updated_at": "2026-11-28T19:08:24.182201+00:00"
+        },
+        {
+          "id": "01a22390-7ac5-7280-b2e9-7ecde5ab53c0",
+          "conversation_id": "01a2238e-2ae5-7662-b27c-48547305fa0e",
+          "message_id": "01a22390-6e2d-77ab-bf3a-fcda08a51f8e",
+          "learned": "Dropped: \"I won't take a fully onsite job.\".",
+          "created_preference_ids": [],
+          "closed_preference_ids": [
+            "01a2238e-9a75-723b-8855-2ba0a52930bf"
+          ],
+          "created_at": "2026-11-28T19:09:57.692130+00:00",
+          "updated_at": "2026-11-28T19:09:57.692130+00:00"
+        }
+      ]
+    }
+  ],
+  "digests": [
+    {
+      "id": "01a22395-94e0-72b6-ad90-94e9b001593d",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "digest_date": "2026-11-29",
+      "match_ids": [
+        "01a2238f-4cb0-76c2-b492-265a37bc3a48",
+        "01a22395-949c-723c-8843-907771c2c895",
+        "01a2238f-4cb4-77b3-8ed6-d2aea2cd1e6e"
+      ],
+      "status": "sent",
+      "sent_at": "2026-11-28T19:15:35.279898+00:00",
+      "error": null,
+      "created_at": "2026-11-28T19:15:35.251683+00:00",
+      "updated_at": "2026-11-28T19:15:35.278516+00:00"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "01a22395-94e5-7417-b42e-a5674d941fbf",
+      "user_id": "01a2238c-93f2-74ba-8c52-5764c9830fff",
+      "kind": "digest",
+      "payload": {
+        "date": "2026-11-29",
+        "count": 3,
+        "matches": [
+          {
+            "label": "strong_fit",
+            "title": "Principal Product Designer",
+            "job_id": "01a2221c-4e5c-7454-b5fc-97cd233af387",
+            "company": "Figure",
+            "match_id": "01a2238f-4cb0-76c2-b492-265a37bc3a48",
+            "headline_reason": "This principal design role builds on your experience leading complex, regulated products, though fintech would be new."
+          },
+          {
+            "label": "strong_fit",
+            "title": "Product Designer - India",
+            "job_id": "01a22212-0ed3-7612-a081-0ca601fde11b",
+            "company": "BitGo",
+            "match_id": "01a22395-949c-723c-8843-907771c2c895",
+            "headline_reason": "The design work fits your research and systems experience, but confirm you can work from Mumbai five days a week."
+          },
+          {
+            "label": "fit",
+            "title": "Senior Product Designer (Remote)",
+            "job_id": "01a22230-349e-70e9-989f-2c11dcf4a42e",
+            "company": "SeekOut",
+            "match_id": "01a2238f-4cb4-77b3-8ed6-d2aea2cd1e6e",
+            "headline_reason": "Your product design and systems experience fits, but SeekOut puts more emphasis on building new products from scratch."
+          }
+        ],
+        "message": "3 new matches today",
+        "digest_id": "01a22395-94e0-72b6-ad90-94e9b001593d"
+      },
+      "read_at": null,
+      "created_at": "2026-11-28T19:15:35.251683+00:00",
+      "updated_at": "2026-11-28T19:15:35.251683+00:00"
+    }
+  ],
+  "tailored_resumes": [
+    {
+      "id": "01a22394-815b-779d-a3f2-d90d741617d0",
+      "profile_id": "01a2238d-81cc-7287-b825-ecb7c35ccbed",
+      "job_id": "01a2221c-4e5c-7454-b5fc-97cd233af387",
+      "base_resume_id": "01a2238d-81d6-7734-bded-8f881d296943",
+      "edits": [
+        {
+          "after": "Product designer leading design research and design systems work for regulated healthcare products, with ten years across consumer and clinical software.",
+          "before": "Product designer with ten years across consumer and clinical software. Leads design research and systems work for regulated healthcare products.",
+          "reason": "This puts regulated product experience and design systems work first, both relevant to Figure’s principal designer role.",
+          "section": "summary",
+          "accepted": true,
+          "bullet_index": null,
+          "experience_index": null
+        },
+        {
+          "after": "Shaped the appointment scheduling redesign through quarterly research with 60 clinicians; the redesign lifted completion by 24 percent.",
+          "before": "Ran quarterly research with 60 clinicians, shaping the appointment scheduling redesign that lifted completion by 24 percent.",
+          "reason": "This leads with the workflow redesign and shows how user research informed it, a practice Figure expects in design decisions.",
+          "section": "experience",
+          "accepted": true,
+          "bullet_index": 2,
+          "experience_index": 0
+        },
+        {
+          "after": "Set the design critique practice and mentor a team of four designers.",
+          "before": "Mentor a team of four designers and set the design critique practice.",
+          "reason": "This puts the critique practice first, showing how the candidate supports design quality beyond individual projects.",
+          "section": "experience",
+          "accepted": true,
+          "bullet_index": 3,
+          "experience_index": 0
+        },
+        {
+          "after": "Interaction design, Design systems, Prototyping, User research, Design critique, Usability testing, Information architecture, Figma, Accessibility, Healthcare compliance basics, Workshop facilitation",
+          "before": "Figma, Usability testing, Design systems, Design critique, User research, Information architecture, Prototyping, Healthcare compliance basics, Interaction design, Workshop facilitation, Accessibility",
+          "reason": "This puts Figure’s requested interaction design, design systems, and prototyping skills first.",
+          "section": "skills",
+          "accepted": false,
+          "bullet_index": null,
+          "experience_index": null
+        }
+      ],
+      "status": "approved",
+      "file_key": "tailored-resumes/01a2238d-81cc-7287-b825-ecb7c35ccbed/01a22394-815b-779d-a3f2-d90d741617d0.pdf",
+      "decided_at": "2026-11-28T19:14:36.809074+00:00",
+      "draft_status": "done",
+      "draft_error": null,
+      "dropped_edits": [],
+      "prompt_version": "draft.v1",
+      "created_at": "2026-11-28T19:14:24.701090+00:00",
+      "updated_at": "2026-11-28T19:14:36.587388+00:00"
+    }
+  ],
+  "applications": [],
+  "introductions": [],
+  "hires": []
+}

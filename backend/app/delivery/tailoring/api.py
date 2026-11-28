@@ -17,7 +17,12 @@ from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 from app.core.errors import NotFoundError
 from app.delivery.tailoring import drafts, service
-from app.delivery.tailoring.schemas import ApplicationView, TailoredResumeView
+from app.delivery.tailoring.schemas import (
+    ApplicationList,
+    ApplicationView,
+    TailoredResumeList,
+    TailoredResumeView,
+)
 from app.people import service as people_service
 
 router = APIRouter(tags=["tailoring"])
@@ -41,6 +46,24 @@ class ApplicationIn(BaseModel):
 async def _own(session: AsyncSession, user: CurrentUser, tailored_resume_id: uuid.UUID) -> None:
     if not await drafts.owned_by(session, tailored_resume_id, user.id):
         raise NotFoundError("No such tailored resume.")
+
+
+@router.get("/tailored-resumes", response_model=TailoredResumeList)
+async def list_drafts(session: Session, user: User) -> TailoredResumeList:
+    """The caller's tailored resumes, newest first. Empty without a profile."""
+    profile = await people_service.get_profile_for_user(session, user.id)
+    if profile is None:
+        return TailoredResumeList(items=[])
+    return TailoredResumeList(items=await service.list_for_profile(session, profile.id))
+
+
+@router.get("/applications", response_model=ApplicationList)
+async def list_applications(session: Session, user: User) -> ApplicationList:
+    """The caller's applications, newest first. Empty without a profile."""
+    profile = await people_service.get_profile_for_user(session, user.id)
+    if profile is None:
+        return ApplicationList(items=[])
+    return ApplicationList(items=await service.list_applications(session, profile.id))
 
 
 @router.post(

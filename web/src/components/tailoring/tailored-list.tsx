@@ -5,12 +5,12 @@ import Link from "next/link";
 import * as React from "react";
 
 import { Badge } from "@/components/ui/badge";
-import { jobsById, listMine, type JobRecord, type StoredApplication, type StoredDraft } from "@/lib/api/tailoring";
+import { listMine, type TailoredResumeSummary } from "@/lib/api/tailoring";
 
 type State =
   | { kind: "loading" }
   | { kind: "error" }
-  | { kind: "ready"; drafts: StoredDraft[]; applications: StoredApplication[]; jobs: Map<string, JobRecord> };
+  | { kind: "ready"; drafts: TailoredResumeSummary[] };
 
 /** The person's tailored resumes, newest first, on the Resume route. */
 export function TailoredList() {
@@ -22,8 +22,7 @@ export function TailoredList() {
         setState({ kind: "error" });
         return;
       }
-      const jobs = await jobsById(mine.drafts.map((d) => d.job_id));
-      setState({ kind: "ready", ...mine, jobs });
+      setState({ kind: "ready", drafts: mine.drafts });
     })();
   }, []);
 
@@ -57,20 +56,18 @@ export function TailoredList() {
       {state.kind === "ready" && state.drafts.length > 0 && (
         <ul className="flex flex-col divide-y rounded-lg border">
           {state.drafts.map((d) => {
-            const job = state.jobs.get(d.job_id);
-            const applied = state.applications.some((a) => a.tailored_resume_id === d.id);
             return (
               <li key={d.id}>
                 <Link href={`/resume/tailored/${d.id}`} className="bg-card hover:bg-secondary/50 focus-visible:outline-ring flex items-center gap-3 p-3 text-sm focus-visible:outline-2" data-testid="tailored-item">
                   <FileText className="text-muted-foreground size-4 shrink-0" aria-hidden />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{job?.title ?? "A job"}</span>
+                    <span className="block truncate font-medium">{d.job_title ?? "A job that is no longer listed"}</span>
                     <span className="text-muted-foreground block truncate text-xs">
-                      {job?.company.name ? `${job.company.name} · ` : ""}
+                      {d.company_name ? `${d.company_name} · ` : ""}
                       {new Date(d.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })}
                     </span>
                   </span>
-                  <StatusBadge draft={d} applied={applied} />
+                  <StatusBadge draft={d} />
                   <ChevronRight className="text-muted-foreground size-4" aria-hidden />
                 </Link>
               </li>
@@ -82,8 +79,8 @@ export function TailoredList() {
   );
 }
 
-function StatusBadge({ draft, applied }: { draft: StoredDraft; applied: boolean }) {
-  if (applied) return <Badge variant="success">Applied</Badge>;
+function StatusBadge({ draft }: { draft: TailoredResumeSummary }) {
+  if (draft.applied) return <Badge variant="success">Applied</Badge>;
   if (draft.status === "approved") return <Badge variant="success">Approved</Badge>;
   if (draft.status === "rejected") return <Badge variant="secondary">Discarded</Badge>;
   if (draft.draft_status === "failed") return <Badge variant="destructive">Failed</Badge>;

@@ -32,3 +32,16 @@ def test_json_log_line_has_request_id_and_extras() -> None:
 def test_json_log_line_without_a_request() -> None:
     payload = json.loads(JsonFormatter().format(_record("worker tick")))
     assert "request_id" not in payload
+
+
+def test_text_format_shows_extras_and_multiline_text() -> None:
+    import logging as std
+
+    from app.core.logging import TextFormatter
+
+    record = std.LogRecord("app.core.email", std.INFO, __file__, 1, "email (console)", (), None)
+    record.to = "a@example.com"
+    record.text = "Good morning.\n\nTwo new jobs."
+    out = TextFormatter().format(record)
+    assert out.splitlines()[0].endswith("email (console) to=a@example.com")
+    assert "    Good morning." in out and "    Two new jobs." in out
