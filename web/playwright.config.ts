@@ -1,0 +1,73 @@
+import { defineConfig, devices } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+/**
+ * End-to-end: starts this session's API and web app, signs in with a code
+ * read from the API's log (the console email sender), and walks the shell.
+ * Ports come from the environment, then ../.env.session, as `make` does.
+ *
+ * Run: `pnpm e2e` (Postgres up and migrated first: `make infra && make db`).
+ */
+function sessionEnv(): Record<string, string> {
+  try {
+    const text = readFileSync(path.resolve(__dirname, "../.env.session"), "utf8");
+    return Object.fromEntries(
+      text
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith("#") && line.includes("="))
+        .map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]),
+    );
+  } catch {
+    return {};
+  }
+}
+
+const fileEnv = sessionEnv();
+const env = (key: string, fallback: string) => process.env[key] ?? fileEnv[key] ?? fallback;
+const apiPort = env("API_PORT", "8100");
+const webPort = env("WEB_PORT", "3100");
+const apiUrl = `http://localhost:${apiPort}`;
+const webUrl = `http://localhost:${webPort}`;
+export const API_LOG = path.resolve(__dirname, "e2e/.logs/api.log");
+
+export default defineConfig({
+  testDir: "./e2e",
+  outputDir: "./test-results/artifacts",
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
+  reporter: [["list"]],
+  use: {
+    baseURL: webUrl,
+    trace: "retain-on-failure",
+    // The machine's Chrome: no browser download needed.
+    ...devices["Desktop Chrome"],
+    channel: "chrome",
+  },
+  webServer: [
+    {
+      command: `mkdir -p e2e/.logs && cd ../backend && exec uv run uvicorn app.main:app --host 127.0.0.1 --port ${apiPort} > ${API_LOG} 2>&1`,
+      url: `${apiUrl}/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+      env: {
+        LOG_FORMAT: "json",
+        LOG_LEVEL: "INFO",
+        // Every run signs in from 127.0.0.1; keep the per-IP limit out of the way.
+        OTP_MAX_PER_IP_PER_HOUR: "10000",
+        WEB_URL: webUrl,
+      },
+    },
+    {
+      command: `pnpm exec next dev --port ${webPort}`,
+      url: `${webUrl}/sign-in`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+      env: { API_URL: apiUrl },
+    },
+  ],
+});
