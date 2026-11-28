@@ -1,0 +1,115 @@
+{
+  "contact": {
+    "full_name": "Priya Nair",
+    "email": "priya.nair@example.com",
+    "phone": "+91 90000 00105",
+    "links": [
+      "priyanair-design-example.com",
+      "linkedin.com/in/priya-nair-example"
+    ]
+  },
+  "headline": "Staff product designer, patient and clinician experiences in healthtech",
+  "summary": "Product designer with ten years across consumer and clinical software. Leads design research and systems work for regulated healthcare products.",
+  "years_experience": 10.0,
+  "seniority": "staff",
+  "current_title": "Staff Product Designer",
+  "current_company": "Aarogya Health Labs",
+  "location": "Mumbai, India",
+  "country": "IN",
+  "work_authorization": "Indian citizen",
+  "experiences": [
+    {
+      "company": "Aarogya Health Labs",
+      "title": "Staff Product Designer",
+      "location": "Mumbai, India",
+      "start_date": "2021-02-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+        "Lead design for the patient app and clinician dashboard serving 2 million users.",
+        "Built the company design system adopted by seven product teams.",
+        "Ran quarterly research with 60 clinicians, shaping the appointment scheduling redesign that lifted completion by 24 percent.",
+        "Mentor a team of four designers and set the design critique practice."
+      ]
+    },
+    {
+      "company": "Marine Drive Mobility",
+      "title": "Senior Product Designer",
+      "location": "Mumbai, India",
+      "start_date": "2018-03-01",
+      "end_date": "2021-01-01",
+      "is_current": false,
+      "bullets": [
+        "Designed the rider booking flow for a ride sharing app across three cities.",
+        "Introduced usability testing sprints that cut support tickets about booking by 30 percent."
+      ]
+    },
+    {
+      "company": "Kala Creative",
+      "title": "UI Designer",
+      "location": "Mumbai, India",
+      "start_date": "2016-06-01",
+      "end_date": "2018-02-01",
+      "is_current": false,
+      "bullets": [
+        "Designed web and mobile interfaces for 15 client projects in retail and media.",
+        "Created reusable component kits that shortened handoff time by half."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Konkan School of Design",
+      "degree": "B.Des",
+      "field": "Interaction Design",
+      "start_year": 2012,
+      "end_year": 2016
+    }
+  ],
+  "skills": [
+    {
+      "name": "Figma",
+      "years": 8
+    },
+    {
+      "name": "Design systems",
+      "years": 6
+    },
+    {
+      "name": "User research",
+      "years": null
+    },
+    {
+      "name": "Prototyping",
+      "years": null
+    },
+    {
+      "name": "Interaction design",
+      "years": null
+    },
+    {
+      "name": "Accessibility",
+      "years": null
+    },
+    {
+      "name": "Usability testing",
+      "years": null
+    },
+    {
+      "name": "Design critique",
+      "years": null
+    },
+    {
+      "name": "Information architecture",
+      "years": null
+    },
+    {
+      "name": "Healthcare compliance basics",
+      "years": null
+    },
+    {
+      "name": "Workshop facilitation",
+      "years": null
+    }
+  ]
+}

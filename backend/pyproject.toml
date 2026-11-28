@@ -84,3 +84,8 @@ asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 addopts = "-q --strict-markers"
 filterwarnings = ["error::RuntimeWarning"]
+
+[[tool.mypy.overrides]]
+# A one-off generator for the resume fixture files (reportlab, python-docx).
+module = ["scripts.build_resume_files"]
+ignore_errors = true

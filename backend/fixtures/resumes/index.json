@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "asha-rao",
+    "resume_file": "resumes/asha-rao.pdf",
+    "format": "pdf",
+    "profile_file": "resumes/asha-rao.profile.json",
+    "preferences_file": "preferences/asha-rao.json",
+    "email": "asha.rao@example.com"
+  },
+  {
+    "slug": "kabir-malhotra",
+    "resume_file": "resumes/kabir-malhotra.docx",
+    "format": "docx",
+    "profile_file": "resumes/kabir-malhotra.profile.json",
+    "preferences_file": "preferences/kabir-malhotra.json",
+    "email": "kabir.malhotra@example.com"
+  },
+  {
+    "slug": "sneha-kulkarni",
+    "resume_file": "resumes/sneha-kulkarni.pdf",
+    "format": "pdf",
+    "profile_file": "resumes/sneha-kulkarni.profile.json",
+    "preferences_file": "preferences/sneha-kulkarni.json",
+    "email": "sneha.kulkarni@example.com"
+  },
+  {
+    "slug": "vikram-reddy",
+    "resume_file": "resumes/vikram-reddy.docx",
+    "format": "docx",
+    "profile_file": "resumes/vikram-reddy.profile.json",
+    "preferences_file": "preferences/vikram-reddy.json",
+    "email": "vikram.reddy@example.com"
+  },
+  {
+    "slug": "priya-nair",
+    "resume_file": "resumes/priya-nair.pdf",
+    "format": "pdf",
+    "profile_file": "resumes/priya-nair.profile.json",
+    "preferences_file": "preferences/priya-nair.json",
+    "email": "priya.nair@example.com"
+  },
+  {
+    "slug": "emily-carter",
+    "resume_file": "resumes/emily-carter.docx",
+    "format": "docx",
+    "profile_file": "resumes/emily-carter.profile.json",
+    "preferences_file": "preferences/emily-carter.json",
+    "email": "emily.carter@example.com"
+  },
+  {
+    "slug": "marcus-johnson",
+    "resume_file": "resumes/marcus-johnson.pdf",
+    "format": "pdf",
+    "profile_file": "resumes/marcus-johnson.profile.json",
+    "preferences_file": "preferences/marcus-johnson.json",
+    "email": "marcus.johnson@example.com"
+  },
+  {
+    "slug": "oliver-bennett",
+    "resume_file": "resumes/oliver-bennett.docx",
+    "format": "docx",
+    "profile_file": "resumes/oliver-bennett.profile.json",
+    "preferences_file": "preferences/oliver-bennett.json",
+    "email": "oliver.bennett@example.com"
+  },
+  {
+    "slug": "lena-vogel",
+    "resume_file": "resumes/lena-vogel.pdf",
+    "format": "pdf",
+    "profile_file": "resumes/lena-vogel.profile.json",
+    "preferences_file": "preferences/lena-vogel.json",
+    "email": "lena.vogel@example.com"
+  },
+  {
+    "slug": "wei-tan",
+    "resume_file": "resumes/wei-tan.docx",
+    "format": "docx",
+    "profile_file": "resumes/wei-tan.profile.json",
+    "preferences_file": "preferences/wei-tan.json",
+    "email": "wei.tan@example.com"
+  },
+  {
+    "slug": "chidi-okafor",
+    "resume_file": "resumes/chidi-okafor.docx",
+    "format": "docx",
+    "profile_file": "resumes/chidi-okafor.profile.json",
+    "preferences_file": "preferences/chidi-okafor.json",
+    "email": "chidi.okafor@example.com"
+  },
+  {
+    "slug": "beatriz-santos",
+    "resume_file": "resumes/beatriz-santos.pdf",
+    "format": "pdf",
+    "profile_file": "resumes/beatriz-santos.profile.json",
+    "preferences_file": "preferences/beatriz-santos.json",
+    "email": "beatriz.santos@example.com"
+  }
+]

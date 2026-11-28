@@ -1,0 +1,106 @@
+{
+  "contact": {
+    "full_name": "Sneha Kulkarni",
+    "email": "sneha.kulkarni@example.com",
+    "phone": "+91 90000 00103",
+    "links": [
+      "linkedin.com/in/sneha-kulkarni-example",
+      "sneha-kulkarni-example.dev"
+    ]
+  },
+  "headline": "Frontend engineer building learning products with React and TypeScript",
+  "summary": "Frontend engineer with three years in edtech. Cares about accessible interfaces, fast first load and well tested components.",
+  "years_experience": 3.0,
+  "seniority": "mid",
+  "current_title": "Frontend Engineer",
+  "current_company": "Lumen Learning",
+  "location": "Pune, India",
+  "country": "IN",
+  "work_authorization": "Indian citizen",
+  "experiences": [
+    {
+      "company": "Lumen Learning",
+      "title": "Frontend Engineer",
+      "location": "Pune, India",
+      "start_date": "2023-08-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+        "Built the live classroom interface in React and TypeScript used by 120,000 students.",
+        "Cut the course player bundle size by 38 percent with code splitting and lazy loading.",
+        "Introduced Storybook and visual regression tests across the shared component library."
+      ]
+    },
+    {
+      "company": "Sahyadri Web Studio",
+      "title": "Junior Web Developer",
+      "location": "Pune, India",
+      "start_date": "2022-07-01",
+      "end_date": "2023-07-01",
+      "is_current": false,
+      "bullets": [
+        "Delivered eleven client sites using React and Node.js within agreed timelines.",
+        "Improved Lighthouse accessibility scores from 72 to 96 on the studio's flagship template."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Deccan University of Engineering",
+      "degree": "B.Tech",
+      "field": "Information Technology",
+      "start_year": 2018,
+      "end_year": 2022
+    }
+  ],
+  "skills": [
+    {
+      "name": "React",
+      "years": 3
+    },
+    {
+      "name": "TypeScript",
+      "years": 3
+    },
+    {
+      "name": "JavaScript",
+      "years": null
+    },
+    {
+      "name": "HTML and CSS",
+      "years": null
+    },
+    {
+      "name": "Next.js",
+      "years": null
+    },
+    {
+      "name": "Redux",
+      "years": null
+    },
+    {
+      "name": "Jest",
+      "years": null
+    },
+    {
+      "name": "Storybook",
+      "years": null
+    },
+    {
+      "name": "Web accessibility",
+      "years": null
+    },
+    {
+      "name": "GraphQL",
+      "years": null
+    },
+    {
+      "name": "Git",
+      "years": null
+    },
+    {
+      "name": "Figma handoff",
+      "years": null
+    }
+  ]
+}

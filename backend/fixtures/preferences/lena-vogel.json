@@ -1,0 +1,60 @@
+[
+  {
+    "kind": "dealbreaker",
+    "dimension": "work_mode",
+    "operator": "not_in",
+    "value": [
+      "onsite"
+    ],
+    "weight": 1.0,
+    "statement": "I can't do fully on-site, I need at least hybrid."
+  },
+  {
+    "kind": "preference",
+    "dimension": "industry",
+    "operator": "in",
+    "value": [
+      "ecommerce",
+      "marketplace",
+      "climate"
+    ],
+    "weight": 0.6,
+    "statement": "E-commerce and marketplaces are my thing, climate would be a bonus."
+  },
+  {
+    "kind": "preference",
+    "dimension": "role_type",
+    "operator": "in",
+    "value": [
+      "data"
+    ],
+    "weight": 0.8,
+    "statement": "I want a proper analytics or data role."
+  },
+  {
+    "kind": "preference",
+    "dimension": "location",
+    "operator": "in",
+    "value": {
+      "countries": [
+        "DE"
+      ],
+      "cities": [
+        "Berlin"
+      ]
+    },
+    "weight": 0.7,
+    "statement": "Berlin is where I want to be, elsewhere in Germany is okay."
+  },
+  {
+    "kind": "preference",
+    "dimension": "salary",
+    "operator": "gte",
+    "value": {
+      "amount": 58000,
+      "currency": "EUR"
+    },
+    "weight": 0.5,
+    "statement": "Around 58 thousand euros a year would be good."
+  }
+]

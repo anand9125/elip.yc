@@ -1,0 +1,113 @@
+{
+  "contact": {
+    "full_name": "Marcus Johnson",
+    "email": "marcus.johnson@example.com",
+    "phone": "+1 (555) 010-0177",
+    "links": [
+      "linkedin.com/in/marcus-johnson-example"
+    ]
+  },
+  "headline": "Enterprise account executive selling developer tools and APIs",
+  "summary": "Account executive with seven years of quota carrying experience, closing six and seven figure deals with engineering and security leaders.",
+  "years_experience": 7.0,
+  "seniority": "senior",
+  "current_title": "Senior Account Executive",
+  "current_company": "Ironbridge Dev Tools",
+  "location": "Chicago, Illinois, United States",
+  "country": "US",
+  "work_authorization": "US citizen",
+  "experiences": [
+    {
+      "company": "Ironbridge Dev Tools",
+      "title": "Senior Account Executive",
+      "location": "Chicago, IL",
+      "start_date": "2022-03-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+        "Closed 1.9 million USD in new annual contract value in 2025, 128 percent of quota.",
+        "Won the largest deal in company history, a 600 thousand USD platform contract with a retail bank.",
+        "Partner with solutions engineers to run technical proofs of concept that convert at 45 percent."
+      ]
+    },
+    {
+      "company": "Lakefront Software",
+      "title": "Account Executive",
+      "location": "Chicago, IL",
+      "start_date": "2019-06-01",
+      "end_date": "2022-02-01",
+      "is_current": false,
+      "bullets": [
+        "Exceeded quota in 10 of 12 quarters selling to mid-market engineering teams.",
+        "Built an outbound playbook that generated 35 percent of team pipeline."
+      ]
+    },
+    {
+      "company": "Prairie Cloud",
+      "title": "Sales Development Representative",
+      "location": "Chicago, IL",
+      "start_date": "2017-09-01",
+      "end_date": "2019-05-01",
+      "is_current": false,
+      "bullets": [
+        "Booked 25 qualified meetings per month, top of a team of twelve.",
+        "Promoted to account executive after 20 months."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Great Lakes State University",
+      "degree": "B.A.",
+      "field": "Communications",
+      "start_year": 2013,
+      "end_year": 2017
+    }
+  ],
+  "skills": [
+    {
+      "name": "Enterprise sales",
+      "years": 6
+    },
+    {
+      "name": "Salesforce",
+      "years": 7
+    },
+    {
+      "name": "MEDDICC",
+      "years": null
+    },
+    {
+      "name": "Outbound prospecting",
+      "years": null
+    },
+    {
+      "name": "Contract negotiation",
+      "years": null
+    },
+    {
+      "name": "Forecasting",
+      "years": null
+    },
+    {
+      "name": "Gong",
+      "years": null
+    },
+    {
+      "name": "Technical selling",
+      "years": null
+    },
+    {
+      "name": "Account planning",
+      "years": null
+    },
+    {
+      "name": "Security reviews",
+      "years": null
+    },
+    {
+      "name": "Multi-threading deals",
+      "years": null
+    }
+  ]
+}

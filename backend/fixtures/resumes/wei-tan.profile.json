@@ -1,0 +1,101 @@
+{
+  "contact": {
+    "full_name": "Wei Tan",
+    "email": "wei.tan@example.com",
+    "phone": "+65 5550 0123",
+    "links": [
+      "linkedin.com/in/wei-tan-example"
+    ]
+  },
+  "headline": "Growth marketing manager for consumer fintech apps",
+  "summary": "Marketer with three years in performance and lifecycle marketing for payment and savings apps. Strong with paid channels, CRM and attribution.",
+  "years_experience": 3.0,
+  "seniority": "mid",
+  "current_title": "Growth Marketing Manager",
+  "current_company": "Merlion Pay",
+  "location": "Singapore",
+  "country": "SG",
+  "work_authorization": "Singapore citizen",
+  "experiences": [
+    {
+      "company": "Merlion Pay",
+      "title": "Growth Marketing Manager",
+      "location": "Singapore",
+      "start_date": "2024-02-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+        "Manage a 600 thousand SGD monthly paid budget across Google, Meta and TikTok.",
+        "Lowered cost per activated user by 27 percent through creative testing and tighter targeting.",
+        "Built lifecycle email and push journeys that lifted day-30 retention by 6 points."
+      ]
+    },
+    {
+      "company": "Orchard Digital Agency",
+      "title": "Digital Marketing Executive",
+      "location": "Singapore",
+      "start_date": "2023-01-01",
+      "end_date": "2024-01-01",
+      "is_current": false,
+      "bullets": [
+        "Ran paid search and social campaigns for eight clients in retail and finance.",
+        "Wrote weekly performance reports and presented them to client leads."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Straits National University",
+      "degree": "BBA",
+      "field": "Marketing",
+      "start_year": 2019,
+      "end_year": 2023
+    }
+  ],
+  "skills": [
+    {
+      "name": "Performance marketing",
+      "years": 3
+    },
+    {
+      "name": "Google Ads",
+      "years": 3
+    },
+    {
+      "name": "Meta Ads",
+      "years": null
+    },
+    {
+      "name": "Lifecycle marketing",
+      "years": null
+    },
+    {
+      "name": "Attribution",
+      "years": null
+    },
+    {
+      "name": "Google Analytics",
+      "years": null
+    },
+    {
+      "name": "HubSpot",
+      "years": null
+    },
+    {
+      "name": "SQL basics",
+      "years": null
+    },
+    {
+      "name": "Copywriting",
+      "years": null
+    },
+    {
+      "name": "Budget management",
+      "years": null
+    },
+    {
+      "name": "CRM",
+      "years": null
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "kind": "dealbreaker",
+    "dimension": "location",
+    "operator": "in",
+    "value": {
+      "countries": [],
+      "cities": [
+        "Gurugram",
+        "Delhi",
+        "Noida"
+      ]
+    },
+    "weight": 1.0,
+    "statement": "I'm not leaving the NCR, Gurugram, Delhi or Noida only."
+  },
+  {
+    "kind": "preference",
+    "dimension": "seniority",
+    "operator": "gte",
+    "value": "manager",
+    "weight": 0.7,
+    "statement": "I want to stay on the management track, manager level or above."
+  },
+  {
+    "kind": "preference",
+    "dimension": "industry",
+    "operator": "in",
+    "value": [
+      "logistics",
+      "ecommerce",
+      "marketplace"
+    ],
+    "weight": 0.6,
+    "statement": "Logistics is my home turf, e-commerce or marketplaces would be a close second."
+  },
+  {
+    "kind": "preference",
+    "dimension": "work_mode",
+    "operator": "in",
+    "value": [
+      "hybrid"
+    ],
+    "weight": 0.5,
+    "statement": "Hybrid with a couple of days at home works well."
+  },
+  {
+    "kind": "preference",
+    "dimension": "salary",
+    "operator": "gte",
+    "value": {
+      "amount": 7000000,
+      "currency": "INR"
+    },
+    "weight": 0.6,
+    "statement": "Looking for at least 70 lakhs a year in base."
+  },
+  {
+    "kind": "preference",
+    "dimension": "role_type",
+    "operator": "in",
+    "value": [
+      "engineering"
+    ],
+    "weight": 0.4,
+    "statement": "I want to keep leading engineering teams, not move into operations."
+  }
+]

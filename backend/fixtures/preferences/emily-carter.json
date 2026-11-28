@@ -1,0 +1,62 @@
+[
+  {
+    "kind": "dealbreaker",
+    "dimension": "salary",
+    "operator": "gte",
+    "value": {
+      "amount": 170000,
+      "currency": "USD"
+    },
+    "weight": 1.0,
+    "statement": "I won't look at anything under 170k base."
+  },
+  {
+    "kind": "dealbreaker",
+    "dimension": "work_mode",
+    "operator": "not_in",
+    "value": [
+      "onsite"
+    ],
+    "weight": 1.0,
+    "statement": "No five days in the office, I need flexibility."
+  },
+  {
+    "kind": "preference",
+    "dimension": "industry",
+    "operator": "in",
+    "value": [
+      "saas",
+      "developer_tools",
+      "ai"
+    ],
+    "weight": 0.7,
+    "statement": "B2B SaaS, developer tools or AI products excite me most."
+  },
+  {
+    "kind": "preference",
+    "dimension": "company_size",
+    "operator": "in",
+    "value": [
+      "201-1000",
+      "1001-5000"
+    ],
+    "weight": 0.5,
+    "statement": "A scale-up with real customers and an established product team."
+  },
+  {
+    "kind": "preference",
+    "dimension": "seniority",
+    "operator": "gte",
+    "value": "senior",
+    "weight": 0.6,
+    "statement": "Senior or group product manager level."
+  },
+  {
+    "kind": "preference",
+    "dimension": "other",
+    "operator": "matches",
+    "value": "Prefers B2B products over consumer apps",
+    "weight": 0.4,
+    "statement": "I'm a B2B person, I'd rather not do consumer."
+  }
+]

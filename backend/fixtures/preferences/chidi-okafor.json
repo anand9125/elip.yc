@@ -1,0 +1,52 @@
+[
+  {
+    "kind": "dealbreaker",
+    "dimension": "work_mode",
+    "operator": "not_in",
+    "value": [
+      "onsite"
+    ],
+    "weight": 1.0,
+    "statement": "I can't do five days on-site in Lagos traffic, remote or hybrid only."
+  },
+  {
+    "kind": "preference",
+    "dimension": "role_type",
+    "operator": "in",
+    "value": [
+      "customer_success"
+    ],
+    "weight": 0.8,
+    "statement": "I want to stay in customer success."
+  },
+  {
+    "kind": "preference",
+    "dimension": "industry",
+    "operator": "in",
+    "value": [
+      "saas",
+      "fintech"
+    ],
+    "weight": 0.6,
+    "statement": "SaaS or fintech products I can learn deeply."
+  },
+  {
+    "kind": "preference",
+    "dimension": "salary",
+    "operator": "gte",
+    "value": {
+      "amount": 30000,
+      "currency": "USD"
+    },
+    "weight": 0.6,
+    "statement": "For a remote role I'd want about 30 thousand dollars a year."
+  },
+  {
+    "kind": "preference",
+    "dimension": "other",
+    "operator": "matches",
+    "value": "Wants a structured onboarding and a growth path into account management",
+    "weight": 0.5,
+    "statement": "I want a clear path to grow into account management."
+  }
+]

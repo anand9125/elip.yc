@@ -1,0 +1,108 @@
+{
+  "contact": {
+    "full_name": "Lena Vogel",
+    "email": "lena.vogel@example.com",
+    "phone": "+49 30 5550 1234",
+    "links": [
+      "linkedin.com/in/lena-vogel-example"
+    ]
+  },
+  "headline": "Data analyst for e-commerce growth and customer analytics",
+  "summary": "Data analyst with two years in online retail. Turns messy order and web data into dashboards and clear recommendations for marketing and operations.",
+  "years_experience": 2.0,
+  "seniority": "entry",
+  "current_title": "Data Analyst",
+  "current_company": "Spree Marktplatz",
+  "location": "Berlin, Germany",
+  "country": "DE",
+  "work_authorization": "EU citizen; no visa required",
+  "experiences": [
+    {
+      "company": "Spree Marktplatz",
+      "title": "Data Analyst",
+      "location": "Berlin, Germany",
+      "start_date": "2024-10-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+        "Built the weekly growth dashboard in Looker used by 40 managers.",
+        "Analysed 1.2 million orders to find a returns pattern that saved 180 thousand EUR a year.",
+        "Designed A/B test readouts and coached marketing on statistical significance."
+      ]
+    },
+    {
+      "company": "Havel Retail Group",
+      "title": "Junior Data Analyst",
+      "location": "Berlin, Germany",
+      "start_date": "2024-01-01",
+      "end_date": "2024-09-01",
+      "is_current": false,
+      "bullets": [
+        "Automated daily sales reports in SQL and Python, saving ten hours a week.",
+        "Cleaned and joined customer data from three systems into one reporting table."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Humboldt Ring University",
+      "degree": "MSc",
+      "field": "Statistics",
+      "start_year": 2022,
+      "end_year": 2024
+    },
+    {
+      "institution": "Humboldt Ring University",
+      "degree": "BSc",
+      "field": "Economics",
+      "start_year": 2019,
+      "end_year": 2022
+    }
+  ],
+  "skills": [
+    {
+      "name": "SQL",
+      "years": 3
+    },
+    {
+      "name": "Python",
+      "years": 2
+    },
+    {
+      "name": "Looker",
+      "years": null
+    },
+    {
+      "name": "pandas",
+      "years": null
+    },
+    {
+      "name": "Excel",
+      "years": null
+    },
+    {
+      "name": "A/B testing",
+      "years": null
+    },
+    {
+      "name": "dbt",
+      "years": null
+    },
+    {
+      "name": "Tableau",
+      "years": null
+    },
+    {
+      "name": "Statistics",
+      "years": null
+    },
+    {
+      "name": "BigQuery",
+      "years": null
+    },
+    {
+      "name": "Data storytelling",
+      "years": null
+    }
+  ]
+}

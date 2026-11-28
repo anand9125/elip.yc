@@ -1,0 +1,54 @@
+[
+  {
+    "kind": "dealbreaker",
+    "dimension": "industry",
+    "operator": "not_in",
+    "value": [
+      "fintech",
+      "crypto"
+    ],
+    "weight": 1.0,
+    "statement": "I'm done with fintech, please nothing in payments or lending."
+  },
+  {
+    "kind": "preference",
+    "dimension": "work_mode",
+    "operator": "in",
+    "value": [
+      "hybrid",
+      "remote"
+    ],
+    "weight": 0.8,
+    "statement": "Hybrid or remote is ideal, I don't want a five day office week."
+  },
+  {
+    "kind": "preference",
+    "dimension": "company_size",
+    "operator": "in",
+    "value": [
+      "51-200",
+      "201-1000"
+    ],
+    "weight": 0.5,
+    "statement": "Mid-sized companies suit me best, big enough to be stable but not a giant."
+  },
+  {
+    "kind": "preference",
+    "dimension": "salary",
+    "operator": "gte",
+    "value": {
+      "amount": 4500000,
+      "currency": "INR"
+    },
+    "weight": 0.7,
+    "statement": "I'd like at least 45 lakhs a year as base."
+  },
+  {
+    "kind": "preference",
+    "dimension": "other",
+    "operator": "matches",
+    "value": "Wants to work on developer-facing infrastructure or platform products",
+    "weight": 0.4,
+    "statement": "I'd love to work on platform or developer infrastructure next."
+  }
+]

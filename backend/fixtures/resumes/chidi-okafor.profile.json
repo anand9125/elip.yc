@@ -1,0 +1,97 @@
+{
+  "contact": {
+    "full_name": "Chidi Okafor",
+    "email": "chidi.okafor@example.com",
+    "phone": "+234 800 555 0123",
+    "links": [
+      "linkedin.com/in/chidi-okafor-example"
+    ]
+  },
+  "headline": "Customer success associate for HR and payroll software",
+  "summary": "Customer success associate with two years supporting small business customers onboard and adopt payroll software. Patient, organised and quick with data.",
+  "years_experience": 2.0,
+  "seniority": "entry",
+  "current_title": "Customer Success Associate",
+  "current_company": "Harmattan HR Cloud",
+  "location": "Lagos, Nigeria",
+  "country": "NG",
+  "work_authorization": "Nigerian citizen",
+  "experiences": [
+    {
+      "company": "Harmattan HR Cloud",
+      "title": "Customer Success Associate",
+      "location": "Lagos, Nigeria",
+      "start_date": "2024-09-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+        "Own a book of 85 small business accounts with 94 percent gross retention.",
+        "Onboarded 60 new customers, reducing time to first payroll run from 14 days to 8.",
+        "Built a help center of 30 articles that deflected about 20 percent of tickets."
+      ]
+    },
+    {
+      "company": "Eko Support Services",
+      "title": "Customer Support Agent",
+      "location": "Lagos, Nigeria",
+      "start_date": "2023-06-01",
+      "end_date": "2024-08-01",
+      "is_current": false,
+      "bullets": [
+        "Resolved 40 tickets a day with a 96 percent satisfaction score.",
+        "Trained five new agents on the support playbook."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Niger Basin University",
+      "degree": "B.Sc.",
+      "field": "Business Administration",
+      "start_year": 2019,
+      "end_year": 2023
+    }
+  ],
+  "skills": [
+    {
+      "name": "Customer onboarding",
+      "years": 2
+    },
+    {
+      "name": "Zendesk",
+      "years": 2
+    },
+    {
+      "name": "HubSpot CRM",
+      "years": null
+    },
+    {
+      "name": "Renewals",
+      "years": null
+    },
+    {
+      "name": "Churn analysis",
+      "years": null
+    },
+    {
+      "name": "Excel",
+      "years": null
+    },
+    {
+      "name": "Customer communication",
+      "years": null
+    },
+    {
+      "name": "Product training",
+      "years": null
+    },
+    {
+      "name": "Ticket triage",
+      "years": null
+    },
+    {
+      "name": "Account health scoring",
+      "years": null
+    }
+  ]
+}

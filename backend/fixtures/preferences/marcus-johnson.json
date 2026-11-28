@@ -1,0 +1,64 @@
+[
+  {
+    "kind": "dealbreaker",
+    "dimension": "role_type",
+    "operator": "in",
+    "value": [
+      "sales"
+    ],
+    "weight": 1.0,
+    "statement": "Quota carrying AE roles only, no SDR work."
+  },
+  {
+    "kind": "dealbreaker",
+    "dimension": "salary",
+    "operator": "gte",
+    "value": {
+      "amount": 140000,
+      "currency": "USD"
+    },
+    "weight": 1.0,
+    "statement": "I need a base of at least 140k with a real commission plan."
+  },
+  {
+    "kind": "preference",
+    "dimension": "industry",
+    "operator": "in",
+    "value": [
+      "developer_tools",
+      "saas",
+      "security"
+    ],
+    "weight": 0.7,
+    "statement": "I sell best to technical buyers, dev tools, SaaS or security."
+  },
+  {
+    "kind": "preference",
+    "dimension": "work_mode",
+    "operator": "in",
+    "value": [
+      "remote"
+    ],
+    "weight": 0.6,
+    "statement": "Remote is my preference, I travel to customers anyway."
+  },
+  {
+    "kind": "preference",
+    "dimension": "company_size",
+    "operator": "in",
+    "value": [
+      "51-200",
+      "201-1000"
+    ],
+    "weight": 0.5,
+    "statement": "A growth stage company where I can still shape the playbook."
+  },
+  {
+    "kind": "preference",
+    "dimension": "other",
+    "operator": "matches",
+    "value": "Wants enterprise deals with a dedicated sales engineer partner",
+    "weight": 0.4,
+    "statement": "I want a sales engineer on every enterprise deal."
+  }
+]
