@@ -1,0 +1,32 @@
+# Status board
+
+Updated by the orchestrator on every launch, report, return and merge.
+
+States: `planned` → `briefed` → `running` → `reported` → `merged`
+(or `returned` when sent back for fixes, `blocked` when stuck).
+
+**Now:** planning. Waiting for Anand's sign-off on section A of
+`02-decisions.md`. Nothing is built yet.
+
+## Phase 1: Core engine
+
+| Step | Name | State | Branch | Report | Merged |
+|---|---|---|---|---|---|
+| P1-S1 | Foundation | planned | | | |
+| P1-S2 | Jobs | planned | | | |
+| P1-S3 | People | planned | | | |
+| P1-S4 | Evals and LLM operations | planned | | | |
+| P1-S5 | Auth and web shell | planned | | | |
+| P1-S6 | Match engine v1 | planned | | | |
+| P1-S7 | Integration | planned | | | |
+
+## Phases 2 to 5
+
+Planned in `03-phases.md`. Briefs are written when the phase before reaches
+its gate.
+
+## Log
+
+| Date | Event |
+|---|---|
+| 2026-11-28 | Plan written: context, architecture, decisions, phases, orchestration, Phase 1 detail |
