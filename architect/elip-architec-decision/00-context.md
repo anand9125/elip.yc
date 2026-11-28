@@ -74,8 +74,8 @@ the inside of the app is our own design.
 No country limit is stated anywhere. The company is a US corporation. The
 terms have a clause for users outside the US. Their engineering role is in
 Gurugram and Bengaluru and describes the users as "students and early-career
-people". We build for India plus remote first, with country as a field on
-every job and profile so more countries are a data change, not a code change.
+people". We do the same: no country limit, jobs and users from anywhere,
+with country and currency as fields on every job and profile.
 
 ## Why we are building it
 

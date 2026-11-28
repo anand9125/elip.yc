@@ -17,17 +17,17 @@ lasting into this file.
 | A2 | Order | Core first; landing page and marketing surface last | DECIDED (Anand, 2026-11-28) |
 | A3 | Way of working | One orchestrator session; each step built by its own separate session; parallel wherever steps are independent | DECIDED (Anand, 2026-11-28) |
 | A4 | Backend language | Python (the language Elip's job posting names) | DECIDED (Anand, 2026-11-28) |
-| A5 | Rest of the stack | FastAPI, Postgres 16 + pgvector, SQLAlchemy + Alembic, Postgres-backed queue, Next.js + TypeScript + Tailwind + shadcn/ui, Docker Compose | PROPOSED |
-| A6 | First market | India plus remote jobs; country is a field everywhere | PROPOSED |
+| A5 | Rest of the stack | FastAPI, Postgres 16 + pgvector, SQLAlchemy + Alembic, Postgres-backed queue, Next.js + TypeScript + Tailwind + shadcn/ui, Docker Compose | DECIDED (Anand, 2026-11-28) |
+| A6 | Market | The same as Elip: no country limit. Jobs and users from anywhere; country and currency are fields everywhere | DECIDED (Anand, 2026-11-28) |
 | A7 | LLM provider | OpenAI for chat and structured output. The gateway keeps the provider and models as config values | DECIDED (Anand, 2026-11-28) |
 | A8 | Product name | Codename `elip-yc` in code; public name is one config value, chosen before Phase 5 | PROPOSED |
-| A9 | The `matchwise` folder | It is a 257-line start on the jobs index from earlier today (Greenhouse, Lever and Ashby ingestion). Proposal: the Jobs step ports its useful parts; the folder itself is left untouched | PROPOSED |
-| A10 | Code hosting | Local git now; a private GitHub repo with CI once Anand names the account | PROPOSED |
+| A9 | The `matchwise` folder | It is a 257-line start on the jobs index from earlier today (Greenhouse, Lever and Ashby ingestion). Proposal: the Jobs step ports its useful parts; the folder itself is left untouched | DECIDED (Anand, 2026-11-28) |
+| A10 | Code hosting | Local git only. No remote, no pushes. `make check` is the gate | DECIDED (Anand, 2026-11-28) |
 | A11 | Production hosting | Decided at the start of Phase 4. Everything runs in Docker from day one, so the choice stays open | PROPOSED |
-| A12 | How sessions are launched | The orchestrator starts each worker as its own Claude Code session in a named tmux window, in its own git worktree, pointed at its brief. Anand can attach to any of them | PROPOSED |
+| A12 | How sessions are launched | The orchestrator starts each worker as its own Claude Code session in a named tmux window, in its own git worktree, pointed at its brief. Anand can attach to any of them. The orchestrator runs this through scripts in `architect/tools/`, with no human in the loop | DECIDED (Anand, 2026-11-28) |
 | A13 | Embeddings | Our own self-hosted embedding model, served the way Libra does it. Not a paid embedding API | DECIDED (Anand, 2026-11-28) |
 | A14 | Scale | Design as a product for a large user base, not a demo. See "Built for scale" in `01-architecture.md` | DECIDED (Anand, 2026-11-28) |
-| A15 | GPU for the embedding server | Needs Anand: where the GPU endpoint for bulk embedding runs. The dev machine has no GPU | PROPOSED |
+| A15 | GPU for the embedding server | A rented GPU running TEI; Anand provides it when bulk embedding starts. Code and config may be copied freely from Libra (never its secrets) | DECIDED (Anand, 2026-11-28) |
 
 ## B. Orchestrator decisions
 
@@ -47,3 +47,7 @@ lasting into this file.
 | B12 | 2026-11-28 | Every stored vector records its model, dimension and prompt version. Vectors from different models are never compared. A fallback provider is allowed only if it serves the same model | Libra's fallback served a different model size, which is not vector-compatible |
 | B13 | 2026-11-28 | Job embeddings come from a compact text (title, summary, skills, key requirements) and are recomputed only when the content hash changes | Cheaper and searches better than a long noisy description |
 | B14 | 2026-11-28 | Development uses the TEI CPU image in Docker Compose for small batches and tests; the full job index is embedded on a GPU endpoint | The dev machine has no GPU and little free memory |
+| B15 | 2026-11-28 | Development shares one infrastructure stack (`elip-infra`: Postgres on 5544, TEI on 8544). Each session gets its own database and ports through `.env.session`. The API, worker and web run as local processes | Five sessions run at once on a machine with little free memory; one Postgres with many databases is cheap, five stacks are not |
+| B16 | 2026-11-28 | Worker sessions run with permission mode `auto` | They must finish without a human, and `auto` still blocks risky actions, unlike bypassing all checks |
+| B17 | 2026-11-28 | The test suite runs on a fake LLM and embedding provider, with no keys and no network | `make check` must be fast, free and repeatable in every session |
+| B18 | 2026-11-28 | The orchestrator does not use Libra's running embedding endpoint | It is another product's production service; we copy its design, not its capacity |
