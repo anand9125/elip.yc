@@ -5,8 +5,10 @@ Updated by the orchestrator on every launch, report, return and merge.
 States: `planned` → `briefed` → `running` → `reported` → `merged`
 (or `returned` when sent back for fixes, `blocked` when stuck).
 
-**Now:** Phase 1, wave 3. All six parts are merged. P1-S7 Integration is
-running, alone. Then P1-S8 Match quality.
+**Now:** Phase 1 is one step from its gate: P1-S8 Match quality is running.
+Phase 2 runs beside it: Digest is merged; Memory, Resume tailoring and the
+Candidate agent are doing their real measurements; Settings and privacy is
+running.
 
 ## Phase 1: Core engine
 
@@ -18,20 +20,20 @@ running, alone. Then P1-S8 Match quality.
 | P1-S4 | Evals and LLM operations | merged | `p1-s4-evals` | `reports/P1-S4.md` | 2026-11-28, `588f2ba` |
 | P1-S5 | Auth and web shell | merged | `p1-s5-auth-web` | `reports/P1-S5.md` | 2026-11-28, `bac83cc` |
 | P1-S6 | Match engine v1 | merged | `p1-s6-matching` | `reports/P1-S6.md` | 2026-11-28 |
-| P1-S7 | Integration | running | `p1-s7-integration` | | |
-| P1-S8 | Match quality (added, B26) | planned | | | |
+| P1-S7 | Integration | merged | `p1-s7-integration` | `reports/P1-S7.md` | 2026-11-28, `d0de202` |
+| P1-S8 | Match quality (added, B26) | running | `p1-s8-match-quality` | | |
 
 ## Phase 2: Candidate product (early start, B33)
 
 | Step | Name | State | Branch | Report | Merged |
 |---|---|---|---|---|---|
-| P2-S1 | Memory | reported; real measurement pending | `p2-s1-memory` | `reports/P2-S1.md` | |
-| P2-S3 | Resume tailoring | reported; real measurement pending | `p2-s3-tailoring` | `reports/P2-S3.md` | |
+| P2-S1 | Memory | running its real measurement | `p2-s1-memory` | `reports/P2-S1.md` | |
+| P2-S3 | Resume tailoring | running its real measurement | `p2-s3-tailoring` | `reports/P2-S3.md` | |
 | P2-S4 | Digest and notifications | merged | `p2-s4-digest` | `reports/P2-S4.md` | 2026-11-28 |
-| P2-S6 | Candidate agent | running | `p2-s6-agent` | | |
-| P2-S2 | Matches UI | planned (after P1-S7) | | | |
-| P2-S5 | Settings and privacy | planned (after P1-S7) | | | |
-| P2-S7 | Chat UI | planned (after P2-S6) | | | |
+| P2-S6 | Candidate agent | running its real measurement | `p2-s6-agent` | `reports/P2-S6.md` | |
+| P2-S2 | Matches UI | done inside P1-S7; polish is in P2-S5 | | | |
+| P2-S5 | Settings, privacy, notifications UI, matches polish | running | `p2-s5-settings` | | |
+| P2-S7 | Chat UI and resume tailoring UI | planned (after P2-S6 and P2-S3 merge) | | | |
 | P2-S8 | Integration | planned | | | |
 
 ## Phases 3 to 5
@@ -67,3 +69,8 @@ Planned in `03-phases.md`.
 | 2026-11-28 | P2-S1 Memory reported "done, real measurement pending" (49 tests, 71-case golden set, 0 spend). Held until the budget guard is on main |
 | 2026-11-28 | P2-S4 Digest reported "done" (0 spend). Merged; `make check` on the merged tree: 550 backend, 16 web tests pass. Its change requests (a dismissed-matches function in matching, a profile listing in people, email settings in one place) go to P2-S8 |
 | 2026-11-28 | P2-S3 Resume tailoring reported; held for its real measurement like P2-S1 |
+| 2026-11-28 | P1-S7 reported "done with gaps". Orchestrator review: `make check` on the merged tree 567 backend and 16 web tests, `make e2e` 4 browser tests, real-run screenshots checked. One seam fixed at merge (Digest routes use the function-scoped session). Merged as `d0de202`. Spend 0.72 US dollars |
+| 2026-11-28 | Full index embedded: 38,538 jobs on `openai/text-embedding-3-small` for 0.098 US dollars. Budget guard live; ledger total 12.27, stop line 45 |
+| 2026-11-28 | Real run for one person (Bengaluru, no fintech, remote or hybrid only): 17 kept, 19 set aside, 0 dealbreakers broken, 37.8 s, 0.21 US dollars. Quality issues for P1-S8: jobs in other cities kept despite "will not relocate", one company taking 6 of 17 places, labels too conservative |
+| 2026-11-28 | `elip_real` and `elip_dev` now hold the embedded index. The Postgres server crashed once during a database drop and recovered by itself; nothing was lost |
+| 2026-11-28 | Memory, Resume tailoring and Candidate agent sessions woken for real measurements. P1-S8 and P2-S5 briefs written and sessions launched |
