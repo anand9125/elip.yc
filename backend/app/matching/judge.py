@@ -60,7 +60,7 @@ logger = logging.getLogger(__name__)
 
 PURPOSE = "match.judge"
 PROMPT_NAME = "judge"
-PROMPT_VERSION = "judge.v5"
+PROMPT_VERSION = "judge.v6"
 MAX_DESCRIPTION_CHARS = 5000
 REASONING_EFFORT = "low"
 

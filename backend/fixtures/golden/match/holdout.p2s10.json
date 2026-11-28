@@ -1,0 +1,32 @@
+{
+ "step": "P2-S10",
+ "seed": 20261129,
+ "method": "random.Random(seed).sample(sorted(case ids of dataset.v3), 25)",
+ "cases": [
+  "asha-rao--111003-gh-jid-8015111003",
+  "asha-rao--7-4eb4-aad7-791470a01198",
+  "asha-rao--895003-gh-jid-7655895003",
+  "asha-rao--e-48f9-a565-fcfdd3db6f24",
+  "asha-rao--o-deliveroo-jobs-8276280",
+  "asha-rao--y-8263823-gh-jid-8263823",
+  "asha-rao--y-8384001-gh-jid-8384001",
+  "chidi-okafor--7-488d-b6c0-e65e059f24b4",
+  "chidi-okafor--920004-gh-jid-6266920004",
+  "emily-carter---smartsheet-jobs-8315864",
+  "emily-carter--rs-job-gh-jid-7818210003",
+  "kabir-malhotra--s-8418573-gh-jid-8418573",
+  "lena-vogel--1-44cf-80ad-9cf0ce8caef9",
+  "marcus-johnson--8-42d2-b65e-2b37edd29edf",
+  "marcus-johnson--agerduty-jobs-6266950004",
+  "oliver-bennett--0-43f3-b898-63a846cb5777",
+  "priya-nair--8-4943-9430-51bae2bcd110",
+  "priya-nair--o-xendit-jobs-8032565003",
+  "sneha-kulkarni---zscaler-jobs-5210725007",
+  "vikram-reddy---io-tide-jobs-8200277003",
+  "vikram-reddy--o-canonical-jobs-5150422",
+  "vikram-reddy--o-canonical-jobs-8379825",
+  "wei-tan--3-41cd-9beb-c745bf8c0123",
+  "wei-tan--a-4f2c-af53-c599b97192a3",
+  "wei-tan--sition-gh-jid-4728626006"
+ ]
+}
