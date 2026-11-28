@@ -194,5 +194,5 @@ test("resume, preferences, matches, set aside and feedback", async ({ page }) =>
   await page.goto("/settings");
   await expect(page.getByTestId("dealbreaker")).toHaveCount(2);
   await page.goto("/chat");
-  await expect(page.getByRole("heading", { name: "No conversations yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What do you want next?" })).toBeVisible();
 });

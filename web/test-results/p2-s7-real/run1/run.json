@@ -1,0 +1,56 @@
+{
+  "email": "asha.real-1795878626072@example.com",
+  "turn1": {
+    "status": "done",
+    "samples": [
+      [
+        299,
+        0,
+        "streaming"
+      ],
+      [
+        12211,
+        59,
+        "done"
+      ]
+    ],
+    "text": "Your recruiter said:\n\nNoted a dealbreaker: \"I won't join a company with fewer than 50 people.\".\n\nChange this in Settings\n\nGot it: you won’t join a company with fewer than 50 people."
+  },
+  "memoryNote": "Noted a dealbreaker: \"I won't join a company with fewer than 50 people.\".\n\nChange this in Settings",
+  "turn2": {
+    "status": "done",
+    "samples": [
+      [
+        12506,
+        0,
+        "streaming"
+      ],
+      [
+        22574,
+        958,
+        "done"
+      ]
+    ],
+    "tools": [
+      "get_matches:done",
+      "explain_match:done",
+      "explain_match:done",
+      "explain_match:done",
+      "explain_match:done",
+      "explain_match:done"
+    ],
+    "text": "Your recruiter said:\n\nLooked at your matches\n\nCloudflare\nFit\nSoftware Engineer\nCloudflare offers senior backend work in Bengaluru outside fintech, with a shift toward infrastructure automation.\nDruva\nFit\nSenior Staff Software Engineer\nYour Go and Python backend experience fits Druva’s security platform, provided you can work from Bengaluru.\nApollo.io\nFit\nSenior Software Engineer I\nThis hybrid Bengaluru role matches your senior backend experience outside fintech, but the posting makes AI-assisted development a core requirement.\nWolt\nFit\nSenior Software Engineer, Backend - Global Marts\nYour Go and production ownership experience fit this senior backend role, but Wolt lists only Helsinki and Berlin and does not confirm remote work from India.\nOkta\nStretch\nSenior Software Engineer\nThis senior hybrid role in Bengaluru uses your Python and Go skills, but focuses on build and release tooling rather than backend services.\n\nRead why this job was picked\n\nCloudflare\nFit\nSoftware Engineer\nCloudflare offers senior backend work in Bengaluru outside fintech, with a shift toward infrastructure automation.\n\nRead why this job was picked\n\nDruva\nFit\nSenior Staff Software Engineer\nYour Go and Python backend experience fits Druva’s security platform, provided you can work from Bengaluru.\n\nRead why this job was picked\n\nApollo.io\nFit\nSenior Software Engineer I\nThis hybrid Bengaluru role matches your senior backend experience outside fintech, but the posting makes AI-assisted development a core requirement.\n\nRead why this job was picked\n\nWolt\nFit\nSenior Software Engineer, Backend - Global Marts\nYour Go and production ownership experience fit this senior backend role, but Wolt lists only Helsinki and Berlin and does not confirm remote work from India.\n\nRead why this job was picked\n\nOkta\nStretch\nSenior Software Engineer\nThis senior hybrid role in Bengaluru uses your Python and Go skills, but focuses on build and release tooling rather than backend services.\n\nI’d start with Apollo.io: it’s a senior backend match with confirmed hybrid work in Bengaluru.\n\nApollo.io — Senior Software Engineer I. Your experience building high-throughput services and owning them in production fits. AI-assisted development is a core requirement your profile doesn’t yet show.\nCloudflare — Software Engineer (senior level). Your Go, Python, and on-call experience fit. The role leans toward infrastructure automation, and remote or hybrid work still needs confirming.\nDruva — Senior Staff Software Engineer. Your Go, Python, and production ownership fit the platform work. Confirm whether you can work from Bengaluru or would need to attend the Pune office.\n\nTwo other kept matches are lower priority: Okta is hybrid in Bengaluru but focuses on build and release tooling, while Wolt lists Helsinki and Berlin without confirming remote work from India. The match details don’t confirm headcount, so your 50-person minimum still needs checking."
+  },
+  "conversationUrl": "http://localhost:3117/chat/01a2231d-5130-7760-a0c2-4acc3bca524b",
+  "matchCard": "Cloudflare\nFit\nSoftware Engineer\nCloudflare offers senior backend work in Bengaluru outside fintech, with a shift toward infrastructure automation.",
+  "draftUrl": "http://localhost:3117/resume/tailored/01a2231d-b640-725d-978b-3fad38abe850",
+  "edits": [
+    "1. Experience: Senior Software Engineer at Northwind Payments\nBEFORE\n\nDesigned an idempotent payment routing service handling 1,800 transactions per second at peak.\n\nAFTER\n\nDesigned a payment routing service that handled 1,800 transactions per second at peak and supported idempotent routing.\n\nWhy: This brings peak throughput forward as evidence of designing scalable backend services.\n\nAccept\nReject",
+    "2. Experience: Senior Software Engineer at Northwind Payments\nBEFORE\n\nMentored four engineers and ran the quarterly on-call and incident review process.\n\nAFTER\n\nRan the quarterly on-call and incident review process and mentored four engineers.\n\nWhy: This leads with on-call and incident review responsibilities relevant to Cloudflare’s focus on system reliability.\n\nAccept\nReject",
+    "3. Skills\nBEFORE\n\nPython, Go, PostgreSQL, Kafka, Redis, AWS, Kubernetes, gRPC, Terraform, Distributed systems, REST APIs, Docker\n\nAFTER\n\nGo, Python, REST APIs, gRPC, Terraform, AWS, Kubernetes, Docker, Distributed systems, PostgreSQL, Kafka, Redis\n\nWhy: This puts the listed languages, API technologies, and infrastructure tools that Cloudflare asks for first.\n\nAccept\nReject",
+    "4. Experience: Senior Software Engineer at Northwind Payments\nBEFORE\n\nLed the rebuild of the merchant settlement ledger in Go, cutting reconciliation breaks by 70 percent.\n\nAFTER\n\nCut reconciliation breaks by 70 percent by leading the rebuild of the merchant settlement ledger in Go.\n\nWhy: This leads with a measurable improvement in backend reliability delivered through Go development.\n\nAccept\nReject",
+    "5. Experience: Software Engineer at Lakshmi Credit Labs\nBEFORE\n\nBuilt the loan origination API in Python and PostgreSQL used by three partner banks.\n\nAFTER\n\nBuilt a Python API for loan origination backed by PostgreSQL and used by three partner banks.\n\nWhy: This makes Python API development and adoption by partner banks easier to spot.\n\nAccept\nReject"
+  ],
+  "truthCheck": "The truth check removed 1 change that said more than your resume does.",
+  "pdf": "/home/anand/Dev/elip-yc-worktrees/p2-s7-chat-ui/web/test-results/p2-s7-real/tailored-resume.pdf"
+}

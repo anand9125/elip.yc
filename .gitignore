@@ -16,3 +16,6 @@ coverage/
 web/out/
 web/next-env.d.ts
 *.tsbuildinfo
+
+# Screenshots that every `make e2e` run regenerates (real-run folders stay tracked)
+web/test-results/screenshots/

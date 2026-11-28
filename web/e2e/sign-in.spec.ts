@@ -85,7 +85,7 @@ test("sign in with an emailed code, use the shell, sign out", async ({ page }) =
   // Every route, through the navigation.
   const nav = page.getByRole("navigation", { name: "Main" }).first();
   for (const [label, empty, file] of [
-    ["Chat", "No conversations yet", "06-shell-chat-1280"],
+    ["Chat", "What do you want next?", "06-shell-chat-1280"],
     ["Resume", null, "07-shell-resume-1280"],
     ["Settings", null, "08-shell-settings-1280"],
   ] as const) {
@@ -114,7 +114,7 @@ test("sign in with an emailed code, use the shell, sign out", async ({ page }) =
   await page.goto("/chat");
   const tabBar = page.getByRole("navigation", { name: "Main" });
   await expect(tabBar).toBeVisible();
-  await expect(page.locator("aside")).toBeHidden(); // the desktop sidebar
+  await expect(page.locator("aside.bg-sidebar")).toBeHidden(); // the desktop sidebar
   await shot(page, "11-shell-chat-360");
   await tabBar.getByRole("link", { name: "Resume" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Resume" })).toBeVisible();

@@ -1,0 +1,205 @@
+{
+  "email": "asha.real-1795878626072@example.com",
+  "turn1": {
+    "status": "done",
+    "samples": [
+      [
+        322,
+        0,
+        "streaming"
+      ],
+      [
+        6178,
+        9,
+        "streaming"
+      ],
+      [
+        6334,
+        26,
+        "streaming"
+      ],
+      [
+        6341,
+        84,
+        "streaming"
+      ],
+      [
+        6439,
+        106,
+        "streaming"
+      ],
+      [
+        6549,
+        106,
+        "done"
+      ]
+    ],
+    "text": "Your recruiter said:\n\nNoted a dealbreaker: \"I will not take a job that pays under 40 lakh a year.\".\n\nChange this in Settings\n\nGot it: ₹40 lakh a year is your minimum. Would you like me to find matches with that dealbreaker in place?"
+  },
+  "memoryNote": "Noted a dealbreaker: \"I will not take a job that pays under 40 lakh a year.\".\n\nChange this in Settings",
+  "turn2": {
+    "status": "done",
+    "samples": [
+      [
+        6744,
+        0,
+        "streaming"
+      ],
+      [
+        13297,
+        1,
+        "streaming"
+      ],
+      [
+        13424,
+        39,
+        "streaming"
+      ],
+      [
+        13532,
+        74,
+        "streaming"
+      ],
+      [
+        13547,
+        131,
+        "streaming"
+      ],
+      [
+        13647,
+        200,
+        "streaming"
+      ],
+      [
+        13787,
+        205,
+        "streaming"
+      ],
+      [
+        13797,
+        279,
+        "streaming"
+      ],
+      [
+        13891,
+        330,
+        "streaming"
+      ],
+      [
+        14055,
+        365,
+        "streaming"
+      ],
+      [
+        14184,
+        425,
+        "streaming"
+      ],
+      [
+        14347,
+        486,
+        "streaming"
+      ],
+      [
+        14480,
+        573,
+        "streaming"
+      ],
+      [
+        14644,
+        589,
+        "streaming"
+      ],
+      [
+        14756,
+        613,
+        "streaming"
+      ],
+      [
+        14769,
+        677,
+        "streaming"
+      ],
+      [
+        14879,
+        696,
+        "streaming"
+      ],
+      [
+        14998,
+        708,
+        "streaming"
+      ],
+      [
+        15011,
+        753,
+        "streaming"
+      ],
+      [
+        15115,
+        819,
+        "streaming"
+      ],
+      [
+        15228,
+        829,
+        "streaming"
+      ],
+      [
+        15238,
+        907,
+        "streaming"
+      ],
+      [
+        15346,
+        926,
+        "streaming"
+      ],
+      [
+        15358,
+        982,
+        "streaming"
+      ],
+      [
+        15458,
+        1033,
+        "streaming"
+      ],
+      [
+        15617,
+        1067,
+        "streaming"
+      ],
+      [
+        15698,
+        1092,
+        "streaming"
+      ],
+      [
+        15819,
+        1092,
+        "done"
+      ]
+    ],
+    "tools": [
+      "get_matches:done",
+      "explain_match:done",
+      "explain_match:done",
+      "explain_match:done"
+    ],
+    "text": "Your recruiter said:\n\nLooked at your matches\n\nCloudflare\nFit\nSoftware Engineer\nCloudflare offers senior backend work in Bengaluru outside fintech, with a shift toward infrastructure automation.\nDruva\nFit\nSenior Staff Software Engineer\nYour Go and Python backend experience fits Druva’s security platform, provided you can work from Bengaluru.\nApollo.io\nFit\nSenior Software Engineer I\nThis hybrid Bengaluru role matches your senior backend experience outside fintech, but the posting makes AI-assisted development a core requirement.\n\nRead why this job was picked\n\nCloudflare\nFit\nSoftware Engineer\nCloudflare offers senior backend work in Bengaluru outside fintech, with a shift toward infrastructure automation.\n\nRead why this job was picked\n\nDruva\nFit\nSenior Staff Software Engineer\nYour Go and Python backend experience fits Druva’s security platform, provided you can work from Bengaluru.\n\nRead why this job was picked\n\nApollo.io\nFit\nSenior Software Engineer I\nThis hybrid Bengaluru role matches your senior backend experience outside fintech, but the posting makes AI-assisted development a core requirement.\nCloudflare — Software Engineer. This is a senior backend role in Bengaluru focused on infrastructure automation. Your Go and Python experience, high-throughput backend work, and on-call ownership fit; your profile doesn’t show hands-on infrastructure API automation or experience building observability tools. The work arrangement still needs confirmation.\nDruva — Senior Staff Software Engineer. Your Go and Python experience and production ownership fit the security platform work, but your profile doesn’t show tenant isolation or quota management experience. The posting is inconsistent about the level, and it’s unclear whether you can work remotely from Bengaluru or would need to attend the Pune office.\nApollo.io — Senior Software Engineer I. This hybrid Bengaluru role fits your scalable backend work, end-to-end ownership, and mentoring experience. AI-assisted development is a core requirement, and your profile doesn’t show how you use AI tools or verify their output. The number of office days is still unclear.\n\nNone of the three match records confirms your ₹40 lakh annual minimum."
+  },
+  "conversationUrl": "http://localhost:3117/chat/01a22328-cd80-71fd-9f0d-ce6040cff3cd",
+  "matchCard": "Druva\nFit\nSenior Staff Software Engineer\nYour Go and Python backend experience fits Druva’s security platform, provided you can work from Bengaluru.",
+  "draftUrl": "http://localhost:3117/resume/tailored/01a22329-14de-7020-83b3-f96e27b915de",
+  "edits": [
+    "1. Summary\nBEFORE\n\nBackend engineer with eight years building ledgers, payment routing and credit decisioning services in Python and Go. Comfortable owning a system from design to on-call.\n\nAFTER\n\nBackend engineer with eight years of experience building services in Go and Python for ledgers, payment routing and credit decisioning. Comfortable owning services from design through on-call support.\n\nWhy: This puts Go and Python up front and highlights the end-to-end service ownership Druva asks for.\n\nAccept\nReject",
+    "2. Experience: Senior Software Engineer at Northwind Payments\nBEFORE\n\nDesigned an idempotent payment routing service handling 1,800 transactions per second at peak.\n\nAFTER\n\nDesigned a payment routing service that handled 1,800 transactions per second at peak while preserving idempotency.\n\nWhy: This foregrounds measured throughput and retains the design property relevant to Druva’s need for resilient backend services.\n\nAccept\nReject",
+    "3. Experience: Senior Software Engineer at Northwind Payments\nBEFORE\n\nMentored four engineers and ran the quarterly on-call and incident review process.\n\nAFTER\n\nRan the quarterly on-call and incident review process and mentored four engineers.\n\nWhy: This puts on-call and incident review first to match Druva’s emphasis on production operations while retaining the mentoring experience.\n\nAccept\nReject",
+    "4. Experience: Software Engineer at Lakshmi Credit Labs\nBEFORE\n\nReduced credit decision latency from 4 seconds to 600 milliseconds by caching bureau responses in Redis.\n\nAFTER\n\nUsed Redis to cache bureau responses, reducing credit decision latency from 4 seconds to 600 milliseconds.\n\nWhy: This leads with Redis caching, a technique Druva explicitly asks engineers to use to improve latency.\n\nAccept\nReject",
+    "5. Experience: Software Engineer at Lakshmi Credit Labs\nBEFORE\n\nBuilt the loan origination API in Python and PostgreSQL used by three partner banks.\n\nAFTER\n\nBuilt a Python loan origination API backed by PostgreSQL and used by three partner banks.\n\nWhy: This makes the Python API and PostgreSQL backend explicit, both of which are relevant to Druva’s platform work.\n\nAccept\nReject",
+    "6. Skills\nBEFORE\n\nPython, Go, PostgreSQL, Kafka, Redis, AWS, Kubernetes, gRPC, Terraform, Distributed systems, REST APIs, Docker\n\nAFTER\n\nGo, Python, Distributed systems, REST APIs, gRPC, AWS, Kubernetes, Docker, PostgreSQL, Redis, Kafka, Terraform\n\nWhy: This puts Druva’s requested languages, distributed systems and API skills first, followed by the matching infrastructure, data and messaging skills.\n\nAccept\nReject"
+  ],
+  "truthCheck": null,
+  "pdf": "/home/anand/Dev/elip-yc-worktrees/p2-s7-chat-ui/web/test-results/p2-s7-real/run2/tailored-resume.pdf"
+}

@@ -18,6 +18,7 @@ import {
 import Link from "next/link";
 import * as React from "react";
 
+import { TailorButton } from "@/components/tailoring/tailor-button";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { browserApi, errorMessage } from "@/lib/api/client";
@@ -39,12 +40,13 @@ const LABEL_FILTERS: LabelFilter[] = ["all", "strong_fit", "fit", "stretch"];
 /**
  * `only`: show just these match ids (a morning email's matches, from a notification).
  * `digestDate`: that email's date, for the banner.
+ * `focus`: one match to open and scroll to (a link from Chat).
  */
-export function MatchesView({ only, digestDate }: { only?: string[]; digestDate?: string } = {}) {
+export function MatchesView({ only, digestDate, focus }: { only?: string[]; digestDate?: string; focus?: string } = {}) {
   const [state, setState] = React.useState<Load>({ kind: "loading" });
   const [tab, setTab] = React.useState<"kept" | "ruled">("kept");
   const [labelFilter, setLabelFilter] = React.useState<LabelFilter>("all");
-  const [open, setOpen] = React.useState<Set<string>>(() => new Set());
+  const [open, setOpen] = React.useState<Set<string>>(() => new Set(focus ? [focus] : []));
   const toggle = React.useCallback((id: string) => {
     setOpen((prev) => {
       const next = new Set(prev);
@@ -82,6 +84,20 @@ export function MatchesView({ only, digestDate }: { only?: string[]; digestDate?
       await loadMatches(profile.data.id, latest.data ?? null);
     })();
   }, [loadMatches]);
+
+  // A linked match: show its tab and bring it into view once the matches are in.
+  const focusDone = React.useRef(false);
+  React.useEffect(() => {
+    if (!focus || focusDone.current || state.kind !== "ready") return;
+    focusDone.current = true;
+    void (async () => {
+      if (state.ruled.some((m) => m.id === focus)) setTab("ruled");
+      await new Promise((r) => requestAnimationFrame(r));
+      const el = document.getElementById(`match-${focus}`);
+      el?.scrollIntoView({ block: "start" });
+      el?.querySelector<HTMLElement>("button, a")?.focus({ preventScroll: true });
+    })();
+  }, [focus, state]);
 
   // Poll a running run until it ends, then load its matches.
   const runningId = state.kind === "ready" && state.run?.state === "running" ? state.run.run_id : null;
@@ -411,7 +427,7 @@ function MatchCard({
   const detailsId = `match-${match.id}-details`;
   const headline = parseCited(match.headline_reason).claim;
   return (
-    <li className="bg-card flex flex-col rounded-xl border" data-testid="match-card" data-open={open ? "true" : "false"}>
+    <li id={`match-${match.id}`} className="bg-card flex scroll-mt-20 flex-col rounded-xl border" data-testid="match-card" data-open={open ? "true" : "false"}>
       <button
         type="button"
         aria-expanded={open}
@@ -447,6 +463,11 @@ function MatchCard({
         />
         <span className="sr-only">{open ? "Hide details" : "Show details"}</span>
       </button>
+      {!open && job && (
+        <div className="-mt-1 flex justify-end px-4 pb-3 sm:px-5">
+          <TailorButton jobId={match.job_id} variant="ghost" />
+        </div>
+      )}
       <div id={detailsId} hidden={!open} className="flex flex-col gap-4 border-t px-4 pt-4 pb-4 sm:px-5">
         <div className="grid gap-4 text-sm md:grid-cols-3">
           {reasons.length > 0 && (
@@ -476,6 +497,7 @@ function MatchCard({
               <ExternalLink /> View posting
             </a>
           )}
+          <TailorButton jobId={match.job_id} />
           <Button size="sm" variant="outline" onClick={() => onFeedback("saved")} disabled={match.feedback === "saved"}>
             <Bookmark /> {match.feedback === "saved" ? "Saved" : "Save"}
           </Button>
@@ -518,7 +540,7 @@ function SetAside({ ruled }: { ruled: MatchView[] }) {
           </h3>
           <ul className="flex flex-col divide-y rounded-lg border">
             {group.items.map((m) => (
-              <li key={m.id} className="bg-card flex flex-col gap-1 p-3 text-sm sm:flex-row sm:items-baseline sm:gap-4" data-testid="set-aside-item">
+              <li key={m.id} id={`match-${m.id}`} className="bg-card flex scroll-mt-20 flex-col gap-1 p-3 text-sm sm:flex-row sm:items-baseline sm:gap-4" data-testid="set-aside-item">
                 <div className="min-w-0 flex-1">
                   <span className="font-medium">{m.job?.title}</span>{" "}
                   <span className="text-muted-foreground">at {m.job?.company_name}</span>
