@@ -278,12 +278,19 @@ def shortlist_view(view: Any, limit: int) -> dict[str, Any]:
         for e in view.entries[:limit]
     ]
     status = view.status if isinstance(view.status, str) else view.status.value
-    return {"status": status, "count": len(view.entries), "people": entries}
+    role_id = getattr(view, "role_id", None)
+    return {
+        "role_id": str(role_id) if role_id else None,  # P3-S8: chat cards link to the role
+        "status": status,
+        "count": len(view.entries),
+        "people": entries,
+    }
 
 
 def intro_view(intro: Any) -> dict[str, Any]:
     return {
         "introduction_id": str(intro.id),
+        "role_id": str(intro.role_id) if getattr(intro, "role_id", None) else None,  # P3-S8
         "profile_id": str(intro.profile_id) if intro.profile_id else None,
         "status": intro.status.value,
         "headline": intro.profile.headline if intro.profile else None,

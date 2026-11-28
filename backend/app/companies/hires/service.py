@@ -24,8 +24,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any
 
-from sqlalchemy import column, func, insert, select, table, update
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -42,21 +41,12 @@ from app.companies.hires.models import (
 from app.companies.intros import service as intros_service
 from app.companies.models import Hire, Introduction, Organization, Role
 from app.contracts.enums import HireStatus
+from app.core import audit as core_audit
 from app.core import userdata
 from app.core.errors import BadRequestError, ConflictError, NotFoundError
 from app.core.files import get_file_store
 from app.core.ids import uuid7
 
-_audit = table(
-    "audit_log",
-    column("id"),
-    column("actor_id"),
-    column("action"),
-    column("entity_type"),
-    column("entity_id"),
-    column("before", JSONB),
-    column("after", JSONB),
-)
 _CURRENCY = re.compile(r"^[A-Z]{3}$")
 
 REPORTED = HireStatus.REPORTED.value
@@ -95,15 +85,13 @@ async def audit(
     entity_id: uuid.UUID | None,
     after: dict[str, Any] | None = None,
 ) -> None:
-    await session.execute(
-        insert(_audit).values(
-            id=uuid7(),
-            actor_id=actor_id,
-            action=action,
-            entity_type=entity_type,
-            entity_id=entity_id,
-            after=userdata.plain(after) if after else None,
-        )
+    await core_audit.record(
+        session,
+        action=action,
+        entity_type=entity_type,
+        entity_id=entity_id,
+        actor_id=actor_id,
+        after=after,
     )
 
 
@@ -286,7 +274,25 @@ async def _latest_introduction(
     return max(days) if days else None
 
 
-async def report_hire(
+@dataclass
+class HireAssessment:
+    """What reporting this hire would record, worked out before anything is saved
+    (P3-S8: the fee is shown before the member confirms)."""
+
+    intro: Any
+    role: Any
+    anchor: date | None
+    currency: str
+    fee: int
+    status: str
+    closed: str | None
+    reported_on: date
+    invoice_due_date: date | None
+    refund_deadline: date | None
+    reported_late: bool
+
+
+async def assess_hire(
     session: AsyncSession,
     member: Membership,
     *,
@@ -295,14 +301,8 @@ async def report_hire(
     start_date: date,
     base_salary: int,
     currency: str,
-    hired_role_title: str | None = None,
-) -> Hire:
-    """Record a hire against an accepted introduction and raise its fee.
-
-    The fee is carried when the offer is signed within 12 months of the latest
-    introduction of this person to this organization, for any role (the 12-month
-    rule). Otherwise the hire is recorded ``void`` with a zero fee and no invoice.
-    """
+) -> HireAssessment:
+    """Check a hire report and work out its fee and dates. Writes nothing."""
     terms = t.get_terms()
     org_id = member.organization_id
     currency = currency.strip().upper()
@@ -345,6 +345,52 @@ async def report_hire(
     else:
         status, closed = REPORTED, None
 
+    fee_due = status == REPORTED
+    return HireAssessment(
+        intro=intro,
+        role=role,
+        anchor=anchor,
+        currency=currency,
+        fee=fee,
+        status=status,
+        closed=closed,
+        reported_on=reported_on,
+        invoice_due_date=t.invoice_due(offer_signed_date, terms) if fee_due else None,
+        refund_deadline=t.refund_last_leaving_day(start_date, terms) if fee_due else None,
+        reported_late=t.report_is_late(offer_signed_date, reported_on, terms),
+    )
+
+
+async def report_hire(
+    session: AsyncSession,
+    member: Membership,
+    *,
+    introduction_id: uuid.UUID,
+    offer_signed_date: date,
+    start_date: date,
+    base_salary: int,
+    currency: str,
+    hired_role_title: str | None = None,
+) -> Hire:
+    """Record a hire against an accepted introduction and raise its fee.
+
+    The fee is carried when the offer is signed within 12 months of the latest
+    introduction of this person to this organization, for any role (the 12-month
+    rule). Otherwise the hire is recorded ``void`` with a zero fee and no invoice.
+    """
+    terms = t.get_terms()
+    org_id = member.organization_id
+    a = await assess_hire(
+        session,
+        member,
+        introduction_id=introduction_id,
+        offer_signed_date=offer_signed_date,
+        start_date=start_date,
+        base_salary=base_salary,
+        currency=currency,
+    )
+    intro, role, anchor, currency = a.intro, a.role, a.anchor, a.currency
+    fee, status, closed, reported_on = a.fee, a.status, a.closed, a.reported_on
     hire = Hire(
         introduction_id=intro.id,
         organization_id=org_id,

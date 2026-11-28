@@ -171,6 +171,18 @@ export function toolLabel(part: ToolPart): string {
     hide_from_employer: "Hiding your profile from an employer",
     set_visibility: "Changing who can find your profile",
     give_feedback: "Recording your feedback on a match",
+    // The hiring-manager agent (P3-S8).
+    draft_role: "Writing a draft role",
+    update_role: "Changing the role",
+    publish_role: "Publishing the role",
+    get_role: "Reading the role",
+    list_roles: "Reading your roles",
+    get_shortlist: "Reading the shortlist",
+    explain_candidate: "Reading why this person was picked",
+    refresh_shortlist: "Building the shortlist again",
+    give_shortlist_feedback: "Recording your verdict",
+    request_introduction: "Asking for an introduction",
+    list_introductions: "Reading your introductions",
   };
   const done: Record<string, string> = {
     search_jobs: "Searched jobs",
@@ -183,6 +195,17 @@ export function toolLabel(part: ToolPart): string {
     hide_from_employer: "Hid your profile from an employer",
     set_visibility: "Changed who can find your profile",
     give_feedback: "Recorded your feedback",
+    draft_role: "Wrote a draft role",
+    update_role: "Changed the role",
+    publish_role: "Published the role",
+    get_role: "Read the role",
+    list_roles: "Read your roles",
+    get_shortlist: "Read the shortlist",
+    explain_candidate: "Read why this person was picked",
+    refresh_shortlist: "Started building the shortlist again",
+    give_shortlist_feedback: "Recorded your verdict",
+    request_introduction: "Asked for an introduction",
+    list_introductions: "Read your introductions",
   };
   const base = (part.state === "running" ? running : done)[part.name] ?? (part.state === "running" ? "Working" : "Done");
   if (part.state === "failed") return `${running[part.name] ?? "A step"} failed`;
@@ -213,6 +236,34 @@ export type MatchCard = {
   headline_reason: string;
 };
 export type DraftCard = { tailored_resume_id: string; status: string; draft_status: string; job_id?: string };
+
+/** Company side (backend/app/agent/company/toolbox.py). Never carries contact details. */
+export type RoleCard = { role_id: string; title: string | null; status: string; seniority?: string | null; locations?: string[] };
+export type PersonCard = { profile_id: string; headline: string | null; seniority?: string | null; location?: string | null; label?: string | null };
+export type ShortlistCard = { role_id: string | null; status: string; count: number; people: PersonCard[] };
+export type IntroCard = { introduction_id: string; role_id: string | null; status: string; headline: string | null };
+
+export type CompanyCards = { role: RoleCard | null; shortlist: ShortlistCard | null; intro: IntroCard | null };
+
+/** The company-side cards a finished tool result should show, each linking to its real screen. */
+export function companyCards(part: ToolPart): CompanyCards {
+  const none: CompanyCards = { role: null, shortlist: null, intro: null };
+  if (part.state !== "done" || !part.result || typeof part.result !== "object") return none;
+  const r = part.result as Record<string, unknown>;
+  switch (part.name) {
+    case "draft_role":
+    case "update_role":
+    case "publish_role":
+    case "get_role":
+      return typeof r.role_id === "string" ? { ...none, role: r as unknown as RoleCard } : none;
+    case "get_shortlist":
+      return Array.isArray(r.people) ? { ...none, shortlist: r as unknown as ShortlistCard } : none;
+    case "request_introduction":
+      return typeof r.introduction_id === "string" ? { ...none, intro: r as unknown as IntroCard } : none;
+    default:
+      return none;
+  }
+}
 
 /** The cards a finished tool result should show. */
 export function resultCards(

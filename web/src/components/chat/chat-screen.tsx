@@ -7,7 +7,8 @@ import * as React from "react";
 import { ConversationList } from "@/components/chat/conversation-list";
 import { Message } from "@/components/chat/message";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { browserApi, errorMessage } from "@/lib/api/client";
+import { browserApi } from "@/lib/api/client";
+import { candidateBackend, companyBackend, type ChatBackend } from "@/lib/chat/backend";
 import {
   applyEvent,
   fromMessages,
@@ -27,6 +28,13 @@ export const STARTERS = [
   "Tailor my resume for my best match",
 ];
 
+/** The hiring manager's starters (P3-S8). */
+export const COMPANY_STARTERS = [
+  "I need to hire a senior backend engineer",
+  "Show me the shortlist for my newest role",
+  "Which introductions are still waiting?",
+];
+
 type ListState = { kind: "loading" } | { kind: "ready"; items: ConversationView[] } | { kind: "error"; message: string };
 type ThreadState = { kind: "loading" } | { kind: "ready" } | { kind: "error"; message: string };
 
@@ -37,7 +45,21 @@ const RECOVER_MS = 2000;
  * The Chat route. `conversationId` null is a new conversation. On a phone the
  * list and the conversation are separate views: `phoneView` says which one this URL is.
  */
-export function ChatScreen({ conversationId, phoneView }: { conversationId: string | null; phoneView: "list" | "conversation" }) {
+export function ChatScreen({
+  conversationId,
+  phoneView,
+  organizationId,
+}: {
+  conversationId: string | null;
+  phoneView: "list" | "conversation";
+  /** Set on the company side: the hiring-manager agent for this organization. */
+  organizationId?: string;
+}) {
+  const backend: ChatBackend = React.useMemo(
+    () => (organizationId ? companyBackend(organizationId) : candidateBackend()),
+    [organizationId],
+  );
+  const company = backend.side === "company";
   const [activeId, setActiveId] = React.useState<string | null>(conversationId);
   const [list, setList] = React.useState<ListState>({ kind: "loading" });
   const [thread, setThread] = React.useState<ThreadState>(conversationId ? { kind: "loading" } : { kind: "ready" });
@@ -53,34 +75,39 @@ export function ChatScreen({ conversationId, phoneView }: { conversationId: stri
   const stickRef = React.useRef(true);
 
   const loadList = React.useCallback(async () => {
-    const { data, error } = await browserApi().GET("/api/agent/conversations");
-    if (data) setList({ kind: "ready", items: data.items });
-    else setList({ kind: "error", message: errorMessage(error, "Your conversations could not be loaded.") });
-  }, []);
+    const got = await backend.list();
+    if ("items" in got) setList({ kind: "ready", items: got.items });
+    else setList({ kind: "error", message: got.error });
+  }, [backend]);
 
-  const loadThread = React.useCallback(async (id: string): Promise<ChatItem[] | null> => {
-    const { data, error, response } = await browserApi().GET("/api/agent/conversations/{conversation_id}/messages", {
-      params: { path: { conversation_id: id } },
-    });
-    if (!data) {
-      setThread({
-        kind: "error",
-        message: response.status === 404 ? "This conversation does not exist, or it is not yours." : errorMessage(error, "This conversation could not be loaded."),
-      });
-      return null;
-    }
-    const next = fromMessages(data.items);
-    setItems(next);
-    setThread({ kind: "ready" });
-    return next;
-  }, []);
+  const loadThread = React.useCallback(
+    async (id: string): Promise<ChatItem[] | null> => {
+      const got = await backend.messages(id);
+      if (!("items" in got)) {
+        setThread({
+          kind: "error",
+          message: got.status === 404 ? "This conversation does not exist, or it is not yours." : got.error,
+        });
+        return null;
+      }
+      const next = fromMessages(got.items);
+      setItems(next);
+      setThread({ kind: "ready" });
+      return next;
+    },
+    [backend],
+  );
 
   React.useEffect(() => {
     void loadList();
+    if (company) {
+      setHasProfile(true);
+      return;
+    }
     void browserApi()
       .GET("/api/people/profile")
       .then(({ response }) => setHasProfile(response.status !== 404));
-  }, [loadList]);
+  }, [loadList, company]);
 
   // A different conversation was opened from the list: stop any reply and load it.
   const shownRef = React.useRef<string | null | undefined>(undefined);
@@ -120,12 +147,10 @@ export function ChatScreen({ conversationId, phoneView }: { conversationId: stri
     const token = ++recoverRef.current;
     setNotice("The connection dropped. Loading the conversation again…");
     for (let i = 0; i < RECOVER_TRIES; i++) {
-      const { data } = await browserApi().GET("/api/agent/conversations/{conversation_id}/messages", {
-        params: { path: { conversation_id: id } },
-      });
+      const got = await backend.messages(id);
       if (recoverRef.current !== token) return; // the person sent a new message meanwhile
-      if (data) {
-        const next = fromMessages(data.items);
+      if ("items" in got) {
+        const next = fromMessages(got.items);
         setItems(next);
         if (!messageId || next.some((it) => it.kind === "assistant" && it.id === messageId)) {
           setNotice(null);
@@ -136,7 +161,7 @@ export function ChatScreen({ conversationId, phoneView }: { conversationId: stri
       if (recoverRef.current !== token) return;
     }
     setNotice("The reply has not arrived yet. Reload the page in a minute to see it.");
-  }, []);
+  }, [backend]);
 
   async function send(text: string) {
     const content = text.trim();
@@ -150,17 +175,18 @@ export function ChatScreen({ conversationId, phoneView }: { conversationId: stri
 
     let id = activeId;
     if (!id) {
-      const { data, error } = await browserApi().POST("/api/agent/conversations");
-      if (!data) {
+      const made = await backend.create();
+      if (!("conversation" in made)) {
         setStreaming(false);
         setDraft(content);
-        setNotice(errorMessage(error, "The conversation could not be started. Try again."));
+        setNotice(made.error);
         return;
       }
+      const data = made.conversation;
       id = data.id;
       setActiveId(id);
       // Same page, new address: reload and the back button keep this conversation.
-      window.history.replaceState(null, "", `/chat/${id}`);
+      window.history.replaceState(null, "", `${backend.route}/${id}`);
       setList((l) => (l.kind === "ready" ? { kind: "ready", items: [data, ...l.items] } : l));
     }
 
@@ -180,7 +206,7 @@ export function ChatScreen({ conversationId, phoneView }: { conversationId: stri
       setItems((prev) => prev.map((it) => (it.kind === "assistant" && it.id === prevId ? next : it)));
     };
     try {
-      const body = await postMessage(id, content, controller.signal);
+      const body = await postMessage(id, content, controller.signal, backend.messagesUrl(id));
       for await (const event of readEvents(body, controller.signal)) {
         if (event.type === "message_start") {
           messageId = event.message_id;
@@ -239,12 +265,12 @@ export function ChatScreen({ conversationId, phoneView }: { conversationId: stri
         )}
       >
         <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
-          <h1 className="text-base font-semibold">Chat</h1>
-          <Link href="/chat/new" className={buttonVariants({ size: "sm", variant: "outline" })} data-testid="new-conversation">
+          <h1 className="text-base font-semibold">{company ? "Hiring chat" : "Chat"}</h1>
+          <Link href={`${backend.route}/new`} className={buttonVariants({ size: "sm", variant: "outline" })} data-testid="new-conversation">
             <MessageSquarePlus /> New
           </Link>
         </div>
-        <ConversationList state={list} activeId={activeId} onRetry={() => void loadList()} />
+        <ConversationList state={list} activeId={activeId} onRetry={() => void loadList()} route={backend.route} />
       </aside>
 
       <section
@@ -252,7 +278,7 @@ export function ChatScreen({ conversationId, phoneView }: { conversationId: stri
         className={cn("min-h-0 min-w-0 flex-1 flex-col", showList && !noConversations ? "hidden md:flex" : "flex")}
       >
         <div className="flex items-center gap-2 border-b px-2 py-2 md:hidden">
-          <Link href="/chat" className={buttonVariants({ size: "sm", variant: "ghost" })} aria-label="All conversations">
+          <Link href={backend.route} className={buttonVariants({ size: "sm", variant: "ghost" })} aria-label="All conversations">
             <ArrowLeft /> Conversations
           </Link>
         </div>
@@ -278,13 +304,17 @@ export function ChatScreen({ conversationId, phoneView }: { conversationId: stri
                       <RotateCcw /> Try again
                     </Button>
                   )}
-                  <Link href="/chat/new" className={buttonVariants({ size: "sm", variant: "ghost" })}>
+                  <Link href={`${backend.route}/new`} className={buttonVariants({ size: "sm", variant: "ghost" })}>
                     Start a new conversation
                   </Link>
                 </div>
               </div>
             )}
-            {empty && <FirstTime onPick={(s) => void send(s)} disabled={streaming} hasProfile={hasProfile} />}
+            {empty && (company ? (
+              <CompanyFirstTime onPick={(s) => void send(s)} disabled={streaming} />
+            ) : (
+              <FirstTime onPick={(s) => void send(s)} disabled={streaming} hasProfile={hasProfile} />
+            ))}
             {thread.kind === "ready" &&
               items.map((item, i) => (
                 <Message
@@ -314,11 +344,44 @@ export function ChatScreen({ conversationId, phoneView }: { conversationId: stri
           onStop={stop}
           streaming={streaming}
           disabled={thread.kind !== "ready"}
+          placeholder={company ? "Message your hiring assistant" : "Message your recruiter"}
         />
         <div aria-live="polite" aria-atomic="true" className="sr-only" data-testid="chat-announcer">
           {announce}
         </div>
       </section>
+    </div>
+  );
+}
+
+function StarterList({ starters, onPick, disabled }: { starters: string[]; onPick: (text: string) => void; disabled: boolean }) {
+  return (
+    <ul className="flex max-w-xl flex-wrap justify-center gap-2" aria-label="Ways to start">
+      {starters.map((s) => (
+        <li key={s}>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => onPick(s)}
+            className="bg-card hover:bg-secondary focus-visible:outline-ring rounded-full border px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+          >
+            {s}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CompanyFirstTime({ onPick, disabled }: { onPick: (text: string) => void; disabled: boolean }) {
+  return (
+    <div className="flex flex-col items-center gap-4 py-8 text-center" data-testid="chat-first-time">
+      <h3 className="text-lg font-semibold">Who are you hiring?</h3>
+      <p className="text-muted-foreground max-w-md text-sm">
+        Describe the role in your own words. Your assistant asks what it needs, repeats the role back, and publishes it
+        only when you say so. It can also read your shortlists and ask people for an introduction.
+      </p>
+      <StarterList starters={COMPANY_STARTERS} onPick={onPick} disabled={disabled} />
     </div>
   );
 }
@@ -342,20 +405,7 @@ function FirstTime({ onPick, disabled, hasProfile }: { onPick: (text: string) =>
           </Link>
         </div>
       ) : (
-        <ul className="flex max-w-xl flex-wrap justify-center gap-2" aria-label="Ways to start">
-          {STARTERS.map((s) => (
-            <li key={s}>
-              <button
-                type="button"
-                disabled={disabled}
-                onClick={() => onPick(s)}
-                className="bg-card hover:bg-secondary focus-visible:outline-ring rounded-full border px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
-              >
-                {s}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <StarterList starters={STARTERS} onPick={onPick} disabled={disabled} />
       )}
     </div>
   );
@@ -369,7 +419,9 @@ function Composer({
   onStop,
   streaming,
   disabled,
+  placeholder,
 }: {
+  placeholder: string;
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
   value: string;
   onChange: (v: string) => void;
@@ -397,7 +449,7 @@ function Composer({
     >
       <div className="bg-card focus-within:ring-ring/40 mx-auto flex w-full max-w-3xl items-end gap-2 rounded-xl border p-2 focus-within:ring-2">
         <label htmlFor="chat-input" className="sr-only">
-          Message your recruiter
+          {placeholder}
         </label>
         <textarea
           id="chat-input"
@@ -411,7 +463,7 @@ function Composer({
           readOnly={blocked}
           aria-disabled={blocked}
           aria-describedby="chat-input-help"
-          placeholder={streaming ? "Writing a reply…" : "Message your recruiter"}
+          placeholder={streaming ? "Writing a reply…" : placeholder}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {

@@ -745,6 +745,15 @@ async def public_slugs(session: AsyncSession, job_ids: list[uuid.UUID]) -> dict[
 
 Existing public slugs of these jobs (none are made).
 
+#### `jobs.service.ingestion_health`
+
+```python
+async def ingestion_health(session: AsyncSession) -> dict[str, Any]:
+```
+
+Sources by kind and status, the newest run, the failing sources with their error,
+and how many jobs are open and were first seen in the last day and week.
+
 ### `people.service` (`app/people/service.py`)
 
 #### `people.service.get_profile`
@@ -904,6 +913,17 @@ async def get_primary_resume(session: AsyncSession, profile_id: uuid.UUID) -> Pr
 ```
 
 The person's primary resume (id and extracted text), or None when there is none.
+
+#### `people.service.get_primary_resume_file`
+
+```python
+async def get_primary_resume_file(
+    session: AsyncSession, profile_id: uuid.UUID
+) -> tuple[bytes, str, str] | None:
+```
+
+The primary resume's file as ``(bytes, file name, content type)`` (P3-S8), or
+None when there is no primary resume or its file is missing.
 
 #### `people.service.get_primary_resume_text`
 

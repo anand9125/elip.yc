@@ -29,6 +29,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.contracts import (
     FunnelCounts,
+    JobOrigin,
     MatchFeedbackAction,
     MatchRecord,
     MatchStatus,
@@ -87,6 +88,9 @@ class JobCard(BaseModel):
     salary_currency: str | None
     url: str | None
     closed: bool
+    # P3-S8: a job a company hosts here takes applications in the product.
+    hosted: bool = False
+    public_path: str | None = None  # "/jobs/<slug>" when its public page exists
 
 
 class RuleRef(BaseModel):
@@ -222,6 +226,10 @@ async def _views(
     jobs = {j.id: j for j in await src.get_jobs(session, [m.job_id for m in items])}
     rules = {p.id: p for p in await src.list_active_preferences(session, profile_id)}
     latest = await service.latest_feedback(session, [m.id for m in items])
+    from app.jobs import service as jobs_service  # P3-S8
+
+    hosted_ids = [j.id for j in jobs.values() if j.origin is JobOrigin.HOSTED]
+    slugs = await jobs_service.public_slugs(session, hosted_ids) if hosted_ids else {}
     views = []
     for m in items:
         job = jobs.get(m.job_id)
@@ -248,6 +256,8 @@ async def _views(
                     salary_currency=str(job.salary_currency) if job.salary_currency else None,
                     url=job.url,
                     closed=job.closed_at is not None,
+                    hosted=job.origin is JobOrigin.HOSTED,
+                    public_path=f"/jobs/{slugs[job.id]}" if job.id in slugs else None,
                 ),
                 rule=None
                 if rule is None

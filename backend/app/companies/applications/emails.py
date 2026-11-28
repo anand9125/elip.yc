@@ -6,9 +6,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from app.companies.intros.emails import web_origin
+from app.core.config import get_settings
 from app.core.email import EmailMessage
 
-SIGN = ["", "--", "elip-yc"]
+SIGN = ["", "--", get_settings().public_name]
 
 STATUS_WORDS = {
     "reviewing": "is reviewing your application",

@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 from pathlib import PurePosixPath
 from typing import Any
 
-from sqlalchemy import Text, Uuid, column, select, table
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -58,7 +58,6 @@ WITHDRAWN = ApplicationState.WITHDRAWN.value
 
 # The primary resume's stored file. ``people.service`` has no function that
 # returns it (see Change requests), so it is read through a table construct.
-_resumes = table("resumes", column("id", Uuid), column("file_key", Text))
 
 
 def _now() -> datetime:
@@ -304,13 +303,11 @@ async def _resume_bytes(
     primary = await people_service.get_primary_resume(session, record.id)
     if primary is None:
         raise ConflictError("Add your resume before applying.", code="no_resume")
-    key = await session.scalar(select(_resumes.c.file_key).where(_resumes.c.id == primary.id))
-    if not key:
+    found = await people_service.get_primary_resume_file(session, record.id)  # P3-S8
+    if found is None:
         raise ConflictError("Your resume file is missing. Upload it again.", code="no_resume")
-    data = await get_file_store().get(key)
-    name = primary.file_name or "resume.pdf"
-    content_type = "application/pdf" if name.lower().endswith(".pdf") else None
-    return ResumeSource.PRIMARY.value, data, name, content_type or "application/octet-stream"
+    data, name, content_type = found
+    return ResumeSource.PRIMARY.value, data, name, content_type
 
 
 def file_key_for(profile_id: uuid.UUID, application_id: uuid.UUID, suffix: str) -> str:
@@ -535,6 +532,7 @@ async def _company_view(
         role_id=row.role_id,
         job_id=row.job_id,
         profile_id=row.profile_id,
+        introduction_id=row.introduction_id,
         name=contact.name,
         review_status=row.review_status,
         applied_directly=row.profile_id not in shortlisted,

@@ -333,4 +333,8 @@ def install() -> None:
     llm.fake_llm.on_structured("agent.memory.extract", memory_reply)
     llm.fake_llm.on_structured("delivery.tailor_resume", tailor_reply)
     llm_tools.fake_tools.on_round("agent.turn", agent_round)
+    from app.core import fake_company  # P3-S8
+
+    llm.fake_llm.on_structured("companies.role_intake", fake_company.intake_reply)
+    llm_tools.fake_tools.on_round("agent.company_turn", fake_company.company_round)
     logger.info("fake replies installed for the e2e")

@@ -31,7 +31,7 @@ class Settings(BaseSettings):
 
     # --- application -------------------------------------------------------
     app_env: AppEnv = "development"
-    public_name: str = "elip-yc"
+    public_name: str = "Kith"  # B48: the reference product's name is never shown
     log_level: str = "INFO"
     log_format: Literal["json", "text"] = "json"
 
@@ -98,7 +98,7 @@ class Settings(BaseSettings):
     file_store: Literal["local"] = "local"
     file_store_dir: Path = BACKEND_ROOT / ".data" / "files"
     # All email settings live here (P2-S8). console prints; smtp sends.
-    email_from: str = "hello@elip-yc.local"
+    email_from: str = "hello@mail.local"  # B48: neutral
     email_provider: Literal["console", "smtp"] = "console"
     smtp_host: str = "localhost"
     smtp_port: int = 587

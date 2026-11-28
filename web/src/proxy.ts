@@ -22,5 +22,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Every page except sign-in, the API rewrite, Next's own files and static files.
-  matcher: ["/((?!sign-in|introductions/respond|api/|_next/|favicon.ico|.*\\.[a-zA-Z0-9]+$).*)"],
+  // P3-S8: a public job page (`/jobs/<slug>`) is open; its `/apply` page is not.
+  matcher: ["/((?!sign-in|introductions/respond|jobs/[^/]+/?$|api/|_next/|favicon.ico|.*\\.[a-zA-Z0-9]+$).*)"],
 };

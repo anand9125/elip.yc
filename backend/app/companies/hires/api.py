@@ -159,6 +159,79 @@ def _claim(c: PriorContactClaim) -> ClaimOut:
 # --- company side -----------------------------------------------------------------------
 
 
+class TermsOut(BaseModel):
+    """The published fee terms (``HireTerms``), so the screens say them plainly."""
+
+    fee_rate: float
+    invoice_due_days: int
+    refund_window_months: int
+    refund_report_days: int
+    refundable_reasons: list[str]
+    prior_contact_months: int
+    claim_window_business_days: int
+    introduction_validity_months: int
+    hire_report_days: int
+
+
+class PreviewIn(BaseModel):
+    introduction_id: uuid.UUID
+    offer_signed_date: date
+    start_date: date
+    base_salary: int = Field(gt=0)
+    currency: str = Field(min_length=3, max_length=3)
+
+
+class PreviewOut(BaseModel):
+    """What reporting this hire would record. Nothing is saved."""
+
+    fee_amount: int
+    currency: str
+    base_salary: int
+    fee_rate: float
+    status: Literal["invoiced", "waived_prior_contact", "void"]
+    closed_reason: str | None
+    introduced_on: date | None
+    invoice_due_date: date | None
+    refund_deadline: date | None
+    reported_late: bool
+
+
+@router.get("/terms", response_model=TermsOut)
+async def terms(member: CurrentMember) -> TermsOut:
+    """The fee terms every hire is worked out by (P3-S8)."""
+    tm = t.get_terms()
+    return TermsOut(
+        fee_rate=float(tm.fee_rate),
+        invoice_due_days=tm.invoice_due_days,
+        refund_window_months=tm.refund_window_months,
+        refund_report_days=tm.refund_report_days,
+        refundable_reasons=sorted(t.REFUNDABLE_REASONS),
+        prior_contact_months=tm.prior_contact_months,
+        claim_window_business_days=tm.claim_window_business_days,
+        introduction_validity_months=tm.introduction_validity_months,
+        hire_report_days=tm.hire_report_days,
+    )
+
+
+@router.post("/preview", response_model=PreviewOut)
+async def preview(body: PreviewIn, member: CurrentMember, session: Session) -> PreviewOut:
+    """The fee, due date and refund window this hire would get, before it is reported."""
+    a = await svc.assess_hire(session, member, **body.model_dump())
+    await session.rollback()
+    return PreviewOut(
+        fee_amount=a.fee,
+        currency=a.currency,
+        base_salary=body.base_salary,
+        fee_rate=float(t.get_terms().fee_rate),
+        status="invoiced" if a.status == svc.REPORTED else a.status,
+        closed_reason=a.closed,
+        introduced_on=a.anchor,
+        invoice_due_date=a.invoice_due_date,
+        refund_deadline=a.refund_deadline,
+        reported_late=a.reported_late,
+    )
+
+
 @router.post("", response_model=HireOut, status_code=status.HTTP_201_CREATED)
 async def report(body: HireIn, member: CurrentMember, session: Session) -> HireOut:
     """Report a hire against an accepted introduction. The invoice is raised at once."""

@@ -17,7 +17,17 @@ function when(iso: string): string {
     : d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-export function ConversationList({ state, activeId, onRetry }: { state: ListState; activeId: string | null; onRetry: () => void }) {
+export function ConversationList({
+  state,
+  activeId,
+  onRetry,
+  route = "/chat",
+}: {
+  state: ListState;
+  activeId: string | null;
+  onRetry: () => void;
+  route?: string;
+}) {
   if (state.kind === "loading") {
     return (
       <p role="status" className="text-muted-foreground flex items-center gap-2 p-4 text-sm">
@@ -48,7 +58,7 @@ export function ConversationList({ state, activeId, onRetry }: { state: ListStat
           return (
             <li key={c.id}>
               <Link
-                href={`/chat/${c.id}`}
+                href={`${route}/${c.id}`}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "focus-visible:outline-ring flex flex-col gap-0.5 rounded-md px-3 py-2 text-sm focus-visible:outline-2",

@@ -69,6 +69,15 @@ function IntroRow({ intro }: { intro: CompanyIntroduction }) {
       </p>
       {intro.note && <p className="text-sm">Your note: “{intro.note}”</p>}
       <Contact intro={intro} />
+      {intro.status === "accepted" && intro.profile && (
+        <Link
+          href={`/company/hires?introduction=${intro.id}`}
+          className="text-primary w-fit text-sm font-medium underline underline-offset-4"
+          data-testid="report-hire-link"
+        >
+          Report a hire
+        </Link>
+      )}
     </li>
   );
 }
@@ -85,14 +94,14 @@ export function CompanyIntroductions() {
       setError(companyError(roles.error));
       return;
     }
-    const lists = await Promise.all(
-      roles.data.items.map((role) =>
-        api.GET("/api/companies/introductions", { params: { query: { role_id: role.id } } }).then((r) => ({
-          role,
-          intros: [...(r.data ?? [])].sort((a, b) => b.requested_at.localeCompare(a.requested_at)),
-        })),
-      ),
-    );
+    // One call for every role of the organization (P3-S8), grouped here.
+    const all = await api.GET("/api/companies/introductions");
+    if (!all.data) {
+      setError(companyError(all.error));
+      return;
+    }
+    const sorted = [...all.data].sort((a, b) => b.requested_at.localeCompare(a.requested_at));
+    const lists = roles.data.items.map((role) => ({ role, intros: sorted.filter((i) => i.role_id === role.id) }));
     setGroups(lists.filter((g) => g.intros.length > 0));
   }, []);
 

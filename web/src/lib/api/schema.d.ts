@@ -658,6 +658,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/agent/company/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company List Conversations */
+        get: operations["agent_company_list_conversations"];
+        put?: never;
+        /** Company Create Conversation */
+        post: operations["agent_company_create_conversation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agent/company/conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company Get Conversation */
+        get: operations["agent_company_get_conversation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agent/company/conversations/{conversation_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company List Messages */
+        get: operations["agent_company_list_messages"];
+        put?: never;
+        /**
+         * Company Post Message
+         * @description Send a message; the reply streams back as server-sent events (P3-S6 report).
+         *     The turn runs on the server whether or not the client stays connected.
+         */
+        post: operations["agent_company_post_message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/delivery/profiles/{profile_id}/digest/settings": {
         parameters: {
             query?: never;
@@ -911,7 +968,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List For Role */
+        /**
+         * List For Role
+         * @description One role's introductions with ``role_id``; without it, the organization's.
+         */
         get: operations["companies_list_for_role"];
         put?: never;
         /** Request Introduction */
@@ -1273,6 +1333,388 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/companies/hires/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Terms
+         * @description The fee terms every hire is worked out by (P3-S8).
+         */
+        get: operations["companies_terms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/hires/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview
+         * @description The fee, due date and refund window this hire would get, before it is reported.
+         */
+        post: operations["companies_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/hires": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Hires */
+        get: operations["companies_list_hires"];
+        put?: never;
+        /**
+         * Report
+         * @description Report a hire against an accepted introduction. The invoice is raised at once.
+         */
+        post: operations["companies_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/hires/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Account
+         * @description The organization's ledger and its balance per currency.
+         */
+        get: operations["companies_account"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/hires/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Claims */
+        get: operations["companies_list_claims"];
+        put?: never;
+        /**
+         * File Claim
+         * @description Claim prior contact (multipart form: evidence text, a file, or both).
+         */
+        post: operations["companies_file_claim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/hires/{hire_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read */
+        get: operations["companies_read"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/hires/{hire_id}/invoice.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Invoice Pdf */
+        get: operations["companies_invoice_pdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/hires/{hire_id}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Refunds */
+        get: operations["companies_list_refunds"];
+        put?: never;
+        /**
+         * Request Refund
+         * @description Report that the hire left. ``status`` is ``pending`` (eligible, an admin
+         *     confirms) or ``refused`` with ``refusal`` saying why.
+         */
+        post: operations["companies_request_refund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/roles/{role_id}/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Role Applications
+         * @description Applications to one role, newest first (withdrawn ones are not listed).
+         *     No contact details here: open one to read them.
+         */
+        get: operations["companies_list_role_applications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/roles/{role_id}/public-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Role Public Page
+         * @description The shareable public page of a published role. 409 ``not_published``.
+         */
+        get: operations["companies_role_public_page"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/applications/{application_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open Application
+         * @description One application with the contact details and the resume link. The first
+         *     read records "opened" and tells the candidate.
+         */
+        get: operations["companies_open_application"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/applications/{application_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Resume
+         * @description The resume file the candidate chose to send.
+         */
+        get: operations["companies_download_resume"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/applications/{application_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Application Status
+         * @description ``reviewing``, ``interview``, ``rejected`` or ``offer``. Also opens it.
+         */
+        post: operations["companies_set_application_status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/hires": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin List */
+        get: operations["hires_admin_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/hires/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Refunds */
+        get: operations["hires_admin_refunds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/hires/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Claims */
+        get: operations["hires_admin_claims"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/hires/{hire_id}/paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Paid
+         * @description Record a payment received outside the system (no payment processor).
+         */
+        post: operations["hires_mark_paid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/hires/{hire_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void */
+        post: operations["hires_void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/hires/refunds/{request_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Refund */
+        post: operations["hires_decide_refund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/hires/claims/{claim_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Claim */
+        post: operations["hires_decide_claim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/introductions/respond": {
         parameters: {
             query?: never;
@@ -1379,6 +1821,148 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/applications/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Apply Options
+         * @description Show this before the Apply button: the consent text, the resumes the
+         *     person can send, and whether they can apply (with the reason if not).
+         */
+        get: operations["applications_apply_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List My Applications */
+        get: operations["applications_list_my_applications"];
+        put?: never;
+        /**
+         * Apply
+         * @description Apply with an approved tailored resume for this job, or (no
+         *     ``tailored_resume_id``) the primary resume.
+         */
+        post: operations["applications_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/applications/{application_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read My Application */
+        get: operations["applications_read_my_application"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/applications/{application_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw Application
+         * @description Until the company opens it: 409 ``already_opened`` after.
+         */
+        post: operations["applications_withdraw_application"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/jobs/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Public Job
+         * @description An open hosted job. 404 for an unknown slug or a job that is not hosted
+         *     (scraped jobs have no page here); 410 ``job_closed`` when its role is paused
+         *     or closed; 429 ``rate_limited``.
+         */
+        get: operations["public_get_public_job"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/spend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Spend
+         * @description The OpenAI spend ledger by session and purpose, the total and the hard limit.
+         */
+        get: operations["admin_spend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ingestion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ingestion
+         * @description Job sources by kind and status, failing sources, and job counts.
+         */
+        get: operations["admin_ingestion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1396,6 +1980,13 @@ export interface components {
             domain: string;
             /** Note */
             note?: string | null;
+        };
+        /** AccountOut */
+        AccountOut: {
+            /** Balances */
+            balances: components["schemas"]["BalanceOut"][];
+            /** Ledger */
+            ledger: components["schemas"]["LedgerOut"][];
         };
         /** AdminOptionsIn */
         AdminOptionsIn: {
@@ -1435,6 +2026,15 @@ export interface components {
             allow_any_email_domain: boolean;
             /** Company Id */
             company_id: string | null;
+        };
+        /** AppealItem */
+        AppealItem: {
+            /** Text */
+            text: string;
+            /** Want */
+            want: string;
+            /** Source */
+            source: string;
         };
         /**
          * ApplicationChannel
@@ -1525,6 +2125,59 @@ export interface components {
              */
             created: boolean;
         };
+        /** ApplyIn */
+        ApplyIn: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Tailored Resume Id */
+            tailored_resume_id?: string | null;
+        };
+        /**
+         * ApplyOptions
+         * @description What the web shows before the click: the consent text and the resumes.
+         */
+        ApplyOptions: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /**
+             * Role Id
+             * Format: uuid
+             */
+            role_id: string;
+            /** Role Title */
+            role_title: string;
+            /** Company */
+            company: string;
+            /** Consent Text */
+            consent_text: string;
+            /** Can Apply */
+            can_apply: boolean;
+            /** Reason */
+            reason?: string | null;
+            /** Message */
+            message?: string | null;
+            primary_resume?: components["schemas"]["ResumeOption"] | null;
+            /** Tailored Resumes */
+            tailored_resumes?: components["schemas"]["ResumeOption"][];
+            application?: components["schemas"]["CandidateApplication"] | null;
+        };
+        /** BalanceOut */
+        BalanceOut: {
+            /** Currency */
+            currency: string;
+            /** Billed */
+            billed: number;
+            /** Paid */
+            paid: number;
+            /** Outstanding */
+            outstanding: number;
+        };
         /** BlockIn */
         BlockIn: {
             /**
@@ -1538,10 +2191,90 @@ export interface components {
             /** Domains */
             domains: string[];
         };
+        /** Body_companies_file_claim */
+        Body_companies_file_claim: {
+            /**
+             * Introduction Id
+             * Format: uuid
+             */
+            introduction_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "applied" | "role_discussed";
+            /**
+             * Contact On
+             * Format: date
+             */
+            contact_on: string;
+            /** Evidence Text */
+            evidence_text?: string | null;
+            /** Evidence File */
+            evidence_file?: string | null;
+        };
         /** Body_people_upload_resume */
         Body_people_upload_resume: {
             /** File */
             file: string;
+        };
+        /** CandidateApplication */
+        CandidateApplication: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /**
+             * Role Id
+             * Format: uuid
+             */
+            role_id: string;
+            /** Role Title */
+            role_title: string;
+            /** Company */
+            company: string;
+            /** Slug */
+            slug?: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "submitted" | "withdrawn";
+            /**
+             * Review Status
+             * @enum {string}
+             */
+            review_status: "new" | "reviewing" | "interview" | "rejected" | "offer";
+            /**
+             * Resume Source
+             * @enum {string}
+             */
+            resume_source: "tailored" | "primary";
+            /** Tailored Resume Id */
+            tailored_resume_id?: string | null;
+            /** File Name */
+            file_name?: string | null;
+            /** Consent Text */
+            consent_text: string;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /** Opened At */
+            opened_at?: string | null;
+            /** Review Status At */
+            review_status_at?: string | null;
+            /** Withdrawn At */
+            withdrawn_at?: string | null;
+            /** Can Withdraw */
+            can_withdraw: boolean;
         };
         /** CandidateIntroduction */
         CandidateIntroduction: {
@@ -1581,6 +2314,143 @@ export interface components {
              */
             show_again_requested: boolean;
         };
+        /** CheckItem */
+        CheckItem: {
+            /** Text */
+            text: string;
+            /** Evidence */
+            evidence: string;
+        };
+        /** ClaimOut */
+        ClaimOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Introduction Id
+             * Format: uuid
+             */
+            introduction_id: string;
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Kind */
+            kind: string;
+            /**
+             * Contact On
+             * Format: date
+             */
+            contact_on: string;
+            /** Evidence Text */
+            evidence_text: string | null;
+            /** Evidence File Name */
+            evidence_file_name: string | null;
+            /** Status */
+            status: string;
+            /**
+             * Filed On
+             * Format: date
+             */
+            filed_on: string;
+            /** Decision Reason */
+            decision_reason: string | null;
+        };
+        /**
+         * CompanyApplication
+         * @description One application as the company reads it. ``contact`` and ``resume_url``
+         *     are filled when the application is opened (``GET /applications/{id}``).
+         */
+        CompanyApplication: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Role Id
+             * Format: uuid
+             */
+            role_id: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Profile Id */
+            profile_id?: string | null;
+            /** Introduction Id */
+            introduction_id?: string | null;
+            /** Name */
+            name?: string | null;
+            /**
+             * Review Status
+             * @enum {string}
+             */
+            review_status: "new" | "reviewing" | "interview" | "rejected" | "offer";
+            /** Applied Directly */
+            applied_directly: boolean;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /** Opened At */
+            opened_at?: string | null;
+            /** Review Status At */
+            review_status_at?: string | null;
+            /**
+             * Resume Source
+             * @enum {string}
+             */
+            resume_source: "tailored" | "primary";
+            /** File Name */
+            file_name?: string | null;
+            profile?: components["schemas"]["CompanyProfileView"] | null;
+            contact?: components["schemas"]["ContactDetails"] | null;
+            /** Resume Url */
+            resume_url?: string | null;
+        };
+        /** CompanyApplicationList */
+        CompanyApplicationList: {
+            /**
+             * Role Id
+             * Format: uuid
+             */
+            role_id: string;
+            /** Items */
+            items: components["schemas"]["CompanyApplication"][];
+        };
+        /** CompanyConversationView */
+        CompanyConversationView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Role Id */
+            role_id: string | null;
+            /** Title */
+            title: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** CompanyData */
         CompanyData: {
             /** Name */
@@ -1596,6 +2466,34 @@ export interface components {
              * @default false
              */
             is_customer: boolean;
+        };
+        /**
+         * CompanyExplanation
+         * @description One shortlisted person, explained for the company. Nothing in it is private.
+         */
+        CompanyExplanation: {
+            /**
+             * Version
+             * @default 1
+             */
+            version: number;
+            /** Headline */
+            headline: string;
+            /** Reasons */
+            reasons?: components["schemas"]["FitReason"][];
+            /** To Check */
+            to_check?: components["schemas"]["CheckItem"][];
+            /** Appeal */
+            appeal?: components["schemas"]["AppealItem"][];
+            /** Wants */
+            wants?: string[];
+            /**
+             * Dropped
+             * @default 0
+             */
+            dropped: number;
+            /** Prompt Version */
+            prompt_version?: string | null;
         };
         /** CompanyIntroduction */
         CompanyIntroduction: {
@@ -1699,11 +2597,6 @@ export interface components {
             /** Phone */
             phone?: string | null;
         };
-        /** ConversationList */
-        ConversationList: {
-            /** Items */
-            items: components["schemas"]["ConversationView"][];
-        };
         /** ConversationView */
         ConversationView: {
             /**
@@ -1726,6 +2619,13 @@ export interface components {
              */
             updated_at: string;
         };
+        /** CreateConversation */
+        CreateConversation: {
+            /** Organization Id */
+            organization_id?: string | null;
+            /** Role Id */
+            role_id?: string | null;
+        };
         /** CreateRole */
         CreateRole: {
             /** Description */
@@ -1743,6 +2643,13 @@ export interface components {
             /** Name */
             name?: string | null;
             role: components["schemas"]["UserRole"];
+        };
+        /** DecideIn */
+        DecideIn: {
+            /** Approve */
+            approve: boolean;
+            /** Reason */
+            reason?: string | null;
         };
         /** DeclineBody */
         DeclineBody: {
@@ -1872,6 +2779,17 @@ export interface components {
             /** Bullets */
             bullets?: string[];
         };
+        /** FailingSource */
+        FailingSource: {
+            /** Kind */
+            kind: string;
+            /** Board Token */
+            board_token: string | null;
+            /** Last Run At */
+            last_run_at: string | null;
+            /** Last Error */
+            last_error: string;
+        };
         /** FeedbackOut */
         FeedbackOut: {
             /**
@@ -1896,6 +2814,13 @@ export interface components {
             verdict: components["schemas"]["ShortlistVerdict"];
             /** Reason */
             reason: string | null;
+        };
+        /** FitReason */
+        FitReason: {
+            /** Text */
+            text: string;
+            /** Evidence */
+            evidence: string;
         };
         /**
          * FunnelCounts
@@ -1987,6 +2912,83 @@ export interface components {
             /** Environment */
             environment: string;
         };
+        /** HireIn */
+        HireIn: {
+            /**
+             * Introduction Id
+             * Format: uuid
+             */
+            introduction_id: string;
+            /**
+             * Offer Signed Date
+             * Format: date
+             */
+            offer_signed_date: string;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * Base Salary
+             * @description First-year base salary, whole currency units
+             */
+            base_salary: number;
+            /** Currency */
+            currency: string;
+            /** Hired Role Title */
+            hired_role_title?: string | null;
+        };
+        /** HireOut */
+        HireOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Introduction Id */
+            introduction_id: string | null;
+            /** Organization Id */
+            organization_id: string | null;
+            /** Role Title */
+            role_title: string | null;
+            /** Hired Role Title */
+            hired_role_title: string | null;
+            /** Introduced On */
+            introduced_on: string | null;
+            /** Offer Signed Date */
+            offer_signed_date: string | null;
+            /** Start Date */
+            start_date: string | null;
+            /** Base Salary */
+            base_salary: number;
+            /** Currency */
+            currency: string;
+            /** Fee Amount */
+            fee_amount: number;
+            /** Invoice Due Date */
+            invoice_due_date: string | null;
+            /** Refund Deadline */
+            refund_deadline: string | null;
+            /** Status */
+            status: string;
+            /** Closed Reason */
+            closed_reason: string | null;
+            /** Reported On */
+            reported_on: string | null;
+            /** Reported Late */
+            reported_late: boolean;
+            /** Paid On */
+            paid_on: string | null;
+            /** Anonymised */
+            anonymised: boolean;
+            invoice: components["schemas"]["InvoiceOut"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /**
          * Industry
          * @description Controlled vocabulary for ``jobs.industry`` and ``companies.industry``.
@@ -1996,6 +2998,26 @@ export interface components {
          * @enum {string}
          */
         Industry: "ai" | "fintech" | "developer_tools" | "data_infrastructure" | "saas" | "productivity" | "ecommerce" | "marketplace" | "consumer" | "social" | "media" | "gaming" | "healthcare" | "biotech" | "education" | "security" | "crypto" | "hardware" | "automotive" | "aerospace" | "climate" | "logistics" | "travel" | "real_estate" | "hr_tech" | "legal_tech" | "government" | "telecom" | "other";
+        /** IngestionOut */
+        IngestionOut: {
+            /** Sources */
+            sources: components["schemas"]["SourceRow"][];
+            /** Failing */
+            failing: components["schemas"]["FailingSource"][];
+            /** Open Jobs */
+            open_jobs: number;
+            /** New Last Day */
+            new_last_day: number;
+            /** New Last Week */
+            new_last_week: number;
+            /** Closed Last Week */
+            closed_last_week: number;
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+        };
         /** InvitationOut */
         InvitationOut: {
             /**
@@ -2030,6 +3052,25 @@ export interface components {
              * Format: date-time
              */
             expires_at: string;
+        };
+        /** InvoiceOut */
+        InvoiceOut: {
+            /** Number */
+            number: string;
+            /**
+             * Issued On
+             * Format: date
+             */
+            issued_on: string;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
         };
         /**
          * JobCard
@@ -2067,6 +3108,13 @@ export interface components {
             url: string | null;
             /** Closed */
             closed: boolean;
+            /**
+             * Hosted
+             * @default false
+             */
+            hosted: boolean;
+            /** Public Path */
+            public_path?: string | null;
         };
         /**
          * JobOrigin
@@ -2245,6 +3293,32 @@ export interface components {
          * @enum {string}
          */
         JobSourceKind: "greenhouse" | "lever" | "ashby" | "hosted";
+        /** LedgerOut */
+        LedgerOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Hire Id
+             * Format: uuid
+             */
+            hire_id: string;
+            /** Kind */
+            kind: string;
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Occurred On
+             * Format: date
+             */
+            occurred_on: string;
+            /** Note */
+            note: string | null;
+        };
         /**
          * LocationValue
          * @description Countries and/or cities. A job matches when it matches either list.
@@ -2511,6 +3585,11 @@ export interface components {
             /** Next Offset */
             next_offset?: number | null;
         };
+        /** PaidIn */
+        PaidIn: {
+            /** Paid On */
+            paid_on?: string | null;
+        };
         /** PostMessage */
         PostMessage: {
             /** Content */
@@ -2613,6 +3692,57 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** PreviewIn */
+        PreviewIn: {
+            /**
+             * Introduction Id
+             * Format: uuid
+             */
+            introduction_id: string;
+            /**
+             * Offer Signed Date
+             * Format: date
+             */
+            offer_signed_date: string;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Base Salary */
+            base_salary: number;
+            /** Currency */
+            currency: string;
+        };
+        /**
+         * PreviewOut
+         * @description What reporting this hire would record. Nothing is saved.
+         */
+        PreviewOut: {
+            /** Fee Amount */
+            fee_amount: number;
+            /** Currency */
+            currency: string;
+            /** Base Salary */
+            base_salary: number;
+            /** Fee Rate */
+            fee_rate: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "invoiced" | "waived_prior_contact" | "void";
+            /** Closed Reason */
+            closed_reason: string | null;
+            /** Introduced On */
+            introduced_on: string | null;
+            /** Invoice Due Date */
+            invoice_due_date: string | null;
+            /** Refund Deadline */
+            refund_deadline: string | null;
+            /** Reported Late */
+            reported_late: boolean;
         };
         /**
          * ProfileData
@@ -2719,6 +3849,100 @@ export interface components {
             /** Google */
             google: boolean;
         };
+        /** PublicCompany */
+        PublicCompany: {
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+            /** Website */
+            website?: string | null;
+        };
+        /** PublicJob */
+        PublicJob: {
+            /** Slug */
+            slug: string;
+            /** Url */
+            url: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Title */
+            title: string;
+            company: components["schemas"]["PublicCompany"];
+            /** Summary */
+            summary?: string | null;
+            /** Description */
+            description: string;
+            /** Locations */
+            locations: string[];
+            /** Country Codes */
+            country_codes: string[];
+            /** Work Mode */
+            work_mode?: string | null;
+            /** Seniority */
+            seniority?: string | null;
+            /** Employment Type */
+            employment_type?: string | null;
+            /** Role Type */
+            role_type?: string | null;
+            /** Industry */
+            industry?: string | null;
+            /** Skills */
+            skills: string[];
+            salary?: components["schemas"]["PublicSalary"] | null;
+            /**
+             * Posted At
+             * Format: date-time
+             */
+            posted_at: string;
+            /**
+             * Apply Requires Sign In
+             * @default true
+             */
+            apply_requires_sign_in: boolean;
+            /** Json Ld */
+            json_ld: {
+                [key: string]: unknown;
+            };
+        };
+        /** PublicPage */
+        PublicPage: {
+            /**
+             * Role Id
+             * Format: uuid
+             */
+            role_id: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Slug */
+            slug: string;
+            /** Path */
+            path: string;
+            /** Url */
+            url: string;
+            /** Api Path */
+            api_path: string;
+        };
+        /** PublicSalary */
+        PublicSalary: {
+            /** Min */
+            min?: number | null;
+            /** Max */
+            max?: number | null;
+            /** Currency */
+            currency: string;
+            /**
+             * Period
+             * @default year
+             */
+            period: string;
+        };
         /** Refreshed */
         Refreshed: {
             /**
@@ -2731,6 +3955,50 @@ export interface components {
              * @default queued
              */
             status: string;
+        };
+        /** RefundIn */
+        RefundIn: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "resigned" | "performance" | "conduct" | "laid_off" | "mutual" | "other";
+            /**
+             * Left On
+             * Format: date
+             */
+            left_on: string;
+        };
+        /** RefundOut */
+        RefundOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Hire Id
+             * Format: uuid
+             */
+            hire_id: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Left On
+             * Format: date
+             */
+            left_on: string;
+            /**
+             * Reported On
+             * Format: date
+             */
+            reported_on: string;
+            /** Status */
+            status: string;
+            /** Refusal */
+            refusal: string | null;
+            /** Decision Reason */
+            decision_reason: string | null;
         };
         /** RejectIn */
         RejectIn: {
@@ -2832,6 +4100,18 @@ export interface components {
             grounding_drops?: {
                 [key: string]: unknown;
             }[];
+        };
+        /** ResumeOption */
+        ResumeOption: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** File Name */
+            file_name?: string | null;
+            /** Decided At */
+            decided_at?: string | null;
         };
         /** ResumeOut */
         ResumeOut: {
@@ -3049,6 +4329,7 @@ export interface components {
             feedback?: components["schemas"]["ShortlistVerdict"] | null;
             /** Feedback Reason */
             feedback_reason?: string | null;
+            explanation?: components["schemas"]["CompanyExplanation"] | null;
         };
         /**
          * ShortlistStatus
@@ -3100,10 +4381,53 @@ export interface components {
             /** Years */
             years?: number | null;
         };
+        /** SourceRow */
+        SourceRow: {
+            /** Kind */
+            kind: string;
+            /** Status */
+            status: string;
+            /** Count */
+            count: number;
+            /** Last Run At */
+            last_run_at: string | null;
+        };
+        /** SpendOut */
+        SpendOut: {
+            /** Rows */
+            rows: components["schemas"]["SpendRow"][];
+            /** Total Usd */
+            total_usd: number;
+            /** Limit Usd */
+            limit_usd: number;
+            /** Left Usd */
+            left_usd: number;
+        };
+        /** SpendRow */
+        SpendRow: {
+            /** Session */
+            session: string;
+            /** Purpose */
+            purpose: string;
+            /** Calls */
+            calls: number;
+            /** Cost Usd */
+            cost_usd: number;
+            /** Last At */
+            last_at: string | null;
+        };
         /** StartRun */
         StartRun: {
             /** @default on_demand */
             trigger: components["schemas"]["MatchTrigger"];
+        };
+        /** StatusIn */
+        StatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "reviewing" | "interview" | "rejected" | "offer";
         };
         /** TailoredEdit */
         TailoredEdit: {
@@ -3213,6 +4537,30 @@ export interface components {
              */
             updated_at: string;
         };
+        /**
+         * TermsOut
+         * @description The published fee terms (``HireTerms``), so the screens say them plainly.
+         */
+        TermsOut: {
+            /** Fee Rate */
+            fee_rate: number;
+            /** Invoice Due Days */
+            invoice_due_days: number;
+            /** Refund Window Months */
+            refund_window_months: number;
+            /** Refund Report Days */
+            refund_report_days: number;
+            /** Refundable Reasons */
+            refundable_reasons: string[];
+            /** Prior Contact Months */
+            prior_contact_months: number;
+            /** Claim Window Business Days */
+            claim_window_business_days: number;
+            /** Introduction Validity Months */
+            introduction_validity_months: number;
+            /** Hire Report Days */
+            hire_report_days: number;
+        };
         /** UnreadCount */
         UnreadCount: {
             /** Unread */
@@ -3258,11 +4606,26 @@ export interface components {
         VisibilityIn: {
             visibility: components["schemas"]["ProfileVisibility"];
         };
+        /** VoidIn */
+        VoidIn: {
+            /** Reason */
+            reason: string;
+        };
         /**
          * WorkMode
          * @enum {string}
          */
         WorkMode: "remote" | "hybrid" | "onsite";
+        /** ConversationList */
+        app__agent__api__ConversationList: {
+            /** Items */
+            items: components["schemas"]["ConversationView"][];
+        };
+        /** ConversationList */
+        app__agent__company__api__ConversationList: {
+            /** Items */
+            items: components["schemas"]["CompanyConversationView"][];
+        };
         /** DecisionIn */
         app__companies__orgs__api__DecisionIn: {
             /** Reason */
@@ -5223,7 +6586,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ConversationList"];
+                    "application/json": components["schemas"]["app__agent__api__ConversationList"];
                 };
             };
             /** @description Unauthorized */
@@ -5410,6 +6773,272 @@ export interface operations {
         };
     };
     agent_post_message: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostMessage"];
+            };
+        };
+        responses: {
+            /** @description Server-sent events */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    agent_company_list_conversations: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__agent__company__api__ConversationList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    agent_company_create_conversation: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateConversation"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyConversationView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    agent_company_get_conversation: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyConversationView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    agent_company_list_messages: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    agent_company_post_message: {
         parameters: {
             query?: never;
             header?: {
@@ -6348,8 +7977,8 @@ export interface operations {
     };
     companies_list_for_role: {
         parameters: {
-            query: {
-                role_id: string;
+            query?: {
+                role_id?: string | null;
                 organization_id?: string | null;
             };
             header?: {
@@ -7796,6 +9425,1256 @@ export interface operations {
             };
         };
     };
+    companies_terms: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermsOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companies_preview: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companies_list_hires: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HireOut"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companies_report: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HireIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HireOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companies_account: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companies_list_claims: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimOut"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companies_file_claim: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_companies_file_claim"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companies_read: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                hire_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HireOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companies_invoice_pdf: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                hire_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companies_list_refunds: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                hire_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundOut"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companies_request_refund: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                hire_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companies_list_role_applications: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyApplicationList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companies_role_public_page: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companies_open_application: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyApplication"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companies_download_resume: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companies_set_application_status: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyApplication"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hires_admin_list: {
+        parameters: {
+            query?: {
+                status?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HireOut"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hires_admin_refunds: {
+        parameters: {
+            query?: {
+                status?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundOut"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hires_admin_claims: {
+        parameters: {
+            query?: {
+                status?: string | null;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimOut"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hires_mark_paid: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                hire_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaidIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HireOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hires_void: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                hire_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HireOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hires_decide_refund: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hires_decide_claim: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     introductions_preview_by_link: {
         parameters: {
             query: {
@@ -8128,6 +11007,433 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CandidateIntroduction"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    applications_apply_options: {
+        parameters: {
+            query: {
+                job_id: string;
+            };
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplyOptions"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    applications_list_my_applications: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateApplication"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    applications_apply: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateApplication"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    applications_read_my_application: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateApplication"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    applications_withdraw_application: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateApplication"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    public_get_public_job: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicJob"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    admin_spend: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpendOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    admin_ingestion: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestionOut"];
                 };
             };
             /** @description Unauthorized */

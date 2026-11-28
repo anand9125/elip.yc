@@ -84,6 +84,8 @@ async def set_visibility(
         raise NotFoundError("Profile not found.")
     row.visibility = visibility.value
     await session.flush()
+    # P3-S8: open introduction requests the companies can no longer see are withdrawn now.
+    await companies.withdraw_introductions_for_profile(session, profile_id)
 
 
 async def add_block(session: AsyncSession, profile_id: uuid.UUID, domain: str) -> str:
@@ -96,6 +98,7 @@ async def add_block(session: AsyncSession, profile_id: uuid.UUID, domain: str) -
     if exists_already is None:
         session.add(EmployerBlock(profile_id=profile_id, company_domain=domain))
         await session.flush()
+        await companies.withdraw_introductions_for_profile(session, profile_id)  # P3-S8
     return domain
 
 

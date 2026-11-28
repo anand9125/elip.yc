@@ -217,3 +217,18 @@ export function closeHostedRoles(): void {
     encoding: "utf8",
   });
 }
+
+/** Give a signed-up user a role (e.g. admin) on the e2e database. */
+export function setRole(email: string, role: "admin" | "candidate"): void {
+  const code = [
+    "import sys, psycopg",
+    "from app.core.config import get_settings",
+    "with psycopg.connect(get_settings().psycopg_dsn) as c:",
+    "    c.execute('update users set role = %s where email = %s', (sys.argv[2], sys.argv[1]))",
+  ].join("\n");
+  execFileSync("uv", ["run", "python", "-c", code, email, role], {
+    cwd: path.resolve(__dirname, "../../../backend"),
+    env: { ...process.env, DB_NAME: e2eDb(), LOG_LEVEL: "WARNING" },
+    encoding: "utf8",
+  });
+}

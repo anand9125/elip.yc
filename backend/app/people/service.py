@@ -24,7 +24,7 @@ from app.contracts import (
     ProfileVisibility,
 )
 from app.core import userdata
-from app.core.errors import BadRequestError
+from app.core.errors import BadRequestError, NotFoundError
 from app.llm import EmbedKind, EmbedLane
 from app.people import preferences as _preferences
 from app.people import privacy, profiles
@@ -255,6 +255,32 @@ async def get_primary_resume(session: AsyncSession, profile_id: uuid.UUID) -> Pr
     if row is None:
         return None
     return PrimaryResume(id=row.id, file_name=row.file_name, parsed_text=row.parsed_text)
+
+
+async def get_primary_resume_file(
+    session: AsyncSession, profile_id: uuid.UUID
+) -> tuple[bytes, str, str] | None:
+    """The primary resume's file as ``(bytes, file name, content type)`` (P3-S8), or
+    None when there is no primary resume or its file is missing."""
+    from app.core.files import get_file_store
+
+    row = await session.scalar(
+        select(Resume)
+        .where(Resume.profile_id == profile_id, Resume.is_primary.is_(True))
+        .order_by(Resume.created_at.desc())
+        .limit(1)
+    )
+    if row is None or not row.file_key:
+        return None
+    name = row.file_name or "resume.pdf"
+    content_type = row.content_type or (
+        "application/pdf" if name.lower().endswith(".pdf") else "application/octet-stream"
+    )
+    try:
+        data = await get_file_store().get(row.file_key)
+    except NotFoundError:
+        return None
+    return data, name, content_type
 
 
 async def get_primary_resume_text(session: AsyncSession, profile_id: uuid.UUID) -> str | None:
