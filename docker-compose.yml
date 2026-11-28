@@ -37,6 +37,10 @@ services:
       - --auto-truncate
     ports:
       - "8544:80"
+    # A hard cap so TEI can never exhaust the machine: it settles at about
+    # 2.5 GB on CPU (decision B20). No swap beyond the cap.
+    mem_limit: ${TEI_MEMORY_LIMIT:-5g}
+    memswap_limit: ${TEI_MEMORY_LIMIT:-5g}
     volumes:
       - tei-models:/data
     healthcheck:

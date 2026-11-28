@@ -1,0 +1,2398 @@
+[
+ {
+  "source": "ashby",
+  "token": "1password",
+  "name": "1Password"
+ },
+ {
+  "source": "ashby",
+  "token": "1x",
+  "name": "1X"
+ },
+ {
+  "source": "greenhouse",
+  "token": "6sense",
+  "name": "6sense"
+ },
+ {
+  "source": "greenhouse",
+  "token": "abnormalsecurity",
+  "name": "Abnormal Security"
+ },
+ {
+  "source": "ashby",
+  "token": "abridge",
+  "name": "Abridge"
+ },
+ {
+  "source": "ashby",
+  "token": "acorns",
+  "name": "Acorns"
+ },
+ {
+  "source": "ashby",
+  "token": "addi",
+  "name": "Addi"
+ },
+ {
+  "source": "greenhouse",
+  "token": "adyen",
+  "name": "Adyen",
+  "domain": "adyen.com",
+  "industry": "fintech",
+  "size": "1001-5000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "affirm",
+  "name": "Affirm"
+ },
+ {
+  "source": "greenhouse",
+  "token": "agilityrobotics",
+  "name": "Agility Robotics"
+ },
+ {
+  "source": "greenhouse",
+  "token": "airbnb",
+  "name": "Airbnb",
+  "domain": "airbnb.com",
+  "industry": "travel",
+  "size": "5001+"
+ },
+ {
+  "source": "ashby",
+  "token": "airbyte",
+  "name": "Airbyte"
+ },
+ {
+  "source": "greenhouse",
+  "token": "airtable",
+  "name": "Airtable"
+ },
+ {
+  "source": "ashby",
+  "token": "airwallex",
+  "name": "Airwallex"
+ },
+ {
+  "source": "ashby",
+  "token": "alan",
+  "name": "Alan"
+ },
+ {
+  "source": "ashby",
+  "token": "alchemy",
+  "name": "Alchemy"
+ },
+ {
+  "source": "greenhouse",
+  "token": "algolia",
+  "name": "Algolia"
+ },
+ {
+  "source": "ashby",
+  "token": "amplitude",
+  "name": "Amplitude"
+ },
+ {
+  "source": "lever",
+  "token": "anchorage",
+  "name": "Anchorage"
+ },
+ {
+  "source": "ashby",
+  "token": "andela",
+  "name": "Andela"
+ },
+ {
+  "source": "lever",
+  "token": "angellist",
+  "name": "AngelList"
+ },
+ {
+  "source": "greenhouse",
+  "token": "anthropic",
+  "name": "Anthropic",
+  "domain": "anthropic.com",
+  "industry": "ai",
+  "size": "1001-5000"
+ },
+ {
+  "source": "ashby",
+  "token": "anyscale",
+  "name": "Anyscale"
+ },
+ {
+  "source": "ashby",
+  "token": "apollo-graphql",
+  "name": "Apollo GraphQL"
+ },
+ {
+  "source": "greenhouse",
+  "token": "apolloio",
+  "name": "Apollo.io"
+ },
+ {
+  "source": "lever",
+  "token": "arcadia",
+  "name": "Arcadia"
+ },
+ {
+  "source": "greenhouse",
+  "token": "archer",
+  "name": "Archer"
+ },
+ {
+  "source": "greenhouse",
+  "token": "asana",
+  "name": "Asana"
+ },
+ {
+  "source": "ashby",
+  "token": "ashby",
+  "name": "Ashby"
+ },
+ {
+  "source": "greenhouse",
+  "token": "astranis",
+  "name": "Astranis"
+ },
+ {
+  "source": "ashby",
+  "token": "astronomer",
+  "name": "Astronomer"
+ },
+ {
+  "source": "ashby",
+  "token": "atlan",
+  "name": "Atlan"
+ },
+ {
+  "source": "greenhouse",
+  "token": "attentive",
+  "name": "Attentive"
+ },
+ {
+  "source": "ashby",
+  "token": "aurorasolar",
+  "name": "Aurora Solar"
+ },
+ {
+  "source": "ashby",
+  "token": "ava-labs",
+  "name": "Ava Labs"
+ },
+ {
+  "source": "greenhouse",
+  "token": "axios",
+  "name": "Axios"
+ },
+ {
+  "source": "ashby",
+  "token": "backmarket",
+  "name": "Back Market"
+ },
+ {
+  "source": "ashby",
+  "token": "baseten",
+  "name": "Baseten"
+ },
+ {
+  "source": "ashby",
+  "token": "beamery",
+  "name": "Beamery"
+ },
+ {
+  "source": "ashby",
+  "token": "belvo",
+  "name": "Belvo"
+ },
+ {
+  "source": "ashby",
+  "token": "benchling",
+  "name": "Benchling"
+ },
+ {
+  "source": "ashby",
+  "token": "bettercloud",
+  "name": "BetterCloud"
+ },
+ {
+  "source": "greenhouse",
+  "token": "betterment",
+  "name": "Betterment"
+ },
+ {
+  "source": "greenhouse",
+  "token": "billcom",
+  "name": "Bill.com"
+ },
+ {
+  "source": "greenhouse",
+  "token": "binance",
+  "name": "Binance"
+ },
+ {
+  "source": "lever",
+  "token": "binance",
+  "name": "Binance"
+ },
+ {
+  "source": "greenhouse",
+  "token": "bird",
+  "name": "Bird"
+ },
+ {
+  "source": "greenhouse",
+  "token": "bitgo",
+  "name": "BitGo"
+ },
+ {
+  "source": "greenhouse",
+  "token": "bitpanda",
+  "name": "Bitpanda"
+ },
+ {
+  "source": "greenhouse",
+  "token": "bitwarden",
+  "name": "Bitwarden"
+ },
+ {
+  "source": "lever",
+  "token": "blablacar",
+  "name": "BlaBlaCar"
+ },
+ {
+  "source": "greenhouse",
+  "token": "block",
+  "name": "Block"
+ },
+ {
+  "source": "greenhouse",
+  "token": "bloomreach",
+  "name": "Bloomreach"
+ },
+ {
+  "source": "ashby",
+  "token": "bounce",
+  "name": "Bounce"
+ },
+ {
+  "source": "ashby",
+  "token": "brainly",
+  "name": "Brainly"
+ },
+ {
+  "source": "ashby",
+  "token": "braintrust",
+  "name": "Braintrust"
+ },
+ {
+  "source": "greenhouse",
+  "token": "brandwatch",
+  "name": "Brandwatch"
+ },
+ {
+  "source": "greenhouse",
+  "token": "braze",
+  "name": "Braze"
+ },
+ {
+  "source": "greenhouse",
+  "token": "brex",
+  "name": "Brex",
+  "domain": "brex.com",
+  "industry": "fintech",
+  "size": "1001-5000"
+ },
+ {
+  "source": "lever",
+  "token": "brightedge",
+  "name": "BrightEdge"
+ },
+ {
+  "source": "ashby",
+  "token": "buffer",
+  "name": "Buffer"
+ },
+ {
+  "source": "greenhouse",
+  "token": "buildkite",
+  "name": "Buildkite"
+ },
+ {
+  "source": "greenhouse",
+  "token": "buzzfeed",
+  "name": "BuzzFeed"
+ },
+ {
+  "source": "greenhouse",
+  "token": "cabify",
+  "name": "Cabify"
+ },
+ {
+  "source": "greenhouse",
+  "token": "calendly",
+  "name": "Calendly"
+ },
+ {
+  "source": "greenhouse",
+  "token": "calm",
+  "name": "Calm"
+ },
+ {
+  "source": "greenhouse",
+  "token": "canonical",
+  "name": "Canonical",
+  "domain": "canonical.com",
+  "industry": "developer_tools",
+  "size": "1001-5000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "careem",
+  "name": "Careem"
+ },
+ {
+  "source": "greenhouse",
+  "token": "carta",
+  "name": "Carta"
+ },
+ {
+  "source": "greenhouse",
+  "token": "celonis",
+  "name": "Celonis",
+  "domain": "celonis.com",
+  "industry": "saas",
+  "size": "1001-5000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "chainguard",
+  "name": "Chainguard"
+ },
+ {
+  "source": "greenhouse",
+  "token": "checkr",
+  "name": "Checkr"
+ },
+ {
+  "source": "greenhouse",
+  "token": "chime",
+  "name": "Chime"
+ },
+ {
+  "source": "ashby",
+  "token": "circle",
+  "name": "Circle"
+ },
+ {
+  "source": "greenhouse",
+  "token": "circleci",
+  "name": "CircleCI"
+ },
+ {
+  "source": "greenhouse",
+  "token": "clara",
+  "name": "Clara"
+ },
+ {
+  "source": "ashby",
+  "token": "clearco",
+  "name": "Clearco"
+ },
+ {
+  "source": "greenhouse",
+  "token": "cleo",
+  "name": "Cleo"
+ },
+ {
+  "source": "ashby",
+  "token": "clickhouse",
+  "name": "ClickHouse"
+ },
+ {
+  "source": "ashby",
+  "token": "clickup",
+  "name": "ClickUp"
+ },
+ {
+  "source": "greenhouse",
+  "token": "cloudflare",
+  "name": "Cloudflare",
+  "domain": "cloudflare.com",
+  "industry": "security",
+  "size": "1001-5000"
+ },
+ {
+  "source": "lever",
+  "token": "cloudinary",
+  "name": "Cloudinary"
+ },
+ {
+  "source": "greenhouse",
+  "token": "cockroachlabs",
+  "name": "Cockroach Labs"
+ },
+ {
+  "source": "ashby",
+  "token": "cognition",
+  "name": "Cognition"
+ },
+ {
+  "source": "ashby",
+  "token": "cohere",
+  "name": "Cohere"
+ },
+ {
+  "source": "greenhouse",
+  "token": "coinbase",
+  "name": "Coinbase"
+ },
+ {
+  "source": "ashby",
+  "token": "consensys",
+  "name": "Consensys"
+ },
+ {
+  "source": "greenhouse",
+  "token": "consensys",
+  "name": "Consensys"
+ },
+ {
+  "source": "ashby",
+  "token": "constructor",
+  "name": "Constructor"
+ },
+ {
+  "source": "greenhouse",
+  "token": "contentful",
+  "name": "Contentful",
+  "domain": "contentful.com",
+  "industry": "saas",
+  "size": "201-1000"
+ },
+ {
+  "source": "lever",
+  "token": "contentsquare",
+  "name": "Contentsquare"
+ },
+ {
+  "source": "ashby",
+  "token": "contra",
+  "name": "Contra"
+ },
+ {
+  "source": "greenhouse",
+  "token": "coursera",
+  "name": "Coursera",
+  "domain": "coursera.org",
+  "industry": "education",
+  "size": "1001-5000"
+ },
+ {
+  "source": "lever",
+  "token": "cred",
+  "name": "CRED",
+  "domain": "cred.club",
+  "industry": "fintech",
+  "size": "201-1000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "cultureamp",
+  "name": "Culture Amp"
+ },
+ {
+  "source": "ashby",
+  "token": "cursor",
+  "name": "Cursor"
+ },
+ {
+  "source": "greenhouse",
+  "token": "dashlane",
+  "name": "Dashlane"
+ },
+ {
+  "source": "greenhouse",
+  "token": "databricks",
+  "name": "Databricks",
+  "domain": "databricks.com",
+  "industry": "data_infrastructure",
+  "size": "5001+"
+ },
+ {
+  "source": "greenhouse",
+  "token": "datadog",
+  "name": "Datadog",
+  "domain": "datadoghq.com",
+  "industry": "developer_tools",
+  "size": "5001+"
+ },
+ {
+  "source": "greenhouse",
+  "token": "dataiku",
+  "name": "Dataiku"
+ },
+ {
+  "source": "ashby",
+  "token": "decagon",
+  "name": "Decagon"
+ },
+ {
+  "source": "ashby",
+  "token": "deliveroo",
+  "name": "Deliveroo"
+ },
+ {
+  "source": "greenhouse",
+  "token": "deliveroo",
+  "name": "Deliveroo"
+ },
+ {
+  "source": "ashby",
+  "token": "demandbase",
+  "name": "Demandbase"
+ },
+ {
+  "source": "lever",
+  "token": "deputy",
+  "name": "Deputy"
+ },
+ {
+  "source": "greenhouse",
+  "token": "descript",
+  "name": "Descript"
+ },
+ {
+  "source": "greenhouse",
+  "token": "discord",
+  "name": "Discord",
+  "domain": "discord.com",
+  "industry": "social",
+  "size": "201-1000"
+ },
+ {
+  "source": "ashby",
+  "token": "docplanner",
+  "name": "DocPlanner"
+ },
+ {
+  "source": "ashby",
+  "token": "doctolib",
+  "name": "Doctolib"
+ },
+ {
+  "source": "ashby",
+  "token": "drata",
+  "name": "Drata"
+ },
+ {
+  "source": "greenhouse",
+  "token": "dropbox",
+  "name": "Dropbox"
+ },
+ {
+  "source": "greenhouse",
+  "token": "druva",
+  "name": "Druva",
+  "domain": "druva.com",
+  "industry": "data_infrastructure",
+  "size": "1001-5000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "duolingo",
+  "name": "Duolingo",
+  "domain": "duolingo.com",
+  "industry": "education",
+  "size": "201-1000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "ebanx",
+  "name": "Ebanx"
+ },
+ {
+  "source": "greenhouse",
+  "token": "ebury",
+  "name": "Ebury"
+ },
+ {
+  "source": "ashby",
+  "token": "eightsleep",
+  "name": "Eight Sleep"
+ },
+ {
+  "source": "greenhouse",
+  "token": "elastic",
+  "name": "Elastic",
+  "domain": "elastic.co",
+  "industry": "data_infrastructure",
+  "size": "1001-5000"
+ },
+ {
+  "source": "ashby",
+  "token": "elevenlabs",
+  "name": "ElevenLabs",
+  "domain": "elevenlabs.io",
+  "industry": "ai",
+  "size": "201-1000"
+ },
+ {
+  "source": "ashby",
+  "token": "enpal",
+  "name": "Enpal"
+ },
+ {
+  "source": "greenhouse",
+  "token": "epicgames",
+  "name": "Epic Games"
+ },
+ {
+  "source": "greenhouse",
+  "token": "epirus",
+  "name": "Epirus"
+ },
+ {
+  "source": "greenhouse",
+  "token": "eudia",
+  "name": "Eudia"
+ },
+ {
+  "source": "greenhouse",
+  "token": "everlaw",
+  "name": "Everlaw"
+ },
+ {
+  "source": "greenhouse",
+  "token": "purestorage",
+  "name": "Everpure"
+ },
+ {
+  "source": "ashby",
+  "token": "expensify",
+  "name": "Expensify"
+ },
+ {
+  "source": "greenhouse",
+  "token": "faire",
+  "name": "Faire"
+ },
+ {
+  "source": "lever",
+  "token": "farfetch",
+  "name": "Farfetch"
+ },
+ {
+  "source": "greenhouse",
+  "token": "fastly",
+  "name": "Fastly"
+ },
+ {
+  "source": "greenhouse",
+  "token": "feedzai",
+  "name": "Feedzai"
+ },
+ {
+  "source": "lever",
+  "token": "fi",
+  "name": "Fi"
+ },
+ {
+  "source": "greenhouse",
+  "token": "figma",
+  "name": "Figma",
+  "domain": "figma.com",
+  "industry": "productivity",
+  "size": "1001-5000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "figure",
+  "name": "Figure"
+ },
+ {
+  "source": "greenhouse",
+  "token": "figureai",
+  "name": "Figure AI"
+ },
+ {
+  "source": "lever",
+  "token": "fintual",
+  "name": "Fintual"
+ },
+ {
+  "source": "greenhouse",
+  "token": "fireblocks",
+  "name": "Fireblocks"
+ },
+ {
+  "source": "greenhouse",
+  "token": "fivetran",
+  "name": "Fivetran"
+ },
+ {
+  "source": "greenhouse",
+  "token": "flatironhealth",
+  "name": "Flatiron Health"
+ },
+ {
+  "source": "greenhouse",
+  "token": "fleet",
+  "name": "Fleet"
+ },
+ {
+  "source": "greenhouse",
+  "token": "flexport",
+  "name": "Flexport",
+  "domain": "flexport.com",
+  "industry": "logistics",
+  "size": "1001-5000"
+ },
+ {
+  "source": "ashby",
+  "token": "flink",
+  "name": "Flink"
+ },
+ {
+  "source": "ashby",
+  "token": "float",
+  "name": "Float"
+ },
+ {
+  "source": "ashby",
+  "token": "formenergy",
+  "name": "Form Energy"
+ },
+ {
+  "source": "greenhouse",
+  "token": "formic",
+  "name": "Formic"
+ },
+ {
+  "source": "ashby",
+  "token": "found",
+  "name": "Found"
+ },
+ {
+  "source": "greenhouse",
+  "token": "found",
+  "name": "Found"
+ },
+ {
+  "source": "greenhouse",
+  "token": "freenome",
+  "name": "Freenome"
+ },
+ {
+  "source": "ashby",
+  "token": "fullstory",
+  "name": "FullStory"
+ },
+ {
+  "source": "ashby",
+  "token": "fundingcircle",
+  "name": "Funding Circle"
+ },
+ {
+  "source": "ashby",
+  "token": "g2",
+  "name": "G2"
+ },
+ {
+  "source": "ashby",
+  "token": "gamma",
+  "name": "Gamma"
+ },
+ {
+  "source": "greenhouse",
+  "token": "gemini",
+  "name": "Gemini"
+ },
+ {
+  "source": "ashby",
+  "token": "getyourguide",
+  "name": "GetYourGuide"
+ },
+ {
+  "source": "greenhouse",
+  "token": "ginkgobioworks",
+  "name": "Ginkgo Bioworks"
+ },
+ {
+  "source": "greenhouse",
+  "token": "gitlab",
+  "name": "GitLab",
+  "domain": "gitlab.com",
+  "industry": "developer_tools",
+  "size": "1001-5000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "glance",
+  "name": "Glance"
+ },
+ {
+  "source": "ashby",
+  "token": "glia",
+  "name": "Glia"
+ },
+ {
+  "source": "greenhouse",
+  "token": "globalizationpartners",
+  "name": "Globalization Partners"
+ },
+ {
+  "source": "greenhouse",
+  "token": "glossier",
+  "name": "Glossier"
+ },
+ {
+  "source": "greenhouse",
+  "token": "gocardless",
+  "name": "GoCardless"
+ },
+ {
+  "source": "lever",
+  "token": "gopuff",
+  "name": "Gopuff"
+ },
+ {
+  "source": "greenhouse",
+  "token": "grafanalabs",
+  "name": "Grafana Labs"
+ },
+ {
+  "source": "greenhouse",
+  "token": "graphcore",
+  "name": "Graphcore"
+ },
+ {
+  "source": "greenhouse",
+  "token": "greenhouse",
+  "name": "Greenhouse"
+ },
+ {
+  "source": "greenhouse",
+  "token": "groww",
+  "name": "Groww",
+  "domain": "groww.in",
+  "industry": "fintech",
+  "size": "1001-5000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "gusto",
+  "name": "Gusto"
+ },
+ {
+  "source": "ashby",
+  "token": "handshake",
+  "name": "Handshake"
+ },
+ {
+  "source": "ashby",
+  "token": "harvey",
+  "name": "Harvey",
+  "domain": "harvey.ai",
+  "industry": "legal_tech",
+  "size": "201-1000"
+ },
+ {
+  "source": "ashby",
+  "token": "helion",
+  "name": "Helion"
+ },
+ {
+  "source": "greenhouse",
+  "token": "hellofresh",
+  "name": "HelloFresh"
+ },
+ {
+  "source": "lever",
+  "token": "hermeus",
+  "name": "Hermeus"
+ },
+ {
+  "source": "ashby",
+  "token": "hex",
+  "name": "Hex"
+ },
+ {
+  "source": "ashby",
+  "token": "hightouch",
+  "name": "Hightouch"
+ },
+ {
+  "source": "greenhouse",
+  "token": "honeycomb",
+  "name": "Honeycomb"
+ },
+ {
+  "source": "greenhouse",
+  "token": "hootsuite",
+  "name": "Hootsuite"
+ },
+ {
+  "source": "ashby",
+  "token": "hopper",
+  "name": "Hopper"
+ },
+ {
+  "source": "greenhouse",
+  "token": "imbue",
+  "name": "Imbue"
+ },
+ {
+  "source": "lever",
+  "token": "immutable",
+  "name": "Immutable"
+ },
+ {
+  "source": "ashby",
+  "token": "improbable",
+  "name": "Improbable"
+ },
+ {
+  "source": "lever",
+  "token": "includedhealth",
+  "name": "Included Health"
+ },
+ {
+  "source": "greenhouse",
+  "token": "inmobi",
+  "name": "InMobi"
+ },
+ {
+  "source": "ashby",
+  "token": "insitro",
+  "name": "Insitro"
+ },
+ {
+  "source": "greenhouse",
+  "token": "instacart",
+  "name": "Instacart",
+  "domain": "instacart.com",
+  "industry": "marketplace",
+  "size": "1001-5000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "inter",
+  "name": "Inter"
+ },
+ {
+  "source": "greenhouse",
+  "token": "intercom",
+  "name": "Intercom",
+  "domain": "intercom.com",
+  "industry": "saas",
+  "size": "1001-5000"
+ },
+ {
+  "source": "ashby",
+  "token": "ironcladhq",
+  "name": "Ironclad"
+ },
+ {
+  "source": "lever",
+  "token": "iru",
+  "name": "Iru"
+ },
+ {
+  "source": "greenhouse",
+  "token": "isomorphiclabs",
+  "name": "Isomorphic Labs"
+ },
+ {
+  "source": "ashby",
+  "token": "iterable",
+  "name": "Iterable"
+ },
+ {
+  "source": "greenhouse",
+  "token": "jamf",
+  "name": "Jamf"
+ },
+ {
+  "source": "greenhouse",
+  "token": "jfrog",
+  "name": "JFrog"
+ },
+ {
+  "source": "lever",
+  "token": "jobandtalent",
+  "name": "Jobandtalent"
+ },
+ {
+  "source": "greenhouse",
+  "token": "jumia",
+  "name": "Jumia"
+ },
+ {
+  "source": "lever",
+  "token": "jumpcloud",
+  "name": "JumpCloud"
+ },
+ {
+  "source": "ashby",
+  "token": "juro",
+  "name": "Juro"
+ },
+ {
+  "source": "greenhouse",
+  "token": "justworks",
+  "name": "Justworks"
+ },
+ {
+  "source": "ashby",
+  "token": "kalshi",
+  "name": "Kalshi"
+ },
+ {
+  "source": "greenhouse",
+  "token": "kalshi",
+  "name": "Kalshi"
+ },
+ {
+  "source": "lever",
+  "token": "kavak",
+  "name": "Kavak"
+ },
+ {
+  "source": "ashby",
+  "token": "kiwi-com",
+  "name": "Kiwi.com"
+ },
+ {
+  "source": "greenhouse",
+  "token": "klaviyo",
+  "name": "Klaviyo"
+ },
+ {
+  "source": "greenhouse",
+  "token": "komodohealth",
+  "name": "Komodo Health"
+ },
+ {
+  "source": "ashby",
+  "token": "kong",
+  "name": "Kong"
+ },
+ {
+  "source": "ashby",
+  "token": "kueski",
+  "name": "Kueski"
+ },
+ {
+  "source": "ashby",
+  "token": "langchain",
+  "name": "LangChain"
+ },
+ {
+  "source": "greenhouse",
+  "token": "later",
+  "name": "Later"
+ },
+ {
+  "source": "greenhouse",
+  "token": "lattice",
+  "name": "Lattice"
+ },
+ {
+  "source": "greenhouse",
+  "token": "launchdarkly",
+  "name": "LaunchDarkly"
+ },
+ {
+  "source": "ashby",
+  "token": "lawhive",
+  "name": "Lawhive"
+ },
+ {
+  "source": "ashby",
+  "token": "ledger",
+  "name": "Ledger"
+ },
+ {
+  "source": "ashby",
+  "token": "linear",
+  "name": "Linear",
+  "domain": "linear.app",
+  "industry": "productivity",
+  "size": "51-200"
+ },
+ {
+  "source": "ashby",
+  "token": "llamaindex",
+  "name": "LlamaIndex"
+ },
+ {
+  "source": "lever",
+  "token": "logrocket",
+  "name": "LogRocket"
+ },
+ {
+  "source": "ashby",
+  "token": "lovable",
+  "name": "Lovable",
+  "domain": "lovable.dev",
+  "industry": "ai",
+  "size": "51-200"
+ },
+ {
+  "source": "greenhouse",
+  "token": "lovable",
+  "name": "Lovable",
+  "domain": "lovable.dev",
+  "industry": "ai",
+  "size": "51-200"
+ },
+ {
+  "source": "ashby",
+  "token": "lunar",
+  "name": "Lunar"
+ },
+ {
+  "source": "greenhouse",
+  "token": "luno",
+  "name": "Luno"
+ },
+ {
+  "source": "greenhouse",
+  "token": "lyft",
+  "name": "Lyft"
+ },
+ {
+  "source": "lever",
+  "token": "lyrahealth",
+  "name": "Lyra Health"
+ },
+ {
+  "source": "ashby",
+  "token": "m-kopa",
+  "name": "M-KOPA"
+ },
+ {
+  "source": "lever",
+  "token": "mable",
+  "name": "Mable"
+ },
+ {
+  "source": "ashby",
+  "token": "machina-labs",
+  "name": "Machina Labs"
+ },
+ {
+  "source": "ashby",
+  "token": "magic",
+  "name": "Magic"
+ },
+ {
+  "source": "lever",
+  "token": "malt",
+  "name": "Malt"
+ },
+ {
+  "source": "ashby",
+  "token": "marshmallow",
+  "name": "Marshmallow"
+ },
+ {
+  "source": "lever",
+  "token": "matchgroup",
+  "name": "Match Group"
+ },
+ {
+  "source": "ashby",
+  "token": "materialize",
+  "name": "Materialize"
+ },
+ {
+  "source": "greenhouse",
+  "token": "medium",
+  "name": "Medium"
+ },
+ {
+  "source": "lever",
+  "token": "meesho",
+  "name": "Meesho",
+  "domain": "meesho.com",
+  "industry": "ecommerce",
+  "size": "1001-5000"
+ },
+ {
+  "source": "ashby",
+  "token": "mercor",
+  "name": "Mercor"
+ },
+ {
+  "source": "greenhouse",
+  "token": "mercury",
+  "name": "Mercury"
+ },
+ {
+  "source": "ashby",
+  "token": "midjourney",
+  "name": "Midjourney"
+ },
+ {
+  "source": "lever",
+  "token": "mindtickle",
+  "name": "Mindtickle",
+  "domain": "mindtickle.com",
+  "industry": "saas",
+  "size": "201-1000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "mirakl",
+  "name": "Mirakl"
+ },
+ {
+  "source": "ashby",
+  "token": "miro",
+  "name": "Miro"
+ },
+ {
+  "source": "greenhouse",
+  "token": "mixpanel",
+  "name": "Mixpanel"
+ },
+ {
+  "source": "ashby",
+  "token": "modal",
+  "name": "Modal"
+ },
+ {
+  "source": "greenhouse",
+  "token": "modernhealth",
+  "name": "Modern Health"
+ },
+ {
+  "source": "ashby",
+  "token": "mollie",
+  "name": "Mollie"
+ },
+ {
+  "source": "greenhouse",
+  "token": "mongodb",
+  "name": "MongoDB",
+  "domain": "mongodb.com",
+  "industry": "data_infrastructure",
+  "size": "5001+"
+ },
+ {
+  "source": "greenhouse",
+  "token": "moniepoint",
+  "name": "Moniepoint",
+  "domain": "moniepoint.com",
+  "industry": "fintech",
+  "size": "1001-5000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "monzo",
+  "name": "Monzo",
+  "domain": "monzo.com",
+  "industry": "fintech",
+  "size": "1001-5000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "motive",
+  "name": "Motive"
+ },
+ {
+  "source": "ashby",
+  "token": "multiverse",
+  "name": "Multiverse",
+  "domain": "multiverse.io",
+  "industry": "education",
+  "size": "201-1000"
+ },
+ {
+  "source": "ashby",
+  "token": "mural",
+  "name": "Mural"
+ },
+ {
+  "source": "ashby",
+  "token": "mux",
+  "name": "Mux"
+ },
+ {
+  "source": "ashby",
+  "token": "mystenlabs",
+  "name": "Mysten Labs"
+ },
+ {
+  "source": "greenhouse",
+  "token": "n26",
+  "name": "N26",
+  "domain": "n26.com",
+  "industry": "fintech",
+  "size": "1001-5000"
+ },
+ {
+  "source": "ashby",
+  "token": "n8n",
+  "name": "n8n",
+  "domain": "n8n.io",
+  "industry": "developer_tools",
+  "size": "51-200"
+ },
+ {
+  "source": "greenhouse",
+  "token": "tripactions",
+  "name": "Navan"
+ },
+ {
+  "source": "ashby",
+  "token": "navi",
+  "name": "Navi"
+ },
+ {
+  "source": "greenhouse",
+  "token": "neo4j",
+  "name": "Neo4j"
+ },
+ {
+  "source": "ashby",
+  "token": "neon",
+  "name": "Neon"
+ },
+ {
+  "source": "lever",
+  "token": "neon",
+  "name": "Neon"
+ },
+ {
+  "source": "ashby",
+  "token": "nerdwallet",
+  "name": "NerdWallet"
+ },
+ {
+  "source": "greenhouse",
+  "token": "netlify",
+  "name": "Netlify"
+ },
+ {
+  "source": "greenhouse",
+  "token": "netskope",
+  "name": "Netskope"
+ },
+ {
+  "source": "greenhouse",
+  "token": "newrelic",
+  "name": "New Relic"
+ },
+ {
+  "source": "greenhouse",
+  "token": "nextdoor",
+  "name": "Nextdoor"
+ },
+ {
+  "source": "lever",
+  "token": "ninjavan",
+  "name": "Ninja Van"
+ },
+ {
+  "source": "lever",
+  "token": "nium",
+  "name": "Nium"
+ },
+ {
+  "source": "ashby",
+  "token": "nord-security",
+  "name": "Nord Security"
+ },
+ {
+  "source": "ashby",
+  "token": "notion",
+  "name": "Notion",
+  "domain": "notion.so",
+  "industry": "productivity",
+  "size": "201-1000"
+ },
+ {
+  "source": "ashby",
+  "token": "novo",
+  "name": "Novo"
+ },
+ {
+  "source": "ashby",
+  "token": "nubank",
+  "name": "Nubank"
+ },
+ {
+  "source": "greenhouse",
+  "token": "nuro",
+  "name": "Nuro"
+ },
+ {
+  "source": "ashby",
+  "token": "oaknorth",
+  "name": "Oaknorth"
+ },
+ {
+  "source": "greenhouse",
+  "token": "observeai",
+  "name": "Observe.AI"
+ },
+ {
+  "source": "greenhouse",
+  "token": "okta",
+  "name": "Okta",
+  "domain": "okta.com",
+  "industry": "security",
+  "size": "5001+"
+ },
+ {
+  "source": "greenhouse",
+  "token": "okx",
+  "name": "OKX"
+ },
+ {
+  "source": "lever",
+  "token": "omnisend",
+  "name": "Omnisend"
+ },
+ {
+  "source": "greenhouse",
+  "token": "onemedical",
+  "name": "One Medical"
+ },
+ {
+  "source": "ashby",
+  "token": "openai",
+  "name": "OpenAI",
+  "domain": "openai.com",
+  "industry": "ai",
+  "size": "1001-5000"
+ },
+ {
+  "source": "ashby",
+  "token": "opensea",
+  "name": "OpenSea"
+ },
+ {
+  "source": "greenhouse",
+  "token": "orcasecurity",
+  "name": "Orca Security"
+ },
+ {
+  "source": "greenhouse",
+  "token": "oura",
+  "name": "Oura"
+ },
+ {
+  "source": "lever",
+  "token": "outreach",
+  "name": "Outreach"
+ },
+ {
+  "source": "ashby",
+  "token": "oyster",
+  "name": "Oyster"
+ },
+ {
+  "source": "ashby",
+  "token": "paddle",
+  "name": "Paddle"
+ },
+ {
+  "source": "greenhouse",
+  "token": "pagerduty",
+  "name": "PagerDuty"
+ },
+ {
+  "source": "lever",
+  "token": "palantir",
+  "name": "Palantir",
+  "domain": "palantir.com",
+  "industry": "saas",
+  "size": "1001-5000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "palmetto",
+  "name": "Palmetto"
+ },
+ {
+  "source": "ashby",
+  "token": "paraform",
+  "name": "Paraform"
+ },
+ {
+  "source": "lever",
+  "token": "patch",
+  "name": "Patch"
+ },
+ {
+  "source": "ashby",
+  "token": "patreon",
+  "name": "Patreon"
+ },
+ {
+  "source": "ashby",
+  "token": "paxos",
+  "name": "Paxos"
+ },
+ {
+  "source": "greenhouse",
+  "token": "payoneer",
+  "name": "Payoneer"
+ },
+ {
+  "source": "lever",
+  "token": "paytm",
+  "name": "Paytm",
+  "domain": "paytm.com",
+  "industry": "fintech",
+  "size": "5001+"
+ },
+ {
+  "source": "greenhouse",
+  "token": "peloton",
+  "name": "Peloton"
+ },
+ {
+  "source": "greenhouse",
+  "token": "pendo",
+  "name": "Pendo"
+ },
+ {
+  "source": "ashby",
+  "token": "perplexity",
+  "name": "Perplexity",
+  "domain": "perplexity.ai",
+  "industry": "ai",
+  "size": "201-1000"
+ },
+ {
+  "source": "ashby",
+  "token": "phantom",
+  "name": "Phantom"
+ },
+ {
+  "source": "ashby",
+  "token": "physicalintelligence",
+  "name": "Physical Intelligence"
+ },
+ {
+  "source": "greenhouse",
+  "token": "physicsx",
+  "name": "PhysicsX"
+ },
+ {
+  "source": "ashby",
+  "token": "pika",
+  "name": "Pika"
+ },
+ {
+  "source": "greenhouse",
+  "token": "pilothq",
+  "name": "Pilot"
+ },
+ {
+  "source": "ashby",
+  "token": "pinecone",
+  "name": "Pinecone"
+ },
+ {
+  "source": "greenhouse",
+  "token": "pinterest",
+  "name": "Pinterest"
+ },
+ {
+  "source": "ashby",
+  "token": "plaid",
+  "name": "Plaid"
+ },
+ {
+  "source": "greenhouse",
+  "token": "planetscale",
+  "name": "PlanetScale"
+ },
+ {
+  "source": "ashby",
+  "token": "pleo",
+  "name": "Pleo"
+ },
+ {
+  "source": "lever",
+  "token": "pocketfm",
+  "name": "Pocket FM"
+ },
+ {
+  "source": "ashby",
+  "token": "polymarket",
+  "name": "Polymarket"
+ },
+ {
+  "source": "ashby",
+  "token": "poolside",
+  "name": "Poolside"
+ },
+ {
+  "source": "greenhouse",
+  "token": "porter",
+  "name": "Porter"
+ },
+ {
+  "source": "lever",
+  "token": "porter",
+  "name": "Porter"
+ },
+ {
+  "source": "ashby",
+  "token": "poshmark",
+  "name": "Poshmark"
+ },
+ {
+  "source": "ashby",
+  "token": "posthog",
+  "name": "PostHog",
+  "domain": "posthog.com",
+  "industry": "developer_tools",
+  "size": "51-200"
+ },
+ {
+  "source": "ashby",
+  "token": "prefect",
+  "name": "Prefect"
+ },
+ {
+  "source": "ashby",
+  "token": "primer",
+  "name": "Primer"
+ },
+ {
+  "source": "ashby",
+  "token": "qonto",
+  "name": "Qonto"
+ },
+ {
+  "source": "ashby",
+  "token": "quantexa",
+  "name": "Quantexa"
+ },
+ {
+  "source": "lever",
+  "token": "quantummetric",
+  "name": "Quantum Metric"
+ },
+ {
+  "source": "greenhouse",
+  "token": "quintoandar",
+  "name": "QuintoAndar",
+  "domain": "quintoandar.com.br",
+  "industry": "real_estate",
+  "size": "1001-5000"
+ },
+ {
+  "source": "ashby",
+  "token": "quora",
+  "name": "Quora"
+ },
+ {
+  "source": "ashby",
+  "token": "railway",
+  "name": "Railway"
+ },
+ {
+  "source": "greenhouse",
+  "token": "raisin",
+  "name": "Raisin"
+ },
+ {
+  "source": "ashby",
+  "token": "ramp",
+  "name": "Ramp",
+  "domain": "ramp.com",
+  "industry": "fintech",
+  "size": "1001-5000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "ramp",
+  "name": "Ramp",
+  "domain": "ramp.com",
+  "industry": "fintech",
+  "size": "1001-5000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "razorpaysoftwareprivatelimited",
+  "name": "Razorpay",
+  "domain": "razorpay.com",
+  "industry": "fintech",
+  "size": "1001-5000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "reddit",
+  "name": "Reddit",
+  "domain": "reddit.com",
+  "industry": "social",
+  "size": "1001-5000"
+ },
+ {
+  "source": "ashby",
+  "token": "redis",
+  "name": "Redis"
+ },
+ {
+  "source": "greenhouse",
+  "token": "redwoodmaterials",
+  "name": "Redwood Materials"
+ },
+ {
+  "source": "greenhouse",
+  "token": "relativity",
+  "name": "Relativity"
+ },
+ {
+  "source": "ashby",
+  "token": "relay",
+  "name": "Relay"
+ },
+ {
+  "source": "greenhouse",
+  "token": "remote",
+  "name": "Remote"
+ },
+ {
+  "source": "ashby",
+  "token": "render",
+  "name": "Render"
+ },
+ {
+  "source": "ashby",
+  "token": "replit",
+  "name": "Replit",
+  "domain": "replit.com",
+  "industry": "developer_tools",
+  "size": "51-200"
+ },
+ {
+  "source": "ashby",
+  "token": "rho",
+  "name": "Rho"
+ },
+ {
+  "source": "greenhouse",
+  "token": "riotgames",
+  "name": "Riot Games"
+ },
+ {
+  "source": "greenhouse",
+  "token": "ripple",
+  "name": "Ripple"
+ },
+ {
+  "source": "lever",
+  "token": "ro",
+  "name": "Ro"
+ },
+ {
+  "source": "greenhouse",
+  "token": "robinhood",
+  "name": "Robinhood"
+ },
+ {
+  "source": "greenhouse",
+  "token": "roblox",
+  "name": "Roblox"
+ },
+ {
+  "source": "greenhouse",
+  "token": "rocketlab",
+  "name": "Rocket Lab"
+ },
+ {
+  "source": "greenhouse",
+  "token": "rocketlawyer",
+  "name": "Rocket Lawyer"
+ },
+ {
+  "source": "ashby",
+  "token": "rohlik",
+  "name": "Rohlik"
+ },
+ {
+  "source": "greenhouse",
+  "token": "rubrik",
+  "name": "Rubrik"
+ },
+ {
+  "source": "ashby",
+  "token": "runway",
+  "name": "Runway"
+ },
+ {
+  "source": "greenhouse",
+  "token": "salesloft",
+  "name": "Salesloft"
+ },
+ {
+  "source": "greenhouse",
+  "token": "samsara",
+  "name": "Samsara"
+ },
+ {
+  "source": "ashby",
+  "token": "sanity",
+  "name": "Sanity"
+ },
+ {
+  "source": "ashby",
+  "token": "saronic",
+  "name": "Saronic"
+ },
+ {
+  "source": "greenhouse",
+  "token": "scaleai",
+  "name": "Scale AI",
+  "domain": "scale.com",
+  "industry": "ai",
+  "size": "201-1000"
+ },
+ {
+  "source": "lever",
+  "token": "scaleway",
+  "name": "Scaleway"
+ },
+ {
+  "source": "greenhouse",
+  "token": "scopely",
+  "name": "Scopely"
+ },
+ {
+  "source": "ashby",
+  "token": "secureframe",
+  "name": "Secureframe"
+ },
+ {
+  "source": "greenhouse",
+  "token": "seekout",
+  "name": "SeekOut"
+ },
+ {
+  "source": "ashby",
+  "token": "semgrep",
+  "name": "Semgrep"
+ },
+ {
+  "source": "ashby",
+  "token": "sentry",
+  "name": "Sentry",
+  "domain": "sentry.io",
+  "industry": "developer_tools",
+  "size": "201-1000"
+ },
+ {
+  "source": "ashby",
+  "token": "sierra",
+  "name": "Sierra"
+ },
+ {
+  "source": "greenhouse",
+  "token": "sigmacomputing",
+  "name": "Sigma Computing"
+ },
+ {
+  "source": "lever",
+  "token": "sila",
+  "name": "Sila"
+ },
+ {
+  "source": "greenhouse",
+  "token": "similarweb",
+  "name": "Similarweb"
+ },
+ {
+  "source": "greenhouse",
+  "token": "singlestore",
+  "name": "SingleStore"
+ },
+ {
+  "source": "ashby",
+  "token": "skydio",
+  "name": "Skydio"
+ },
+ {
+  "source": "greenhouse",
+  "token": "slice",
+  "name": "Slice"
+ },
+ {
+  "source": "greenhouse",
+  "token": "smartsheet",
+  "name": "Smartsheet"
+ },
+ {
+  "source": "ashby",
+  "token": "snowflake",
+  "name": "Snowflake"
+ },
+ {
+  "source": "ashby",
+  "token": "snyk",
+  "name": "Snyk"
+ },
+ {
+  "source": "ashby",
+  "token": "socket",
+  "name": "Socket"
+ },
+ {
+  "source": "greenhouse",
+  "token": "socket",
+  "name": "Socket"
+ },
+ {
+  "source": "greenhouse",
+  "token": "sofi",
+  "name": "SoFi"
+ },
+ {
+  "source": "ashby",
+  "token": "sorare",
+  "name": "Sorare"
+ },
+ {
+  "source": "greenhouse",
+  "token": "spacex",
+  "name": "SpaceX"
+ },
+ {
+  "source": "ashby",
+  "token": "span",
+  "name": "Span"
+ },
+ {
+  "source": "lever",
+  "token": "spotify",
+  "name": "Spotify",
+  "domain": "spotify.com",
+  "industry": "media",
+  "size": "5001+"
+ },
+ {
+  "source": "greenhouse",
+  "token": "sproutsocial",
+  "name": "Sprout Social"
+ },
+ {
+  "source": "greenhouse",
+  "token": "squarespace",
+  "name": "Squarespace"
+ },
+ {
+  "source": "greenhouse",
+  "token": "stabilityai",
+  "name": "Stability AI"
+ },
+ {
+  "source": "greenhouse",
+  "token": "starburst",
+  "name": "Starburst"
+ },
+ {
+  "source": "greenhouse",
+  "token": "sterling",
+  "name": "Sterling"
+ },
+ {
+  "source": "greenhouse",
+  "token": "stockx",
+  "name": "StockX"
+ },
+ {
+  "source": "greenhouse",
+  "token": "stone",
+  "name": "Stone"
+ },
+ {
+  "source": "greenhouse",
+  "token": "storyblok",
+  "name": "Storyblok"
+ },
+ {
+  "source": "ashby",
+  "token": "strava",
+  "name": "Strava"
+ },
+ {
+  "source": "greenhouse",
+  "token": "stripe",
+  "name": "Stripe",
+  "domain": "stripe.com",
+  "industry": "fintech",
+  "size": "5001+"
+ },
+ {
+  "source": "ashby",
+  "token": "substack",
+  "name": "Substack"
+ },
+ {
+  "source": "greenhouse",
+  "token": "sumup",
+  "name": "SumUp",
+  "domain": "sumup.com",
+  "industry": "fintech",
+  "size": "1001-5000"
+ },
+ {
+  "source": "ashby",
+  "token": "suno",
+  "name": "Suno"
+ },
+ {
+  "source": "ashby",
+  "token": "supabase",
+  "name": "Supabase",
+  "domain": "supabase.com",
+  "industry": "developer_tools",
+  "size": "51-200"
+ },
+ {
+  "source": "ashby",
+  "token": "supercell",
+  "name": "Supercell"
+ },
+ {
+  "source": "lever",
+  "token": "swile",
+  "name": "Swile",
+  "domain": "swile.co",
+  "industry": "hr_tech",
+  "size": "201-1000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "swordhealth",
+  "name": "Sword Health"
+ },
+ {
+  "source": "ashby",
+  "token": "synthesia",
+  "name": "Synthesia",
+  "domain": "synthesia.io",
+  "industry": "ai",
+  "size": "201-1000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "tailscale",
+  "name": "Tailscale"
+ },
+ {
+  "source": "greenhouse",
+  "token": "tamara",
+  "name": "Tamara"
+ },
+ {
+  "source": "greenhouse",
+  "token": "tanium",
+  "name": "Tanium"
+ },
+ {
+  "source": "ashby",
+  "token": "temporal",
+  "name": "Temporal"
+ },
+ {
+  "source": "ashby",
+  "token": "thought-machine",
+  "name": "Thought Machine"
+ },
+ {
+  "source": "greenhouse",
+  "token": "thunes",
+  "name": "Thunes"
+ },
+ {
+  "source": "greenhouse",
+  "token": "tide",
+  "name": "Tide",
+  "domain": "tide.co",
+  "industry": "fintech",
+  "size": "1001-5000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "toast",
+  "name": "Toast",
+  "domain": "toasttab.com",
+  "industry": "saas",
+  "size": "5001+"
+ },
+ {
+  "source": "greenhouse",
+  "token": "togetherai",
+  "name": "Together AI"
+ },
+ {
+  "source": "lever",
+  "token": "toptal",
+  "name": "Toptal"
+ },
+ {
+  "source": "greenhouse",
+  "token": "trivago",
+  "name": "Trivago"
+ },
+ {
+  "source": "ashby",
+  "token": "truelayer",
+  "name": "Truelayer"
+ },
+ {
+  "source": "ashby",
+  "token": "trustly",
+  "name": "Trustly"
+ },
+ {
+  "source": "greenhouse",
+  "token": "turing",
+  "name": "Turing"
+ },
+ {
+  "source": "greenhouse",
+  "token": "twilio",
+  "name": "Twilio"
+ },
+ {
+  "source": "greenhouse",
+  "token": "twistbioscience",
+  "name": "Twist Bioscience"
+ },
+ {
+  "source": "greenhouse",
+  "token": "twitch",
+  "name": "Twitch"
+ },
+ {
+  "source": "greenhouse",
+  "token": "typeform",
+  "name": "Typeform"
+ },
+ {
+  "source": "ashby",
+  "token": "uniswap",
+  "name": "Uniswap"
+ },
+ {
+  "source": "greenhouse",
+  "token": "upstart",
+  "name": "Upstart"
+ },
+ {
+  "source": "greenhouse",
+  "token": "upwork",
+  "name": "Upwork"
+ },
+ {
+  "source": "ashby",
+  "token": "vanta",
+  "name": "Vanta"
+ },
+ {
+  "source": "lever",
+  "token": "veeva",
+  "name": "Veeva"
+ },
+ {
+  "source": "greenhouse",
+  "token": "vercel",
+  "name": "Vercel"
+ },
+ {
+  "source": "greenhouse",
+  "token": "veriff",
+  "name": "Veriff"
+ },
+ {
+  "source": "greenhouse",
+  "token": "verkada",
+  "name": "Verkada"
+ },
+ {
+  "source": "greenhouse",
+  "token": "voxmedia",
+  "name": "Vox Media"
+ },
+ {
+  "source": "greenhouse",
+  "token": "vtex",
+  "name": "VTEX",
+  "domain": "vtex.com",
+  "industry": "ecommerce",
+  "size": "1001-5000"
+ },
+ {
+  "source": "ashby",
+  "token": "vultr",
+  "name": "Vultr"
+ },
+ {
+  "source": "greenhouse",
+  "token": "wallapop",
+  "name": "Wallapop"
+ },
+ {
+  "source": "ashby",
+  "token": "watershed",
+  "name": "Watershed"
+ },
+ {
+  "source": "greenhouse",
+  "token": "watershed",
+  "name": "Watershed"
+ },
+ {
+  "source": "ashby",
+  "token": "wayflyer",
+  "name": "Wayflyer"
+ },
+ {
+  "source": "greenhouse",
+  "token": "waymo",
+  "name": "Waymo",
+  "domain": "waymo.com",
+  "industry": "automotive",
+  "size": "1001-5000"
+ },
+ {
+  "source": "ashby",
+  "token": "wayve",
+  "name": "Wayve"
+ },
+ {
+  "source": "lever",
+  "token": "wealthfront",
+  "name": "Wealthfront"
+ },
+ {
+  "source": "ashby",
+  "token": "weaviate",
+  "name": "Weaviate"
+ },
+ {
+  "source": "ashby",
+  "token": "webflow",
+  "name": "Webflow"
+ },
+ {
+  "source": "greenhouse",
+  "token": "gympass",
+  "name": "Wellhub"
+ },
+ {
+  "source": "ashby",
+  "token": "whoop",
+  "name": "Whoop"
+ },
+ {
+  "source": "greenhouse",
+  "token": "wildlifestudios",
+  "name": "Wildlife Studios",
+  "domain": "wildlifestudios.com",
+  "industry": "gaming",
+  "size": "201-1000"
+ },
+ {
+  "source": "greenhouse",
+  "token": "wing",
+  "name": "Wing"
+ },
+ {
+  "source": "greenhouse",
+  "token": "wise",
+  "name": "Wise"
+ },
+ {
+  "source": "greenhouse",
+  "token": "wolt",
+  "name": "Wolt"
+ },
+ {
+  "source": "ashby",
+  "token": "writer",
+  "name": "Writer"
+ },
+ {
+  "source": "greenhouse",
+  "token": "xendit",
+  "name": "Xendit"
+ },
+ {
+  "source": "lever",
+  "token": "xepelin",
+  "name": "Xepelin"
+ },
+ {
+  "source": "ashby",
+  "token": "xero",
+  "name": "Xero"
+ },
+ {
+  "source": "greenhouse",
+  "token": "yext",
+  "name": "Yext"
+ },
+ {
+  "source": "ashby",
+  "token": "zapier",
+  "name": "Zapier"
+ },
+ {
+  "source": "lever",
+  "token": "zeta",
+  "name": "Zeta",
+  "domain": "zeta.tech",
+  "industry": "fintech",
+  "size": "1001-5000"
+ },
+ {
+  "source": "ashby",
+  "token": "zip",
+  "name": "Zip"
+ },
+ {
+  "source": "greenhouse",
+  "token": "zocdoc",
+  "name": "Zocdoc"
+ },
+ {
+  "source": "greenhouse",
+  "token": "zoominfo",
+  "name": "ZoomInfo"
+ },
+ {
+  "source": "lever",
+  "token": "zoox",
+  "name": "Zoox"
+ },
+ {
+  "source": "lever",
+  "token": "zopa",
+  "name": "Zopa"
+ },
+ {
+  "source": "greenhouse",
+  "token": "zscaler",
+  "name": "Zscaler"
+ },
+ {
+  "source": "greenhouse",
+  "token": "zuora",
+  "name": "Zuora"
+ }
+]
