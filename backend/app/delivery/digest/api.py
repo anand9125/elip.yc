@@ -22,7 +22,7 @@ from app.people import service as people_service
 
 router = APIRouter(tags=["delivery"])
 
-Session = Annotated[AsyncSession, Depends(get_session)]
+Session = Annotated[AsyncSession, Depends(get_session, scope="function")]
 User = Annotated[CurrentUser, Depends(get_current_user)]
 
 

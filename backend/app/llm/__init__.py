@@ -32,11 +32,22 @@ from app.llm.gateway import (
     resolve_model,
     structured,
 )
-from app.llm.recorder import tagged
-from app.llm.types import EmbeddingSpec, EmbedKind, EmbedLane, Message, ModelTier
+from app.llm.recorder import CostMeter, cost_scope, tagged
+from app.llm.types import (
+    JOB_SEARCH_TASK,
+    PEOPLE_SEARCH_TASK,
+    EmbeddingSpec,
+    EmbedKind,
+    EmbedLane,
+    Message,
+    ModelTier,
+)
 
 __all__ = [
     "FAKE_EMBEDDING_MODEL",
+    "JOB_SEARCH_TASK",
+    "PEOPLE_SEARCH_TASK",
+    "CostMeter",
     "EmbedKind",
     "EmbedLane",
     "EmbeddingError",
@@ -51,6 +62,7 @@ __all__ = [
     "cache",
     "chat",
     "chat_stream",
+    "cost_scope",
     "embed",
     "embedding_spec",
     "embedding_stats",

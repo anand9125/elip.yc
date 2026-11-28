@@ -30,6 +30,10 @@ PRICES: dict[str, Price] = {
     "gpt-6.1-sol": Price(Decimal("2.00"), Decimal("10.00"), Decimal("0.10")),
     "gpt-6.1-terra": Price(Decimal("1.00"), Decimal("5.00"), Decimal("0.05")),  # derived
     "gpt-6-luna": Price(Decimal("0.10"), Decimal("0.50"), Decimal("0.01")),  # derived
+    # Embeddings: $0.02 per 1M input tokens, read from
+    # https://developers.openai.com/api/docs/models/text-embedding-3-small on 2026-11-28.
+    # Keyed by the stored model stamp; priced from the tokens OpenAI reports.
+    "openai/text-embedding-3-small": Price(Decimal("0.02"), Decimal("0"), Decimal("0.02")),
 }
 
 

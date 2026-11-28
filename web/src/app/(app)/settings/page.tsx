@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { SettingsPreferences } from "@/components/preferences/settings-preferences";
 import { PageBody, PageHeader } from "@/components/shell/page";
 import { SessionControls, ThemeChoice } from "@/components/settings/controls";
 import { getSession } from "@/lib/api/server";
@@ -37,11 +38,8 @@ export default async function SettingsPage() {
         <Section title="Appearance" description="Light, dark, or the same as your device.">
           <ThemeChoice />
         </Section>
-        <Section title="Job preferences" description="What you want and what you will not take.">
-          <p className="text-muted-foreground text-sm">
-            Nothing here yet. Your preferences will be listed here as you tell your recruiter about
-            them in chat, and you will be able to change or remove each one.
-          </p>
+        <Section title="Job preferences" description="What you want, and what you will not take.">
+          <SettingsPreferences />
         </Section>
         <Section title="Sessions" description="Sign out here or on every device.">
           <SessionControls />

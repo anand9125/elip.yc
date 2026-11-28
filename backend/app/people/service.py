@@ -102,7 +102,11 @@ async def search_profiles(
     filters = filters or ProfileSearchFilters()
     if embedding is None and query and query.strip():
         [embedding] = await llm.embed(
-            [query.strip()], EmbedKind.QUERY, EmbedLane.INTERACTIVE, purpose="people.search"
+            [query.strip()],
+            EmbedKind.QUERY,
+            EmbedLane.INTERACTIVE,
+            purpose="people.search",
+            task=llm.PEOPLE_SEARCH_TASK,
         )
 
     conditions = [privacy.visible_to(organization_id)]

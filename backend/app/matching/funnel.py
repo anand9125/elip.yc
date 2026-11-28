@@ -33,6 +33,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import llm
 from app.contracts import (
     CompanyProfileView,
     FunnelCounts,
@@ -56,7 +57,7 @@ from app.contracts import (
 )
 from app.matching import dealbreakers as rules
 from app.matching import store
-from app.matching.judge import PROMPT_VERSION, PURPOSE, judge_pair_detailed
+from app.matching.judge import PROMPT_VERSION, judge_pair_detailed
 from app.matching.models import Match, MatchRun
 from app.matching.rerank import score_job, similarity_from_rank
 from app.matching.sources import MatchSources, get_sources
@@ -310,8 +311,15 @@ async def _judge_all(
                     extra={"profile_id": str(cand.profile_id), "job_id": str(cand.job.id)},
                 )
                 return cand, None
+            finally:
+                done[0] += 1
+                # Live progress for the person waiting: pairs judged so far.
+                await _report(options, "judging", counts.model_copy(update={"judged": done[0]}))
         return cand, _match_data(cand, result.verdict, result.broken)
 
+    done = [0]
+    if to_judge:
+        await _report(options, "judging", counts)
     results = await asyncio.gather(*(judge_one(c) for c in to_judge))
     for cand, judged in results:
         if judged is None:
@@ -337,11 +345,12 @@ async def _finish(
     counts: FunnelCounts,
     input_hash: str,
     started: float,
-    started_at: datetime,
+    meter: llm.CostMeter,
 ) -> None:
     run.input_hash = input_hash
     store.write_counts(run, counts, "done")
-    run.cost_usd = await store.judge_cost_since(session, started_at, PURPOSE)  # type: ignore[assignment]
+    # The gateway counted every call made inside this run's cost scope.
+    run.cost_usd = meter.cost_usd
     run.duration_ms = int((time.monotonic() - started) * 1000)
     run.finished_at = datetime.now(UTC)
     await session.flush()
@@ -356,9 +365,20 @@ async def run_profile(
     trigger: MatchTrigger,
     options: RunOptions | None = None,
 ) -> MatchRunResult:
+    with llm.cost_scope() as meter:
+        return await _run_profile(session, profile_id, trigger, options, meter)
+
+
+async def _run_profile(
+    session: AsyncSession,
+    profile_id: uuid.UUID,
+    trigger: MatchTrigger,
+    options: RunOptions | None,
+    meter: llm.CostMeter,
+) -> MatchRunResult:
     options = options or RunOptions()
     src: MatchSources = get_sources()
-    started, started_at = time.monotonic(), datetime.now(UTC)
+    started = time.monotonic()
 
     profile = await src.get_profile(session, profile_id)  # NotFoundError propagates
     preferences = await src.list_active_preferences(session, profile_id)
@@ -487,7 +507,7 @@ async def run_profile(
     # Older kept matches must still keep today's dealbreakers and blocks.
     await _recheck_kept(session, src, profile_id, dealbreakers, blocked_set, run)
 
-    await _finish(session, run, counts, hash_, started, started_at)
+    await _finish(session, run, counts, hash_, started, meter)
     await _report(options, "done", counts)
     matches = [store.to_record(r) for r in stored]
     return _result(run, matches)
@@ -554,23 +574,39 @@ async def run_job(
     trigger: MatchTrigger,
     options: RunOptions | None = None,
 ) -> MatchRunResult:
+    with llm.cost_scope() as meter:
+        return await _run_job(session, job_id, trigger, options, meter)
+
+
+async def _run_job(
+    session: AsyncSession,
+    job_id: uuid.UUID,
+    trigger: MatchTrigger,
+    options: RunOptions | None,
+    meter: llm.CostMeter,
+) -> MatchRunResult:
     options = options or RunOptions()
     src = get_sources()
-    started, started_at = time.monotonic(), datetime.now(UTC)
+    started = time.monotonic()
 
     job = await src.get_job(session, job_id)  # NotFoundError propagates
     run = await _open_run(session, MatchSubjectKind.JOB, job_id, trigger, options)
     counts = FunnelCounts()
 
-    # Stage 2 first here: the people search applies visibility and blocks itself.
-    # The organization is not known to this module; the job's company id stands
-    # in until companies.service can map a company to its organization.
-    hits = await src.search_profiles(
-        session,
-        organization_id=job.company_id,
-        query=job_query(job),
-        filters=ProfileSearchFilters(),
-        limit=options.retrieve_limit,
+    # Stage 2 first here: the people search applies visibility and blocks itself,
+    # for the organization that claimed this company. A company no organization
+    # has claimed has nobody to show people to, so it retrieves no one.
+    organization_id = await src.organization_for_company(session, job.company_id)
+    hits = (
+        await src.search_profiles(
+            session,
+            organization_id=organization_id,
+            query=job_query(job),
+            filters=ProfileSearchFilters(),
+            limit=options.retrieve_limit,
+        )
+        if organization_id is not None
+        else []
     )
     domain = (job.company.domain or "").lower()
     candidates: list[tuple[int, CompanyProfileView, list[PreferenceRecord], float | None]] = []
@@ -650,6 +686,6 @@ async def run_job(
     counts.kept = sum(1 for r in stored if r.status == MatchStatus.KEPT.value)
     counts.ruled_out += sum(1 for r in stored if r.status == MatchStatus.RULED_OUT.value)
 
-    await _finish(session, run, counts, hash_, started, started_at)
+    await _finish(session, run, counts, hash_, started, meter)
     await _report(options, "done", counts)
     return _result(run, await store.list_for_job(session, job_id, run_id=run.id))

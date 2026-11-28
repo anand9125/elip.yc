@@ -45,7 +45,7 @@ async def test_seed_loads_everything(db: AsyncSession, tmp_path: Path) -> None:
     job = (await db.scalars(select(Job).limit(1))).one()
     assert (job.embedding_model, job.embedding_version, job.embedding_dim) == (
         FAKE_EMBEDDING_MODEL,
-        "v1",
+        "v2",
         768,
     )
     assert len(job.embedding or []) == 768
@@ -69,6 +69,7 @@ async def test_seed_loads_everything(db: AsyncSession, tmp_path: Path) -> None:
     # Resume files went through the file store.
     resume = (await db.scalars(select(Resume).limit(1))).one()
     assert resume.is_primary and resume.parsed_json
+    assert resume.parse_status == "done" and resume.parsed_at is not None
     assert len(await LocalFileStore(tmp_path).get(resume.file_key)) == resume.size_bytes
 
 

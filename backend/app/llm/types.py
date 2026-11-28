@@ -26,6 +26,15 @@ class EmbedKind(StrEnum):
     QUERY = "query"  # a search
 
 
+# Qwen3-Embedding instructions for a query (decision B27). Documents get no prefix.
+JOB_SEARCH_TASK = (
+    "Given a job search query or a candidate profile, retrieve job postings that match it"
+)
+PEOPLE_SEARCH_TASK = (
+    "Given a job description or a search for a role, retrieve candidate profiles that fit it"
+)
+
+
 class EmbedLane(StrEnum):
     INTERACTIVE = "interactive"  # a user is waiting: small batches, fails fast when full
     BULK = "bulk"  # ingestion and backfills: large batches, waits when full
