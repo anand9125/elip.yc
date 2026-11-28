@@ -13,6 +13,7 @@ No other module imports a provider SDK or calls the embedding server.
 """
 
 from app.llm import cache, prompts
+from app.llm import tools as tools
 from app.llm.errors import (
     EmbeddingError,
     EmbeddingInputError,
