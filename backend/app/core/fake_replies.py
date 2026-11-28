@@ -327,6 +327,9 @@ def install() -> None:
         return
     llm.fake_llm.on_structured("people.parse_resume", parse_reply)
     llm.fake_llm.on_structured("match.judge", judge_reply)
+    from app.companies.explain.fake import fake_reply as explain_reply  # P3-S6
+
+    llm.fake_llm.on_structured("companies.explain", explain_reply)
     llm.fake_llm.on_structured("agent.memory.extract", memory_reply)
     llm.fake_llm.on_structured("delivery.tailor_resume", tailor_reply)
     llm_tools.fake_tools.on_round("agent.turn", agent_round)

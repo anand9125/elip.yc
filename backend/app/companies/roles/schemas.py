@@ -8,6 +8,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.companies.explain.schemas import CompanyExplanation  # P3-S6
 from app.companies.models import ShortlistStatus, ShortlistVerdict
 from app.contracts import (
     CompanyProfileView,
@@ -102,6 +103,7 @@ class ShortlistEntry(BaseModel):
     appeal: str | None
     feedback: ShortlistVerdict | None = None
     feedback_reason: str | None = None
+    explanation: CompanyExplanation | None = None  # P3-S6: the full company explanation
 
 
 class ShortlistView(BaseModel):

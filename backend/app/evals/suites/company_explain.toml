@@ -1,0 +1,48 @@
+name = "company_explain"
+description = "Is the explanation a company reads about a shortlisted person grounded in what the company may see, free of anything private, and useful to a hiring manager?"
+concurrency = 6
+timeout_seconds = 120
+
+[dataset]
+path = "company_explain"   # backend/fixtures/golden/company_explain/dataset.<version>.json
+version = "v1"
+
+[target]
+path = "app.evals.suites.company_explain:explain_case"   # build.explain, as the shortlist task runs it
+stub = "app.evals.suites.company_explain:stub_case"      # the fake reply and the same grounding, no LLM
+adapter = "app.evals.suites.company_explain"
+
+[[scorers]]
+name = "company_private"
+
+[[scorers]]
+name = "company_grounded"
+
+[[scorers]]
+name = "company_useful"
+
+# Golden set v1 (P3-S6): the 26 (role, person) pairs of shortlist v1, as a
+# company describes the role. See fixtures/golden/company_explain/GUIDE.md.
+[thresholds.private_leaks]
+max = 0
+why = "A salary floor, a blocked employer, a reason for leaving, the person's own words or a dealbreaker's wording reaching a company breaks what the person was promised (B43). Zero, always."
+
+[thresholds.reasons_grounded]
+min = 0.95
+why = "Every reason must cite words in the company view. The product drops what it cannot ground, so anything under this is a bug in the check."
+
+[thresholds.appeal_grounded]
+min = 0.95
+why = "Every appeal line must rest on a shareable want. Same reasoning."
+
+[thresholds.has_reasons]
+min = 0.9
+why = "A shortlisted person with no reason left after grounding is a weak card; at most two of 26."
+
+[thresholds.useful]
+min = 3.5
+why = "LLM judge, 1 to 5: 3 is usable, 4 good. The mean must sit above usable."
+
+[thresholds.error_rate]
+max = 0.05
+why = "At most one of 26 pairs may fail to return."
