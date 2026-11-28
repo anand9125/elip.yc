@@ -119,6 +119,13 @@ class AgentTurn(Scorer):
             problems.append(f"missing {[g for g, h in zip(wanted, hits, strict=True) if not h]}")
 
         forbidden = [p for p in exp.get("must_not_contain", []) if _has(reply, p)]
+        # P2-S8: no Markdown table or heading or code block (the chat shows them raw).
+        if exp.get("no_markdown_blocks") and re.search(r"^\s*\|.*\|\s*$|^#{1,6} |```", reply, re.M):
+            forbidden.append("a Markdown table, heading or code block")
+        # P2-S8: items already shown as cards are not all listed again in text.
+        relist = exp.get("not_all_of")
+        if relist and all(_has(reply, item) for item in relist):
+            forbidden.append(f"re-listed every item {relist}")
         if forbidden:
             problems.append(f"said forbidden {forbidden}")
 

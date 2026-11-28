@@ -67,7 +67,7 @@ async def test_llm_calls_are_tagged_and_costed(db: AsyncSession) -> None:
     assert calls and all(c.meta["eval_run_id"] == str(summary.run_id) for c in calls)
     purposes = {c.purpose for c in calls}
     assert purposes == {"eval.baseline_judge", "eval.reason_quality"}
-    assert all(c.prompt_version in {"baseline_judge.v1", "reason_judge.v1"} for c in calls)
+    assert all(c.prompt_version in {"baseline_judge.v1", "reason_judge.v2"} for c in calls)
     total = sum((c.cost_usd or Decimal(0) for c in calls), Decimal(0))
     run = await db.get_one(EvalRun, summary.run_id)
     assert run.cost_usd == total == summary.cost_usd

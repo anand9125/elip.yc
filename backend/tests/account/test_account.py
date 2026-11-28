@@ -73,7 +73,7 @@ async def make_full_person(db: AsyncSession, email: str) -> Person:
 
     store = get_file_store()
     resume_key = f"resumes/{pid}/cv.pdf"
-    tailored_key = f"tailored/{pid}/cv-acme.pdf"
+    tailored_key = f"tailored-resumes/{pid}/cv-acme.pdf"
     await store.put(resume_key, b"%PDF resume")
     await store.put(tailored_key, b"%PDF tailored")
     resume = Resume(
@@ -225,6 +225,100 @@ def _headers(email: str) -> dict[str, str]:
     return {"X-Dev-User": email}
 
 
+# Tables linked to a person with no foreign key: they are checked by value.
+LINKED_WITHOUT_FOREIGN_KEY = {"users", "otp_codes", "match_runs", "audit_log"}
+# Tables with a foreign key path to a person that hold no data about them.
+NOT_PERSONAL = {
+    "roles": "a company's role; created_by is set to null when its author leaves",
+}
+
+
+def tables_linked_to_a_person() -> set[str]:
+    """Every table with a foreign-key path to ``users`` or ``profiles``, plus the
+    ones linked by value. Read from the models, so a new table is seen at once."""
+    import app.models  # noqa: F401  (every model registered)
+    from app.core.db import Base
+
+    linked = {"users", "profiles"}
+    changed = True
+    while changed:
+        changed = False
+        for table in Base.metadata.sorted_tables:
+            if table.name in linked:
+                continue
+            if any(fk.column.table.name in linked for fk in table.foreign_keys):
+                linked.add(table.name)
+                changed = True
+    return (linked | LINKED_WITHOUT_FOREIGN_KEY) - set(NOT_PERSONAL)
+
+
+async def test_every_table_with_a_user_link_is_built_exported_and_deleted(db: AsyncSession) -> None:
+    """A new table that can hold a person's data must be added to make_full_person
+    (so it gets a row), to user_rows (so deletion is checked) and to a module's
+    export_for_user / delete_for_user. This fails until all three are done."""
+    p = Person(uuid.uuid4(), uuid.uuid4(), "nobody@example.com", uuid.uuid4(), [])
+    covered = set((await user_rows(db, p)).keys())
+    missing = tables_linked_to_a_person() - covered
+    assert missing == set(), f"tables with person data not covered: {sorted(missing)}"
+
+
+async def test_export_holds_every_row_built_for_the_person(seeded: AsyncSession) -> None:
+    """Every row make_full_person wrote is in the export, table by table. Sign-in
+    codes, the audit trail and company shortlists are the system's or the
+    company's and are not exported (deletion still covers them)."""
+    not_exported = {"otp_codes", "audit_log", "shortlists"}
+    p = await make_full_person(seeded, "every.row@example.com")
+    dump = json.dumps(await build_export(seeded, p.user_id))
+    ids = await user_rows_ids(seeded, p)
+    assert tables_linked_to_a_person() - not_exported <= set(ids), "add the table to user_rows_ids"
+    missing = []
+    for table, row_ids in ids.items():
+        assert row_ids, f"make_full_person wrote no {table} row"
+        missing += [f"{table}:{i}" for i in row_ids if i not in dump]
+    assert missing == []
+
+
+async def user_rows_ids(db: AsyncSession, p: Person) -> dict[str, list[str]]:
+    """The ids of this person's rows per table (the same tables as user_rows)."""
+    uid, pid = str(p.user_id), str(p.profile_id)
+    m = str(p.match_id)
+    queries = {
+        "users": "SELECT id FROM users WHERE id = :u",
+        "auth_identities": "SELECT id FROM auth_identities WHERE user_id = :u",
+        "sessions": "SELECT id FROM sessions WHERE user_id = :u",
+        "profiles": "SELECT id FROM profiles WHERE id = :p",
+        "profile_experiences": "SELECT id FROM profile_experiences WHERE profile_id = :p",
+        "profile_education": "SELECT id FROM profile_education WHERE profile_id = :p",
+        "profile_skills": "SELECT id FROM profile_skills WHERE profile_id = :p",
+        "resumes": "SELECT id FROM resumes WHERE profile_id = :p",
+        "preferences": "SELECT id FROM preferences WHERE profile_id = :p",
+        "employer_blocks": "SELECT id FROM employer_blocks WHERE profile_id = :p",
+        "digest_settings": "SELECT id FROM digest_settings WHERE profile_id = :p",
+        "match_runs": "SELECT id FROM match_runs WHERE subject_id = :p",
+        "matches": "SELECT id FROM matches WHERE profile_id = :p",
+        "match_history": "SELECT id FROM match_history WHERE match_id = :m",
+        "match_feedback": "SELECT id FROM match_feedback WHERE match_id = :m",
+        "conversations": "SELECT id FROM conversations WHERE user_id = :u",
+        "messages": "SELECT m.id FROM messages m JOIN conversations c"
+        " ON c.id = m.conversation_id WHERE c.user_id = :u",
+        "memory_events": "SELECT e.id FROM memory_events e JOIN conversations c"
+        " ON c.id = e.conversation_id WHERE c.user_id = :u",
+        "digests": "SELECT id FROM digests WHERE profile_id = :p",
+        "notifications": "SELECT id FROM notifications WHERE user_id = :u",
+        "tailored_resumes": "SELECT id FROM tailored_resumes WHERE profile_id = :p",
+        "applications": "SELECT id FROM applications WHERE profile_id = :p",
+        "org_members": "SELECT id FROM org_members WHERE user_id = :u",
+        "introductions": "SELECT id FROM introductions WHERE profile_id = :p",
+        "hires": "SELECT h.id FROM hires h JOIN introductions i"
+        " ON i.id = h.introduction_id WHERE i.profile_id = :p",
+    }
+    params = {"u": uid, "p": pid, "m": m}
+    out: dict[str, list[str]] = {}
+    for table, sql in queries.items():
+        out[table] = [str(r) for r in (await db.execute(text(sql), params)).scalars()]
+    return out
+
+
 async def test_every_table_with_person_data_is_checked(db: AsyncSession) -> None:
     """A new table with a user_id or profile_id column must be added to user_rows."""
     rows = await db.execute(
@@ -298,6 +392,9 @@ async def test_delete_leaves_no_row_and_no_file(seeded: AsyncSession) -> None:
     assert after == dict.fromkeys(after, 0), after
     for key in p.file_keys:
         assert not _file_path(key).exists()
+    # B35: the person's folders go too.
+    assert not _file_path(f"resumes/{p.profile_id}").exists()
+    assert not _file_path(f"tailored-resumes/{p.profile_id}").exists()
     # The other person is untouched.
     assert all(n > 0 for n in (await user_rows(seeded, keep)).values())
     for key in keep.file_keys:

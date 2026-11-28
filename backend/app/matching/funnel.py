@@ -443,8 +443,8 @@ async def _hold_back(
     """Keep at most KEPT_PER_COMPANY kept matches per company, best first; hold back the rest.
 
     A held-back match is stored as ``ruled_out`` with a reason that starts
-    "held back" (the contract has no separate status yet), keeping the judge's
-    reasons so it can be restored.
+    "held back", keeping the judge's reasons so it can be restored. Readers see
+    it as ``MatchRecord.held_back = True``.
     """
     kept = await store.kept_for_profile(session, profile_id)
     if len(kept) <= KEPT_PER_COMPANY:
@@ -527,7 +527,6 @@ async def _run_profile(
 
     run = await _open_run(session, MatchSubjectKind.PROFILE, profile_id, trigger, options)
     counts = FunnelCounts()
-    extra: dict[str, int] = {}  # counts the contract has no field for yet, kept on the run
 
     # Stage 1: hard filter.
     open_jobs = await src.count_jobs(session, JobSearchFilters(exclude_company_domains=blocked))
@@ -539,7 +538,7 @@ async def _run_profile(
     place = reach.place_of(profile, preferences)
     reachable = reach_filters(compiled.filters, place)
     if reachable is not compiled.filters:
-        extra["removed_by_location"] = max(
+        counts.removed_by_location = max(
             0, counts.eligible - await src.count_jobs(session, reachable)
         )
     query = build_query(profile, preferences)
@@ -646,7 +645,7 @@ async def _run_profile(
             existing=existing_far.get((profile_id, job.id)),
         )
         counts.ruled_out += 1
-    extra["unreachable_in_retrieval"] = len(unreachable)
+    counts.unreachable_in_retrieval = len(unreachable)
 
     # Stage 3: rerank.
     scored = []
@@ -672,8 +671,8 @@ async def _run_profile(
         )
     scored.sort(key=lambda c: (-c.score, str(c.job.id)))
     top, collapsed, capped = diversify(scored, options.rerank_limit)
-    extra["collapsed_duplicates"] = collapsed
-    extra["capped_per_company"] = capped
+    counts.collapsed_duplicates = collapsed
+    counts.capped_per_company = capped
     counts.reranked = len(top)
     await _report(options, "reranked", counts)
 
@@ -683,11 +682,11 @@ async def _run_profile(
     # Older kept matches must still keep today's dealbreakers and blocks.
     await _recheck_kept(session, src, profile_id, dealbreakers, blocked_set, run, place)
     # The list the person sees: at most KEPT_PER_COMPANY of one company.
-    extra["held_back"] = await _hold_back(session, src, profile_id, run)
+    counts.held_back = await _hold_back(session, src, profile_id, run)
     counts.kept = sum(1 for r in stored if r.status == MatchStatus.KEPT.value)
     counts.ruled_out += sum(1 for r in stored if r.status == MatchStatus.RULED_OUT.value)
 
-    await _finish(session, run, counts, hash_, started, meter, extra)
+    await _finish(session, run, counts, hash_, started, meter)
     await _report(options, "done", counts)
     matches = [store.to_record(r) for r in stored]
     return _result(run, matches)

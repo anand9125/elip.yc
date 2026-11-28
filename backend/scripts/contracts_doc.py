@@ -22,7 +22,10 @@ from pydantic_core import PydanticUndefined
 
 import app.contracts as contracts
 from app import llm
+from app.agent import service as agent_service
+from app.companies import service as companies_service
 from app.contracts import enums as enums_module
+from app.delivery import service as delivery_service
 from app.jobs import service as jobs_service
 from app.llm import gateway
 from app.matching import service as matching_service
@@ -59,7 +62,14 @@ MODEL_GROUPS: list[tuple[str, list[type[BaseModel]]]] = [
     ),
 ]  # fmt: skip
 
-SERVICES = [("jobs", jobs_service), ("people", people_service), ("matching", matching_service)]
+SERVICES = [
+    ("jobs", jobs_service),
+    ("people", people_service),
+    ("matching", matching_service),
+    ("companies", companies_service),
+    ("delivery", delivery_service),
+    ("agent", agent_service),
+]
 GATEWAY = [gateway.chat, gateway.chat_stream, gateway.structured, gateway.embed,
            gateway.embedding_spec, gateway.embedding_stats, gateway.resolve_model]  # fmt: skip
 
@@ -142,7 +152,11 @@ def service_sections() -> str:
     for name, module in SERVICES:
         parts.append(f"### `{name}.service` (`app/{name}/service.py`)")
         for func_name, func in vars(module).items():
-            if inspect.iscoroutinefunction(func) and func.__module__ == module.__name__:
+            if (
+                inspect.iscoroutinefunction(func)
+                and func.__module__ == module.__name__
+                and not func_name.startswith("_")
+            ):
                 parts.append(f"#### `{name}.service.{func_name}`\n\n{signature_block(func)}")
     return "\n\n".join(parts)
 

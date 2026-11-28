@@ -217,7 +217,7 @@ async def _complete_with_retries(
 
 async def _cached(record: CallRecord) -> str | None:
     """The cached reply for this call, or None. On a hit the row is marked cached, cost 0."""
-    if not cache.is_enabled():
+    if not cache.allows(record.purpose):
         return None
     hit = await cache.lookup(record.request_hash)
     if hit is None:
@@ -236,7 +236,7 @@ async def _cached(record: CallRecord) -> str | None:
 
 
 async def _remember(record: CallRecord, response: str) -> None:
-    if cache.is_enabled():
+    if cache.allows(record.purpose):
         await cache.store(
             record.request_hash,
             kind=record.kind.value,

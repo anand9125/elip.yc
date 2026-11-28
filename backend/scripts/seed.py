@@ -38,6 +38,7 @@ from app.core.files import FileStore, get_file_store
 from app.jobs.models import Company, Job, JobSource
 from app.llm import FAKE_EMBEDDING_MODEL, fake_embedding
 from app.models import Base
+from app.people.extract import extract_resume
 from app.people.models import (
     Preference,
     Profile,
@@ -209,9 +210,10 @@ async def seed_people(session: AsyncSession, files: FileStore) -> None:
 
         resume_path = FIXTURES / entry["resume_file"]
         content_type = mimetypes.guess_type(resume_path.name)[0]
+        raw = resume_path.read_bytes()
         stored = await files.put(
             f"resumes/{profile.id}/{resume_path.name}",
-            resume_path.read_bytes(),
+            raw,
             content_type=content_type,
         )
         session.add(
@@ -223,6 +225,8 @@ async def seed_people(session: AsyncSession, files: FileStore) -> None:
                 size_bytes=stored.size,
                 sha256=stored.sha256,
                 parsed_json=data.model_dump(mode="json"),
+                # The extracted text, as an upload stores it (tailoring reads it).
+                parsed_text=extract_resume(raw, resume_path.name).text,
                 is_primary=True,
                 # Seeded resumes are already parsed; without this they would read "pending".
                 parse_status=ResumeParseStatus.DONE.value,

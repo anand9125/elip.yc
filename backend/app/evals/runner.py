@@ -18,8 +18,6 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import func, select
-
 from app import llm
 from app.contracts import EvalRunStatus
 from app.core.db import session_scope
@@ -28,7 +26,6 @@ from app.evals.models import EvalResult, EvalRun
 from app.evals.scorers import CaseScore, Scorer, build_scorer
 from app.evals.suite import Suite, load_suite, resolve
 from app.llm import cache, gateway
-from app.llm.models import LlmCall
 
 logger = logging.getLogger(__name__)
 
@@ -160,14 +157,7 @@ async def _score(scorers: dict[str, Scorer], outcome: CaseOutcome) -> None:
 
 async def _run_cost(run_id: uuid.UUID) -> tuple[Decimal, int]:
     async with session_scope() as session:
-        row = (
-            await session.execute(
-                select(func.coalesce(func.sum(LlmCall.cost_usd), 0), func.count()).where(
-                    LlmCall.meta["eval_run_id"].astext == str(run_id)
-                )
-            )
-        ).one()
-    return Decimal(row[0] or 0), int(row[1])
+        return await llm.recorded_spend(session, eval_run_id=str(run_id))
 
 
 async def run_suite(
@@ -182,11 +172,16 @@ async def run_suite(
     use_cache: bool | None = None,
     concurrency: int | None = None,
     skip_scorers: list[str] | None = None,
+    dataset_version: str | None = None,
     progress: Callable[[CaseOutcome], Awaitable[None] | None] | None = None,
 ) -> RunSummary:
-    """Run one suite and store it. Returns the summary (also printed by the CLI)."""
+    """Run one suite and store it. Returns the summary (also printed by the CLI).
+
+    ``dataset_version`` runs another version of the suite's dataset (``"v1"``)
+    with the same target, scorers and thresholds; the default is the suite's.
+    """
     suite = load_suite(name)
-    dataset = load_dataset(suite.dataset, suite.dataset_version)
+    dataset = load_dataset(suite.dataset, dataset_version or suite.dataset_version)
     cases = dataset.select(ids=ids, tags=tags, limit=limit)
     target_path, used_stub = choose_target(suite, target, use_stub)
     target_fn = resolve(target_path)
@@ -256,7 +251,8 @@ async def run_suite(
     metrics: dict[str, Any] = {}
     checks: list[ThresholdResult] = []
     try:
-        with llm.tagged(eval_run_id=str(run_id), eval_suite=suite.name):
+        # Eval cases are labelled fixtures, not people: B34 does not apply to them.
+        with llm.tagged(eval_run_id=str(run_id), eval_suite=suite.name), cache.fixture_data():
             await asyncio.gather(*(one(c) for c in cases))
         outcomes.sort(key=lambda o: o.case.id)
         for name_, scorer in scorers.items():

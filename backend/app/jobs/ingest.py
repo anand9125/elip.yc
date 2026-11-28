@@ -23,12 +23,13 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import func, select, update
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import llm
 from app.contracts import JobSourceStatus
 from app.core.db import session_scope
-from app.jobs import embedding
+from app.jobs import embedding, work_mode_rule
 from app.jobs.connectors import BoardNotFoundError, HttpConnector, RawPosting, connector_for
 from app.jobs.convert import (
     apply_enrichment,
@@ -43,7 +44,6 @@ from app.jobs.enrich import PURPOSE as ENRICH_PURPOSE
 from app.jobs.models import Company, IngestRun, Job, JobSource
 from app.jobs.settings import get_jobs_settings
 from app.llm import LlmError, StructuredOutputError
-from app.llm.models import LlmCall
 
 logger = logging.getLogger(__name__)
 
@@ -278,8 +278,11 @@ async def enrich_jobs(
                     # reply): do not pay for it again until the posting itself changes.
                     job.enriched_hash = job.content_hash
                     job.enrichment_version = FAILED_VERSION
+                work_mode_rule.apply_to_job(job)  # a plain statement still counts
                 return
         apply_enrichment(job, data)
+        # The deterministic rule fills what enrichment left unknown (P1-S8, P2-S8).
+        work_mode_rule.apply_to_job(job)
         job.enriched_hash = job.content_hash
         job.enrichment_version = PROMPT_VERSION
         done.append(job)
@@ -299,11 +302,7 @@ async def over_budget(session: AsyncSession) -> bool:
     budget = get_jobs_settings().enrich_budget_usd
     if budget is None:
         return False
-    spent = await session.scalar(
-        select(func.coalesce(func.sum(LlmCall.cost_usd), 0)).where(
-            LlmCall.purpose == ENRICH_PURPOSE
-        )
-    )
+    spent, _ = await llm.recorded_spend(session, purpose=ENRICH_PURPOSE)
     return float(spent or 0) >= budget
 
 

@@ -97,8 +97,15 @@ class Settings(BaseSettings):
     # --- files and email ---------------------------------------------------
     file_store: Literal["local"] = "local"
     file_store_dir: Path = BACKEND_ROOT / ".data" / "files"
-    email_sender: Literal["console"] = "console"
+    # All email settings live here (P2-S8). console prints; smtp sends.
     email_from: str = "hello@elip-yc.local"
+    email_provider: Literal["console", "smtp"] = "console"
+    smtp_host: str = "localhost"
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_security: Literal["starttls", "ssl", "none"] = "starttls"
+    smtp_timeout_seconds: float = 20.0
 
     # --- web and auth ------------------------------------------------------
     cors_origins: list[str] = Field(default_factory=list)

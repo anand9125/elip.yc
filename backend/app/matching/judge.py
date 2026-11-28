@@ -60,7 +60,7 @@ logger = logging.getLogger(__name__)
 
 PURPOSE = "match.judge"
 PROMPT_NAME = "judge"
-PROMPT_VERSION = "judge.v4"
+PROMPT_VERSION = "judge.v5"
 MAX_DESCRIPTION_CHARS = 5000
 REASONING_EFFORT = "low"
 
@@ -237,6 +237,11 @@ def _covers(lines: Sequence[str], new: str) -> bool:
     return False
 
 
+def _article(role: str) -> str:
+    word = role.replace("_", " ")
+    return f"an {word}" if word[0] in "aeiou" else f"a {word}"
+
+
 def finish(
     raw: JudgeOutput,
     profile: ProfileData | CompanyProfileView,
@@ -290,6 +295,17 @@ def finish(
         logger.warning(
             "judge kept a job the person cannot work from (B25); overridden",
             extra={"job": job.title, "reason": where.reason},
+        )
+    # A function the person said they do not want is never kept, not even as a
+    # stretch (P2-S8; Kabir: "keep leading engineering teams, not operations").
+    unwanted = rules.excluded_functions(preferences)
+    if status is MatchStatus.KEPT and job.role_type is not None and job.role_type.value in unwanted:
+        said = unwanted[job.role_type.value]
+        status, label, overridden = MatchStatus.RULED_OUT, None, True
+        ruled_reason = f'{_article(job.role_type.value)} role, and you said: "{said.statement}"'
+        logger.info(
+            "judge kept a function the person ruled out; overridden",
+            extra={"job": job.title, "rule": said.statement},
         )
     if where.to_check and status is MatchStatus.KEPT and not _covers(to_check, where.to_check):
         to_check = _dedupe([*to_check, where.to_check])

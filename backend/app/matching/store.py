@@ -50,6 +50,7 @@ def to_record(row: Match) -> MatchRecord:
         appeal=row.appeal,
         ruled_out_by=row.ruled_out_by,
         ruled_out_reason=row.ruled_out_reason,
+        held_back=is_held_back(row),
         created_at=row.created_at,
         updated_at=row.updated_at,
     )
@@ -57,7 +58,7 @@ def to_record(row: Match) -> MatchRecord:
 
 def _data_of(row: Match) -> dict[str, Any]:
     return to_record(row).model_dump(
-        mode="json", exclude={"id", "run_id", "created_at", "updated_at"}
+        mode="json", exclude={"id", "run_id", "created_at", "updated_at", "held_back"}
     )
 
 
@@ -90,7 +91,7 @@ async def upsert_match(
         existing = await session.scalar(
             select(Match).where(Match.profile_id == data.profile_id, Match.job_id == data.job_id)
         )
-    values = data.model_dump(exclude={"profile_id", "job_id"})
+    values = data.model_dump(exclude={"profile_id", "job_id", "held_back"})
     if existing is None:
         row = Match(
             profile_id=data.profile_id,

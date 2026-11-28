@@ -8,11 +8,28 @@ signatures are final (see ``app/contracts/README.md``). The funnel itself is in
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
+from typing import Any
 
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.contracts import MatchRecord, MatchRunResult, MatchStatus, MatchTrigger
+from app.contracts import (
+    MatchFeedbackAction,
+    MatchRecord,
+    MatchRunResult,
+    MatchStatus,
+    MatchSubjectKind,
+    MatchTrigger,
+)
+from app.core import userdata
+from app.core.errors import NotFoundError
+from app.core.queue import enqueue
 from app.matching import funnel, store
+from app.matching.models import Match, MatchFeedback, MatchHistory, MatchRun
+
+# Feedback that takes a match out of the person's list (digest, agent).
+DISMISSING = (MatchFeedbackAction.DISMISSED, MatchFeedbackAction.NOT_FOR_ME)
 
 
 async def run_for_profile(
@@ -53,4 +70,197 @@ async def list_matches(
     """A person's stored matches, best first. ``status`` narrows to kept or ruled out."""
     return await store.list_for_profile(
         session, profile_id, status=status, limit=limit, offset=offset
+    )
+
+
+async def start_profile_run(
+    session: AsyncSession,
+    profile_id: uuid.UUID,
+    trigger: MatchTrigger = MatchTrigger.ON_DEMAND,
+) -> uuid.UUID:
+    """Create a run row and queue the run in the caller's transaction. Returns the run id.
+
+    The caller checks the profile exists and belongs to the person. The run
+    happens when the transaction commits and a worker picks it up.
+    """
+    from app.matching.tasks import run_for_profile_task
+
+    run = await store.create_run(session, MatchSubjectKind.PROFILE, profile_id, trigger)
+    await enqueue(
+        session,
+        run_for_profile_task,
+        lock=f"match:profile:{profile_id}",
+        profile_id=str(profile_id),
+        trigger=trigger.value,
+        run_id=str(run.id),
+    )
+    return run.id
+
+
+async def get_match(session: AsyncSession, match_id: uuid.UUID) -> MatchRecord:
+    """One stored match. Raises ``NotFoundError`` when there is none."""
+    row = await session.get(Match, match_id)
+    if row is None:
+        raise NotFoundError("No such match.")
+    return store.to_record(row)
+
+
+async def find_match(
+    session: AsyncSession, profile_id: uuid.UUID, job_id: uuid.UUID
+) -> MatchRecord | None:
+    """The stored match for this person and job, or None."""
+    row = await session.scalar(
+        select(Match).where(Match.profile_id == profile_id, Match.job_id == job_id)
+    )
+    return store.to_record(row) if row is not None else None
+
+
+async def record_feedback(
+    session: AsyncSession,
+    *,
+    match_id: uuid.UUID,
+    actor_id: uuid.UUID | None,
+    action: MatchFeedbackAction,
+    reason: str | None = None,
+) -> uuid.UUID:
+    """Save, dismiss, applied or "not for me" on one match. Returns the feedback id.
+
+    The caller checks the match belongs to the person. Raises ``NotFoundError``
+    when there is no such match.
+    """
+    if await session.get(Match, match_id) is None:
+        raise NotFoundError("No such match.")
+    row = MatchFeedback(
+        match_id=match_id,
+        actor_id=actor_id,
+        action=action.value,
+        reason=(reason or "").strip()[:2000] or None,
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def latest_feedback(
+    session: AsyncSession, match_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, MatchFeedbackAction]:
+    """The newest feedback action on each of these matches (matches with none are absent)."""
+    latest: dict[uuid.UUID, MatchFeedbackAction] = {}
+    if not match_ids:
+        return latest
+    rows = await session.execute(
+        select(MatchFeedback.match_id, MatchFeedback.action)
+        .where(MatchFeedback.match_id.in_(list(match_ids)))
+        .order_by(MatchFeedback.created_at, MatchFeedback.id)
+    )
+    for match_id, action in rows:
+        latest[match_id] = MatchFeedbackAction(action)
+    return latest
+
+
+async def dismissed_match_ids(
+    session: AsyncSession, match_ids: Sequence[uuid.UUID]
+) -> set[uuid.UUID]:
+    """Those of ``match_ids`` the person ever dismissed or marked "not for me"."""
+    if not match_ids:
+        return set()
+    rows = await session.scalars(
+        select(MatchFeedback.match_id).where(
+            MatchFeedback.match_id.in_(list(match_ids)),
+            MatchFeedback.action.in_([a.value for a in DISMISSING]),
+        )
+    )
+    return set(rows)
+
+
+# --- export and delete (B37) --------------------------------------------------------
+
+
+async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+    """``matches`` (with reasons and history), ``match_runs`` and ``feedback``.
+
+    ``feedback`` holds every row on the person's matches and every row they wrote.
+    """
+    from app.people import service as people_service
+
+    profile_ids = await people_service.profile_ids_for_user(session, user_id)
+    records: list[MatchRecord] = []
+    for pid in profile_ids:
+        for status in (MatchStatus.KEPT, MatchStatus.RULED_OUT):
+            offset = 0
+            while True:
+                page = await store.list_for_profile(
+                    session, pid, status=status, limit=200, offset=offset
+                )
+                records += page
+                if len(page) < 200:
+                    break
+                offset += 200
+    match_ids = [m.id for m in records]
+    history = await userdata.rows(
+        session,
+        select(MatchHistory)
+        .where(MatchHistory.match_id.in_(match_ids))
+        .order_by(MatchHistory.created_at),
+    )
+    by_match: dict[str, list[dict[str, Any]]] = {}
+    for h in history:
+        by_match.setdefault(h["match_id"], []).append(h)
+    return {
+        "matches": [
+            {**m.model_dump(mode="json"), "history": by_match.get(str(m.id), [])} for m in records
+        ],
+        "match_runs": await userdata.rows(
+            session,
+            select(MatchRun)
+            .where(
+                MatchRun.subject_kind == MatchSubjectKind.PROFILE.value,
+                MatchRun.subject_id.in_(list(profile_ids)),
+            )
+            .order_by(MatchRun.created_at),
+        ),
+        "feedback": await userdata.rows(
+            session,
+            select(MatchFeedback)
+            .where((MatchFeedback.match_id.in_(match_ids)) | (MatchFeedback.actor_id == user_id))
+            .order_by(MatchFeedback.created_at),
+        ),
+    }
+
+
+async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata.Deletion:
+    """Delete the person's matches (history and feedback go with them) and runs.
+
+    Feedback the person wrote on someone else's match loses its author.
+    """
+    from app.people import service as people_service
+
+    out = userdata.Deletion()
+    pids = await people_service.profile_ids_for_user(session, user_id)
+    if pids:
+        out.entity_ids += list(
+            await session.scalars(select(Match.id).where(Match.profile_id.in_(pids)))
+        )
+        await session.execute(delete(Match).where(Match.profile_id.in_(pids)))
+        # Runs have no foreign key to the profile.
+        await session.execute(
+            delete(MatchRun).where(
+                MatchRun.subject_kind == MatchSubjectKind.PROFILE.value,
+                MatchRun.subject_id.in_(pids),
+            )
+        )
+    await session.execute(
+        update(MatchFeedback).where(MatchFeedback.actor_id == user_id).values(actor_id=None)
+    )
+    return out
+
+
+async def match_ids_for_profiles(
+    session: AsyncSession, profile_ids: Sequence[uuid.UUID]
+) -> list[uuid.UUID]:
+    """Every stored match id for these profiles (account deletion cleans references)."""
+    if not profile_ids:
+        return []
+    return list(
+        await session.scalars(select(Match.id).where(Match.profile_id.in_(list(profile_ids))))
     )

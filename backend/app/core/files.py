@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import shutil
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
@@ -32,6 +33,10 @@ class FileStore(Protocol):
 
     async def delete(self, key: str) -> None:
         """Remove ``key``. Deleting a missing key is not an error."""
+        ...
+
+    async def delete_folder(self, prefix: str) -> None:
+        """Remove every file under ``prefix`` and the folder. A missing folder is fine."""
         ...
 
     async def url(self, key: str, *, expires_in: int = 3600) -> str:
@@ -86,6 +91,15 @@ class LocalFileStore:
     async def delete(self, key: str) -> None:
         path = self._path(key)
         await asyncio.to_thread(path.unlink, True)
+
+    async def delete_folder(self, prefix: str) -> None:
+        path = self._path(prefix)
+
+        def _remove() -> None:
+            if path.is_dir():
+                shutil.rmtree(path)
+
+        await asyncio.to_thread(_remove)
 
     async def url(self, key: str, *, expires_in: int = 3600) -> str:
         path = self._path(key)

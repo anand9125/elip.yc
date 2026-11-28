@@ -154,3 +154,106 @@ def test_diversify_collapses_reposts_and_caps_a_company() -> None:
     names = [c.job.company.name for c in chosen]
     assert collapsed == 1 and capped == 1
     assert names.count("Okta") == funnel.RERANK_PER_COMPANY and "GitLab" in names
+
+
+# --- P2-S8: "Remoto" and postings in another language (C.4) --------------------------
+
+PT_TEXT = (
+    "Sobre a Neon. Queremos ser, cada vez mais, um time excepcional que constrói e apoia "
+    "equipes diversas. Você vai trabalhar com dados de crédito para uma das maiores "
+    "fintechs do Brasil, com autonomia e com o nosso time de produto. Nós somos uma "
+    "empresa que não para de crescer e os nossos clientes são o centro de tudo que "
+    "fazemos para que a vida financeira seja mais simples para todos."
+)
+EN_TEXT = (
+    "About the role. You will work with our data team to build the models that power our "
+    "credit products. We are looking for someone who loves to ship, and you will own the "
+    "pipeline end to end. Our team is remote and we work across time zones with the "
+    "rest of the company, and your work will reach millions of customers."
+)
+OLIVER = _profile("London, United Kingdom", "GB")
+LENA = _profile("Berlin, Germany", "DE")
+BEATRIZ = _profile("São Paulo, Brazil", "BR")
+
+
+@pytest.mark.parametrize(
+    ("person", "job", "expected"),
+    [
+        # The two Neon cases from P1-S8: "Remoto" in Portuguese is not "hires anywhere".
+        (OLIVER, _job(["Remoto"], [], WorkMode.REMOTE, description=PT_TEXT), reach.Reach.NO),
+        (LENA, _job(["Remoto"], [], WorkMode.REMOTE, description=PT_TEXT), reach.Reach.NO),
+        # Someone in Brazil can take it.
+        (BEATRIZ, _job(["Remoto"], [], WorkMode.REMOTE, description=PT_TEXT), reach.Reach.UNCLEAR),
+        # "Remoto" alone, text too short to tell the language: still local.
+        (OLIVER, _job(["Remoto"], [], None), reach.Reach.NO),
+        # An English remote posting with no countries stays "check where it hires".
+        (OLIVER, _job(["Remote"], [], WorkMode.REMOTE, description=EN_TEXT), reach.Reach.UNCLEAR),
+        # A German posting for someone in Germany is fine.
+        (
+            LENA,
+            _job(
+                ["Remote"],
+                [],
+                WorkMode.REMOTE,
+                description="Wir suchen dich für unser Team. Du arbeitest mit der Gruppe und "
+                "wir sind für dich da. Das ist eine Rolle mit Verantwortung, die nicht "
+                "langweilig ist, und wir freuen uns auf die Bewerbung mit deinem Lebenslauf "
+                "für die Stelle und das Team, das mit dir wächst und die Kunden betreut.",
+            ),
+            reach.Reach.UNCLEAR,
+        ),
+    ],
+)
+def test_remote_in_another_language_is_local(
+    person: ProfileData, job: JobData, expected: reach.Reach
+) -> None:
+    assert reach.check_pair(person, [], job).reach is expected
+
+
+def test_posting_language() -> None:
+    assert reach.posting_language(_job([], [], None, description=PT_TEXT)) == "pt"
+    assert reach.posting_language(_job([], [], None, description=EN_TEXT)) == "en"
+    assert reach.posting_language(_job([], [], None, description="Short.")) is None
+
+
+# --- P2-S8: a function the person said they do not want (C.3) -------------------------
+
+KABIR_RULE = PreferenceData(
+    kind=PreferenceKind.PREFERENCE,
+    dimension=PreferenceDimension.ROLE_TYPE,
+    operator=PreferenceOperator.IN,
+    value=["engineering"],
+    weight=0.8,
+    statement="I want to keep leading engineering teams, not move into operations.",
+)
+KABIR = _profile("Noida, India", "IN")
+
+
+def test_excluded_functions_reads_the_persons_words() -> None:
+    from app.matching import dealbreakers as rules
+
+    assert set(rules.excluded_functions([KABIR_RULE])) == {"operations"}
+    soft = KABIR_RULE.model_copy(update={"statement": "Hands on ML engineering or research."})
+    assert rules.excluded_functions([soft]) == {}
+    no_sales = KABIR_RULE.model_copy(
+        update={"operator": PreferenceOperator.NOT_IN, "value": ["sales"], "statement": "No sales"}
+    )
+    assert set(rules.excluded_functions([no_sales])) == {"sales"}
+
+
+def test_a_kept_stretch_in_an_unwanted_function_is_ruled_out() -> None:
+    from app.contracts import RoleType
+
+    paytm = _job(
+        ["Noida, Uttar Pradesh"],
+        ["IN"],
+        WorkMode.ONSITE,
+        title="Program Manager - Global Expansion",
+        role_type=RoleType.OPERATIONS,
+    )
+    raw = _raw_kept().model_copy(update={"label": MatchLabel.STRETCH})
+    result = finish(raw, KABIR, [KABIR_RULE], paytm, [])
+    assert result.verdict.status is MatchStatus.RULED_OUT and result.overridden
+    assert "an operations role" in (result.verdict.ruled_out_reason or "")
+    eng = paytm.model_copy(update={"role_type": RoleType.ENGINEERING})
+    assert finish(raw, KABIR, [KABIR_RULE], eng, []).verdict.status is MatchStatus.KEPT

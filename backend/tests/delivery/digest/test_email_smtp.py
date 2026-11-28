@@ -6,10 +6,10 @@ from email import message_from_bytes
 
 import pytest
 
+from app.core.config import Settings, get_settings
 from app.core.email import (
     ConsoleEmailSender,
     EmailMessage,
-    EmailProviderSettings,
     EmailSendError,
     SmtpEmailSender,
     make_email_sender,
@@ -17,8 +17,13 @@ from app.core.email import (
 from tests.delivery.digest.conftest import FakeSmtp
 
 
+def _settings(**values: object) -> Settings:
+    """The app settings with these email values (all email settings live in core.config)."""
+    return get_settings().model_copy(update={"email_provider": "console", **values})
+
+
 def _sender(fake: FakeSmtp) -> SmtpEmailSender:
-    settings = EmailProviderSettings(
+    settings = _settings(
         email_provider="smtp", smtp_host=fake.host, smtp_port=fake.port, smtp_security="none"
     )
     sender = make_email_sender(settings)
@@ -54,7 +59,7 @@ async def test_smtp_refusal_raises_a_retryable_error(fake_smtp: FakeSmtp) -> Non
 
 
 async def test_nothing_listening_raises_a_retryable_error() -> None:
-    settings = EmailProviderSettings(
+    settings = _settings(
         email_provider="smtp", smtp_host="127.0.0.1", smtp_port=1, smtp_security="none"
     )
     with pytest.raises(EmailSendError):
@@ -64,4 +69,4 @@ async def test_nothing_listening_raises_a_retryable_error() -> None:
 
 
 def test_console_is_the_default() -> None:
-    assert isinstance(make_email_sender(EmailProviderSettings()), ConsoleEmailSender)
+    assert isinstance(make_email_sender(_settings()), ConsoleEmailSender)
