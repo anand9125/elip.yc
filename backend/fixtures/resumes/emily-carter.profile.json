@@ -1,0 +1,113 @@
+{
+  "contact": {
+    "full_name": "Emily Carter",
+    "email": "emily.carter@example.com",
+    "phone": "+1 (555) 010-0142",
+    "links": [
+      "linkedin.com/in/emily-carter-example"
+    ]
+  },
+  "headline": "Senior product manager for B2B workflow and automation software",
+  "summary": "Product manager with nine years in B2B SaaS. Takes products from discovery to scaled adoption with a focus on customer interviews and measurable outcomes.",
+  "years_experience": 9.0,
+  "seniority": "senior",
+  "current_title": "Senior Product Manager",
+  "current_company": "Cedar Workflow",
+  "location": "Austin, Texas, United States",
+  "country": "US",
+  "work_authorization": "US citizen",
+  "experiences": [
+    {
+      "company": "Cedar Workflow",
+      "title": "Senior Product Manager",
+      "location": "Austin, TX",
+      "start_date": "2021-05-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+        "Own the automation builder, used by 3,500 business customers and 18 percent of annual recurring revenue.",
+        "Launched usage based pricing add-ons that grew expansion revenue by 22 percent in a year.",
+        "Run discovery with 10 customer interviews a month and a weekly metrics review with engineering."
+      ]
+    },
+    {
+      "company": "Bluebonnet Software",
+      "title": "Product Manager",
+      "location": "Austin, TX",
+      "start_date": "2018-08-01",
+      "end_date": "2021-04-01",
+      "is_current": false,
+      "bullets": [
+        "Shipped the approvals module from concept to general availability in nine months.",
+        "Cut onboarding time for new accounts from 21 days to 9 days with a guided setup flow."
+      ]
+    },
+    {
+      "company": "Lone Star Analytics",
+      "title": "Associate Product Manager",
+      "location": "Dallas, TX",
+      "start_date": "2016-07-01",
+      "end_date": "2018-07-01",
+      "is_current": false,
+      "bullets": [
+        "Managed the reporting backlog for a team of six engineers.",
+        "Wrote requirements and acceptance criteria for 40 features across two releases."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Brazos State University",
+      "degree": "B.B.A.",
+      "field": "Management Information Systems",
+      "start_year": 2012,
+      "end_year": 2016
+    }
+  ],
+  "skills": [
+    {
+      "name": "Product strategy",
+      "years": 8
+    },
+    {
+      "name": "Customer discovery",
+      "years": 8
+    },
+    {
+      "name": "Roadmapping",
+      "years": null
+    },
+    {
+      "name": "SQL",
+      "years": null
+    },
+    {
+      "name": "Amplitude",
+      "years": null
+    },
+    {
+      "name": "Pricing and packaging",
+      "years": null
+    },
+    {
+      "name": "A/B testing",
+      "years": null
+    },
+    {
+      "name": "Jira",
+      "years": null
+    },
+    {
+      "name": "Stakeholder alignment",
+      "years": null
+    },
+    {
+      "name": "Go-to-market planning",
+      "years": null
+    },
+    {
+      "name": "OKRs",
+      "years": null
+    }
+  ]
+}

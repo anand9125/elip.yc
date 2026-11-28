@@ -1,0 +1,70 @@
+[
+  {
+    "kind": "dealbreaker",
+    "dimension": "location",
+    "operator": "in",
+    "value": {
+      "countries": [
+        "BR"
+      ],
+      "cities": [
+        "Sao Paulo"
+      ]
+    },
+    "weight": 1.0,
+    "statement": "I'm staying in Sao Paulo, I won't relocate."
+  },
+  {
+    "kind": "dealbreaker",
+    "dimension": "seniority",
+    "operator": "gte",
+    "value": "director",
+    "weight": 1.0,
+    "statement": "Nothing below head-of or director level."
+  },
+  {
+    "kind": "preference",
+    "dimension": "industry",
+    "operator": "in",
+    "value": [
+      "ecommerce",
+      "logistics",
+      "marketplace"
+    ],
+    "weight": 0.8,
+    "statement": "E-commerce, logistics or marketplaces, that's my world."
+  },
+  {
+    "kind": "preference",
+    "dimension": "work_mode",
+    "operator": "in",
+    "value": [
+      "hybrid",
+      "onsite"
+    ],
+    "weight": 0.5,
+    "statement": "I need to be on the floor, so mostly on-site or hybrid."
+  },
+  {
+    "kind": "preference",
+    "dimension": "salary",
+    "operator": "gte",
+    "value": {
+      "amount": 300000,
+      "currency": "BRL"
+    },
+    "weight": 0.6,
+    "statement": "At least 300 thousand reais a year."
+  },
+  {
+    "kind": "preference",
+    "dimension": "company_size",
+    "operator": "in",
+    "value": [
+      "201-1000",
+      "1001-5000"
+    ],
+    "weight": 0.5,
+    "statement": "A company with real volume."
+  }
+]

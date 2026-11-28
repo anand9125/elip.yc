@@ -1,0 +1,15 @@
+# Source this file; it does not run on its own.
+# Sets DB_NAME, API_PORT and WEB_PORT the same way the backend settings do:
+# real environment variables win, then .env.session, then the defaults.
+_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [ -f "$_root/.env.session" ]; then
+  while IFS='=' read -r _key _value || [ -n "$_key" ]; do
+    case "$_key" in ''|\#*) continue ;; esac
+    if [ -z "${!_key+x}" ]; then export "$_key=$_value"; fi
+  done < "$_root/.env.session"
+fi
+export DB_NAME="${DB_NAME:-elip_dev}"
+export API_PORT="${API_PORT:-8100}"
+export WEB_PORT="${WEB_PORT:-3100}"
+export API_URL="${API_URL:-http://localhost:$API_PORT}"
+unset _root _key _value

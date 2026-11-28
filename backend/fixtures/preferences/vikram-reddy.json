@@ -1,0 +1,64 @@
+[
+  {
+    "kind": "dealbreaker",
+    "dimension": "seniority",
+    "operator": "lte",
+    "value": "entry",
+    "weight": 1.0,
+    "statement": "I'm a fresher, so please no senior roles."
+  },
+  {
+    "kind": "dealbreaker",
+    "dimension": "role_type",
+    "operator": "in",
+    "value": [
+      "engineering"
+    ],
+    "weight": 1.0,
+    "statement": "I only want engineering work, not support or sales."
+  },
+  {
+    "kind": "preference",
+    "dimension": "industry",
+    "operator": "in",
+    "value": [
+      "gaming",
+      "consumer"
+    ],
+    "weight": 0.8,
+    "statement": "Games or consumer apps are what I really want to build."
+  },
+  {
+    "kind": "preference",
+    "dimension": "work_mode",
+    "operator": "in",
+    "value": [
+      "hybrid",
+      "onsite"
+    ],
+    "weight": 0.5,
+    "statement": "I'd learn faster in an office a few days a week."
+  },
+  {
+    "kind": "preference",
+    "dimension": "salary",
+    "operator": "gte",
+    "value": {
+      "amount": 1000000,
+      "currency": "INR"
+    },
+    "weight": 0.4,
+    "statement": "Ten lakhs a year would be great for a first job."
+  },
+  {
+    "kind": "preference",
+    "dimension": "company_size",
+    "operator": "in",
+    "value": [
+      "51-200",
+      "201-1000"
+    ],
+    "weight": 0.4,
+    "statement": "A company big enough to have proper mentors."
+  }
+]

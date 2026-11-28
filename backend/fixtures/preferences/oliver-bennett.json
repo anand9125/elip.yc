@@ -1,0 +1,57 @@
+[
+  {
+    "kind": "dealbreaker",
+    "dimension": "location",
+    "operator": "in",
+    "value": {
+      "countries": [
+        "GB"
+      ],
+      "cities": []
+    },
+    "weight": 1.0,
+    "statement": "I'm staying in the UK, I won't relocate."
+  },
+  {
+    "kind": "preference",
+    "dimension": "industry",
+    "operator": "in",
+    "value": [
+      "climate"
+    ],
+    "weight": 0.9,
+    "statement": "I want my work to help the energy transition, climate first."
+  },
+  {
+    "kind": "preference",
+    "dimension": "work_mode",
+    "operator": "in",
+    "value": [
+      "hybrid"
+    ],
+    "weight": 0.6,
+    "statement": "Hybrid, ideally two days in the London office."
+  },
+  {
+    "kind": "preference",
+    "dimension": "role_type",
+    "operator": "in",
+    "value": [
+      "engineering",
+      "research"
+    ],
+    "weight": 0.5,
+    "statement": "Hands on ML engineering or applied research."
+  },
+  {
+    "kind": "preference",
+    "dimension": "salary",
+    "operator": "gte",
+    "value": {
+      "amount": 95000,
+      "currency": "GBP"
+    },
+    "weight": 0.7,
+    "statement": "I'd want at least 95k a year."
+  }
+]

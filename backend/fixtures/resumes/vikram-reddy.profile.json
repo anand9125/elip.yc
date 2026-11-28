@@ -1,0 +1,97 @@
+{
+  "contact": {
+    "full_name": "Vikram Reddy",
+    "email": "vikram.reddy@example.com",
+    "phone": "+91 90000 00104",
+    "links": [
+      "github.com/vikram-reddy-example",
+      "linkedin.com/in/vikram-reddy-example"
+    ]
+  },
+  "headline": "Recent graduate, mobile developer for Android and Flutter games",
+  "summary": "Computer science graduate with two internships building mobile games and tools. Looking for a first full time role in mobile engineering.",
+  "years_experience": 0.5,
+  "seniority": "intern",
+  "current_title": "Mobile Engineering Intern",
+  "current_company": "Pixelforge Games",
+  "location": "Hyderabad, India",
+  "country": "IN",
+  "work_authorization": "Indian citizen",
+  "experiences": [
+    {
+      "company": "Pixelforge Games",
+      "title": "Mobile Engineering Intern",
+      "location": "Hyderabad, India",
+      "start_date": "2026-06-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+        "Built the in-game store screen in Flutter, used in two live titles.",
+        "Fixed 25 crash bugs in the Android client, lowering the crash rate from 1.8 to 0.9 percent."
+      ]
+    },
+    {
+      "company": "Charminar Apps",
+      "title": "Android Development Intern",
+      "location": "Hyderabad, India",
+      "start_date": "2025-05-01",
+      "end_date": "2025-07-01",
+      "is_current": false,
+      "bullets": [
+        "Developed a field survey app in Kotlin with offline sync for a pilot of 40 users.",
+        "Wrote unit tests that raised module coverage from 20 to 65 percent."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Godavari Institute of Technology",
+      "degree": "B.Tech",
+      "field": "Computer Science",
+      "start_year": 2022,
+      "end_year": 2026
+    }
+  ],
+  "skills": [
+    {
+      "name": "Kotlin",
+      "years": 2
+    },
+    {
+      "name": "Flutter",
+      "years": 1
+    },
+    {
+      "name": "Dart",
+      "years": null
+    },
+    {
+      "name": "Android SDK",
+      "years": null
+    },
+    {
+      "name": "Java",
+      "years": null
+    },
+    {
+      "name": "Firebase",
+      "years": null
+    },
+    {
+      "name": "Git",
+      "years": null
+    },
+    {
+      "name": "SQLite",
+      "years": null
+    },
+    {
+      "name": "Unity basics",
+      "years": null
+    },
+    {
+      "name": "REST APIs",
+      "years": null
+    }
+  ]
+}

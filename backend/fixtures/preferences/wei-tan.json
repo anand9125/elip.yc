@@ -1,0 +1,69 @@
+[
+  {
+    "kind": "dealbreaker",
+    "dimension": "location",
+    "operator": "in",
+    "value": {
+      "countries": [
+        "SG"
+      ],
+      "cities": []
+    },
+    "weight": 1.0,
+    "statement": "Singapore only, my family is here."
+  },
+  {
+    "kind": "preference",
+    "dimension": "role_type",
+    "operator": "in",
+    "value": [
+      "marketing"
+    ],
+    "weight": 0.8,
+    "statement": "I want to stay in marketing, growth or lifecycle."
+  },
+  {
+    "kind": "preference",
+    "dimension": "industry",
+    "operator": "in",
+    "value": [
+      "fintech",
+      "consumer"
+    ],
+    "weight": 0.7,
+    "statement": "Consumer apps and fintech are where my experience is."
+  },
+  {
+    "kind": "preference",
+    "dimension": "seniority",
+    "operator": "in",
+    "value": [
+      "mid",
+      "senior"
+    ],
+    "weight": 0.5,
+    "statement": "Mid level or a step up to senior."
+  },
+  {
+    "kind": "preference",
+    "dimension": "salary",
+    "operator": "gte",
+    "value": {
+      "amount": 100000,
+      "currency": "SGD"
+    },
+    "weight": 0.6,
+    "statement": "I'm looking for at least 100k SGD a year including bonus."
+  },
+  {
+    "kind": "preference",
+    "dimension": "company_size",
+    "operator": "in",
+    "value": [
+      "11-50",
+      "51-200"
+    ],
+    "weight": 0.4,
+    "statement": "A startup where marketing has a real seat at the table."
+  }
+]

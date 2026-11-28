@@ -1,0 +1,125 @@
+{
+  "contact": {
+    "full_name": "Oliver Bennett",
+    "email": "oliver.bennett@example.com",
+    "phone": "+44 7700 900123",
+    "links": [
+      "github.com/oliver-bennett-example",
+      "linkedin.com/in/oliver-bennett-example"
+    ]
+  },
+  "headline": "Senior machine learning engineer, forecasting for energy and climate",
+  "summary": "ML engineer with six years building forecasting and optimisation models for renewable energy. Ships models to production and keeps them monitored.",
+  "years_experience": 6.0,
+  "seniority": "senior",
+  "current_title": "Senior Machine Learning Engineer",
+  "current_company": "Tidewater Climate Analytics",
+  "location": "London, United Kingdom",
+  "country": "GB",
+  "work_authorization": "British citizen",
+  "experiences": [
+    {
+      "company": "Tidewater Climate Analytics",
+      "title": "Senior Machine Learning Engineer",
+      "location": "London, UK",
+      "start_date": "2023-01-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+        "Built the wind generation forecasting service in Python, improving day-ahead accuracy by 14 percent.",
+        "Moved training pipelines to Airflow and MLflow, shortening retraining from 2 days to 3 hours.",
+        "Set up model monitoring and drift alerts for 40 production models."
+      ]
+    },
+    {
+      "company": "Thames Grid Labs",
+      "title": "Machine Learning Engineer",
+      "location": "London, UK",
+      "start_date": "2020-09-01",
+      "end_date": "2022-12-01",
+      "is_current": false,
+      "bullets": [
+        "Developed a battery dispatch optimiser that raised trading revenue by 9 percent.",
+        "Productionised gradient boosted demand models serving 5 million predictions a day."
+      ]
+    },
+    {
+      "company": "Albion Data Studio",
+      "title": "Data Scientist",
+      "location": "Bristol, UK",
+      "start_date": "2019-09-01",
+      "end_date": "2020-08-01",
+      "is_current": false,
+      "bullets": [
+        "Built churn and demand models for utility clients using scikit-learn.",
+        "Presented findings to client boards and turned them into dashboards."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Severn University",
+      "degree": "MSc",
+      "field": "Machine Learning",
+      "start_year": 2018,
+      "end_year": 2019
+    },
+    {
+      "institution": "Severn University",
+      "degree": "BSc",
+      "field": "Mathematics",
+      "start_year": 2015,
+      "end_year": 2018
+    }
+  ],
+  "skills": [
+    {
+      "name": "Python",
+      "years": 7
+    },
+    {
+      "name": "PyTorch",
+      "years": 4
+    },
+    {
+      "name": "scikit-learn",
+      "years": 6
+    },
+    {
+      "name": "Time series forecasting",
+      "years": null
+    },
+    {
+      "name": "MLflow",
+      "years": null
+    },
+    {
+      "name": "Airflow",
+      "years": null
+    },
+    {
+      "name": "SQL",
+      "years": null
+    },
+    {
+      "name": "Docker",
+      "years": null
+    },
+    {
+      "name": "AWS",
+      "years": null
+    },
+    {
+      "name": "Optimisation",
+      "years": null
+    },
+    {
+      "name": "Model monitoring",
+      "years": null
+    },
+    {
+      "name": "XGBoost",
+      "years": null
+    }
+  ]
+}

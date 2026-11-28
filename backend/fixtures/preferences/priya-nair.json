@@ -1,0 +1,62 @@
+[
+  {
+    "kind": "dealbreaker",
+    "dimension": "industry",
+    "operator": "not_in",
+    "value": [
+      "crypto",
+      "gaming"
+    ],
+    "weight": 1.0,
+    "statement": "No crypto and nothing gambling adjacent, that's a hard no for me."
+  },
+  {
+    "kind": "preference",
+    "dimension": "industry",
+    "operator": "in",
+    "value": [
+      "healthcare",
+      "education"
+    ],
+    "weight": 0.8,
+    "statement": "I want to keep working on health or education products."
+  },
+  {
+    "kind": "preference",
+    "dimension": "seniority",
+    "operator": "gte",
+    "value": "staff",
+    "weight": 0.6,
+    "statement": "I'd only look at staff or principal level roles now."
+  },
+  {
+    "kind": "preference",
+    "dimension": "work_mode",
+    "operator": "in",
+    "value": [
+      "hybrid",
+      "remote"
+    ],
+    "weight": 0.6,
+    "statement": "Hybrid or remote, with Mumbai as a base."
+  },
+  {
+    "kind": "preference",
+    "dimension": "other",
+    "operator": "matches",
+    "value": "Wants a team with a dedicated design research function",
+    "weight": 0.5,
+    "statement": "A company that takes design research seriously and has researchers on staff."
+  },
+  {
+    "kind": "preference",
+    "dimension": "salary",
+    "operator": "gte",
+    "value": {
+      "amount": 4000000,
+      "currency": "INR"
+    },
+    "weight": 0.5,
+    "statement": "I'm looking at 40 lakhs a year or higher."
+  }
+]

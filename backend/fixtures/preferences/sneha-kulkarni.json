@@ -1,0 +1,67 @@
+[
+  {
+    "kind": "dealbreaker",
+    "dimension": "location",
+    "operator": "in",
+    "value": {
+      "countries": [],
+      "cities": [
+        "Pune"
+      ]
+    },
+    "weight": 1.0,
+    "statement": "Not moving out of Pune, remote is fine though."
+  },
+  {
+    "kind": "preference",
+    "dimension": "work_mode",
+    "operator": "in",
+    "value": [
+      "remote",
+      "hybrid"
+    ],
+    "weight": 0.8,
+    "statement": "Remote or hybrid from Pune would be perfect."
+  },
+  {
+    "kind": "preference",
+    "dimension": "industry",
+    "operator": "in",
+    "value": [
+      "education",
+      "developer_tools"
+    ],
+    "weight": 0.6,
+    "statement": "I enjoy edtech and developer tools, those are what I'd pick."
+  },
+  {
+    "kind": "preference",
+    "dimension": "company_size",
+    "operator": "in",
+    "value": [
+      "11-50",
+      "51-200"
+    ],
+    "weight": 0.6,
+    "statement": "A smaller team where I can own whole features."
+  },
+  {
+    "kind": "preference",
+    "dimension": "salary",
+    "operator": "gte",
+    "value": {
+      "amount": 2000000,
+      "currency": "INR"
+    },
+    "weight": 0.5,
+    "statement": "Around 20 lakhs a year would feel right for my level."
+  },
+  {
+    "kind": "preference",
+    "dimension": "other",
+    "operator": "matches",
+    "value": "Wants a team with a strong code review and mentoring culture",
+    "weight": 0.4,
+    "statement": "I'd like a team that does proper code reviews and mentors juniors."
+  }
+]

@@ -1,0 +1,106 @@
+{
+  "contact": {
+    "full_name": "Asha Rao",
+    "email": "asha.rao@example.com",
+    "phone": "+91 90000 00101",
+    "links": [
+      "linkedin.com/in/asha-rao-example",
+      "github.com/asha-rao-example"
+    ]
+  },
+  "headline": "Senior backend engineer, lending and payments infrastructure",
+  "summary": "Backend engineer with eight years building ledgers, payment routing and credit decisioning services in Python and Go. Comfortable owning a system from design to on-call.",
+  "years_experience": 8.0,
+  "seniority": "senior",
+  "current_title": "Senior Software Engineer",
+  "current_company": "Northwind Payments",
+  "location": "Bengaluru, India",
+  "country": "IN",
+  "work_authorization": "Indian citizen; authorised to work in India",
+  "experiences": [
+    {
+      "company": "Northwind Payments",
+      "title": "Senior Software Engineer",
+      "location": "Bengaluru, India",
+      "start_date": "2022-01-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+        "Led the rebuild of the merchant settlement ledger in Go, cutting reconciliation breaks by 70 percent.",
+        "Designed an idempotent payment routing service handling 1,800 transactions per second at peak.",
+        "Mentored four engineers and ran the quarterly on-call and incident review process."
+      ]
+    },
+    {
+      "company": "Lakshmi Credit Labs",
+      "title": "Software Engineer",
+      "location": "Bengaluru, India",
+      "start_date": "2018-07-01",
+      "end_date": "2021-12-01",
+      "is_current": false,
+      "bullets": [
+        "Built the loan origination API in Python and PostgreSQL used by three partner banks.",
+        "Reduced credit decision latency from 4 seconds to 600 milliseconds by caching bureau responses in Redis."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Kaveri Institute of Technology",
+      "degree": "B.Tech",
+      "field": "Computer Science",
+      "start_year": 2014,
+      "end_year": 2018
+    }
+  ],
+  "skills": [
+    {
+      "name": "Python",
+      "years": 8
+    },
+    {
+      "name": "Go",
+      "years": 4
+    },
+    {
+      "name": "PostgreSQL",
+      "years": 8
+    },
+    {
+      "name": "Kafka",
+      "years": null
+    },
+    {
+      "name": "Redis",
+      "years": 5
+    },
+    {
+      "name": "AWS",
+      "years": null
+    },
+    {
+      "name": "Kubernetes",
+      "years": null
+    },
+    {
+      "name": "gRPC",
+      "years": null
+    },
+    {
+      "name": "Terraform",
+      "years": null
+    },
+    {
+      "name": "Distributed systems",
+      "years": null
+    },
+    {
+      "name": "REST APIs",
+      "years": null
+    },
+    {
+      "name": "Docker",
+      "years": null
+    }
+  ]
+}

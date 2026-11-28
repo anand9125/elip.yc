@@ -1,0 +1,62 @@
+# One command per job. `make check` is the gate (there is no hosted CI).
+# DB_NAME, API_PORT and WEB_PORT come from the environment, then .env.session,
+# then the defaults (elip_dev, 8100, 3100). See scripts/dev-env.sh.
+SHELL := /bin/bash
+.SHELLFLAGS := -eu -o pipefail -c
+.DEFAULT_GOAL := help
+
+ENV := source scripts/dev-env.sh
+COMPOSE := ./scripts/compose.sh
+
+.PHONY: help infra infra-embeddings infra-embeddings-down infra-down db api worker web \
+        seed lint test eval api-client check install
+
+help:
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-18s %s\n", $$1, $$2}'
+
+install: ## Install backend and web dependencies
+	cd backend && uv sync
+	cd web && pnpm install --frozen-lockfile
+
+infra: ## Start Postgres (safe when it is already running)
+	$(COMPOSE) up -d --wait postgres
+
+infra-embeddings: ## Also start the TEI embedding server
+	$(COMPOSE) --profile embeddings up -d --wait postgres tei
+
+infra-embeddings-down: ## Stop the TEI embedding server
+	$(COMPOSE) --profile embeddings rm -sf tei
+
+infra-down: ## Stop the infrastructure (data is kept)
+	$(COMPOSE) --profile embeddings down
+
+db: ## Create this session's database if missing and migrate it
+	$(ENV) && cd backend && uv run python -m app.core.db_admin migrate
+
+api: ## Run the API on API_PORT with reload
+	$(ENV) && cd backend && uv run uvicorn app.main:app --host 0.0.0.0 --port $$API_PORT --reload
+
+worker: ## Run the queue worker
+	$(ENV) && cd backend && uv run python -m app.core.worker
+
+web: ## Run the web app on WEB_PORT
+	$(ENV) && cd web && pnpm install --frozen-lockfile && pnpm dev --port $$WEB_PORT
+
+seed: ## Load the fixtures and print row counts per table
+	$(ENV) && cd backend && uv run python -m scripts.seed
+
+lint: ## ruff check, ruff format --check, mypy, eslint, tsc
+	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy
+	cd web && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck
+
+test: ## Backend pytest and the web unit tests
+	$(ENV) && cd backend && uv run pytest
+	cd web && pnpm install --frozen-lockfile && pnpm test
+
+eval: ## Run an eval suite: make eval suite=<name>
+	@echo "no suites yet"
+
+api-client: ## Regenerate the web API client from the running API's OpenAPI document
+	$(ENV) && cd web && pnpm install --frozen-lockfile && pnpm api-client
+
+check: lint test ## lint, then test

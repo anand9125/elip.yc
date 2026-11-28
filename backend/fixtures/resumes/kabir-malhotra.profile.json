@@ -1,0 +1,115 @@
+{
+  "contact": {
+    "full_name": "Kabir Malhotra",
+    "email": "kabir.malhotra@example.com",
+    "phone": "+91 90000 00102",
+    "links": [
+      "linkedin.com/in/kabir-malhotra-example"
+    ]
+  },
+  "headline": "Engineering manager, logistics and supply chain platforms",
+  "summary": "Engineering manager with twelve years in logistics technology. Grew a team from five to twenty-two engineers while shipping route planning and fleet tracking products.",
+  "years_experience": 12.0,
+  "seniority": "manager",
+  "current_title": "Engineering Manager",
+  "current_company": "Zephyr Freight Technologies",
+  "location": "Gurugram, India",
+  "country": "IN",
+  "work_authorization": "Indian citizen",
+  "experiences": [
+    {
+      "company": "Zephyr Freight Technologies",
+      "title": "Engineering Manager",
+      "location": "Gurugram, India",
+      "start_date": "2020-04-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+        "Manage four squads (22 engineers) building route optimisation and live shipment tracking.",
+        "Introduced quarterly planning and a delivery metrics review that raised on-time releases from 60 to 90 percent.",
+        "Hired and promoted six engineers, including two first-time tech leads.",
+        "Partnered with operations to cut empty-mile cost by 11 percent through a new load matching engine."
+      ]
+    },
+    {
+      "company": "Dakshin Cargo Systems",
+      "title": "Senior Software Engineer",
+      "location": "Gurugram, India",
+      "start_date": "2016-06-01",
+      "end_date": "2020-03-01",
+      "is_current": false,
+      "bullets": [
+        "Built the fleet telemetry ingestion pipeline processing 40 million GPS pings a day.",
+        "Led the move from a monolith to services, reducing deploy time from 3 hours to 20 minutes.",
+        "Acted as tech lead for a team of eight on the driver mobile app backend."
+      ]
+    },
+    {
+      "company": "Orchid Infosystems",
+      "title": "Software Engineer",
+      "location": "Noida, India",
+      "start_date": "2014-07-01",
+      "end_date": "2016-05-01",
+      "is_current": false,
+      "bullets": [
+        "Developed warehouse management modules in Java and MySQL for retail clients.",
+        "Wrote the automated regression suite that caught 90 percent of release defects before QA."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Yamuna College of Engineering",
+      "degree": "B.E.",
+      "field": "Information Technology",
+      "start_year": 2010,
+      "end_year": 2014
+    }
+  ],
+  "skills": [
+    {
+      "name": "Engineering management",
+      "years": 6
+    },
+    {
+      "name": "Java",
+      "years": 9
+    },
+    {
+      "name": "Python",
+      "years": 5
+    },
+    {
+      "name": "Hiring and coaching",
+      "years": null
+    },
+    {
+      "name": "Roadmap planning",
+      "years": null
+    },
+    {
+      "name": "AWS",
+      "years": null
+    },
+    {
+      "name": "Microservices",
+      "years": null
+    },
+    {
+      "name": "PostgreSQL",
+      "years": null
+    },
+    {
+      "name": "Kafka",
+      "years": null
+    },
+    {
+      "name": "Route optimisation",
+      "years": null
+    },
+    {
+      "name": "Stakeholder management",
+      "years": null
+    }
+  ]
+}

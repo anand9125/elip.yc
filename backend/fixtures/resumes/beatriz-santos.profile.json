@@ -1,0 +1,109 @@
+{
+  "contact": {
+    "full_name": "Beatriz Santos",
+    "email": "beatriz.santos@example.com",
+    "phone": "+55 11 95550-0123",
+    "links": [
+      "linkedin.com/in/beatriz-santos-example"
+    ]
+  },
+  "headline": "Head of fulfillment operations, e-commerce and last-mile delivery",
+  "summary": "Operations leader with eleven years running fulfillment centers and last-mile partner networks for online retailers across Brazil.",
+  "years_experience": 11.0,
+  "seniority": "director",
+  "current_title": "Head of Fulfillment Operations",
+  "current_company": "Jabuticaba Commerce",
+  "location": "Sao Paulo, Brazil",
+  "country": "BR",
+  "work_authorization": "Brazilian citizen",
+  "experiences": [
+    {
+      "company": "Jabuticaba Commerce",
+      "title": "Head of Fulfillment Operations",
+      "location": "Sao Paulo, Brazil",
+      "start_date": "2022-04-01",
+      "end_date": null,
+      "is_current": true,
+      "bullets": [
+        "Lead 340 people across four fulfillment centers shipping 90 thousand orders a day.",
+        "Cut order-to-door time from 3.1 to 2.2 days by renegotiating the last-mile carrier network.",
+        "Reduced warehouse cost per order by 15 percent with slotting and labor planning changes."
+      ]
+    },
+    {
+      "company": "Paulista Varejo Online",
+      "title": "Operations Manager",
+      "location": "Campinas, Brazil",
+      "start_date": "2018-02-01",
+      "end_date": "2022-03-01",
+      "is_current": false,
+      "bullets": [
+        "Ran a 120 person distribution center with 99.4 percent inventory accuracy.",
+        "Launched a same-day delivery pilot in three cities that reached 12 percent of orders."
+      ]
+    },
+    {
+      "company": "Ipanema Logistica",
+      "title": "Logistics Analyst",
+      "location": "Sao Paulo, Brazil",
+      "start_date": "2015-07-01",
+      "end_date": "2018-01-01",
+      "is_current": false,
+      "bullets": [
+        "Built route and cost models in Excel and SQL that saved 8 percent on freight.",
+        "Coordinated daily dispatch for 60 trucks."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Universidade Bandeirantes",
+      "degree": "B.Sc.",
+      "field": "Industrial Engineering",
+      "start_year": 2010,
+      "end_year": 2015
+    }
+  ],
+  "skills": [
+    {
+      "name": "Fulfillment operations",
+      "years": 8
+    },
+    {
+      "name": "Last-mile delivery",
+      "years": 6
+    },
+    {
+      "name": "Warehouse management systems",
+      "years": null
+    },
+    {
+      "name": "Labor planning",
+      "years": null
+    },
+    {
+      "name": "Vendor negotiation",
+      "years": null
+    },
+    {
+      "name": "P&L ownership",
+      "years": null
+    },
+    {
+      "name": "Lean six sigma",
+      "years": null
+    },
+    {
+      "name": "SQL",
+      "years": null
+    },
+    {
+      "name": "Inventory control",
+      "years": null
+    },
+    {
+      "name": "Team leadership",
+      "years": null
+    }
+  ]
+}
