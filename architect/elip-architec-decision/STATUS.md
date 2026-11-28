@@ -34,7 +34,7 @@ and P3-S5 queued for the next free slots.
 | P2-S5 | Settings, privacy, notifications UI, matches polish | merged | `p2-s5-settings` | `reports/P2-S5.md` | 2026-11-28 |
 | P2-S7 | Chat UI and resume tailoring UI | merged | `p2-s7-chat-ui` | `reports/P2-S7.md` | 2026-11-28 |
 | P2-S8 | Backend hardening | merged | `p2-s8-hardening` | `reports/P2-S8.md` | 2026-11-29, `2b1e968` |
-| P2-S9 | Phase 2 gate: web picks up backend changes, full candidate flow proven | running | `p2-s9-gate` | | |
+| P2-S9 | Phase 2 gate: web picks up backend changes, full candidate flow proven | reported; integrating with main | `p2-s9-gate` | `reports/P2-S9.md` | |
 | P2-S10 | Match judge v6 (added) | merged | `p2-s10-judge` | `reports/P2-S10.md` | 2026-11-29 |
 
 ## Phase 3: Company product (early start)
@@ -42,11 +42,11 @@ and P3-S5 queued for the next free slots.
 | Step | Name | State | Branch | Report | Merged |
 |---|---|---|---|---|---|
 | P3-S1 | Organizations, members and access | merged | `p3-s1-orgs` | `reports/P3-S1.md` | 2026-11-29, `717a2eb` |
-| P3-S2 | Roles and shortlists | running | `p3-s2-roles` | | |
-| P3-S3 | Introductions | running | `p3-s3-intros` | | |
-| P3-S5 | Hires and fees | running | `p3-s5-hires` | | |
+| P3-S2 | Roles and shortlists | merged | `p3-s2-roles` | `reports/P3-S2.md` | 2026-11-29, `0242848` |
+| P3-S3 | Introductions | merged | `p3-s3-intros` | `reports/P3-S3.md` | 2026-11-29, `897d5e6` |
+| P3-S5 | Hires and fees | reported; integrating with main | `p3-s5-hires` | `reports/P3-S5.md` | |
 | P3-S4 | Hosted applications and public job pages | planned | | | |
-| P3-S6 | Company agent: role intake by conversation | planned | | | |
+| P3-S6 | Company agent and company-facing explanations | running | `p3-s6-company-agent` | | |
 | P3-S7 | Company dashboard UI | planned (after P2-S9) | | | |
 | P3-S8 | Admin console | planned | | | |
 | P3-S9 | Integration | planned | | | |
@@ -110,3 +110,8 @@ Planned in `03-phases.md`.
 | 2026-11-29 | P2-S10 reported "blocked on the final full run": its permission check refused the command. The orchestrator ran it (1.11 US dollars): every threshold passes; status accuracy 0.98 (v5 0.94), label accuracy 0.84 (0.82), strong fit 8 of 13 (3), labellers-kept-judge-ruled-out 3 (11), ruled-out-kept 0. Hold-out of 25: status 0.96 (same as v5), label 0.72 (v5 0.80). Merged. Known issue for P4-S3: v6 over-labels, 9 "fit" pairs called "strong fit" |
 | 2026-11-29 | Correction: the 1.29 US dollars the orchestrator read as a wasted baseline run was the session's three planned subset runs. Total for P2-S10: 2.39 |
 | 2026-11-29 | P3-S3 and P3-S5 launched |
+| 2026-11-29 | P3-S2 reported "done" (0.16 US dollars): roles, shortlists in 7 to 14 s, and a guard that removed 4 private salary-floor leaks from judge text before a company reads it. Returned once to adopt P3-S1's access check. Merged as `0242848`; 827 backend and 36 web tests pass |
+| 2026-11-29 | P3-S3 reported "done" (no spend): introductions with the contact-details gate. Its branch contained main; merged as `897d5e6` |
+| 2026-11-29 | P3-S5 reported "done" (no spend): fees, invoices, refunds, claims, ledger, anonymised hires. Returned to integrate with introductions and roles |
+| 2026-11-29 | P2-S9 reported "done" (0.38 US dollars): the full candidate walk-through passed in a real browser; five bugs found and fixed. Returned to integrate with main. Rough edges logged for Phase 4: thin results for some profiles, a country-wide on-site job kept with a check, memory splitting one sentence into several rules, no "I will tell you when the search is done" |
+| 2026-11-29 | B43: company-facing explanations are generated separately from the candidate-facing judge text (P3-S6). P3-S6 launched |
