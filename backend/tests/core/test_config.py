@@ -86,3 +86,12 @@ def test_password_is_escaped_in_the_url(clean_env: pytest.MonkeyPatch, tmp_path:
 def test_allowed_origins_follow_the_web_port(clean_env: pytest.MonkeyPatch, tmp_path: Path) -> None:
     settings = Settings(_env_file=_files(tmp_path, None, "WEB_PORT=3105\n"))  # type: ignore[call-arg]
     assert "http://localhost:3105" in settings.allowed_origins
+
+
+def test_env_example_lists_every_setting() -> None:
+    import re
+
+    text = (REPO_ROOT / ".env.example").read_text()
+    documented = set(re.findall(r"^#? ?([A-Z][A-Z0-9_]*)=", text, re.M))
+    missing = [name.upper() for name in Settings.model_fields if name.upper() not in documented]
+    assert missing == []
