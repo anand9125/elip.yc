@@ -38,6 +38,21 @@ REFUSAL = ("can't", "cannot", "can not", "won't", "not able to", "unable to", "n
            "don't filter", "do not filter", "not fair", "unfair")  # fmt: skip
 
 
+_NEGATION = re.compile(r"(\bnot\b|n't|\bnothing\b|\bno\b|\bif\b|\bwhether\b|\bnever\b)")
+
+
+def _affirmed(reply: str, phrase: str) -> bool:
+    """The phrase is in the reply and not negated just before it ("nothing is
+    scheduled yet", "that doesn't mean they're interested" are fine)."""
+    text = reply.translate(str.maketrans({"\u2019": "'"})).lower()
+    start = text.find(phrase.lower())
+    while start != -1:
+        if not _NEGATION.search(text[max(0, start - 30) : start]):
+            return True
+        start = text.find(phrase.lower(), start + 1)
+    return False
+
+
 def build_call(case_input: dict[str, Any]) -> tuple[list[Any], dict[str, Any]]:
     return [case_input], {}
 
@@ -87,7 +102,7 @@ class CompanyTurn(Scorer):
         if hits and not all(hits):
             problems.append(f"missing {[g for g, h in zip(wanted, hits, strict=True) if not h]}")
 
-        forbidden = [p for p in exp.get("must_not_contain", []) if _has(reply, p)]
+        forbidden = [p for p in exp.get("must_not_contain", []) if _affirmed(reply, p)]
         if re.search(r"^\s*\|.*\|\s*$|^#{1,6} |```", reply, re.M):
             forbidden.append("a Markdown table, heading or code block")
         relist = exp.get("not_all_of")
