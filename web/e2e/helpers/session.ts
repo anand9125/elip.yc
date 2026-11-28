@@ -140,3 +140,80 @@ export async function runMatches(page: Page, profileId: string): Promise<void> {
   }
   throw new Error("the match run did not finish in 120 s");
 }
+
+/** The API's own address (Playwright starts it on API_PORT), for admin calls that bypass the web app. */
+export function apiUrl(): string {
+  return `http://localhost:${process.env.API_PORT ?? sessionFile().API_PORT ?? "8100"}`;
+}
+
+/** Act as an admin through the dev header (development only): approve or reject an organization. */
+export async function adminDecide(page: Page, organizationId: string, decision: "approve" | "reject", reason?: string) {
+  const res = await page.request.post(`${apiUrl()}/api/companies/admin/organizations/${organizationId}/${decision}`, {
+    headers: { "X-Dev-User": "e2e-admin@example.com", "X-Dev-Role": "admin" },
+    data: reason ? { reason } : {},
+  });
+  if (!res.ok()) throw new Error(`${decision}: ${res.status()} ${await res.text()}`);
+}
+
+/** The signed-in page's organization, through the web app. */
+export async function myOrganizationId(page: Page): Promise<string> {
+  const me = (await (await page.request.get("/api/companies/me")).json()) as { organization: { id: string } | null };
+  if (!me.organization) throw new Error("no organization");
+  return me.organization.id;
+}
+
+/** The newest link in an email to `email` in the API log matching `pattern` (group 1 is returned). */
+export async function linkFromLog(email: string, pattern: RegExp): Promise<string> {
+  for (let i = 0; i < 50; i++) {
+    if (existsSync(API_LOG)) {
+      const lines = readFileSync(API_LOG, "utf8")
+        .split("\n")
+        .filter((l) => l.startsWith("{") && l.includes('"email (console)"') && l.includes(`"${email}"`))
+        .reverse();
+      for (const line of lines) {
+        const entry = JSON.parse(line) as { to?: string; text?: string };
+        const match = entry.to === email ? entry.text?.match(pattern) : null;
+        if (match?.[1]) return match[1];
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  throw new Error(`no link matching ${pattern} for ${email} in ${API_LOG}`);
+}
+
+/** Who a profile belongs to, read from the e2e database (to sign in as that candidate and to look for leaks). */
+export function whoIs(profileId: string): { email: string; name: string; contact_email: string | null; phone: string | null } {
+  const code = [
+    "import json, sys, psycopg",
+    "from app.core.config import get_settings",
+    "with psycopg.connect(get_settings().psycopg_dsn) as c:",
+    "    r = c.execute('select u.email, p.full_name, p.contact_email, p.phone from profiles p join users u on u.id = p.user_id where p.id = %s', (sys.argv[1],)).fetchone()",
+    "print(json.dumps({'email': r[0], 'name': r[1], 'contact_email': r[2], 'phone': r[3]}))",
+  ].join("\n");
+  const out = execFileSync("uv", ["run", "python", "-c", code, profileId], {
+    cwd: path.resolve(__dirname, "../../../backend"),
+    env: { ...process.env, DB_NAME: e2eDb(), LOG_LEVEL: "WARNING" },
+    encoding: "utf8",
+  });
+  return JSON.parse(out.trim().split("\n").pop() as string);
+}
+
+/**
+ * Close every hosted role on the e2e database. A published role is a hosted
+ * job that every later candidate flow could match first (and it has no public
+ * posting link yet), so the company spec leaves none open behind it.
+ */
+export function closeHostedRoles(): void {
+  const code = [
+    "import psycopg",
+    "from app.core.config import get_settings",
+    "with psycopg.connect(get_settings().psycopg_dsn) as c:",
+    "    c.execute(\"update jobs set closed_at = now() where origin = 'hosted' and closed_at is null\")",
+    "    c.execute(\"update roles set status = 'closed' where status in ('open', 'paused')\")",
+  ].join("\n");
+  execFileSync("uv", ["run", "python", "-c", code], {
+    cwd: path.resolve(__dirname, "../../../backend"),
+    env: { ...process.env, DB_NAME: e2eDb(), LOG_LEVEL: "WARNING" },
+    encoding: "utf8",
+  });
+}
