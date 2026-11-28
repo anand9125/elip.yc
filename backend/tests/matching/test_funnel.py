@@ -231,3 +231,24 @@ async def test_a_failed_judge_call_leaves_the_pair_for_next_time(seeded: AsyncSe
         select(func.count()).select_from(Match).where(Match.judged_job_hash.is_not(None))
     )
     assert stored == 0
+
+
+async def test_held_back_matches_are_flagged_and_counted(
+    seeded: AsyncSession, sources: FixtureSources
+) -> None:
+    """B.1 (P2-S8): a match held back by the per-company cap is distinguishable from
+    one ruled out, and the run's funnel counts carry the new fields."""
+    seen_held = 0
+    for email in EMAILS:
+        pid = await profile_id_for(seeded, email)
+        result = await service.run_for_profile(seeded, pid, MatchTrigger.ON_DEMAND)
+        ruled = await service.list_matches(seeded, pid, status=MatchStatus.RULED_OUT, limit=200)
+        held = [m for m in ruled if m.held_back]
+        assert result.counts.held_back == len(held)
+        for m in held:
+            assert m.ruled_out_reason and m.ruled_out_reason.startswith("held back:")
+        assert not any(m.held_back for m in ruled if m not in held)
+        kept = await service.list_matches(seeded, pid, status=MatchStatus.KEPT, limit=200)
+        assert not any(m.held_back for m in kept)
+        seen_held += len(held)
+    assert seen_held > 0  # the keep-everything judge fills some companies past the cap
