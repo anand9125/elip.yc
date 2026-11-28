@@ -1,0 +1,159 @@
+"""Company-side tables: organizations, roles, shortlists, introductions, hires."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import date, datetime
+from typing import Any
+
+from sqlalchemy import BigInteger, Date, DateTime, ForeignKey, Index, String, Text, Uuid
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.contracts.enums import (
+    HireStatus,
+    IntroductionStatus,
+    OrganizationAccess,
+    OrgMemberRole,
+    RoleStatus,
+)
+from app.core.db import Base, enum_check
+
+
+class Organization(Base):
+    __tablename__ = "organizations"
+    __table_args__ = (
+        enum_check("access", OrganizationAccess),
+        Index("uq_organizations_domain", "domain", unique=True),
+    )
+
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    domain: Mapped[str | None] = mapped_column(String(255))  # lower case; employer blocks match it
+    access: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default=OrganizationAccess.PENDING.value,
+        server_default="pending",
+    )
+    # The `companies` row its hosted jobs are posted under.
+    company_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("companies.id", ondelete="SET NULL")
+    )
+
+
+class OrgMember(Base):
+    __tablename__ = "org_members"
+    __table_args__ = (
+        enum_check("role", OrgMemberRole),
+        Index("uq_org_members_organization_id_user_id", "organization_id", "user_id", unique=True),
+        Index("ix_org_members_user_id", "user_id"),
+    )
+
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    role: Mapped[str] = mapped_column(
+        String(32), nullable=False, default=OrgMemberRole.MEMBER.value, server_default="member"
+    )
+
+
+class Role(Base):
+    """A role a customer company is hiring for. Its job is a hosted `jobs` row."""
+
+    __tablename__ = "roles"
+    __table_args__ = (
+        enum_check("status", RoleStatus),
+        Index("ix_roles_organization_id_status", "organization_id", "status"),
+        Index("ix_roles_job_id", "job_id"),
+    )
+
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
+    )
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL")
+    )
+    title: Mapped[str | None] = mapped_column(Text)
+    raw_description: Mapped[str] = mapped_column(Text, nullable=False)
+    structured_role: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # a JobData dump
+    job_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("jobs.id", ondelete="SET NULL")
+    )
+    status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default=RoleStatus.DRAFT.value, server_default="draft"
+    )
+
+
+class Shortlist(Base):
+    __tablename__ = "shortlists"
+    __table_args__ = (Index("ix_shortlists_role_id_created_at", "role_id", "created_at"),)
+
+    role_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("roles.id", ondelete="CASCADE"), nullable=False
+    )
+    run_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("match_runs.id", ondelete="SET NULL")
+    )
+    entries: Mapped[list[uuid.UUID]] = mapped_column(  # match ids, best first
+        ARRAY(Uuid), nullable=False, server_default="{}"
+    )
+
+
+class Introduction(Base):
+    """Contact details are readable only when status is `accepted`."""
+
+    __tablename__ = "introductions"
+    __table_args__ = (
+        enum_check("status", IntroductionStatus),
+        Index("uq_introductions_role_id_profile_id", "role_id", "profile_id", unique=True),
+        Index("ix_introductions_profile_id_status", "profile_id", "status"),
+    )
+
+    role_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("roles.id", ondelete="CASCADE"), nullable=False
+    )
+    profile_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("profiles.id", ondelete="CASCADE"), nullable=False
+    )
+    match_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("matches.id", ondelete="SET NULL")
+    )
+    requested_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL")
+    )
+    status: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default=IntroductionStatus.REQUESTED.value,
+        server_default="requested",
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Hire(Base):
+    """Money amounts are whole units of `currency` (base salary only)."""
+
+    __tablename__ = "hires"
+    __table_args__ = (
+        enum_check("status", HireStatus),
+        Index("uq_hires_introduction_id", "introduction_id", unique=True),
+    )
+
+    introduction_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("introductions.id", ondelete="RESTRICT"), nullable=False
+    )
+    offer_signed_date: Mapped[date | None] = mapped_column(Date)
+    start_date: Mapped[date | None] = mapped_column(Date)
+    base_salary: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    fee_amount: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    invoice_due_date: Mapped[date | None] = mapped_column(Date)
+    refund_deadline: Mapped[date | None] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default=HireStatus.REPORTED.value, server_default="reported"
+    )
+    notes: Mapped[str | None] = mapped_column(Text)

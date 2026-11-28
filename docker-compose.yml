@@ -1,0 +1,93 @@
+# Infrastructure shared by every session on this machine (decision B15).
+# The API, the worker and the web app run as local processes in development;
+# the `apps` profile runs them in containers and exists for deployment.
+name: elip-infra
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: elip
+      POSTGRES_PASSWORD: elip
+      POSTGRES_DB: elip_dev
+    ports:
+      - "5544:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elip -d elip_dev"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Embedding server (CPU image). Started only by `make infra-embeddings`.
+  tei:
+    profiles: ["embeddings"]
+    image: ghcr.io/huggingface/text-embeddings-inference:${TEI_TAG:-cpu-1.9}
+    command:
+      - --model-id
+      - ${EMBEDDING_MODEL:-Qwen/Qwen3-Embedding-0.6B}
+      - --max-client-batch-size
+      - "64"
+      - --max-batch-tokens
+      - "8192"
+      - --auto-truncate
+    ports:
+      - "8544:80"
+    volumes:
+      - tei-models:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:80/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 240
+      start_period: 20s
+
+  api:
+    profiles: ["apps"]
+    build:
+      context: backend
+    environment: &backend-env
+      APP_ENV: ${APP_ENV:-development}
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-elip_dev}
+      API_PORT: "8100"
+      WEB_PORT: ${WEB_PORT:-3100}
+      EMBEDDING_URL: ${EMBEDDING_URL:-http://tei:80}
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-tei}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    command: ["sh", "-c", "python -m app.core.db_admin migrate && uvicorn app.main:app --host 0.0.0.0 --port 8100"]
+    ports:
+      - "${API_PORT:-8100}:8100"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    profiles: ["apps"]
+    build:
+      context: backend
+    environment: *backend-env
+    command: ["python", "-m", "app.core.worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    profiles: ["apps"]
+    build:
+      context: web
+    environment:
+      API_URL: http://api:8100
+      PORT: "3100"
+    ports:
+      - "${WEB_PORT:-3100}:3100"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  tei-models:
