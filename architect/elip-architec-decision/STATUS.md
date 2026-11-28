@@ -5,21 +5,20 @@ Updated by the orchestrator on every launch, report, return and merge.
 States: `planned` → `briefed` → `running` → `reported` → `merged`
 (or `returned` when sent back for fixes, `blocked` when stuck).
 
-**Now:** Phase 1, wave 2. Merged: Foundation, Auth and web shell, Evals,
-People, Match engine. Jobs is the last one still running. Then P1-S7
-Integration and P1-S8 Match quality.
+**Now:** Phase 1, wave 3. All six parts are merged. P1-S7 Integration is
+running, alone. Then P1-S8 Match quality.
 
 ## Phase 1: Core engine
 
 | Step | Name | State | Branch | Report | Merged |
 |---|---|---|---|---|---|
 | P1-S1 | Foundation | merged | `p1-s1-foundation` | `reports/P1-S1.md` | 2026-11-28, `493efd0` |
-| P1-S2 | Jobs | running | `p1-s2-jobs` | | |
+| P1-S2 | Jobs | merged | `p1-s2-jobs` | `reports/P1-S2.md` | 2026-11-28, `cd542b7` |
 | P1-S3 | People | merged | `p1-s3-people` | `reports/P1-S3.md` | 2026-11-28, `bd75905` |
 | P1-S4 | Evals and LLM operations | merged | `p1-s4-evals` | `reports/P1-S4.md` | 2026-11-28, `588f2ba` |
 | P1-S5 | Auth and web shell | merged | `p1-s5-auth-web` | `reports/P1-S5.md` | 2026-11-28, `bac83cc` |
 | P1-S6 | Match engine v1 | merged | `p1-s6-matching` | `reports/P1-S6.md` | 2026-11-28 |
-| P1-S7 | Integration | planned | | | |
+| P1-S7 | Integration | running | `p1-s7-integration` | | |
 | P1-S8 | Match quality (added, B26) | planned | | | |
 
 ## Phases 2 to 5
@@ -45,3 +44,8 @@ its gate.
 | 2026-11-28 | P1-S3 fix came back: parser threshold lowered to 20 letters, eval test forces the stub. Real `resume_parsing` eval passes every threshold (profile accuracy 0.98, 0 ungrounded values). Merged as `bd75905` |
 | 2026-11-28 | P1-S6 merged on top after resolving one test conflict (`BUILT` now lists people and matching). `make check` on the merged tree: 444 backend, 16 web tests pass |
 | 2026-11-28 | Open items for P1-S7 and P1-S8: five wrong `work_authorization` labels in the resume golden set; the `grounding-no-dates` label disagrees with the "current job" rule; `search_profiles` needs a company domain for public jobs; the gateway should return cost to the caller; `jobs.service.search` must order deterministically |
+| 2026-11-28 | P1-S2 reported "done with gaps": 38,538 open jobs from 431 companies, 0 of 442 boards failed, enrichment cost 8.34 US dollars; a second run made zero LLM calls; text search p95 89 ms on the full index; 320 real vectors on CPU at 21 jobs a minute. Merged as `cd542b7`; `make check` on the merged tree: 526 backend, 16 web tests pass |
+| 2026-11-28 | Gaps carried from P1-S2: work mode is unknown on 38 percent of jobs (5 of 40 hand-checked were stated but missed); employment type is sometimes guessed; 38,211 jobs have no real vector until a GPU is available |
+| 2026-11-28 | Wave 2 OpenAI spend: Jobs 8.34, People 0.25, Evals 0.64, Match engine 2.32, total 11.55 of the 29 US dollar limit |
+| 2026-11-28 | Real index copied to `elip_real` and migrated to head. P1-S7 brief written; session launched on its own copy |
+| 2026-11-28 | Azure GPU quota (Anand approved the request): the request for 4 T4 vCPUs in Central India failed automatically. The limit is still 0 |
