@@ -9,7 +9,8 @@ ENV := source scripts/dev-env.sh
 COMPOSE := ./scripts/compose.sh
 
 .PHONY: help infra infra-embeddings infra-embeddings-down infra-down db api worker web \
-        seed lint test eval api-client check install dev e2e budget
+        seed lint test eval api-client check install dev e2e budget \
+        mail jobs job demo demo-reset doctor
 
 help:
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-18s %s\n", $$1, $$2}'
@@ -18,8 +19,8 @@ install: ## Install backend and web dependencies
 	cd backend && uv sync
 	cd web && pnpm install --frozen-lockfile
 
-infra: ## Start Postgres (safe when it is already running)
-	$(COMPOSE) up -d --wait postgres
+infra: ## Start Postgres and the local mail inbox (safe when they are already running)
+	$(COMPOSE) up -d --wait postgres mailpit
 
 infra-embeddings: ## Also start the TEI embedding server (capped at 5 GB of memory)
 	$(COMPOSE) --profile embeddings up -d --wait postgres tei
@@ -44,6 +45,25 @@ dev: ## Run the API, the worker and the web app together (Ctrl-C stops all three
 
 e2e: ## Playwright: the whole flow on the fake provider, on the <DB_NAME>_e2e database
 	$(ENV) && cd web && pnpm install --frozen-lockfile && pnpm e2e
+
+mail: ## Print and open the local mail inbox (every email sent in development lands there)
+	./scripts/mail.sh
+
+jobs: ## List the scheduled jobs and their next run time
+	$(ENV) && cd backend && uv run python -m scripts.jobs list
+
+job: ## Run one scheduled job now: make job id=<job> [force=1 for jobs.refresh]
+	@test -n "$(id)" || { echo "usage: make job id=<job>   (make jobs lists them)"; exit 2; }
+	$(ENV) && cd backend && uv run python -m scripts.jobs run $(id) $(if $(force),--force)
+
+demo: ## Build the demo world (idempotent, no paid calls) and print who to sign in as
+	$(ENV) && cd backend && uv run python -m scripts.demo build
+
+demo-reset: ## Remove the demo world only (rows of the demo email domain and demo ids)
+	$(ENV) && cd backend && uv run python -m scripts.demo reset
+
+doctor: ## Check the local setup and say what is wrong in plain words
+	./scripts/doctor.sh
 
 budget: ## The shared OpenAI spend ledger, by session and purpose (hard budget A18, B31)
 	$(ENV) && cd backend && uv run python -m scripts.budget report
