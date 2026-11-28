@@ -5,9 +5,11 @@ from __future__ import annotations
 import asyncio
 import logging
 
+from procrastinate.periodic import PeriodicRegistry
+
 from app import models as _all_models  # noqa: F401  (every table's mapper, so FKs resolve in tasks)
 from app.core import fake_replies
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.db import dispose_engine
 from app.core.logging import configure_logging
 from app.core.queue import queue_app
@@ -19,6 +21,18 @@ async def run_worker(*, wait: bool = True, queues: list[str] | None = None) -> N
     """Run jobs until stopped. With ``wait=False`` it returns when the queue is empty."""
     settings = get_settings()
     fake_replies.install()
+    registry = queue_app.periodic_registry
+    if settings.is_test:
+        # Tests run the worker to drain the queue; a cron slot falling inside a test
+        # (jobs.refresh at 00, 06, 12, 18 UTC) must not fetch real boards (P2-S8).
+        queue_app.periodic_registry = PeriodicRegistry()  # type: ignore[no-untyped-call]
+    try:
+        await _run(settings, wait=wait, queues=queues)
+    finally:
+        queue_app.periodic_registry = registry
+
+
+async def _run(settings: Settings, *, wait: bool, queues: list[str] | None) -> None:
     async with queue_app.open_async():
         logger.info(
             "worker started",
