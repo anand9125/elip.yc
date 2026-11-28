@@ -309,3 +309,26 @@ async def test_alices_data_is_unchanged_after_bobs_attempts(
     assert blocks["domains"] == ["acme.com"]
     bob_resumes = (await client.get(f"{API}/resumes", headers=BOB)).json()["items"]
     assert alices["resume"] not in {r["id"] for r in bob_resumes}
+
+
+async def test_saving_a_profile_names_an_unnamed_account(
+    client: httpx.AsyncClient, db: AsyncSession
+) -> None:
+    from app.core.auth_models import User
+
+    body = {"contact": {"full_name": "Alice Example"}, "headline": "Engineer"}
+    assert (await client.get("/api/auth/session", headers=ALICE)).status_code == 200
+    await db.execute(text("UPDATE users SET name = NULL WHERE email = 'alice@example.com'"))
+    await db.commit()
+    assert (await client.put("/api/people/profile", headers=ALICE, json=body)).status_code == 200
+    db.expire_all()
+    name = await db.scalar(select(User.name).where(User.email == "alice@example.com"))
+    assert name == "Alice Example"
+    # A name the account already has is kept.
+    body["contact"] = {"full_name": "Someone Else"}
+    await client.put("/api/people/profile", headers=ALICE, json=body)
+    db.expire_all()
+    assert (
+        await db.scalar(select(User.name).where(User.email == "alice@example.com"))
+        == "Alice Example"
+    )

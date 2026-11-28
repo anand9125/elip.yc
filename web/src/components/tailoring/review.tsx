@@ -27,7 +27,7 @@ import {
   listMine,
   startDraft,
   type JobRecord,
-  type StoredApplication,
+  type ApplicationView,
   type TailoredEdit,
   type TailoredResumeView,
 } from "@/lib/api/tailoring";
@@ -52,7 +52,7 @@ export function TailoringReview({ id }: { id: string }) {
   const [busy, setBusy] = React.useState<Set<number>>(() => new Set());
   const [action, setAction] = React.useState<null | "all" | "approve" | "reject" | "retry" | "apply">(null);
   const [actionError, setActionError] = React.useState<string | null>(null);
-  const [application, setApplication] = React.useState<StoredApplication | null>(null);
+  const [application, setApplication] = React.useState<ApplicationView | null>(null);
   const [slow, setSlow] = React.useState(false);
   const headingRef = React.useRef<HTMLHeadingElement>(null);
 
@@ -194,7 +194,7 @@ export function TailoringReview({ id }: { id: string }) {
     setActionError(null);
     const { data, error } = await browserApi().POST("/api/delivery/applications", { body: { tailored_resume_id: id } });
     setAction(null);
-    if (data) setApplication({ id: data.id, job_id: data.job_id, tailored_resume_id: id, status: data.status, submitted_at: data.submitted_at });
+    if (data) setApplication(data);
     else setActionError(errorMessage(error, "The application was not recorded. Try again."));
   }
 

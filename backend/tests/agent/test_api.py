@@ -515,3 +515,11 @@ async def test_real_memory_stores_and_closes_what_the_person_said(
         await db.scalars(select(MemoryEvent).where(MemoryEvent.conversation_id == uuid.UUID(cid)))
     ).all()
     assert len(events) == 3  # one per user message, "nothing learned" included
+
+    # After a reload the messages API carries each user message's memory note.
+    listed = (await client.get(f"/api/agent/conversations/{cid}/messages", headers=ALICE)).json()
+    notes = [m["memory_update"] for m in listed["items"] if m["role"] == "user"]
+    assert notes[0]["learned"] and notes[0]["created"] == [created_id]
+    assert notes[1]["closed"] == [created_id]
+    assert notes[2] == {"learned": [], "created": [], "closed": []}
+    assert all(m["memory_update"] is None for m in listed["items"] if m["role"] == "assistant")

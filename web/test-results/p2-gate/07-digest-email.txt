@@ -1,0 +1,26 @@
+SUBJECT: 3 new matches for you today
+Good morning, Priya.
+
+Here are 3 new jobs worth your time.
+
+1. Principal Product Designer at Figure
+   Remote · Strong fit
+   Why: This principal design role builds on your experience leading complex, regulated products, though fintech would be new.
+   Check: The role is listed as remote, but hiring locations aren’t stated. Can you work from Mumbai, India, without relocating?
+   See it: http://localhost:3119/matches/01a2238f-4cb0-76c2-b492-265a37bc3a48
+
+2. Product Designer - India at BitGo
+   India (On site) · Strong fit
+   Why: The design work fits your research and systems experience, but confirm you can work from Mumbai five days a week.
+   Check: Can you work from a Mumbai office five days a week? The posting mentions a Bangalore office but doesn’t say where this role is based, and you won’t relocate.
+   See it: http://localhost:3119/matches/01a22395-949c-723c-8843-907771c2c895
+
+3. Senior Product Designer (Remote) at SeekOut
+   Remote · Fit
+   Why: Your product design and systems experience fits, but SeekOut puts more emphasis on building new products from scratch.
+   Check: The posting says remote and mentions an India office; can you work from Mumbai without relocating?
+   See it: http://localhost:3119/matches/01a2238f-4cb4-77b3-8ed6-d2aea2cd1e6e
+
+--
+You get this email from elip-yc each morning when there is something new.
+Stop these emails: http://localhost:3119/api/delivery/digest/unsubscribe?token=<redacted>

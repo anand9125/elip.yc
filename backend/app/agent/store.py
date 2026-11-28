@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent.models import Conversation, Message
+from app.agent.models import Conversation, MemoryEvent, Message
 from app.contracts import ConversationSide, ConversationSubjectKind, MessageRole
 from app.core.auth import CurrentUser, ensure_owned
 
@@ -26,6 +26,14 @@ class ConversationView(BaseModel):
     updated_at: datetime
 
 
+class MemoryNote(BaseModel):
+    """What memory did with one user message, rebuilt from ``memory_events``."""
+
+    learned: list[str]
+    created: list[uuid.UUID]
+    closed: list[uuid.UUID]
+
+
 class MessageView(BaseModel):
     id: uuid.UUID
     conversation_id: uuid.UUID
@@ -36,6 +44,8 @@ class MessageView(BaseModel):
     input_tokens: int | None = None
     output_tokens: int | None = None
     created_at: datetime
+    # On a user message that memory has read: what it stored. None otherwise.
+    memory_update: MemoryNote | None = None
 
 
 def conversation_view(row: Conversation) -> ConversationView:
@@ -48,7 +58,7 @@ def conversation_view(row: Conversation) -> ConversationView:
     )
 
 
-def message_view(row: Message) -> MessageView:
+def message_view(row: Message, memory: MemoryNote | None = None) -> MessageView:
     return MessageView(
         id=row.id,
         conversation_id=row.conversation_id,
@@ -59,6 +69,7 @@ def message_view(row: Message) -> MessageView:
         input_tokens=row.input_tokens,
         output_tokens=row.output_tokens,
         created_at=row.created_at,
+        memory_update=memory,
     )
 
 
@@ -143,3 +154,23 @@ async def add_message(
 def title_from(text: str) -> str:
     text = " ".join(text.split())
     return text if len(text) <= TITLE_CHARS else text[: TITLE_CHARS - 1].rstrip() + "…"
+
+
+async def memory_notes(
+    session: AsyncSession, conversation_id: uuid.UUID
+) -> dict[uuid.UUID, MemoryNote]:
+    """Per user message id: the memory events written for it, in order."""
+    rows = await session.scalars(
+        select(MemoryEvent)
+        .where(MemoryEvent.conversation_id == conversation_id, MemoryEvent.message_id.is_not(None))
+        .order_by(MemoryEvent.created_at, MemoryEvent.id)
+    )
+    notes: dict[uuid.UUID, MemoryNote] = {}
+    for row in rows:
+        assert row.message_id is not None
+        note = notes.setdefault(row.message_id, MemoryNote(learned=[], created=[], closed=[]))
+        if row.learned:
+            note.learned.append(row.learned)
+        note.created.extend(row.created_preference_ids or [])
+        note.closed.extend(row.closed_preference_ids or [])
+    return notes

@@ -79,7 +79,11 @@ async def list_messages(
 ) -> list[MessageView]:
     """Every stored message, oldest first, tool calls and results included. 404 if not theirs."""
     await store.get_owned(session, user, conversation_id)
-    return [store.message_view(m) for m in await store.messages(session, conversation_id)]
+    notes = await store.memory_notes(session, conversation_id)
+    return [
+        store.message_view(m, notes.get(m.id) if m.role == MessageRole.USER.value else None)
+        for m in await store.messages(session, conversation_id)
+    ]
 
 
 # --- turns -------------------------------------------------------------------------
