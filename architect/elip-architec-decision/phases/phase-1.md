@@ -47,11 +47,11 @@ Everything the parallel steps stand on. One session, done first.
 - `make seed` loads the fixtures.
 - `web/`: a Next.js app that builds, with Tailwind, shadcn/ui and a generated
   API client.
-- Checks: `ruff`, `mypy`, `pytest`, `eslint`, `tsc`, and a CI workflow file.
+- Checks: `ruff`, `mypy`, `pytest`, `eslint`, `tsc`, run by `make check`.
 
 **Acceptance**
-- `make up` starts everything; the health endpoint answers.
-- `make lint` and `make test` pass on a clean clone.
+- `make infra`, `make db` and `make api` work; the health endpoint answers.
+- `make check` passes on a clean clone.
 - `make seed` loads the fixtures; the row counts are printed.
 - The migration applies to an empty database and rolls back cleanly.
 
@@ -64,8 +64,8 @@ Everything the parallel steps stand on. One session, done first.
 **Builds**
 - Connectors for the public job-board APIs of Greenhouse, Lever and Ashby,
   behind one connector interface so more sources are a new file.
-- A seed list of companies and board tokens, weighted towards India and
-  remote-friendly employers, and a way to add to it.
+- A seed list of companies and board tokens from any country, and a way to
+  add to it.
 - Cleanup: HTML to text, then a structured-output call that fills seniority,
   work mode, locations and country codes, salary, industry, skills and a
   short summary. Skipped when the content hash has not changed.

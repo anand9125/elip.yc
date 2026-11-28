@@ -21,7 +21,7 @@ You were started to build one step. Your brief is
 7. Commit to your own branch. Do not merge, rebase onto `main`, or push.
 8. When done, write
    `architect/elip-architec-decision/reports/<your step>.md` using the
-   template in `04-orchestration.md`, commit it, and notify the orchestrator.
+   template in `04-orchestration.md`, and commit it. Then stop.
 
 ## If you are the orchestrator
 

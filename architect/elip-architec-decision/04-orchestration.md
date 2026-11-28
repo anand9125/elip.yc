@@ -20,12 +20,15 @@
    read its brief and execute it.
    - Branch: `p1-s2-jobs`
    - Worktree: `/home/anand/Dev/elip-yc-worktrees/p1-s2-jobs`
-   - tmux window: `elip:p1-s2`
+   - tmux session: `elip-p1-s2` (attach with `tmux attach -t elip-p1-s2`)
+   - Script: `architect/tools/launch-session.sh <step> <slug> <slot>`;
+     the slot number gives the session its own ports and database.
 3. **Build.** The session works only inside the paths its brief lists. It
    commits to its branch as it goes.
 4. **Report.** When its acceptance checks pass, the session writes
    `architect/elip-architec-decision/reports/<step>.md` on its branch,
-   commits, and notifies the orchestrator.
+   and commits it. The orchestrator's watcher
+   (`architect/tools/wait-report.sh`) sees the commit.
 5. **Review.** The orchestrator reads the report, runs the checks itself in
    the worktree, and reads the diff.
 6. **Merge or return.** If the checks pass, the orchestrator merges the

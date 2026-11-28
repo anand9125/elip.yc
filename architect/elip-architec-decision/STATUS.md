@@ -5,14 +5,14 @@ Updated by the orchestrator on every launch, report, return and merge.
 States: `planned` → `briefed` → `running` → `reported` → `merged`
 (or `returned` when sent back for fixes, `blocked` when stuck).
 
-**Now:** planning. Waiting for Anand's sign-off on section A of
-`02-decisions.md`. Nothing is built yet.
+**Now:** Phase 1 has started. P1-S1 Foundation is running, alone. The five
+parallel steps launch when it is merged.
 
 ## Phase 1: Core engine
 
 | Step | Name | State | Branch | Report | Merged |
 |---|---|---|---|---|---|
-| P1-S1 | Foundation | planned | | | |
+| P1-S1 | Foundation | running | `p1-s1-foundation` | | |
 | P1-S2 | Jobs | planned | | | |
 | P1-S3 | People | planned | | | |
 | P1-S4 | Evals and LLM operations | planned | | | |
@@ -31,3 +31,4 @@ its gate.
 |---|---|
 | 2026-11-28 | Plan written: context, architecture, decisions, phases, orchestration, Phase 1 detail |
 | 2026-11-28 | Anand decided: OpenAI for chat, self-hosted embeddings as in Libra, design for scale |
+| 2026-11-28 | All section A decisions signed off. Launch scripts written. P1-S1 brief written and session launched |
