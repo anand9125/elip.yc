@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from app.agent.api import router as agent_router
 from app.companies.api import router as companies_router
 from app.core.auth import CurrentUser, get_current_user
+from app.core.auth_api import router as auth_router
 from app.core.config import get_settings
 from app.core.db import check_database, dispose_engine
 from app.core.errors import ErrorResponse, install_error_handlers
@@ -28,6 +29,7 @@ API_PREFIX = "/api"
 VERSION = "0.1.0"
 
 MODULE_ROUTERS = (
+    auth_router,
     people_router,
     jobs_router,
     matching_router,

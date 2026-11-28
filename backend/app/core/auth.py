@@ -1,8 +1,18 @@
 """Who is making the request.
 
-Sign-in is built by P1-S5, which replaces :func:`get_current_user`. Until
-then, and afterwards in development and tests, a request can act as a user by
-sending a header::
+A signed-in browser sends the session cookie (see :mod:`app.core.auth_sessions`).
+Cookie-authenticated writes (POST, PUT, PATCH, DELETE) must also send the
+CSRF header, or they get 403 ``csrf_failed``.
+
+Other modules use:
+
+- ``Depends(get_current_user)``: 401 when nobody is signed in;
+- ``Depends(get_optional_user)``: the user or None;
+- ``Depends(require_role(UserRole.COMPANY_MEMBER))``: 403 for other roles;
+- :func:`ensure_owner` / :func:`is_owner_or_admin`: 404 when the row is not
+  the caller's, so its existence is not revealed.
+
+In development and tests a request can also act as a user by sending a header::
 
     X-Dev-User: <user id or email>
     X-Dev-Role: candidate | company_member | admin     (optional, default candidate)
@@ -17,16 +27,18 @@ import uuid
 from collections.abc import Awaitable, Callable
 from typing import Annotated
 
-from fastapi import Depends, Header
+from fastapi import Depends, Header, Request, Response
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.contracts.enums import UserRole
+from app.core.auth_config import get_auth_settings
 from app.core.auth_models import User
+from app.core.auth_sessions import csrf_ok, lookup_session, set_session_cookies
 from app.core.config import get_settings
 from app.core.db import get_session
-from app.core.errors import BadRequestError, ForbiddenError, UnauthorizedError
+from app.core.errors import BadRequestError, ForbiddenError, NotFoundError, UnauthorizedError
 
 DEV_USER_HEADER = "X-Dev-User"
 DEV_ROLE_HEADER = "X-Dev-Role"
@@ -75,14 +87,33 @@ async def _dev_user(session: AsyncSession, identifier: str, role_header: str | N
 
 
 async def get_optional_user(
+    request: Request,
+    response: Response,
     session: Annotated[AsyncSession, Depends(get_session)],
     x_dev_user: Annotated[str | None, Header(alias=DEV_USER_HEADER)] = None,
     x_dev_role: Annotated[str | None, Header(alias=DEV_ROLE_HEADER)] = None,
 ) -> CurrentUser | None:
-    """The signed-in user, or None. P1-S5 adds the session cookie here."""
+    """The signed-in user, or None.
+
+    Order: the development header (when allowed), then the session cookie.
+    A session that is due for renewal gets a fresh cookie on this response.
+    """
     if x_dev_user and dev_auth_allowed():
         return await _dev_user(session, x_dev_user, x_dev_role)
-    return None
+    token = request.cookies.get(get_auth_settings().session_cookie_name)
+    if not token:
+        return None
+    found = await lookup_session(session, token)
+    if found is None:
+        return None
+    if not csrf_ok(request):
+        raise ForbiddenError(
+            "This request is missing its security token. Reload the page and try again.",
+            code="csrf_failed",
+        )
+    if found.renewed:
+        set_session_cookies(response, token, found.session.expires_at, csrf_token=None)
+    return CurrentUser.model_validate(found.user)
 
 
 async def get_current_user(
@@ -103,3 +134,24 @@ def require_role(*roles: UserRole) -> Callable[[CurrentUser], Awaitable[CurrentU
         return user
 
     return _check
+
+
+def is_owner_or_admin(user: CurrentUser, owner_id: uuid.UUID | None) -> bool:
+    return user.role is UserRole.ADMIN or (owner_id is not None and owner_id == user.id)
+
+
+def ensure_owner(user: CurrentUser, owner_id: uuid.UUID | None) -> None:
+    """Raise 404 unless ``user`` owns the row (or is an admin).
+
+    404, not 403, so a caller cannot learn that someone else's row exists.
+    """
+    if not is_owner_or_admin(user, owner_id):
+        raise NotFoundError()
+
+
+def ensure_owned[T](user: CurrentUser, row: T | None, owner_id_attr: str = "user_id") -> T:
+    """Return ``row`` when it exists and belongs to ``user``; 404 otherwise."""
+    if row is None:
+        raise NotFoundError()
+    ensure_owner(user, getattr(row, owner_id_attr, None))
+    return row

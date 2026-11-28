@@ -11,6 +11,10 @@ RUN pnpm install --frozen-lockfile
 FROM base AS build
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# The /api rewrite in next.config.ts is fixed at build time, so the API's
+# address inside the compose network is baked in here.
+ARG API_URL=http://api:8100
+ENV API_URL=$API_URL
 RUN pnpm build
 
 FROM node:24-slim AS run

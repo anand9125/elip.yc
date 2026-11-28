@@ -59,10 +59,15 @@ class Session(Base):
 
 class OtpCode(Base):
     __tablename__ = "otp_codes"
-    __table_args__ = (Index("ix_otp_codes_email_created_at", "email", "created_at"),)
+    __table_args__ = (
+        Index("ix_otp_codes_email_created_at", "email", "created_at"),
+        Index("ix_otp_codes_ip_address_created_at", "ip_address", "created_at"),
+    )
 
     email: Mapped[str] = mapped_column(String(320), nullable=False)
     code_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Who asked for the code, for the per-IP rate limit (migration p1s5_otp_ip_address).
+    ip_address: Mapped[str | None] = mapped_column(String(64))
