@@ -5,7 +5,7 @@ timeout_seconds = 120
 
 [dataset]
 path = "match"          # backend/fixtures/golden/match/dataset.<version>.json
-version = "v2"
+version = "v3"
 
 [target]
 path = "app.matching.judge:judge_pair"      # built by P1-S6

@@ -29,7 +29,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import llm
 from app.contracts import JobSourceStatus
 from app.core.db import session_scope
-from app.jobs import embedding
+from app.jobs import embedding, work_mode_rule
 from app.jobs.connectors import BoardNotFoundError, HttpConnector, RawPosting, connector_for
 from app.jobs.convert import (
     apply_enrichment,
@@ -278,8 +278,11 @@ async def enrich_jobs(
                     # reply): do not pay for it again until the posting itself changes.
                     job.enriched_hash = job.content_hash
                     job.enrichment_version = FAILED_VERSION
+                work_mode_rule.apply_to_job(job)  # a plain statement still counts
                 return
         apply_enrichment(job, data)
+        # The deterministic rule fills what enrichment left unknown (P1-S8, P2-S8).
+        work_mode_rule.apply_to_job(job)
         job.enriched_hash = job.content_hash
         job.enrichment_version = PROMPT_VERSION
         done.append(job)

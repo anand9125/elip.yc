@@ -176,6 +176,24 @@ def fill(
     return infer_work_mode(locations, description)
 
 
+def apply_to_job(job: Any) -> RuleHit | None:
+    """Run the rule on one ``jobs`` row after enrichment (P2-S8): fill ``work_mode``
+    when it is still unknown and record the fact; when enrichment has set it, drop
+    a fact left from an earlier version of the posting. Returns the fill, if any."""
+    facts = dict(job.source_facts or {})
+    if job.work_mode:
+        if FACT_KEY in facts and facts[FACT_KEY].get("value") != job.work_mode:
+            facts.pop(FACT_KEY)
+            job.source_facts = facts
+        return None
+    hit = infer_work_mode(job.locations or [], job.description or "")
+    if hit is None or hit.work_mode is None:
+        return None
+    job.work_mode = hit.work_mode.value
+    job.source_facts = {**facts, FACT_KEY: hit.fact()}
+    return hit
+
+
 # ------------------------------------------------------------ measurement
 
 
@@ -230,13 +248,10 @@ async def apply(dry_run: bool = False) -> dict[str, Any]:
             ).all()
             counts["unknown_before"] = len(jobs)
             for job in jobs:
-                hit = fill(job.work_mode, job.locations or [], job.description or "")
+                hit = apply_to_job(job)
                 if hit is None or hit.work_mode is None:
                     continue
                 counts[hit.work_mode.value] += 1
-                if not dry_run:
-                    job.work_mode = hit.work_mode.value
-                    job.source_facts = {**(job.source_facts or {}), FACT_KEY: hit.fact()}
             counts["filled"] = sum(counts[m.value] for m in WorkMode)
             if dry_run:
                 await session.rollback()

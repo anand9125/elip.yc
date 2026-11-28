@@ -262,3 +262,25 @@ async def test_embedding_can_be_left_to_the_backfill(db: AsyncSession) -> None:
     )
     assert result.embedded == 0
     assert (await _jobs(db))["1"].embedding is None
+
+
+async def test_the_work_mode_rule_runs_after_enrichment(db: AsyncSession) -> None:
+    """P2-S8 (C.5): enrichment leaves work_mode unknown; a plain statement fills it, for
+    new postings and for changed ones."""
+    from app.jobs.work_mode_rule import FACT_KEY
+
+    use_fake_enrichment(work_mode=None, work_mode_evidence=None)
+    source = await make_source(db)
+    hybrid = posting(
+        "1",
+        description="Backend Engineer. This is a hybrid role, two days per week from the office.",
+    )
+    await refresh_source(source.id, options=at(0), connector=MockConnector([hybrid]))
+    job = (await _jobs(db))["1"]
+    assert job.work_mode == "hybrid"
+    assert job.source_facts[FACT_KEY]["value"] == "hybrid"
+
+    changed = posting("1", description="Backend Engineer. This role is fully remote.")
+    await refresh_source(source.id, options=at(1), connector=MockConnector([changed]))
+    job = (await _jobs(db))["1"]
+    assert job.work_mode == "remote" and job.source_facts[FACT_KEY]["value"] == "remote"
