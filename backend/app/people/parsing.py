@@ -15,7 +15,7 @@ from pathlib import Path
 from app import llm
 from app.contracts import ProfileData
 from app.llm import Message, ModelTier
-from app.people.extract import MIN_TEXT_LETTERS, ResumeUnreadableError
+from app.people.extract import ResumeUnreadableError
 from app.people.grounding import GroundingDrop, RawResume, ground_profile
 
 logger = logging.getLogger(__name__)
@@ -28,6 +28,11 @@ PROMPT_VERSION = f"{PROMPT_NAME}.v{PROMPT_VERSION_NUMBER}"
 DEFAULT_TIER = ModelTier.FAST
 # Long resumes are cut; 30,000 characters is about ten pages of text.
 MAX_INPUT_CHARS = 30_000
+# Below this many letters there is nothing to parse. A scanned page through a
+# text extractor gives 0 to a handful (page numbers, stray glyphs). The stricter
+# 200-letter check for scans runs at upload (``extract.MIN_TEXT_LETTERS``); a
+# short but real resume ("name, email, three skills") must still parse here.
+MIN_PARSE_LETTERS = 20
 
 _PROMPTS = Path(__file__).parent / "prompts"
 
@@ -47,7 +52,7 @@ class ParseResult:
 async def parse_resume(text: str, *, model: ModelTier | str = DEFAULT_TIER) -> ParseResult:
     """Parse and ground. Raises ``ResumeUnreadableError`` for text with no content."""
     text = (text or "").strip()
-    if sum(ch.isalpha() for ch in text) < MIN_TEXT_LETTERS:
+    if sum(ch.isalpha() for ch in text) < MIN_PARSE_LETTERS:
         raise ResumeUnreadableError()
     messages: list[Message] = [
         {"role": "system", "content": load_prompt()},

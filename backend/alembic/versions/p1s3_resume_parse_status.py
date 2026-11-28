@@ -13,7 +13,7 @@ from sqlalchemy.dialects import postgresql
 from alembic import op
 
 revision: str = "p1s3_resume_parse_status"
-down_revision: str | Sequence[str] | None = "0001"
+down_revision: str | Sequence[str] | None = "p1s4_llm_cache"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

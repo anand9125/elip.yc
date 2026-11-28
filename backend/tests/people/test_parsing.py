@@ -158,3 +158,34 @@ async def test_a_model_that_invents_jobs_for_a_skills_list_is_corrected(db: Asyn
     assert profile.summary is None
     assert profile.country is None
     assert [s.name for s in profile.skills] == ["Python", "Kubernetes"]
+
+
+async def test_a_short_real_resume_still_parses(db: AsyncSession) -> None:
+    """Short text with real content is parsed; the 200-letter scan check is at upload."""
+    text = "Jo Park\nData engineer\njo.park@example.com\nSkills: Python, SQL, dbt"
+    llm.fake_llm.on_structured(
+        PURPOSE,
+        RawResume(
+            contact={
+                "full_name": "Jo Park",
+                "email": "jo.park@example.com",
+                "phone": None,
+                "links": [],
+            },
+            headline="Data engineer",
+            summary=None,
+            years_experience=None,
+            seniority=None,
+            current_title=None,
+            current_company=None,
+            location=None,
+            country=None,
+            work_authorization=None,
+            experiences=[],
+            education=[],
+            skills=[{"name": "Python", "years": None}, {"name": "dbt", "years": None}],
+        ),
+    )
+    profile = await parse_resume_text(text)
+    assert profile.contact.email == "jo.park@example.com"
+    assert [s.name for s in profile.skills] == ["Python", "dbt"]
