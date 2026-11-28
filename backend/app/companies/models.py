@@ -4,9 +4,23 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, datetime
+from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import BigInteger, Date, DateTime, ForeignKey, Index, String, Text, Uuid
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    Uuid,
+    text,
+)
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -39,6 +53,16 @@ class Organization(Base):
     company_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("companies.id", ondelete="SET NULL")
     )
+    # P3-S1: profile, the admin decision, and closing.
+    description: Mapped[str | None] = mapped_column(Text)
+    note: Mapped[str | None] = mapped_column(Text)  # the access request's note
+    allow_any_email_domain: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
+    decision_reason: Mapped[str | None] = mapped_column(Text)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    rejected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class OrgMember(Base):
@@ -87,9 +111,24 @@ class Role(Base):
     )
 
 
+class ShortlistStatus(StrEnum):  # P3-S2
+    QUEUED = "queued"
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
+
+
+class ShortlistVerdict(StrEnum):  # P3-S2
+    INTERESTED = "interested"
+    NOT_A_FIT = "not_a_fit"
+
+
 class Shortlist(Base):
     __tablename__ = "shortlists"
-    __table_args__ = (Index("ix_shortlists_role_id_created_at", "role_id", "created_at"),)
+    __table_args__ = (
+        Index("ix_shortlists_role_id_created_at", "role_id", "created_at"),
+        enum_check("status", ShortlistStatus),  # P3-S2
+    )
 
     role_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("roles.id", ondelete="CASCADE"), nullable=False
@@ -100,6 +139,15 @@ class Shortlist(Base):
     entries: Mapped[list[uuid.UUID]] = mapped_column(  # match ids, best first
         ARRAY(Uuid), nullable=False, server_default="{}"
     )
+    # --- added by P3-S2 (migration p3s2_roles) --------------------------------------
+    status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="queued", server_default="queued"
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error: Mapped[str | None] = mapped_column(Text)
+    cost_usd: Mapped[float | None] = mapped_column(Float)
+    duration_ms: Mapped[int | None] = mapped_column(Integer)
+    counts: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # the run's FunnelCounts
 
 
 class Introduction(Base):
@@ -108,15 +156,25 @@ class Introduction(Base):
     __tablename__ = "introductions"
     __table_args__ = (
         enum_check("status", IntroductionStatus),
-        Index("uq_introductions_role_id_profile_id", "role_id", "profile_id", unique=True),
+        # P3-S3: one OPEN request per pair (closed ones stay as history).
+        Index(
+            "uq_introductions_role_id_profile_id",
+            "role_id",
+            "profile_id",
+            unique=True,
+            postgresql_where=text("status = 'requested'"),
+        ),
         Index("ix_introductions_profile_id_status", "profile_id", "status"),
+        Index("ix_introductions_status_expires_at", "status", "expires_at"),  # P3-S3
     )
 
     role_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("roles.id", ondelete="CASCADE"), nullable=False
     )
-    profile_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("profiles.id", ondelete="CASCADE"), nullable=False
+    # P3-S3: NULL after the person deletes their account (an accepted
+    # introduction survives anonymised, B39).
+    profile_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("profiles.id", ondelete="SET NULL")
     )
     match_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("matches.id", ondelete="SET NULL")
@@ -132,6 +190,16 @@ class Introduction(Base):
     )
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # --- P3-S3 ---
+    note: Mapped[str | None] = mapped_column(Text)  # the member's note to the person
+    decline_reason: Mapped[str | None] = mapped_column(Text)  # never shown to the company
+    # When both sides were introduced; the 12-month rule in the fee terms counts from it.
+    introduced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # A request closed because the person hid, blocked or left; invisible to the company.
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    withdrawn_reason: Mapped[str | None] = mapped_column(String(32))
+    # The person asked to be shown to this role again after a decline or no reply.
+    show_again_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Hire(Base):
@@ -157,3 +225,44 @@ class Hire(Base):
         String(32), nullable=False, default=HireStatus.REPORTED.value, server_default="reported"
     )
     notes: Mapped[str | None] = mapped_column(Text)
+
+
+class ShortlistFeedback(Base):
+    """P3-S2. A member's verdict on one person for one role. Never shown to the person."""
+
+    __tablename__ = "shortlist_feedback"
+    __table_args__ = (
+        enum_check("verdict", ShortlistVerdict),
+        Index("uq_shortlist_feedback_role_id_profile_id", "role_id", "profile_id", unique=True),
+        Index("ix_shortlist_feedback_profile_id", "profile_id"),
+    )
+
+    role_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("roles.id", ondelete="CASCADE"), nullable=False
+    )
+    profile_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("profiles.id", ondelete="CASCADE"), nullable=False
+    )
+    match_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("matches.id", ondelete="SET NULL")
+    )
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL")
+    )
+    verdict: Mapped[str] = mapped_column(String(32), nullable=False)
+    reason: Mapped[str | None] = mapped_column(Text)
+
+
+# P3-S1: the invitations table lives with the orgs subpackage.
+from app.companies.orgs.models import OrgInvitation  # noqa: E402
+
+__all__ = [
+    "Hire",
+    "Introduction",
+    "OrgInvitation",
+    "OrgMember",
+    "Organization",
+    "Role",
+    "Shortlist",
+    "ShortlistFeedback",
+]

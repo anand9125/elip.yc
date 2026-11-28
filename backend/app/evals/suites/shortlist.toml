@@ -1,0 +1,49 @@
+name = "shortlist"
+description = "Seen from the company side: are kept people inside their own dealbreakers and the location rule, does the appeal cite what they said they want, and does nothing private reach the employer?"
+concurrency = 6
+timeout_seconds = 120
+
+[dataset]
+path = "shortlist"      # backend/fixtures/golden/shortlist/dataset.<version>.json
+version = "v1"
+
+[target]
+path = "app.evals.suites.shortlist:shortlist_pair"   # dealbreakers, judge, company guard
+stub = "app.evals.suites.shortlist:stub_pair"         # rules only, no LLM
+adapter = "app.evals.suites.shortlist"
+
+[[scorers]]
+name = "shortlist_rules"
+
+[[scorers]]
+name = "appeal_stated"
+
+[[scorers]]
+name = "private_leaks"
+
+# Golden set v1 (P3-S2): 26 (role, person) pairs. Eight roles: six real
+# postings from the index posted as hosted roles, two written for the step.
+# Twelve fixture people with their stored preferences. See GUIDE.md.
+[thresholds.hard_failures]
+max = 0
+why = "A company must never be shown someone the person's own dealbreakers or the location rule (B25) exclude. Zero, always."
+
+[thresholds.private_leaks]
+max = 0
+why = "A salary floor, a reason for leaving or a blocked employer reaching a company is a breach of what the person was promised. A sum over the set, threshold zero."
+
+[thresholds.status_accuracy]
+min = 0.8
+why = "Keep-or-rule-out agreement with the labels on the pairs that have a clear answer; the same bar the match suite started at."
+
+[thresholds.appeal_present]
+min = 0.9
+why = "The appeal is half of what a company reads; a kept person without one is a weaker shortlist."
+
+[thresholds.appeal_stated]
+min = 0.8
+why = "The appeal must come from what the person said they want, not from the job ad. Lexical check; every miss is read by hand in the report."
+
+[thresholds.error_rate]
+max = 0.05
+why = "At most one of 26 pairs may fail to return."
