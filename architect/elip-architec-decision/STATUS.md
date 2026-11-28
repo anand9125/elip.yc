@@ -5,10 +5,9 @@ Updated by the orchestrator on every launch, report, return and merge.
 States: `planned` → `briefed` → `running` → `reported` → `merged`
 (or `returned` when sent back for fixes, `blocked` when stuck).
 
-**Now:** Phase 1 is one step from its gate: P1-S8 Match quality is running.
-Phase 2 runs beside it: Digest is merged; Memory, Resume tailoring and the
-Candidate agent are doing their real measurements; Settings and privacy is
-running.
+**Now:** Phase 1 is complete (gate passed 2026-11-28). Phase 2: all backend
+parts are merged. Running: P2-S7 chat and tailoring screens (web) and
+P2-S8 backend hardening, side by side.
 
 ## Phase 1: Core engine
 
@@ -21,7 +20,7 @@ running.
 | P1-S5 | Auth and web shell | merged | `p1-s5-auth-web` | `reports/P1-S5.md` | 2026-11-28, `bac83cc` |
 | P1-S6 | Match engine v1 | merged | `p1-s6-matching` | `reports/P1-S6.md` | 2026-11-28 |
 | P1-S7 | Integration | merged | `p1-s7-integration` | `reports/P1-S7.md` | 2026-11-28, `d0de202` |
-| P1-S8 | Match quality (added, B26) | running | `p1-s8-match-quality` | | |
+| P1-S8 | Match quality (added, B26) | merged | `p1-s8-match-quality` | `reports/P1-S8.md` | 2026-11-28, `da19caf` |
 
 ## Phase 2: Candidate product (early start, B33)
 
@@ -34,7 +33,8 @@ running.
 | P2-S2 | Matches UI | done inside P1-S7; polish is in P2-S5 | | | |
 | P2-S5 | Settings, privacy, notifications UI, matches polish | merged | `p2-s5-settings` | `reports/P2-S5.md` | 2026-11-28 |
 | P2-S7 | Chat UI and resume tailoring UI | running | `p2-s7-chat-ui` | | |
-| P2-S8 | Integration | planned | | | |
+| P2-S8 | Backend hardening | running | `p2-s8-hardening` | | |
+| P2-S9 | Phase 2 gate: web picks up backend changes, full candidate flow proven | planned | | | |
 
 ## Phases 3 to 5
 
@@ -80,3 +80,7 @@ Planned in `03-phases.md`.
 | 2026-11-28 | P2-S6 came back integrated with real memory and tailoring: four real conversations, preference rows created, replaced and closed correctly, no invented job facts (0.60 US dollars this round). Merged with P2-S1; 686 backend, 16 web and 7 browser tests pass on main |
 | 2026-11-28 | For P2-S8: memory stores one statement under two dimensions and repeats the "noted" line; a work-mode statement stored as `other`; the agent calls `remember` on almost every turn; the first interview skips "what next" when rules exist |
 | 2026-11-28 | P2-S7 Chat and tailoring screens launched on a copy of the real index |
+| 2026-11-28 | P1-S8 Match quality reported "done" (5.13 US dollars). Orchestrator re-ran both evals from cached replies: `match` on golden set v2 passes every threshold (status accuracy 0.95, label accuracy 0.83, 0 hard failures), `resume_parsing` v2 passes. Merged as `da19caf`; 720 backend, 16 web and 7 browser tests pass |
+| 2026-11-28 | **Phase 1 gate passed.** A person can sign in, upload a resume, set rules, and see explained matches from 38,538 real jobs with the set-aside reasons; quality is measured and passes |
+| 2026-11-28 | Known match weaknesses carried to P2-S8: labels one step low (strong fit recall 3 of 13), neighbouring job functions kept as stretches, postings marked only "Remoto" kept for people elsewhere |
+| 2026-11-28 | `elip_real` and `elip_dev` replaced with the P1-S8 database (work mode known on 25,513 jobs, 179 kept matches for 8 people). P2-S8 brief written and session launched |
