@@ -1,7 +1,8 @@
 """The public interface of the `matching` module.
 
 Other modules call these functions and nothing else in this package. The
-signatures are final (see ``app/contracts/README.md``); P1-S6 fills the bodies.
+signatures are final (see ``app/contracts/README.md``). The funnel itself is in
+``funnel.py``; this file only delegates.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ import uuid
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.contracts import MatchRecord, MatchRunResult, MatchStatus, MatchTrigger
+from app.matching import funnel, store
 
 
 async def run_for_profile(
@@ -24,7 +26,7 @@ async def run_for_profile(
 
     Raises ``NotFoundError`` when there is no such profile.
     """
-    raise NotImplementedError("matching.service.run_for_profile is built in P1-S6")
+    return await funnel.run_profile(session, profile_id, trigger)
 
 
 async def run_for_job(
@@ -37,7 +39,7 @@ async def run_for_job(
 
     Raises ``NotFoundError`` when there is no such job.
     """
-    raise NotImplementedError("matching.service.run_for_job is built in P1-S6")
+    return await funnel.run_job(session, job_id, trigger)
 
 
 async def list_matches(
@@ -49,4 +51,6 @@ async def list_matches(
     offset: int = 0,
 ) -> list[MatchRecord]:
     """A person's stored matches, best first. ``status`` narrows to kept or ruled out."""
-    raise NotImplementedError("matching.service.list_matches is built in P1-S6")
+    return await store.list_for_profile(
+        session, profile_id, status=status, limit=limit, offset=offset
+    )

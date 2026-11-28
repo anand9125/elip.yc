@@ -14,7 +14,6 @@ import app.contracts as contracts
 from app import llm
 from app.agent import service as agent_service
 from app.companies import service as companies_service
-from app.contracts import MatchTrigger
 from app.delivery import service as delivery_service
 from app.evals import service as evals_service
 from app.jobs import service as jobs_service
@@ -25,16 +24,13 @@ README = (Path(contracts.__file__).parent / "README.md").read_text()
 SERVICES = {"jobs": jobs_service, "people": people_service, "matching": matching_service}
 ID = uuid.uuid4()
 # Modules whose service is built; their behaviour is tested in tests/<module>/.
-BUILT = {"people"}
+BUILT = {"people", "matching"}
 
 CALLS: list[tuple[Any, tuple[Any, ...], dict[str, Any]]] = [
     (jobs_service.search, (), {"query": "python"}),
     (jobs_service.count, (), {}),
     (jobs_service.get, (ID,), {}),
     (jobs_service.get_many, ([ID],), {}),
-    (matching_service.run_for_profile, (ID, MatchTrigger.ON_DEMAND), {}),
-    (matching_service.run_for_job, (ID, MatchTrigger.ON_DEMAND), {}),
-    (matching_service.list_matches, (ID,), {}),
 ]
 
 
