@@ -17,6 +17,8 @@ from app.models import Base
 EXPECTED_TABLES = {
     # identity
     "users", "auth_identities", "sessions", "otp_codes",
+    # L3: paid-action limits
+    "usage_events",
     # people
     "profiles", "profile_experiences", "profile_education", "profile_skills", "resumes",
     "preferences", "employer_blocks",

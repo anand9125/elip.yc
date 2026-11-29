@@ -217,6 +217,10 @@ async def make_full_person(db: AsyncSession, email: str) -> Person:
         )
     )
     await db.commit()
+    from app.core.quotas import UsageEvent  # L3
+
+    db.add(UsageEvent(action="chat_turn", user_id=user.id))
+    await db.commit()
     return Person(user.id, pid, email, match.id, [resume_key, tailored_key])
 
 
@@ -266,6 +270,7 @@ async def user_rows(db: AsyncSession, p: Person) -> dict[str, int]:
         " WHERE profile_id = :p",
         "company_conversations": "SELECT count(*) FROM company_conversations x"  # P3-S6
         " JOIN conversations c ON c.id = x.conversation_id WHERE c.user_id = :u",
+        "usage_events": "SELECT count(*) FROM usage_events WHERE user_id = :u",  # L3
         "audit_log": "SELECT count(*) FROM audit_log WHERE actor_id = :u OR entity_id = :u"
         " OR entity_id = :p OR before::text LIKE '%' || :e || '%'"
         " OR after::text LIKE '%' || :e || '%' OR after::text LIKE '%' || :u || '%'",
@@ -294,6 +299,8 @@ NOT_PERSONAL = {
     "hire_ledger": "money events of the organization; append-only, no person data",
     "hire_refund_requests": "a leaving reason and date on an anonymised hire",
     "roles": "a company's role; created_by is set to null when its author leaves",
+    # L3: an action name and ids for the daily paid-action limits; cascades with the user.
+    "usage_events": "paid-action counts (ids only); deleted with the user by cascade",
 }
 
 

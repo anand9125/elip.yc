@@ -53,9 +53,22 @@ class CurrentUser(BaseModel):
     role: UserRole
 
 
-def dev_auth_allowed() -> bool:
+LOOPBACK = frozenset({"127.0.0.1", "::1", "localhost"})
+
+
+def dev_auth_allowed(request: Request | None = None) -> bool:
+    """The development header is honoured only in development and tests (L3).
+
+    In development it must also come from this machine, so an API left running
+    with the default ``APP_ENV`` on an open port does not let anyone act as anyone.
+    """
     settings = get_settings()
-    return settings.dev_auth_enabled and not settings.is_production
+    if not settings.dev_auth_enabled or settings.app_env not in ("development", "test"):
+        return False
+    if settings.app_env == "development" and request is not None:
+        peer = request.client.host if request.client else None
+        return peer in LOOPBACK
+    return True
 
 
 async def _dev_user(session: AsyncSession, identifier: str, role_header: str | None) -> CurrentUser:
@@ -98,7 +111,7 @@ async def get_optional_user(
     Order: the development header (when allowed), then the session cookie.
     A session that is due for renewal gets a fresh cookie on this response.
     """
-    if x_dev_user and dev_auth_allowed():
+    if x_dev_user and dev_auth_allowed(request):
         return await _dev_user(session, x_dev_user, x_dev_role)
     token = request.cookies.get(get_auth_settings().session_cookie_name)
     if not token:

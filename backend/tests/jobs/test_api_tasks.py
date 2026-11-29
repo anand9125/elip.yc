@@ -28,6 +28,7 @@ async def _seed(db: AsyncSession) -> None:
 
 async def test_search_endpoint(client: httpx.AsyncClient, db: AsyncSession) -> None:
     await _seed(db)
+    client.headers["X-Dev-User"] = "searcher@mail.test"  # L3: signed in only
     response = await client.post(
         "/api/jobs/search",
         json={"query": "payment APIs", "filters": {"work_modes": ["remote"]}, "limit": 5},
@@ -47,6 +48,7 @@ async def test_search_endpoint(client: httpx.AsyncClient, db: AsyncSession) -> N
 
 async def test_job_detail_endpoint(client: httpx.AsyncClient, db: AsyncSession) -> None:
     await _seed(db)
+    client.headers["X-Dev-User"] = "searcher@mail.test"  # L3: signed in only
     hits = (await client.get("/api/jobs/search")).json()["hits"]
     job_id = hits[0]["job"]["id"]
     response = await client.get(f"/api/jobs/{job_id}")

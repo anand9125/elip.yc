@@ -37,9 +37,10 @@ from app.contracts import (
     MatchTrigger,
     UserRole,
 )
+from app.core import quotas
 from app.core.auth import CurrentUser, get_current_user, require_role
 from app.core.db import get_session
-from app.core.errors import ForbiddenError, NotFoundError
+from app.core.errors import NotFoundError
 from app.core.queue import enqueue
 from app.matching import service, store
 from app.matching.models import MatchRun
@@ -152,7 +153,7 @@ def _status(run: MatchRun) -> RunStatus:
 async def _check_owner(session: AsyncSession, user: CurrentUser, profile_id: uuid.UUID) -> None:
     profile = await get_sources().get_profile(session, profile_id)  # NotFoundError -> 404
     if user.role is not UserRole.ADMIN and profile.user_id != user.id:
-        raise ForbiddenError("This is not your profile.")
+        raise NotFoundError("Profile not found.")  # L3: 404, never reveal it exists
 
 
 @router.post("/profiles/{profile_id}/runs", status_code=202)
@@ -161,6 +162,7 @@ async def start_profile_run(
 ) -> RunStatus:
     """Start a match run for a profile. Poll ``GET /matching/runs/{run_id}``."""
     await _check_owner(session, user, profile_id)
+    await quotas.spend(session, "match_run", user_id=user.id)  # L3
     trigger = (body or StartRun()).trigger
     run_id = await service.start_profile_run(session, profile_id, trigger)
     run = await session.get(MatchRun, run_id)
@@ -198,7 +200,7 @@ async def get_run(run_id: uuid.UUID, session: Session, user: User) -> RunStatus:
     if run.subject_kind == MatchSubjectKind.PROFILE.value:
         await _check_owner(session, user, run.subject_id)
     elif user.role is not UserRole.ADMIN:
-        raise ForbiddenError()
+        raise NotFoundError("No such run.")  # L3: 404, never reveal it exists
     return _status(run)
 
 

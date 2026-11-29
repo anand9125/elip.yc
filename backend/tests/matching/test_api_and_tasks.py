@@ -80,10 +80,10 @@ async def test_only_the_owner_or_an_admin_may_see_a_profile(
     other = {"X-Dev-User": "wei.tan@example.com"}
     assert (
         await client.post(f"/api/matching/profiles/{pid}/runs", headers=other)
-    ).status_code == 403
+    ).status_code == 404  # L3: not yours is 404
     assert (
         await client.get(f"/api/matching/profiles/{pid}/matches", headers=other)
-    ).status_code == 403
+    ).status_code == 404  # L3: not yours is 404
     assert (await client.get(f"/api/matching/profiles/{pid}/matches")).status_code == 401
     admin = {"X-Dev-User": "ops@example.com", "X-Dev-Role": "admin"}
     assert (
@@ -110,7 +110,7 @@ async def test_job_runs_are_for_admins(seeded: AsyncSession, client: httpx.Async
     assert done.json()["state"] == "done" and done.json()["counts"]["retrieved"] == 12
     assert (
         await client.get(f"/api/matching/runs/{started.json()['run_id']}", headers=asha)
-    ).status_code == 403
+    ).status_code == 404  # L3: not yours is 404
 
 
 async def test_match_cards_feedback_and_latest_run(
@@ -164,4 +164,4 @@ async def test_match_cards_feedback_and_latest_run(
         await client.post(
             f"/api/matching/matches/{first['id']}/feedback", json={"action": "saved"}, headers=other
         )
-    ).status_code == 403
+    ).status_code == 404  # L3: not yours is 404

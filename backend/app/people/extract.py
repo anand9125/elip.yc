@@ -118,11 +118,29 @@ def _pdf_text(data: bytes) -> tuple[str, int]:
         raise BadRequestError("This PDF could not be opened.", code="resume_corrupt") from exc
 
 
+# L3: a 5 MB DOCX can unpack to gigabytes (a zip bomb). python-docx reads the
+# parts whole, so the archive is checked before it is opened.
+MAX_DOCX_UNPACKED_BYTES = 50 * 1024 * 1024
+MAX_DOCX_ENTRIES = 2000
+
+
+def check_docx_archive(data: bytes) -> None:
+    """Refuse an archive with too many parts or too much unpacked data."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            infos = archive.infolist()
+    except zipfile.BadZipFile as exc:
+        raise BadRequestError("This Word file could not be opened.", code="resume_corrupt") from exc
+    if len(infos) > MAX_DOCX_ENTRIES or sum(i.file_size for i in infos) > MAX_DOCX_UNPACKED_BYTES:
+        raise BadRequestError("This Word file is too large inside.", code="resume_too_large_inside")
+
+
 def _docx_text(data: bytes) -> str:
     import docx
     from docx.table import Table
     from docx.text.paragraph import Paragraph
 
+    check_docx_archive(data)
     try:
         document = docx.Document(io.BytesIO(data))
     except Exception as exc:

@@ -80,6 +80,16 @@ def _reset_llm() -> Iterator[None]:
     gateway.set_embedding_backend(None)
 
 
+@pytest.fixture(autouse=True)
+def _reset_rate_limits() -> Iterator[None]:
+    """The in-memory abuse limits (app.core.ratelimit) start empty in every test (L3)."""
+    from app.core import ratelimit
+
+    ratelimit.reset_all()
+    yield
+    ratelimit.reset_all()
+
+
 @pytest.fixture
 async def client(db: AsyncSession) -> AsyncIterator[httpx.AsyncClient]:
     """An HTTP client wired straight to the app (no server, no network)."""

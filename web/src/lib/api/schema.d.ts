@@ -96,6 +96,8 @@ export interface paths {
         /**
          * Verify Code
          * @description Check the code; on success start a session (cookies) and return the user.
+         *
+         *     429 after too many wrong codes from one address, across all emails.
          */
         post: operations["auth_verify_code"];
         delete?: never;
@@ -748,13 +750,14 @@ export interface paths {
         };
         /**
          * Unsubscribe Page
-         * @description The link in the email. Turns the digest off; no sign-in needed.
+         * @description The link in the email: a confirm page. It changes nothing; the button POSTs.
          */
         get: operations["delivery_unsubscribe_page"];
         put?: never;
         /**
          * Unsubscribe One Click
-         * @description RFC 8058 one-click unsubscribe (``List-Unsubscribe-Post``).
+         * @description Turn the digest off: RFC 8058 one-click (``List-Unsubscribe-Post``, 204), or
+         *     the confirm page's button (``confirm=1``, the done page).
          */
         post: operations["delivery_unsubscribe_one_click"];
         delete?: never;
@@ -6096,7 +6099,10 @@ export interface operations {
                 limit?: number;
                 offset?: number;
             };
-            header?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6143,7 +6149,10 @@ export interface operations {
     jobs_search: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6194,7 +6203,10 @@ export interface operations {
     jobs_get_job: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
             path: {
                 job_id: string;
             };
@@ -7262,6 +7274,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
             /** @description Successful Response */
             204: {
                 headers: {

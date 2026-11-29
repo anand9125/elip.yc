@@ -66,6 +66,11 @@ class ConsoleEmailSender:
     async def send(self, message: EmailMessage) -> None:
         self.sent.append(message)
         del self.sent[: -self.keep]
+        if get_settings().app_env not in ("development", "test"):
+            # Outside a developer's machine the body (sign-in codes, links) and the
+            # address are personal data and secrets: log only what kind it was (L3).
+            logger.info("email (console)", extra={"kind": message.tags.get("kind", "")})
+            return
         logger.info(
             "email (console)",
             extra={
@@ -77,14 +82,19 @@ class ConsoleEmailSender:
         )
 
 
+def header_safe(value: str) -> str:
+    """One line: CR, LF and other control characters become spaces (no header injection)."""
+    return " ".join("".join(ch if ch >= " " else " " for ch in value).split())
+
+
 def to_mime(message: EmailMessage, default_sender: str) -> MimeMessage:
     mime = MimeMessage()
-    mime["From"] = message.sender or default_sender
-    mime["To"] = message.to
-    mime["Subject"] = message.subject
+    mime["From"] = header_safe(message.sender or default_sender)
+    mime["To"] = header_safe(message.to)
+    mime["Subject"] = header_safe(message.subject)
     mime["Date"] = formatdate(localtime=False)
     for name, value in message.headers.items():
-        mime[name] = value
+        mime[header_safe(name)] = header_safe(value)
     if "Message-ID" not in mime:
         mime["Message-ID"] = make_msgid()
     mime.set_content(message.text)
@@ -125,7 +135,8 @@ class SmtpEmailSender:
             await asyncio.to_thread(self._send_blocking, mime)
         except (smtplib.SMTPException, OSError) as exc:
             raise EmailSendError(f"SMTP send failed: {type(exc).__name__}: {exc}") from exc
-        logger.info("email (smtp)", extra={"to": message.to, "subject": message.subject})
+        # No address or subject: a sign-in code is in the subject (L3).
+        logger.info("email (smtp)", extra={"kind": message.tags.get("kind", "")})
 
 
 MAIL_CATCHER_SMTP_PORT = 1025

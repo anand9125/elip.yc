@@ -120,7 +120,8 @@ async def test_replies_with_a_persons_data_are_never_cached(
 
 def test_personal_purposes_match_by_prefix_only() -> None:
     assert cache.is_personal("agent.turn") and cache.is_personal("people.parse_resume")
-    assert not cache.is_personal("agentic.x") and not cache.is_personal("match.judge")
+    assert not cache.is_personal("agentic.x") and not cache.is_personal("jobs.enrich")
+    assert cache.is_personal("match.judge") and cache.is_personal("companies.explain")  # L3
     assert not cache.is_personal("jobs.enrich")
 
 

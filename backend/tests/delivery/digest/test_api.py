@@ -68,7 +68,14 @@ async def test_unsubscribe_without_sign_in_and_tampered_token_refused(
     db.expire_all()
     assert await db.scalar(select(DigestSettings).where(DigestSettings.profile_id == pid)) is None
 
+    # L3: the link only opens a confirm page; the button POSTs.
     r = await client.get("/api/delivery/digest/unsubscribe", params={"token": token})
+    assert r.status_code == 200 and "Stop the morning email" in r.text
+    db.expire_all()
+    assert await db.scalar(select(DigestSettings).where(DigestSettings.profile_id == pid)) is None
+    r = await client.post(
+        "/api/delivery/digest/unsubscribe", params={"token": token}, data={"confirm": "1"}
+    )
     assert r.status_code == 200 and "not get the morning email" in r.text
     db.expire_all()
     row = await db.scalar(select(DigestSettings).where(DigestSettings.profile_id == pid))

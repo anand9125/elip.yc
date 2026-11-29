@@ -14,6 +14,7 @@ from app.companies.access import CurrentMember, Membership, get_membership
 from app.companies.models import Organization
 from app.companies.orgs import service
 from app.contracts.enums import OrgMemberRole, UserRole
+from app.core import ratelimit
 from app.core.auth import CurrentUser, get_current_user, require_role
 from app.core.db import get_session
 from app.core.errors import ForbiddenError
@@ -165,6 +166,7 @@ async def me(session: Session, user: User) -> MeOut:
 
 @router.post("/access-requests", response_model=OrganizationOut, status_code=201)
 async def request_access(session: Session, user: User, body: AccessRequestIn) -> OrganizationOut:
+    ratelimit.access_requests_per_user.hit(str(user.id))  # L3: each lands in the admin queue
     org = await service.request_access(
         session, user, name=body.name, domain=body.domain, note=body.note
     )
@@ -299,6 +301,7 @@ async def invite(
 ) -> InviteSentOut:
     """Always 202 with the same body: it never says whether the email has an account."""
     _require_owner(member)
+    ratelimit.invitations_per_org.hit(str(member.organization_id))  # L3: each sends an email
     row = await service.invite(session, user, member.organization_id, body.email)
     await session.commit()
     return InviteSentOut(email=row.email, expires_at=row.expires_at)

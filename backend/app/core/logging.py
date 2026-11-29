@@ -89,6 +89,10 @@ def configure_logging(level: str = "INFO", fmt: str = "json") -> None:
         uv_logger.propagate = True
     # The middleware below logs each request; uvicorn's own access line is noise.
     logging.getLogger("uvicorn.access").disabled = True
+    # L3: httpx logs every outbound URL at INFO, query string included (a signed
+    # link, an OAuth code). Only its warnings reach the logs.
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)
 
 
 class RequestContextMiddleware:

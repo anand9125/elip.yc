@@ -15,12 +15,15 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent import events
 from app.agent.company import conversations as service
 from app.agent.company.conversations import CompanyConversationView
+from app.agent.company.models import CompanyConversation
 from app.agent.store import MessageView
+from app.core import quotas
 from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 
@@ -88,6 +91,13 @@ async def company_post_message(
     """Send a message; the reply streams back as server-sent events (P3-S6 report).
     The turn runs on the server whether or not the client stays connected."""
     await service.check_can_post(session, user, conversation_id)
+    org_id = await session.scalar(  # L3: the turn counts against the organization
+        select(CompanyConversation.organization_id).where(
+            CompanyConversation.conversation_id == conversation_id
+        )
+    )
+    await quotas.spend(session, "company_chat_turn", organization_id=org_id)
+    await session.commit()
     turn = service.start_turn(user, conversation_id, body.content)
 
     async def stream() -> AsyncIterator[str]:

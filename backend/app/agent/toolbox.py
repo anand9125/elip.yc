@@ -31,6 +31,7 @@ from app.contracts import (
     Seniority,
     WorkMode,
 )
+from app.core import quotas
 from app.core.errors import AppError
 from app.jobs import service as jobs_service
 from app.llm.tools import ToolSpec
@@ -403,7 +404,10 @@ class DbToolBox(BaseToolBox):
         return explanation_view(match, await self._job(match.job_id))
 
     async def tool_find_matches(self, args: NoArgs) -> dict[str, Any]:
-        run_id = await ports.start_match_run(self.session, self._profile())
+        profile_id = self._profile()
+        # L3: the model cannot spend past the person's own daily limits.
+        await quotas.spend(self.session, "match_run", user_id=self.user_id)
+        run_id = await ports.start_match_run(self.session, profile_id)
         return {
             "run_id": str(run_id),
             "state": "queued",
@@ -414,6 +418,7 @@ class DbToolBox(BaseToolBox):
         profile_id = self._profile()
         if await self._job(args.job_id) is None:
             raise ToolFailure("No such job.")
+        await quotas.spend(self.session, "tailoring_draft", user_id=self.user_id)  # L3
         return await ports.tailoring().create_draft(
             self.session, profile_id=profile_id, job_id=args.job_id
         )

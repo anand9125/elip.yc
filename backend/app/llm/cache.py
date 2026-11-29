@@ -56,7 +56,16 @@ class CacheSettings(BaseSettings):
 # words, their drafts). They are never read from or written to the cache, so a
 # cached copy cannot outlive the person's account. A purpose matches an entry
 # exactly or as a dotted prefix ("agent" covers "agent.turn").
-PERSONAL_PURPOSES = ("people.parse_resume", "agent", "delivery.tailor_resume")
+# L3: the match judge and the company explanations also quote the person's
+# profile in their reasons ("Built payment APIs [profile: ...]"), so they are
+# personal too. Evals still cache them (their inputs are fixtures).
+PERSONAL_PURPOSES = (
+    "people.parse_resume",
+    "agent",
+    "delivery.tailor_resume",
+    "match.judge",
+    "companies.explain",
+)
 
 _override: bool | None = None
 _fixture_data: ContextVar[bool] = ContextVar("llm_cache_fixture_data", default=False)
