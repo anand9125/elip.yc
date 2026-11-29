@@ -5,10 +5,9 @@ Updated by the orchestrator on every launch, report, return and merge.
 States: `planned` → `briefed` → `running` → `reported` → `merged`
 (or `returned` when sent back for fixes, `blocked` when stuck).
 
-**Now: PAUSED for a laptop shutdown (2026-11-29).** Read `RESUME.md` first.
-Phases 1 and 2 are complete. Phase 3 is built and proven; its last step
-(P3-S8) is not merged. L5 is merged; L1, L2 and L3 are saved unfinished on
-their branches; L4 and L6 are not started.
+**Now:** Phases 1, 2 and 3 are complete (Phase 3 gate passed 2026-11-29).
+Phase 4-local: L1, L2 and L5 are merged; L3 is integrating with main; L4
+(UI and UX pass) is running; L6 (final gate) is last.
 
 ## Phase 1: Core engine
 
@@ -49,17 +48,17 @@ their branches; L4 and L6 are not started.
 | P3-S4 | Hosted applications and public job pages (backend) | merged | `p3-s4-applications` | `reports/P3-S4.md` | 2026-11-29 |
 | P3-S6 | Company agent and company-facing explanations | merged | `p3-s6-company-agent` | `reports/P3-S6.md` | 2026-11-29 |
 | P3-S7 | Company screens, first pass | merged | `p3-s7-company-ui` | `reports/P3-S7.md` | 2026-11-29, `fbef33c` |
-| P3-S8 | Company side completed, and the Phase 3 gate | PAUSED: reported, integrating with main | `p3-s8-company-gate` | `reports/P3-S8.md` (on its branch) | |
+| P3-S8 | Company side completed, and the Phase 3 gate | merged | `p3-s8-company-gate` | `reports/P3-S8.md` | 2026-11-29, `58c7167` |
 | P3-S9 | (folded into P3-S8) | | | | |
 
 ## Phase 4-local: Complete and polished (A21, B44)
 
 | Step | Name | State | Branch | Report | Merged |
 |---|---|---|---|---|---|
-| L1 | Local operations: mail inbox, scheduled jobs, `make demo` | PAUSED: reported, three fixes applied, checks unfinished | `l1-local-ops` | `reports/L1.md` (on its branch) | |
-| L2 | Quality pass | PAUSED: work and measurements done, final check and report unfinished | `l2-quality` | | |
-| L3 | Security and privacy review | PAUSED: tests written, full run and report unfinished | `l3-security` | | |
-| L4 | UI and UX pass, both sides | planned (after P3-S8 and L5) | | | |
+| L1 | Local operations: mail inbox, scheduled jobs, `make demo` | merged | `l1-local-ops` | `reports/L1.md` | 2026-11-29, `8f4eff7` |
+| L2 | Quality pass | merged | `l2-quality` | `reports/L2.md` | 2026-11-29, `6be91ad` |
+| L3 | Security and privacy review | reported; integrating with main | `l3-security` | `reports/L3.md` (on its branch) | |
+| L4 | UI and UX pass, both sides | running | `l4-ui-ux` | | |
 | L5 | Launch surface: landing, pricing, questions, legal, the name | merged | `l5-launch` | `reports/L5.md` | 2026-11-29, `aacd5c4` |
 | L6 | Final local gate and Anand's test checklist | planned (last) | | | |
 
@@ -143,3 +142,9 @@ Not started. Waits for Anand's word (A21).
 | 2026-11-29 | L1 reported "done". Orchestrator check on main: 949 backend and 77 web tests pass, but 13 of 23 browser tests fail (they read the sign-in code from the API log; L1 moved development email to the mail inbox). Not merged; returned with three fixes. Process change: every merge runs `make e2e` and reads its exit code |
 | 2026-11-29 | P3-S8 reported "done with gaps" (0.30 US dollars): the whole company journey passed a real walk-through, from an access request to an anonymised hire after account deletion. Returned to merge main (L5) |
 | 2026-11-29 | **Paused for shutdown at Anand's request.** The four running sessions were interrupted and their work saved as WIP commits on their branches; tmux sessions closed; containers stopped cleanly. Spend 28.99 US dollars. `RESUME.md` holds the exact state and the first steps |
+| 2026-11-29 | Resumed after the shutdown. All four paused sessions continued from their saved work and reported |
+| 2026-11-29 | L1 merged as `8f4eff7` (23 browser tests, exit 0, re-run by the orchestrator). `make infra` now works in a shell with a dead `DOCKER_HOST` |
+| 2026-11-29 | L2 reported "done with gaps" (3.19 US dollars): over-rating 12 to 4, label accuracy 0.82 to 0.86 (hold-out 0.72 to 0.76), B47 implemented, 13 boards and 659 jobs added, memory and agent suites pass. Merged as `6be91ad`: 980 backend, 77 web, 23 browser tests, both exit codes 0. `elip_real` and `elip_dev` now hold 39,197 jobs |
+| 2026-11-29 | P3-S8 integrated with L5 and merged as `58c7167` on top of L1 and L2 (one conflict: two versions of `candidate.v3.md`; kept L2's text with the product-name placeholder): 999 backend, 82 web, 24 browser tests, both exit codes 0. **Phase 3 gate passed** |
+| 2026-11-29 | L3 reported "done with gaps" (no spend): 17 findings fixed (2 high, both cost abuse), 217 security tests, `docs/SECURITY.md`. Returned to merge main and apply B50 |
+| 2026-11-29 | Postgres crashed a second time on dropping `elip_dev`; B51 replaces that operation. L4 launched (B52) |
