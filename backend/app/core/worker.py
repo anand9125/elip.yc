@@ -35,8 +35,12 @@ def _on_outside_development(flag: bool | None, settings: Settings) -> bool:
 
 
 def job_refresh_enabled(settings: Settings) -> bool:
-    """The scheduled job refresh runs outside development always, in development on request."""
-    return _on_outside_development(_RefreshFlag().jobs_refresh_enabled, settings)
+    """The scheduled job refresh is off in every environment unless
+    JOBS_REFRESH_ENABLED=true. It fetches every job board and enriches each new or
+    changed posting with a paid model call, so it never starts by itself, in
+    production either. One run by hand is still possible with the jobs command."""
+    del settings  # the same rule everywhere
+    return bool(_RefreshFlag().jobs_refresh_enabled)
 
 
 def digest_tick_enabled(settings: Settings) -> bool:
@@ -68,7 +72,7 @@ async def run_worker(*, wait: bool = True, queues: list[str] | None = None) -> N
         off = set()
         if not job_refresh_enabled(settings):
             off.add(JOB_REFRESH_ID)
-            logger.info("jobs.refresh is off in development (set JOBS_REFRESH_ENABLED=true)")
+            logger.info("jobs.refresh is off (set JOBS_REFRESH_ENABLED=true to schedule it)")
         if not digest_tick_enabled(settings):
             off.add(DIGEST_TICK_ID)
             logger.info("delivery.digest_tick is off in development (set DIGEST_TICK_ENABLED=true)")
