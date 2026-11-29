@@ -7,7 +7,7 @@ States: `planned` → `briefed` → `running` → `reported` → `merged`
 
 **Now:** Phases 1, 2 and 3 are complete. Phase 4-local: L1 to L5 are all
 merged. Only L6 (the final local gate and Anand's checklist) is left; it is
-not started, waiting for Anand's answer on whether to run it.
+running.
 
 ## Phase 1: Core engine
 
@@ -60,7 +60,7 @@ not started, waiting for Anand's answer on whether to run it.
 | L3 | Security and privacy review | merged | `l3-security` | `reports/L3.md` | 2026-11-29 |
 | L4 | UI and UX pass, both sides | merged | `l4-ui-ux` | `reports/L4.md` | 2026-11-29 |
 | L5 | Launch surface: landing, pricing, questions, legal, the name | merged | `l5-launch` | `reports/L5.md` | 2026-11-29, `aacd5c4` |
-| L6 | Final local gate and Anand's test checklist | planned (last) | | | |
+| L6 | Final local gate and Anand's test checklist | running | `l6-final-gate` | | |
 
 ## Phase 6: Production
 
@@ -152,3 +152,4 @@ Not started. Waits for Anand's word (A21).
 | 2026-11-29 | L4 reported "done with gaps" (no spend): 242 findings before, 0 serious accessibility findings, 0 console errors and 0 layout problems after, on 44 screens; 13 emails on one layout; three kinds of email had dead links, fixed. Its session could not merge main (permission refused), so the orchestrator did: one import conflict, API client regenerated |
 | 2026-11-29 | The merged tree failed one test, by design: the L3 access walk flagged two routes L4 added with no access rule. Rules added (owner-only invitation revoke; admin-only claim evidence); the walk proves both. Security suite 228 passed, `make e2e` 33 passed, both exit 0. Merged and pushed |
 | 2026-11-29 | Anand asked whether enough has been done. Orchestrator recommended finishing with L6 (README, test checklist, fresh-clone setup) and asked him to choose |
+| 2026-11-29 | Anand said to go ahead. L6 launched |
