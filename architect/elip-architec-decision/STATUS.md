@@ -5,9 +5,9 @@ Updated by the orchestrator on every launch, report, return and merge.
 States: `planned` → `briefed` → `running` → `reported` → `merged`
 (or `returned` when sent back for fixes, `blocked` when stuck).
 
-**Now:** Phases 1, 2 and 3 are complete. Phase 4-local: L1 to L5 are all
-merged. Only L6 (the final local gate and Anand's checklist) is left; it is
-running.
+**Now: PAUSED at Anand's request (2026-11-29, evening).** Read `RESUME.md`
+first. Phases 1 to 3 and L1 to L5 are complete and merged. L6, the final
+local gate, is nearly done and saved on its branch, not merged.
 
 ## Phase 1: Core engine
 
@@ -60,7 +60,7 @@ running.
 | L3 | Security and privacy review | merged | `l3-security` | `reports/L3.md` | 2026-11-29 |
 | L4 | UI and UX pass, both sides | merged | `l4-ui-ux` | `reports/L4.md` | 2026-11-29 |
 | L5 | Launch surface: landing, pricing, questions, legal, the name | merged | `l5-launch` | `reports/L5.md` | 2026-11-29, `aacd5c4` |
-| L6 | Final local gate and Anand's test checklist | running | `l6-final-gate` | | |
+| L6 | Final local gate and Anand's test checklist | PAUSED: walk-throughs, README, checklist and draft report done; final checks unfinished | `l6-final-gate` | `reports/L6.md` (draft, on its branch) | |
 
 ## Phase 6: Production
 
@@ -153,3 +153,6 @@ Not started. Waits for Anand's word (A21).
 | 2026-11-29 | The merged tree failed one test, by design: the L3 access walk flagged two routes L4 added with no access rule. Rules added (owner-only invitation revoke; admin-only claim evidence); the walk proves both. Security suite 228 passed, `make e2e` 33 passed, both exit 0. Merged and pushed |
 | 2026-11-29 | Anand asked whether enough has been done. Orchestrator recommended finishing with L6 (README, test checklist, fresh-clone setup) and asked him to choose |
 | 2026-11-29 | Anand said to go ahead. L6 launched |
+| 2026-11-29 | L6 passed both real walk-throughs and wrote the README and Anand's checklist; found and fixed five bugs on its branch. It overspent: 2.37 against a 2.00 limit, from eval cache misses (1.08) and periodic digests that `WORKER_PERIODIC=false` failed to pause (0.70). Told to make no further paid calls |
+| 2026-11-29 | The orchestrator started the app on main for Anand with `make demo`. The digest tick ran three paid match searches for sample people before and after a restart meant to pause it: 0.70 US dollars. One queued digest task cancelled. Cause: the pause setting does not work on main (fixed on the L6 branch) |
+| 2026-11-29 | **Paused at Anand's request.** L6 saved as a WIP commit on its branch; sessions closed; app and containers stopped. Spend 32.06 US dollars. `RESUME.md` rewritten with the exact state |
