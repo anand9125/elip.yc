@@ -35,7 +35,7 @@ function ContactBox({ app }: { app: CompanyApplication }) {
   if (!app.contact) return null;
   const c = app.contact;
   return (
-    <div className="bg-success/5 border-success/30 flex flex-col gap-1.5 rounded-lg border p-3 text-sm" data-testid="application-contact">
+    <div className="bg-success/5 border-success/30 flex flex-col gap-1.5 rounded-2xl border p-3 text-sm" data-testid="application-contact">
       {c.name && (
         <p className="flex items-center gap-2 font-medium">
           <User className="size-4" aria-hidden /> {c.name}
@@ -99,7 +99,7 @@ function StatusControl({ app, onChanged }: { app: CompanyApplication; onChanged:
         ))}
       </div>
       {pick && (
-        <div className="bg-secondary/60 flex flex-col gap-2 rounded-lg border p-3 text-sm" data-testid="status-confirm">
+        <div className="bg-secondary/60 flex flex-col gap-2 rounded-2xl border p-3 text-sm" data-testid="status-confirm">
           <p>{REVIEW_TELLS[pick]}</p>
           <div className="flex gap-2">
             <Button size="sm" onClick={() => void confirm()} disabled={busy}>
@@ -238,7 +238,7 @@ export function RoleApplications({ role }: { role: RoleView }) {
       <p className="text-muted-foreground text-xs">
         Each person agreed to share their resume and contact details with you for this role when they applied.
       </p>
-      <ul className="flex flex-col divide-y overflow-hidden rounded-lg border">
+      <ul className="flex flex-col divide-y overflow-hidden rounded-2xl border">
         {items.map((a) => (
           <ApplicationRow key={a.id} app={a} onChanged={(n) => setItems((all) => all?.map((x) => (x.id === n.id ? n : x)) ?? null)} />
         ))}

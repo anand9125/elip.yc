@@ -232,7 +232,7 @@ export function ResumeFlow({
             </div>
           )}
           {stage.kind === "failed" && (
-            <div role="alert" className="border-destructive/30 bg-destructive/10 flex items-start gap-3 rounded-lg border p-4 text-sm">
+            <div role="alert" className="border-destructive/30 bg-destructive/10 flex items-start gap-3 rounded-2xl border p-4 text-sm">
               <AlertTriangle className="text-destructive mt-0.5 size-4 shrink-0" />
               <div>
                 <p className="font-medium">We could not read {stage.resume.file_name ?? "that resume"}.</p>
@@ -394,7 +394,7 @@ function ProfileReview({
       </div>
 
       {drops.length > 0 && (
-        <section aria-labelledby="drops-title" className="bg-secondary/60 rounded-lg border p-4 text-sm">
+        <section aria-labelledby="drops-title" className="bg-secondary/60 rounded-2xl border p-4 text-sm">
           <h3 id="drops-title" className="flex items-center gap-2 font-medium">
             <AlertTriangle className="size-4" /> Left out because we could not find it in your resume
           </h3>
@@ -476,7 +476,7 @@ function ProfileReview({
         {(draft.experiences ?? []).length === 0 && <p className="text-muted-foreground text-sm">No roles found.</p>}
         <ol className="flex flex-col gap-4">
           {(draft.experiences ?? []).map((exp, i) => (
-            <li key={i} className="bg-card flex flex-col gap-3 rounded-lg border p-4" data-testid="experience">
+            <li key={i} className="bg-card flex flex-col gap-3 rounded-2xl border p-4" data-testid="experience">
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Title">
                   <Input value={exp.title} onChange={(e) => update({ experiences: replaceAt(draft.experiences, i, { ...exp, title: e.target.value }) })} />
@@ -533,7 +533,7 @@ function ProfileReview({
       <Section title="Education">
         <ul className="flex flex-col gap-3">
           {(draft.education ?? []).map((ed, i) => (
-            <li key={i} className="bg-card grid gap-3 rounded-lg border p-4 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end" data-testid="education">
+            <li key={i} className="bg-card grid gap-3 rounded-2xl border p-4 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end" data-testid="education">
               <Field label="Institution">
                 <Input value={ed.institution} onChange={(e) => update({ education: replaceAt(draft.education, i, { ...ed, institution: e.target.value }) })} />
               </Field>

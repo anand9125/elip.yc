@@ -150,7 +150,7 @@ function RequestIntro({
       </Button>
     );
   return (
-    <div className="bg-secondary/60 flex flex-col gap-3 rounded-lg border p-3" data-testid="intro-form">
+    <div className="bg-secondary/60 flex flex-col gap-3 rounded-2xl border p-3" data-testid="intro-form">
       <p className="text-sm">
         We will tell this person your company&apos;s name, the role, why they were picked and your note, and ask if they
         want to be introduced. They decide. You get their name and contact details only if they say yes. The request

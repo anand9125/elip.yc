@@ -179,7 +179,7 @@ function ReportHire({
         <Input value={title} onChange={(e) => setTitle(e.target.value)} name="title" />
       </label>
       {preview && (
-        <div className="bg-secondary/60 flex flex-col gap-2 rounded-lg border p-3 text-sm" data-testid="fee-preview">
+        <div className="bg-secondary/60 flex flex-col gap-2 rounded-2xl border p-3 text-sm" data-testid="fee-preview">
           <p className="text-base font-semibold" data-testid="fee-amount">
             {feeHeading(preview)}
           </p>
@@ -245,7 +245,7 @@ function RefundForm({ hire, terms, onDone }: { hire: Hire; terms: Terms; onDone:
       </Button>
     );
   return (
-    <div className="bg-secondary/60 flex flex-col gap-3 rounded-lg border p-3 text-sm" data-testid="refund-form">
+    <div className="bg-secondary/60 flex flex-col gap-3 rounded-2xl border p-3 text-sm" data-testid="refund-form">
       <p>
         A full refund is due when they resign or are let go for performance or conduct on or before{" "}
         <strong>{formatDate(hire.refund_deadline)}</strong>, and you tell us within {terms.refund_report_days} days of their last day.
@@ -335,7 +335,7 @@ function HireCard({ hire, name, terms }: { hire: Hire; name: string; terms: Term
       </dl>
       {hire.closed_reason && <p className="text-muted-foreground text-sm">{hire.closed_reason}</p>}
       {hire.invoice && (
-        <div className="flex flex-col gap-1 rounded-lg border p-3 text-sm sm:flex-row sm:items-center sm:justify-between" data-testid="invoice">
+        <div className="flex flex-col gap-1 rounded-2xl border p-3 text-sm sm:flex-row sm:items-center sm:justify-between" data-testid="invoice">
           <span>
             Invoice <strong data-testid="invoice-number">{hire.invoice.number}</strong> · {money(hire.invoice.amount, hire.invoice.currency)} ·
             issued {formatDate(hire.invoice.issued_on)} · <span data-testid="invoice-due">due {formatDate(hire.invoice.due_on)}</span>
@@ -512,7 +512,7 @@ export function HiresScreen({ initialIntroduction }: { initialIntroduction: stri
             <Receipt className="size-4" aria-hidden /> No hires reported yet. Each one you report shows here with its invoice.
           </div>
         ) : (
-          <ul className="flex flex-col divide-y overflow-hidden rounded-lg border">
+          <ul className="flex flex-col divide-y overflow-hidden rounded-2xl border">
             {hires.map((h) => (
               <HireCard key={h.id} hire={h} name={personName(h.introduction_id ? byIntro.get(h.introduction_id) : undefined)} terms={terms} />
             ))}
@@ -525,7 +525,7 @@ export function HiresScreen({ initialIntroduction }: { initialIntroduction: stri
       {claims.length > 0 && (
         <section className="flex flex-col gap-2" aria-label="Claims" data-testid="claims">
           <h2 className="font-semibold">Prior-contact claims</h2>
-          <ul className="flex flex-col divide-y overflow-hidden rounded-lg border text-sm">
+          <ul className="flex flex-col divide-y overflow-hidden rounded-2xl border text-sm">
             {claims.map((c) => (
               <li key={c.id} className="bg-card flex flex-wrap items-center gap-2 p-3">
                 <Badge variant={c.status === "accepted" ? "success" : c.status === "rejected" ? "destructive" : "secondary"}>{c.status}</Badge>
@@ -547,7 +547,7 @@ export function HiresScreen({ initialIntroduction }: { initialIntroduction: stri
           ) : (
             <ul className="grid gap-2 sm:grid-cols-2">
               {account.balances.map((b) => (
-                <li key={b.currency} className="bg-card rounded-lg border p-3 text-sm">
+                <li key={b.currency} className="bg-card rounded-2xl border p-3 text-sm">
                   <p className="font-medium">{b.currency}</p>
                   <p>Billed {money(b.billed, b.currency)} · paid {money(b.paid, b.currency)}</p>
                   <p className={b.outstanding > 0 ? "font-medium" : "text-muted-foreground"} data-testid="outstanding">
@@ -558,7 +558,7 @@ export function HiresScreen({ initialIntroduction }: { initialIntroduction: stri
             </ul>
           )}
           {account.ledger.length > 0 && (
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="overflow-x-auto rounded-2xl border">
               <table className="w-full text-sm">
                 <thead className="bg-secondary/60 text-left text-xs">
                   <tr>

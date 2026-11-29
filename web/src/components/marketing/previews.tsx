@@ -14,7 +14,7 @@ export function MatchPreview() {
     <div className={frame} data-testid="preview-match">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted-foreground">Northwind</span>
-        <span className={`${badge} border-success/30 bg-success/10 text-success`}>Strong fit</span>
+        <span className={`${badge} bg-foreground text-background border-foreground`}>Strong fit</span>
       </div>
       <h3 className="mt-1 text-base font-semibold">Senior Backend Engineer</h3>
       <p className="text-muted-foreground flex items-center gap-1 text-sm">
@@ -113,7 +113,7 @@ export function ShortlistPreview() {
   return (
     <div className={frame} data-testid="preview-shortlist">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className={`${badge} border-success/30 bg-success/10 text-success`}>Strong fit</span>
+        <span className={`${badge} bg-foreground text-background border-foreground`}>Strong fit</span>
         <span className="text-muted-foreground">Backend engineer · 6 years · Bengaluru</span>
       </div>
       <p className="mt-3 text-sm font-medium">Built a ledger from scratch and led the team that runs it.</p>

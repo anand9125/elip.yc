@@ -121,7 +121,7 @@ function Reply({
         </p>
       )}
       {item.status === "error" && (
-        <div role="alert" className="border-destructive/30 bg-destructive/10 flex flex-wrap items-center gap-3 rounded-lg border p-3" data-testid="reply-error">
+        <div role="alert" className="border-destructive/30 bg-destructive/10 flex flex-wrap items-center gap-3 rounded-2xl border p-3" data-testid="reply-error">
           <AlertTriangle className="text-destructive size-4 shrink-0" />
           <span className="flex-1">{item.error ?? "The reply failed."}</span>
           {onRetry && (
@@ -142,7 +142,7 @@ function MemoryNote({ learned }: { learned: string[] }) {
   return (
     <aside
       aria-label="What I noted"
-      className="bg-accent/40 flex flex-col gap-1 rounded-lg border border-dashed px-3 py-2 text-xs"
+      className="bg-accent/40 flex flex-col gap-1 rounded-2xl border border-dashed px-3 py-2 text-xs"
       data-testid="memory-note"
     >
       {learned.map((l, i) => (
@@ -186,7 +186,7 @@ function ToolLine({ part, hide }: { part: ToolPart; hide: Set<string> }) {
       {cards.draft && (
         <Link
           href={`/resume/tailored/${cards.draft.tailored_resume_id}`}
-          className="bg-card hover:bg-secondary focus-visible:outline-ring flex items-center gap-3 rounded-lg border p-3 focus-visible:outline-2"
+          className="bg-card hover:bg-secondary focus-visible:outline-ring flex items-center gap-3 rounded-2xl border p-3 focus-visible:outline-2"
           data-testid="draft-card"
         >
           <FileText className="text-primary size-5 shrink-0" aria-hidden />
@@ -206,7 +206,7 @@ function ToolLine({ part, hide }: { part: ToolPart; hide: Set<string> }) {
 const ROLE_STATUS: Record<string, string> = { draft: "Draft", open: "Open", paused: "Paused", closed: "Closed" };
 
 function CompanyResult({ cards }: { cards: CompanyCards }) {
-  const link = "bg-card hover:bg-secondary focus-visible:outline-ring flex items-center gap-3 rounded-lg border p-3 focus-visible:outline-2";
+  const link = "bg-card hover:bg-secondary focus-visible:outline-ring flex items-center gap-3 rounded-2xl border p-3 focus-visible:outline-2";
   return (
     <>
       {cards.role && (
@@ -228,7 +228,7 @@ function CompanyResult({ cards }: { cards: CompanyCards }) {
         <div className="flex flex-col gap-2" data-testid="shortlist-card">
           <ul className="grid gap-2 sm:grid-cols-2" aria-label="Shortlist">
             {cards.shortlist.people.slice(0, 4).map((p) => (
-              <li key={p.profile_id} className="bg-card rounded-lg border p-3">
+              <li key={p.profile_id} className="bg-card rounded-2xl border p-3">
                 <span className="block font-medium">{p.headline ?? "A candidate"}</span>
                 <span className="text-muted-foreground block text-xs">
                   {[p.seniority ? label(p.seniority) : null, p.location].filter(Boolean).join(" · ")}
@@ -267,7 +267,7 @@ function CompanyResult({ cards }: { cards: CompanyCards }) {
 /** A company's initial on a tile, standing in for a logo. */
 function Monogram({ name }: { name?: string | null }) {
   return (
-    <span aria-hidden className="font-display bg-secondary grid size-8 shrink-0 place-items-center rounded-lg border text-base">
+    <span aria-hidden className="font-display bg-secondary grid size-8 shrink-0 place-items-center rounded-2xl border text-base">
       {(name ?? "?").trim()[0]?.toUpperCase() ?? "?"}
     </span>
   );

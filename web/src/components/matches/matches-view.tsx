@@ -198,7 +198,7 @@ export function MatchesView({ only, digestDate, focus }: { only?: string[]; dige
       </div>
 
       {!run && !running && (
-        <div className="bg-card flex flex-col gap-2 rounded-lg border p-4 text-sm" data-testid="first-search">
+        <div className="bg-card flex flex-col gap-2 rounded-2xl border p-4 text-sm" data-testid="first-search">
           <p className="font-medium">Ready for your first search.</p>
           <p className="text-muted-foreground">
             Press <span className="text-foreground font-medium">Find matches</span>. We read the open jobs against your
@@ -216,7 +216,7 @@ export function MatchesView({ only, digestDate, focus }: { only?: string[]; dige
       )}
       {run?.state === "running" && <Funnel run={run} />}
       {run?.state === "failed" && (
-        <div role="alert" className="border-destructive/30 bg-destructive/10 flex items-start gap-3 rounded-lg border p-4 text-sm">
+        <div role="alert" className="border-destructive/30 bg-destructive/10 flex items-start gap-3 rounded-2xl border p-4 text-sm">
           <AlertTriangle className="text-destructive mt-0.5 size-4 shrink-0" />
           <div>
             <p className="font-medium">This run failed.</p>
@@ -228,7 +228,7 @@ export function MatchesView({ only, digestDate, focus }: { only?: string[]; dige
         </div>
       )}
       {run?.state === "skipped" && (
-        <p role="status" className="bg-secondary/60 rounded-lg border p-3 text-sm">
+        <p role="status" className="bg-secondary/60 rounded-2xl border p-3 text-sm">
           Nothing changed since your last run: same profile, same rules, same open jobs. These are the same matches.
         </p>
       )}
@@ -244,7 +244,7 @@ export function MatchesView({ only, digestDate, focus }: { only?: string[]; dige
             </TabButton>
           </div>
           {tab === "kept" && onlySet && (
-            <div role="status" className="bg-accent/40 flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm" data-testid="digest-filter">
+            <div role="status" className="bg-accent/40 flex flex-wrap items-center justify-between gap-2 rounded-2xl border p-3 text-sm" data-testid="digest-filter">
               <span>
                 The matches from your morning email{digestDate ? ` of ${formatDate(digestDate)}` : ""}.
               </span>
@@ -392,7 +392,7 @@ const STAGES: Array<{ key: string; label: string; count: (r: RunStatus) => strin
 function Funnel({ run }: { run: RunStatus }) {
   const current = Math.max(0, STAGES.findIndex((s) => s.key === run.stage));
   return (
-    <ol className="bg-card flex flex-col gap-2 rounded-lg border p-4 text-sm" aria-label="Progress" data-testid="funnel">
+    <ol className="bg-card flex flex-col gap-2 rounded-2xl border p-4 text-sm" aria-label="Progress" data-testid="funnel">
       {STAGES.map((stage, i) => {
         const state = i < current ? "done" : i === current ? "active" : "waiting";
         return (
@@ -435,7 +435,7 @@ function NoMatches({ run, hidden }: { run: RunStatus; hidden: number }) {
 }
 
 const LABEL_STYLE: Record<string, string> = {
-  strong_fit: "border-success/30 bg-success/10 text-success",
+  strong_fit: "bg-foreground text-background border-foreground",
   fit: "border-primary/30 bg-primary/10 text-primary",
   stretch: "text-muted-foreground",
 };
@@ -602,7 +602,7 @@ function SetAside({ ruled }: { ruled: MatchView[] }) {
             <Ban className="text-destructive size-4" /> {group.title}{" "}
             <span className="text-muted-foreground font-normal">({group.items.length})</span>
           </h3>
-          <ul className="flex flex-col divide-y rounded-lg border">
+          <ul className="flex flex-col divide-y rounded-2xl border">
             {group.items.map((m) => (
               <li key={m.id} id={`match-${m.id}`} className="bg-card flex scroll-mt-20 flex-col gap-1 p-3 text-sm sm:flex-row sm:items-baseline sm:gap-4" data-testid="set-aside-item">
                 <div className="min-w-0 flex-1">
@@ -625,7 +625,7 @@ function SetAside({ ruled }: { ruled: MatchView[] }) {
             These were not ruled out. You already have better jobs from the same company, so we kept the list varied.
             They come back if those jobs close or you dismiss them.
           </p>
-          <ul className="flex flex-col divide-y rounded-lg border">
+          <ul className="flex flex-col divide-y rounded-2xl border">
             {heldBack.map((m) => (
               <li key={m.id} id={`match-${m.id}`} className="bg-card flex scroll-mt-20 flex-col gap-1 p-3 text-sm sm:flex-row sm:items-baseline sm:gap-4" data-testid="held-back-item">
                 <div className="min-w-0 flex-1">

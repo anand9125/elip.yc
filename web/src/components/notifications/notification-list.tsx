@@ -146,7 +146,7 @@ export function NotificationList() {
           <CheckCheck /> Mark all as read
         </Button>
       </div>
-      <ul className="flex flex-col divide-y rounded-lg border" aria-label="Notifications">
+      <ul className="flex flex-col divide-y rounded-2xl border" aria-label="Notifications">
         {items.map((n) => {
           const { title, body } = describe(n);
           const href = notificationHref(n);
