@@ -34,13 +34,15 @@ type BriefRow = "role" | "skills" | "experience" | "place" | "modes" | "jobTypes
 
 type Answers = {
   draft: ProfileData | null;
+  /** Between jobs: the title is then their last one or the one they want, and no current company is saved. */
+  notWorking: boolean;
   modes: WorkMode[];
   jobTypes: string[];
   visible: boolean;
   start: string | null;
   pay: Pay;
 };
-const EMPTY: Answers = { draft: null, modes: [], jobTypes: [], visible: true, start: null, pay: { amount: 0, period: "year", currency: "INR" } };
+const EMPTY: Answers = { draft: null, notWorking: false, modes: [], jobTypes: [], visible: true, start: null, pay: { amount: 0, period: "year", currency: "INR" } };
 
 /** Which rows of the brief each question fills. */
 const LIT: Record<Step, BriefRow[]> = { resume: [], role: ["role", "skills"], level: ["experience"], place: ["place", "modes"], search: ["jobTypes", "start", "visible"], pay: ["pay"] };
@@ -215,7 +217,7 @@ function Brief({ answers, step, stage, fileName }: { answers: Answers; step: Ste
           <div className="relative flex items-start justify-between gap-4 border-b px-6 pt-6 pb-5">
             <div className="min-w-0">
               <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">Your brief</p>
-              <p className="font-display mt-1.5 truncate text-3xl leading-tight tracking-[-0.02em]">
+              <p className="font-display mt-1.5 text-3xl leading-[1.05] tracking-[-0.02em] text-balance [overflow-wrap:anywhere]">
                 {d ? <Value>{d.contact?.full_name?.trim() || "You"}</Value> : <span className="text-muted-foreground">{reading ? "Reading…" : "Not started"}</span>}
               </p>
             </div>
@@ -240,6 +242,7 @@ function Brief({ answers, step, stage, fileName }: { answers: Answers; step: Ste
           <dl key={d ? "read" : "empty"} className={cn("relative flex flex-col gap-0.5 px-3 py-3", d && "cascade")}>
             <Row name="Role" n={0} reading={reading} lit={lit("role")} filled={Boolean(d?.current_title?.trim())}>
               <Value>{d?.current_title?.trim()}</Value>
+              {answers.notWorking && <span className="text-muted-foreground msg-in block">Not working right now</span>}
             </Row>
             <Row name="Skills" n={1} reading={reading} lit={lit("skills")} filled={skills.length > 0}>
               <span className="flex flex-wrap gap-1.5">
@@ -337,13 +340,15 @@ function ReadCard({ ctx }: { ctx: ReviewContext }) {
 
 type StepProps = { a: Answers; set: (patch: Partial<Answers>) => void; update: (patch: Partial<ProfileData>) => void; errors: Record<string, string | undefined> };
 
-function RoleStep({ a, update, errors }: StepProps) {
+function RoleStep({ a, set, update, errors }: StepProps) {
   const [skill, setSkill] = React.useState("");
   const [all, setAll] = React.useState(false);
   const d = a.draft!;
   const skills = d.skills ?? [];
   const shown = all ? skills : skills.slice(0, 10);
   const roles = d.experiences ?? [];
+  const title = (d.current_title ?? "").trim().toLowerCase();
+  const picks = [...new Set(roles.map((r) => r.title.trim()).filter(Boolean))].filter((t) => t.toLowerCase() !== title).slice(0, 3);
   function add() {
     const name = skill.trim();
     if (name && !skills.some((s) => s.name.toLowerCase() === name.toLowerCase())) update({ skills: [...skills, { name, years: null }] });
@@ -351,8 +356,8 @@ function RoleStep({ a, update, errors }: StepProps) {
   }
   return (
     <>
-      <Question lead="Here is what" tail="I read." help="Your title and skills are what I match on first. Fix anything I got wrong." />
-      <Ask id="ob-title" label="Your current title" error={errors.title}>
+      <Question lead="Here is what" tail="I read." help="Your title and skills are what I match on first. Fix anything I got wrong; you do not need a job right now to have a title." />
+      <Ask id="ob-title" label={a.notWorking ? "Your last title, or the one you want" : "Your title"} error={errors.title}>
         <input
           className={field}
           aria-labelledby="ob-title-l"
@@ -363,6 +368,25 @@ function RoleStep({ a, update, errors }: StepProps) {
           placeholder="Backend Engineer"
           autoComplete="organization-title"
         />
+        {/* Titles from the resume, one press to use. */}
+        {picks.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-muted-foreground">From your resume:</span>
+            {picks.map((t) => (
+              <button key={t} type="button" onClick={() => update({ current_title: t })} className="hover:bg-foreground hover:text-background min-h-9 rounded-full border border-foreground/20 px-3.5 font-medium transition-colors duration-200">
+                {t}
+              </button>
+            ))}
+          </div>
+        )}
+        <div>
+          <Toggle on={a.notWorking} onClick={() => set({ notWorking: !a.notWorking })}>
+            I am not working right now
+          </Toggle>
+        </div>
+        <p className="text-muted-foreground -mt-1 text-sm leading-relaxed">
+          {a.notWorking ? "That is fine. Use your last title, or the one you are going for; it is what I match on first." : "Your current title. If you are between jobs or still studying, say so and use the title you want."}
+        </p>
         {roles.length > 0 && (
           <ul className="flex flex-col gap-1.5">
             {roles.slice(0, 3).map((r, i) => (
@@ -591,7 +615,7 @@ function missing(step: Step, a: Answers): Record<string, string | undefined> {
   const d = a.draft;
   if (step === "role")
     return {
-      title: d?.current_title?.trim() ? undefined : "Add your title to continue. It is the first thing I match on.",
+      title: d?.current_title?.trim() ? undefined : "Add a title to continue: your current one, your last one, or the one you want.",
       skills: (d?.skills ?? []).length > 0 ? undefined : "Add at least one skill to continue.",
     };
   if (step === "place")
@@ -617,7 +641,12 @@ function Questions({ ctx, a, set, step, setStep }: { ctx: ReviewContext; a: Answ
   // The answers start from what the resume said.
   const started = a.draft !== null;
   React.useEffect(() => {
-    if (!started) set({ draft: toData(ctx.profile), visible: ctx.profile.visibility !== "hidden" });
+    if (!started) {
+      const p = toData(ctx.profile);
+      // No current company and no role marked current reads as between jobs; they can say otherwise.
+      const working = Boolean(p.current_company?.trim()) || (p.experiences ?? []).some((e) => e.is_current);
+      set({ draft: p, visible: ctx.profile.visibility !== "hidden", notWorking: !working });
+    }
   }, [started, ctx.profile, set]);
 
   const update = React.useCallback((patch: Partial<ProfileData>) => set({ draft: { ...(a.draft ?? toData(ctx.profile)), ...patch } }), [a.draft, ctx.profile, set]);
@@ -634,7 +663,7 @@ function Questions({ ctx, a, set, step, setStep }: { ctx: ReviewContext; a: Answ
 
   /**
    * Where each answer goes:
-   * - title, skills, years, level, location: the profile;
+   * - title, skills, years, level, location: the profile (between jobs: no current company);
    * - can companies find you: the profile's visibility;
    * - how you like to work: a work-mode preference;
    * - the least you would take: a salary preference, as a yearly amount;
@@ -650,7 +679,7 @@ function Questions({ ctx, a, set, step, setStep }: { ctx: ReviewContext; a: Answ
       setError(errorMessage(apiError, `${what} could not be saved. Try again.`));
     };
 
-    const profile = await api.PUT("/api/people/profile", { body: clean(a.draft!) });
+    const profile = await api.PUT("/api/people/profile", { body: clean(a.notWorking ? { ...a.draft!, current_company: null } : a.draft!) });
     if (!profile.data) return fail(profile.error, "Your profile");
 
     if (a.visible !== (ctx.profile.visibility !== "hidden") && !saved.current.has("visibility")) {

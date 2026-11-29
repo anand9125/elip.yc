@@ -15,15 +15,19 @@ const GOOGLE_ERRORS: Record<string, string> = {
   account_disabled: "This account is disabled.",
 };
 
-/** A heading that arrives word by word (see .rise in globals.css). */
-function Rise({ text }: { text: string }) {
+/** A heading that arrives word by word (see .rise in globals.css), its last `italic` words in italic. */
+function Rise({ text, italic = 0 }: { text: string; italic?: number }) {
+  const words = text.split(" ");
+  const cut = words.length - italic;
+  const word = (w: string, i: number) => (
+    <React.Fragment key={i}>
+      <span style={{ "--i": i } as React.CSSProperties}>{w}</span>{" "}
+    </React.Fragment>
+  );
   return (
-    <h1 className="rise font-display text-5xl leading-none tracking-[-0.03em] text-balance">
-      {text.split(" ").map((w, i) => (
-        <React.Fragment key={i}>
-          <span style={{ "--i": i } as React.CSSProperties}>{w}</span>{" "}
-        </React.Fragment>
-      ))}
+    <h1 className="rise font-display text-[clamp(2.5rem,5vw,4.25rem)] leading-[0.98] tracking-[-0.03em] text-balance">
+      {words.slice(0, cut).map(word)}
+      {italic > 0 && <em className="rise">{words.slice(cut).map((w, i) => word(w, cut + i))}</em>}
     </h1>
   );
 }
@@ -52,6 +56,7 @@ export function SignInForm({
   googleEnabled,
   initialError,
   heading = "Sign in",
+  italic = 0,
   help = "We will email you a six-digit code. No password needed. New here? The same code creates your account.",
 }: {
   next: string;
@@ -59,6 +64,8 @@ export function SignInForm({
   initialError?: string;
   /** The words above the email field; the sign-in page fits them to who is arriving. */
   heading?: string;
+  /** How many closing words of the heading are set in italic. */
+  italic?: number;
   help?: string;
 }) {
   const [step, setStep] = React.useState<Step>({ name: "email" });
@@ -153,14 +160,14 @@ export function SignInForm({
   return (
     <div className="flex w-full flex-col gap-6">
       {step.name === "email" ? (
-        <div key="email" className="stagger step-in flex flex-col gap-6">
+        <div key="email" className="stagger flex flex-col gap-8">
           <div className="flex flex-col gap-4">
-            <Rise text={heading} />
-            <p className="text-muted-foreground text-base leading-relaxed">{help}</p>
+            <Rise text={heading} italic={italic} />
+            <p className="text-muted-foreground max-w-[46ch] text-lg leading-relaxed">{help}</p>
           </div>
           <form className="flex flex-col gap-4" onSubmit={onEmailSubmit} noValidate>
             <div className="flex flex-col gap-2">
-              <label htmlFor="email" className="text-sm font-medium">
+              <label htmlFor="email" className="text-base font-medium">
                 Email
               </label>
               <Input
@@ -171,7 +178,7 @@ export function SignInForm({
                 inputMode="email"
                 autoFocus
                 placeholder="you@example.com"
-                className="h-12 text-base"
+                className="h-13 rounded-2xl px-4 text-lg"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 aria-invalid={error ? true : undefined}
@@ -179,7 +186,7 @@ export function SignInForm({
                 disabled={busy}
               />
             </div>
-            <Button type="submit" size="lg" className="group h-12 rounded-full transition-[background-color,scale] duration-200 active:scale-[0.98]" disabled={busy}>
+            <Button type="submit" size="lg" className="group h-13 self-start rounded-full px-8 transition-[background-color,scale] duration-200 active:scale-[0.98]" disabled={busy}>
               {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Mail aria-hidden />}
               Email me a code
               <ArrowRight className="-mr-1 transition-transform duration-200 group-hover:translate-x-1" aria-hidden />
@@ -192,17 +199,17 @@ export function SignInForm({
                 or
                 <span className="bg-border h-px flex-1" />
               </div>
-              <a href={googleHref} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 rounded-full")}>
+              <a href={googleHref} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-13 self-start rounded-full px-8")}>
                 Continue with Google
               </a>
             </>
           )}
         </div>
       ) : (
-        <div key="code" className="stagger step-in flex flex-col gap-6">
+        <div key="code" className="stagger steps flex flex-col gap-8" style={{ "--dx": "2.5rem" } as React.CSSProperties}>
           <div className="flex flex-col gap-4">
-            <Rise text="Check your email" />
-            <p className="text-muted-foreground text-base leading-relaxed" id="code-help">
+            <Rise text="Check your email." italic={2} />
+            <p className="text-muted-foreground max-w-[46ch] text-lg leading-relaxed" id="code-help">
               We sent a six-digit code to <span className="text-foreground font-medium">{step.email}</span>.
               It expires in 10 minutes.
             </p>
@@ -227,7 +234,7 @@ export function SignInForm({
               autoFocus
               describedBy={error ? "code-help sign-in-error" : "code-help"}
             />
-            <Button type="submit" size="lg" className="h-12 rounded-full" disabled={busy || code.length !== CODE_LENGTH}>
+            <Button type="submit" size="lg" className="h-13 self-start rounded-full px-8" disabled={busy || code.length !== CODE_LENGTH}>
               {busy && <Loader2 className="animate-spin" aria-hidden />}
               Sign in
             </Button>
