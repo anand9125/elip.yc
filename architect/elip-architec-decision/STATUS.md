@@ -57,7 +57,7 @@ Phase 4-local: L1, L2 and L5 are merged; L3 is integrating with main; L4
 |---|---|---|---|---|---|
 | L1 | Local operations: mail inbox, scheduled jobs, `make demo` | merged | `l1-local-ops` | `reports/L1.md` | 2026-11-29, `8f4eff7` |
 | L2 | Quality pass | merged | `l2-quality` | `reports/L2.md` | 2026-11-29, `6be91ad` |
-| L3 | Security and privacy review | reported; integrating with main | `l3-security` | `reports/L3.md` (on its branch) | |
+| L3 | Security and privacy review | merged | `l3-security` | `reports/L3.md` | 2026-11-29 |
 | L4 | UI and UX pass, both sides | running | `l4-ui-ux` | | |
 | L5 | Launch surface: landing, pricing, questions, legal, the name | merged | `l5-launch` | `reports/L5.md` | 2026-11-29, `aacd5c4` |
 | L6 | Final local gate and Anand's test checklist | planned (last) | | | |
@@ -148,3 +148,4 @@ Not started. Waits for Anand's word (A21).
 | 2026-11-29 | P3-S8 integrated with L5 and merged as `58c7167` on top of L1 and L2 (one conflict: two versions of `candidate.v3.md`; kept L2's text with the product-name placeholder): 999 backend, 82 web, 24 browser tests, both exit codes 0. **Phase 3 gate passed** |
 | 2026-11-29 | L3 reported "done with gaps" (no spend): 17 findings fixed (2 high, both cost abuse), 217 security tests, `docs/SECURITY.md`. Returned to merge main and apply B50 |
 | 2026-11-29 | Postgres crashed a second time on dropping `elip_dev`; B51 replaces that operation. L4 launched (B52) |
+| 2026-11-29 | L3 integrated with main (one more finding, F18: editing an open role is a paid shortlist rebuild, now limited; B50 applied; 128 routes in the access walk). Merged and pushed; the orchestrator re-ran `make e2e` (24 passed, exit 0) and the security suite (226 passed, exit 0) |
