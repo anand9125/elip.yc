@@ -186,7 +186,7 @@ function RelocationQuestion({
     setBusy(false);
   }
   return (
-    <fieldset className="bg-card flex flex-col gap-3 rounded-lg border p-4">
+    <fieldset className="bg-card flex flex-col gap-3 rounded-2xl border p-4">
       <legend className="sr-only">Would you relocate?</legend>
       <p className="text-sm font-medium" aria-hidden>
         Would you move to another city or country for the right job?
@@ -258,7 +258,7 @@ function RuleRow({ item, onEdit, onRemove }: { item: PreferenceRecord; onEdit: (
     <li
       data-testid={breaker ? "dealbreaker" : "preference"}
       className={cn(
-        "bg-card flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center",
+        "bg-card flex flex-col gap-2 rounded-2xl border p-3 sm:flex-row sm:items-center",
         breaker ? "border-l-destructive border-l-4" : "border-l-primary border-l-4",
       )}
     >
@@ -440,7 +440,7 @@ function RuleForm({
   }
 
   return (
-    <form onSubmit={submit} className="bg-card flex flex-col gap-4 rounded-lg border p-4" aria-label={initial ? "Change rule" : "New rule"}>
+    <form onSubmit={submit} className="bg-card flex flex-col gap-4 rounded-2xl border p-4" aria-label={initial ? "Change rule" : "New rule"}>
       <fieldset className="flex flex-wrap gap-2">
         <legend className="mb-2 text-sm font-medium">Is it a dealbreaker?</legend>
         {(["dealbreaker", "preference"] as const).map((kind) => (

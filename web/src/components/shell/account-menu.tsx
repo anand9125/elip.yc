@@ -30,7 +30,10 @@ export function AccountMenu({
   user,
   align = "end",
   extra = [],
+  wide = false,
 }: {
+  /** The sidebar's card: the button shows the name and email too, and fills its space. */
+  wide?: boolean;
   user: CurrentUser;
   align?: "start" | "end";
   /** Pages that are not in the phone tab bar (the menu holds them on a phone). */
@@ -79,7 +82,7 @@ export function AccountMenu({
     "flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none [&_svg]:size-4 [&_svg]:text-muted-foreground";
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className={cn("relative", wide && "min-w-0 flex-1")}>
       <button
         ref={buttonRef}
         type="button"
@@ -87,11 +90,17 @@ export function AccountMenu({
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((value) => !value)}
-        className="hover:bg-secondary flex items-center gap-2 rounded-md p-1.5 text-left text-sm"
+        className={cn("hover:bg-secondary flex items-center text-left text-sm transition-colors", wide ? "w-full gap-2.5 rounded-xl p-1.5" : "gap-2 rounded-md p-1.5")}
       >
         <span className="bg-accent text-accent-foreground grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold">
           {initials(user)}
         </span>
+        {wide && (
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-medium">{user.name || user.email.split("@")[0]}</span>
+            <span className="text-muted-foreground block truncate text-xs">{user.email}</span>
+          </span>
+        )}
         <span className="sr-only">Account menu for {user.email}</span>
       </button>
       {open && (
@@ -101,7 +110,7 @@ export function AccountMenu({
           aria-label="Account"
           onKeyDown={onMenuKey}
           className={cn(
-            "bg-popover text-popover-foreground absolute z-50 mt-2 w-64 rounded-lg border p-1.5 shadow-lg",
+            "bg-popover text-popover-foreground absolute z-50 mt-2 w-64 rounded-2xl border p-1.5 shadow-lg",
             align === "end" ? "right-0" : "left-0 bottom-full mb-2 mt-0",
           )}
         >

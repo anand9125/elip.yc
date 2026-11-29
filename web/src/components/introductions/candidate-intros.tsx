@@ -100,7 +100,7 @@ export function IntroRequest({
             </div>
           )}
           {mode === "accept" && (
-            <div className="bg-secondary/60 flex flex-col gap-3 rounded-lg border p-3" data-testid="confirm-accept">
+            <div className="bg-secondary/60 flex flex-col gap-3 rounded-2xl border p-3" data-testid="confirm-accept">
               <p className="text-sm font-medium">
                 Share your name, email and phone with {intro.company} for the {intro.role_title} role?
               </p>
@@ -115,7 +115,7 @@ export function IntroRequest({
             </div>
           )}
           {mode === "decline" && (
-            <div className="bg-secondary/60 flex flex-col gap-3 rounded-lg border p-3" data-testid="confirm-decline">
+            <div className="bg-secondary/60 flex flex-col gap-3 rounded-2xl border p-3" data-testid="confirm-decline">
               <label className="flex flex-col gap-1.5 text-sm font-medium">
                 Why not? <span className="text-muted-foreground font-normal">(optional, only for us: it helps us pick better)</span>
                 <textarea className={textareaClass} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />

@@ -27,14 +27,18 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-muted: var(--ink-muted);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Type scale: a 1.2 ratio from a 16px body. */
   --text-xs: 0.75rem;
@@ -54,54 +58,79 @@
   --spacing: 0.25rem;
 }
 
-/* Calm, text-first: warm paper, ink text, one quiet blue-green accent. */
+/* Black and white only. Hierarchy comes from weight, size and greys; the
+   only hues left are red and green where the app must signal an error or a
+   success, and the public pages switch even those off (.mono).
+   A page marked .light-only (the public pages, sign-in) is always the white
+   one, whatever the device or the saved theme says. */
+html:has(.light-only),
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.985 0.004 85);
-  --foreground: oklch(0.22 0.01 260);
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.01 260);
+  --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.01 260);
-  --primary: oklch(0.45 0.08 200);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.955 0.006 85);
-  --secondary-foreground: oklch(0.25 0.01 260);
-  --muted: oklch(0.955 0.006 85);
-  --muted-foreground: oklch(0.47 0.012 260);
-  --accent: oklch(0.94 0.02 200);
-  --accent-foreground: oklch(0.3 0.06 200);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.145 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.955 0 0);
+  --secondary-foreground: oklch(0.2 0 0);
+  --muted: oklch(0.955 0 0);
+  --muted-foreground: oklch(0.44 0 0);
+  --accent: oklch(0.94 0 0);
+  --accent-foreground: oklch(0.2 0 0);
   --destructive: oklch(0.53 0.19 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --success: oklch(0.5 0.12 155);
-  --border: oklch(0.9 0.008 85);
-  --input: oklch(0.6 0.01 85);
-  --ring: oklch(0.55 0.1 200);
-  --sidebar: oklch(0.97 0.006 85);
+  --success: oklch(0.46 0.11 150);
+  --border: oklch(0.9 0 0);
+  --input: oklch(0.6 0 0);
+  --ring: oklch(0.4 0 0);
+  --sidebar: oklch(0.97 0 0);
+
+  /* The inverted band on the public pages: black on a white page. */
+  --ink: oklch(0.145 0 0);
+  --ink-foreground: oklch(0.985 0 0);
+  --ink-muted: oklch(0.76 0 0);
 }
 
 .dark {
-  --background: oklch(0.18 0.008 260);
-  --foreground: oklch(0.93 0.006 85);
-  --card: oklch(0.215 0.008 260);
-  --card-foreground: oklch(0.93 0.006 85);
-  --popover: oklch(0.24 0.008 260);
-  --popover-foreground: oklch(0.93 0.006 85);
-  --primary: oklch(0.76 0.09 200);
-  --primary-foreground: oklch(0.18 0.02 220);
-  --secondary: oklch(0.26 0.008 260);
-  --secondary-foreground: oklch(0.93 0.006 85);
-  --muted: oklch(0.25 0.008 260);
-  --muted-foreground: oklch(0.72 0.01 260);
-  --accent: oklch(0.3 0.04 200);
-  --accent-foreground: oklch(0.9 0.04 200);
+  --background: oklch(0.13 0 0);
+  --foreground: oklch(0.96 0 0);
+  --card: oklch(0.17 0 0);
+  --card-foreground: oklch(0.96 0 0);
+  --popover: oklch(0.2 0 0);
+  --popover-foreground: oklch(0.96 0 0);
+  --primary: oklch(0.96 0 0);
+  --primary-foreground: oklch(0.13 0 0);
+  --secondary: oklch(0.21 0 0);
+  --secondary-foreground: oklch(0.96 0 0);
+  --muted: oklch(0.21 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: oklch(0.26 0 0);
+  --accent-foreground: oklch(0.96 0 0);
   --destructive: oklch(0.7 0.17 25);
   --destructive-foreground: oklch(0.18 0.02 25);
-  --success: oklch(0.74 0.14 155);
-  --border: oklch(1 0 0 / 11%);
+  --success: oklch(0.77 0.13 150);
+  --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 38%);
-  --ring: oklch(0.7 0.09 200);
-  --sidebar: oklch(0.16 0.008 260);
+  --ring: oklch(0.75 0 0);
+  --sidebar: oklch(0.11 0 0);
+
+  /* ...and white on a black page. */
+  --ink: oklch(0.96 0 0);
+  --ink-foreground: oklch(0.13 0 0);
+  --ink-muted: oklch(0.38 0 0);
+}
+
+html:has(.light-only) {
+  color-scheme: light;
+}
+
+/* The public pages carry no hue at all. */
+.mono {
+  --success: var(--foreground);
+  --destructive: var(--foreground);
 }
 
 @layer base {
@@ -119,6 +148,512 @@
   }
   :focus-visible {
     @apply outline-ring outline-2 outline-offset-2;
+  }
+}
+
+/* The parts the browser draws carry the palette too. */
+::selection {
+  background: color-mix(in oklch, var(--primary) 22%, transparent);
+}
+:root {
+  caret-color: var(--primary);
+  accent-color: var(--primary);
+}
+
+/* ---------- The public pages: motion ----------
+   Every rule here describes the END state first, and the motion is added on
+   top only where the browser can run it and the visitor has not asked for
+   less. So without scroll timelines the page is simply still. */
+
+/* The wall of roles (wall.tsx). End state: most are struck out, three kept. */
+.wall-item {
+  position: relative;
+  border-radius: 9999px;
+  padding: 0.05em 0.55em;
+  white-space: nowrap;
+}
+.wall-out {
+  color: color-mix(in oklch, var(--foreground) 24%, transparent);
+}
+.wall-out::after {
+  content: "";
+  position: absolute;
+  left: 0.45em;
+  right: 0.45em;
+  top: 54%;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+}
+.wall-keep,
+.wall-chip {
+  background-color: var(--foreground);
+  color: var(--background);
+}
+.wall-cap {
+  grid-area: 1 / 1;
+}
+.wall-final {
+  display: none;
+}
+.wall-cap-1,
+.wall-cap-2 {
+  opacity: 0;
+}
+
+/* A small dot that blinks while something is live. */
+.stream-dot {
+  animation: dot-blink 1.2s ease-in-out infinite;
+}
+
+/* The years slider in the setup: a hairline track that fills in black, and a
+   ring for the thumb. */
+.years-range {
+  appearance: none;
+  height: 1.75rem;
+  background: transparent;
+  cursor: pointer;
+}
+.years-range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--foreground) var(--fill, 0%), var(--border) var(--fill, 0%));
+}
+.years-range::-moz-range-track {
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--foreground) var(--fill, 0%), var(--border) var(--fill, 0%));
+}
+.years-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: calc(-0.6875rem + 1.5px);
+  border: 2px solid var(--foreground);
+  border-radius: 9999px;
+  background: var(--card);
+  transition: scale 0.15s ease;
+}
+.years-range::-moz-range-thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--foreground);
+  border-radius: 9999px;
+  background: var(--card);
+}
+.years-range:active::-webkit-slider-thumb {
+  scale: 1.15;
+}
+
+/* A hairline at the top of the page that fills as you scroll. */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: 2px;
+  background: var(--foreground);
+  transform-origin: left;
+  scale: 0 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* On load: the headline arrives word by word, then the note settles. */
+  /* Sign-in: the picture opens like a shutter, the form arrives in steps,
+     each typed digit pops, a wrong code shakes. */
+  .panel-open {
+    animation: panel-open 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .stagger > * {
+    animation: note-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .stagger > :nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .stagger > :nth-child(3) {
+    animation-delay: 0.2s;
+  }
+  .stagger > :nth-child(4) {
+    animation-delay: 0.28s;
+  }
+  .stagger > :nth-child(5) {
+    animation-delay: 0.36s;
+  }
+  /* Chat: each message and card settles in as it arrives. */
+  .msg-in {
+    animation: msg-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .scan-line {
+    animation: scan 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  /* Setup: questions slide in from the side they came from; the brief's rows
+     fill one after another when the resume is read; a line is "written"
+     while it is being read; the curtain closes the setup. */
+  .steps > * {
+    animation-name: step-in;
+  }
+  .cascade > * {
+    animation: note-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--n, 0) * 90ms) both;
+  }
+  .writing {
+    animation: writing 1.4s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--n, 0) * 120ms) infinite;
+    transform-origin: left;
+  }
+  .curtain {
+    animation: curtain 0.8s cubic-bezier(0.76, 0, 0.24, 1) both;
+  }
+  .drop-anywhere {
+    animation: drop-anywhere 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .panel-in {
+    animation: panel-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .panel-fade {
+    animation: panel-fade 0.3s ease both;
+  }
+  .digit-pop {
+    animation: digit-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .shake {
+    animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+  .tilt > * {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.04);
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .rise > span {
+    display: inline-block;
+    animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 70ms) both;
+  }
+  /* Sign-in: the two circles of the mark slide in and meet. */
+  .meet-l {
+    animation: meet 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    --from: -9rem;
+  }
+  .meet-r {
+    animation: meet 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    --from: 9rem;
+  }
+  .note-rise {
+    animation: note-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @supports (animation-timeline: view()) {
+    .scroll-progress {
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+
+    /* The wall pins for 3.4 screens; its own scroll is the clock. */
+    .wall {
+      height: 460vh;
+      view-timeline-name: --wall;
+    }
+    .wall-stage {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+    }
+    .wall-out,
+    .wall-out::after,
+    .wall-keep,
+    .wall-chip,
+    .wall-cap {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --wall;
+      animation-range: contain var(--s) contain var(--e);
+    }
+    .wall-out {
+      animation-name: wall-out;
+    }
+    .wall-out::after {
+      animation-name: wall-line;
+    }
+    .wall-keep,
+    .wall-chip {
+      animation-name: wall-fill;
+    }
+    .wall-cap-1 {
+      animation-name: cap-out;
+    }
+    .wall-cap-2 {
+      animation-name: cap-through;
+    }
+    .wall-cap-3 {
+      animation-name: cap-in;
+    }
+    /* The finale: the wall blurs away, three lines take its place. */
+    .wall-body {
+      animation: wall-away linear both;
+      animation-timeline: --wall;
+      animation-range: contain 72% contain 82%;
+    }
+    .wall-final {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(1rem, 3dvh, 2.25rem);
+    }
+    .wall-final > li {
+      animation: final-in linear both;
+      animation-timeline: --wall;
+      animation-range: contain var(--s) contain var(--e);
+    }
+
+    /* App screens tip up out of the page as they arrive. */
+    .tilt-in {
+      animation: tilt-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 38%;
+    }
+    /* The name at the foot of the page, letter by letter. */
+    .letters > span {
+      display: inline-block;
+      animation: letter-up linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i) * 8%) entry calc(42% + var(--i) * 8%);
+    }
+
+    /* Things that come into view: rows rise, the dark band opens like a door,
+       the last line grows. */
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 75%;
+    }
+    .band-open {
+      animation: band-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    .grow-in {
+      animation: grow-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+    .drift {
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    translate: 0 0.5em;
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+@keyframes panel-open {
+  from {
+    clip-path: inset(10% 10% 10% 10% round 3rem);
+    opacity: 0;
+    scale: 0.97;
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 1.5rem);
+  }
+}
+@keyframes msg-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+    scale: 0.98;
+  }
+}
+@keyframes scan {
+  from {
+    translate: 0 -100%;
+  }
+  to {
+    translate: 0 250%;
+  }
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    translate: var(--dx, 0) 0;
+    filter: blur(6px);
+  }
+}
+@keyframes writing {
+  0% {
+    scale: 0 1;
+    opacity: 0.4;
+  }
+  60%,
+  100% {
+    scale: 1 1;
+    opacity: 1;
+  }
+}
+@keyframes curtain {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes drop-anywhere {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+@keyframes panel-in {
+  from {
+    translate: 2.5rem 0;
+    opacity: 0;
+  }
+}
+@keyframes panel-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes digit-pop {
+  from {
+    scale: 0.82;
+  }
+  60% {
+    scale: 1.08;
+  }
+}
+@keyframes shake {
+  20%,
+  60% {
+    translate: -6px 0;
+  }
+  40%,
+  80% {
+    translate: 6px 0;
+  }
+}
+@keyframes dot-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes meet {
+  from {
+    translate: var(--from) 0;
+    opacity: 0;
+  }
+}
+@keyframes note-rise {
+  from {
+    translate: 0 1.5rem;
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+@keyframes progress {
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes wall-out {
+  from {
+    color: var(--foreground);
+  }
+}
+@keyframes wall-line {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes wall-fill {
+  from {
+    background-color: transparent;
+    color: var(--foreground);
+  }
+}
+@keyframes cap-out {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes cap-in {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+@keyframes cap-through {
+  0% {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+  8%,
+  92% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -1rem;
+  }
+}
+@keyframes wall-away {
+  to {
+    opacity: 0;
+    scale: 0.96;
+    filter: blur(10px);
+  }
+}
+@keyframes final-in {
+  from {
+    opacity: 0;
+    translate: 0 2.5rem;
+    filter: blur(10px);
+  }
+}
+@keyframes tilt-in {
+  from {
+    transform: perspective(1200px) rotateX(16deg) translateY(3.5rem) scale(0.94);
+    opacity: 0.35;
+  }
+}
+@keyframes letter-up {
+  from {
+    translate: 0 55%;
+    opacity: 0;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 2.5rem;
+    filter: blur(6px);
+  }
+}
+@keyframes band-open {
+  from {
+    clip-path: inset(0 7% 0 7% round 3rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+@keyframes grow-in {
+  from {
+    scale: 0.82;
+    opacity: 0.15;
+  }
+}
+@keyframes drift {
+  from {
+    translate: 0 3rem;
+  }
+  to {
+    translate: 0 -3rem;
   }
 }
 

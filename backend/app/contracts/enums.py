@@ -201,6 +201,22 @@ class MatchFeedbackAction(StrEnum):
     DISMISSED = "dismissed"
     APPLIED = "applied"
     NOT_FOR_ME = "not_for_me"
+    # Where a saved job has got to, as the person tracks it (the Tracker board).
+    READY = "ready"
+    INTERVIEW = "interview"
+    OFFER = "offer"
+    CLOSED = "closed"
+
+
+class TrackerStage(StrEnum):
+    """Where a job is on the person's Tracker board."""
+
+    SAVED = "saved"
+    READY = "ready"
+    APPLIED = "applied"
+    INTERVIEW = "interview"
+    OFFER = "offer"
+    CLOSED = "closed"
 
 
 # --- agent ------------------------------------------------------------------

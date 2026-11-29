@@ -262,7 +262,7 @@ export function VisibilitySection() {
         <label
           key={option.value}
           className={cn(
-            "flex cursor-pointer gap-3 rounded-lg border p-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
+            "flex cursor-pointer gap-3 rounded-2xl border p-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
             value === option.value ? "border-primary bg-accent/40" : "bg-card",
           )}
         >
@@ -357,7 +357,7 @@ export function BlocksSection() {
       {domains.length === 0 ? (
         <p className="text-muted-foreground text-sm">No companies blocked.</p>
       ) : (
-        <ul className="flex flex-col divide-y rounded-lg border" aria-label="Blocked companies">
+        <ul className="flex flex-col divide-y rounded-2xl border" aria-label="Blocked companies">
           {domains.map((d) => (
             <li key={d} className="bg-card flex items-center justify-between gap-3 px-3 py-2 text-sm" data-testid="blocked-domain">
               <span className="min-w-0 break-all">
@@ -446,7 +446,7 @@ export function DataSection({ email }: { email: string }) {
         {exportError && <p role="alert" className="text-destructive text-sm">{exportError}</p>}
       </div>
 
-      <div className="border-destructive/30 flex flex-col gap-2 rounded-lg border p-4">
+      <div className="border-destructive/30 flex flex-col gap-2 rounded-2xl border p-4">
         <h3 className="text-destructive text-sm font-medium">Delete your account</h3>
         <p className="text-muted-foreground text-sm">
           This removes your account, profile, resumes and their files, preferences, matches, conversations and

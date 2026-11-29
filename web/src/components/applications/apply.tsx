@@ -80,7 +80,7 @@ export function ApplyPanel({ jobId, onApplied }: { jobId: string; onApplied?: (a
 
   if (applied && applied.state === "submitted")
     return (
-      <div className="bg-success/5 border-success/30 flex flex-col gap-2 rounded-lg border p-3 text-sm" data-testid="applied">
+      <div className="bg-success/5 border-success/30 flex flex-col gap-2 rounded-2xl border p-3 text-sm" data-testid="applied">
         <p className="flex items-center gap-2 font-medium">
           <CheckCircle2 className="text-success size-4" aria-hidden /> You applied on {when(applied.submitted_at)}.
         </p>
@@ -95,7 +95,7 @@ export function ApplyPanel({ jobId, onApplied }: { jobId: string; onApplied?: (a
 
   if (!options.can_apply)
     return (
-      <p className="bg-secondary/60 rounded-lg border p-3 text-sm" data-testid="cannot-apply">
+      <p className="bg-secondary/60 rounded-2xl border p-3 text-sm" data-testid="cannot-apply">
         {options.message ?? "You cannot apply to this job right now."}
         {options.reason === "no_resume" || options.reason === "no_profile" ? (
           <>
@@ -110,7 +110,7 @@ export function ApplyPanel({ jobId, onApplied }: { jobId: string; onApplied?: (a
 
   const tailored = options.tailored_resumes ?? [];
   return (
-    <div className="flex flex-col gap-3 rounded-lg border p-3 text-sm" data-testid="apply-panel">
+    <div className="flex flex-col gap-3 rounded-2xl border p-3 text-sm" data-testid="apply-panel">
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 font-medium">Which resume to send</legend>
         {tailored.map((t) => (
@@ -200,7 +200,7 @@ function ApplicationRow({ a, onChanged }: { a: CandidateApplication; onChanged: 
       </p>
       {a.can_withdraw &&
         (confirming ? (
-          <div className="bg-secondary/60 flex flex-col gap-2 rounded-lg border p-3 text-sm">
+          <div className="bg-secondary/60 flex flex-col gap-2 rounded-2xl border p-3 text-sm">
             <p>{a.company} will no longer see this application or your contact details. You can apply again later.</p>
             <div className="flex gap-2">
               <Button size="sm" variant="destructive" onClick={() => void withdraw()} disabled={busy}>
@@ -250,7 +250,7 @@ export function MyApplications() {
       </section>
     );
   return (
-    <ul className="flex flex-col divide-y overflow-hidden rounded-lg border">
+    <ul className="flex flex-col divide-y overflow-hidden rounded-2xl border">
       {items.map((a) => (
         <ApplicationRow key={a.id} a={a} onChanged={(n) => setItems((all) => all?.map((x) => (x.id === n.id ? n : x)) ?? null)} />
       ))}

@@ -9,12 +9,9 @@ export const metadata: Metadata = { title: "Resume" };
 export default function ResumePage() {
   return (
     <>
-      <PageHeader title="Resume" description="Your background, as your recruiter reads it." />
+      <PageHeader title="Resume" description="Your resume, the copies tailored from it, and what your recruiter read." />
       <PageBody>
-        <ResumeFlow />
-        <div className="mt-10">
-          <TailoredList />
-        </div>
+        <ResumeFlow shelf={<TailoredList />} />
       </PageBody>
     </>
   );

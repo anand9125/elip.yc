@@ -2,13 +2,13 @@ import {
   Building2,
   FileText,
   Handshake,
+  Inbox,
+  Kanban,
   MessageSquare,
   Settings,
-  Sparkles,
   Users,
   Briefcase,
   Receipt,
-  Send,
   type LucideIcon,
 } from "lucide-react";
 
@@ -21,9 +21,8 @@ export type NavItem = { href: string; label: string; short?: string; icon: Lucid
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/chat", label: "Chat", icon: MessageSquare },
-  { href: "/matches", label: "Matches", icon: Sparkles },
-  { href: "/introductions", label: "Introductions", short: "Intros", icon: Handshake },
-  { href: "/applications", label: "Applications", short: "Applied", icon: Send },
+  { href: "/picks", label: "Picks", icon: Inbox },
+  { href: "/tracker", label: "Tracker", icon: Kanban },
   { href: "/resume", label: "Resume", icon: FileText },
   { href: "/settings", label: "Settings", icon: Settings, phone: false },
 ];

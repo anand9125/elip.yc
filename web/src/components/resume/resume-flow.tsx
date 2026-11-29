@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, FileUp, Loader2, Plus, Trash2, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Eye, FileUp, Loader2, Plus, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -17,6 +17,8 @@ import {
   type ResumeDetail,
 } from "@/lib/api/people";
 import { cn } from "@/lib/utils";
+
+import { ResumeViewer } from "./resume-viewer";
 import { SENIORITIES, label } from "@/lib/vocab";
 import { myProfile } from "@/lib/api/people";
 
@@ -30,8 +32,37 @@ type Stage =
 
 const POLL_MS = 1500;
 
-export function ResumeFlow() {
+/** Where the flow is, for a page that lays itself out around it. */
+export type ResumeStage = Stage["kind"];
+
+/** What a page gets when it draws the "read" stage itself (the first-run setup does). */
+export type ReviewContext = { profile: ProfileRecord; resume: ResumeDetail | null; replace: (file: File) => void; replaceError: string | null };
+
+export function ResumeFlow({
+  onStage,
+  review,
+  onResume,
+  dropAnywhere = false,
+  shelf,
+}: {
+  /** Shown with the resume file: the copies tailored from it. */
+  shelf?: React.ReactNode;
+  /** While a file is wanted, take one dropped anywhere on the page, not only on the box. */
+  dropAnywhere?: boolean;
+  onStage?: (stage: ResumeStage) => void;
+  /** Told the name of the file being sent or read, when there is one. */
+  onResume?: (fileName: string | null) => void;
+  /** Draw the stage after the resume is read, instead of the full review form. */
+  review?: (ctx: ReviewContext) => React.ReactNode;
+} = {}) {
   const [stage, setStage] = React.useState<Stage>({ kind: "loading" });
+  React.useEffect(() => {
+    onStage?.(stage.kind);
+  }, [stage.kind, onStage]);
+  const fileName = stage.kind === "uploading" ? stage.fileName : "resume" in stage ? (stage.resume?.file_name ?? null) : null;
+  React.useEffect(() => {
+    if (fileName) onResume?.(fileName);
+  }, [fileName, onResume]);
   const [uploadError, setUploadError] = React.useState<string | null>(null);
 
   const loadProfile = React.useCallback(async (resume: ResumeDetail | null) => {
@@ -84,6 +115,53 @@ export function ResumeFlow() {
     return () => window.clearInterval(timer);
   }, [parsingId, loadProfile]);
 
+  // The whole page is the drop zone while a file is wanted (the first run asks for this).
+  const [dragging, setDragging] = React.useState(false);
+  const wanted = dropAnywhere && (stage.kind === "empty" || stage.kind === "failed");
+  const onFileRef = React.useRef<(file: File) => void>(() => {});
+  React.useEffect(() => {
+    if (!wanted) return;
+    let depth = 0;
+    const hasFile = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
+    const enter = (e: DragEvent) => {
+      if (!hasFile(e)) return;
+      depth += 1;
+      setDragging(true);
+    };
+    const leave = (e: DragEvent) => {
+      if (!hasFile(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDragging(false);
+    };
+    const over = (e: DragEvent) => {
+      if (hasFile(e)) e.preventDefault();
+    };
+    const drop = (e: DragEvent) => {
+      if (!hasFile(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setDragging(false);
+      const file = e.dataTransfer?.files[0];
+      if (file) onFileRef.current(file);
+    };
+    window.addEventListener("dragenter", enter);
+    window.addEventListener("dragleave", leave);
+    window.addEventListener("dragover", over);
+    window.addEventListener("drop", drop);
+    return () => {
+      window.removeEventListener("dragenter", enter);
+      window.removeEventListener("dragleave", leave);
+      window.removeEventListener("dragover", over);
+      window.removeEventListener("drop", drop);
+      setDragging(false);
+    };
+  }, [wanted]);
+
+  // Kept current for the page-wide drop above (onFile is declared just below).
+  React.useEffect(() => {
+    onFileRef.current = (file) => void onFile(file);
+  });
+
   async function onFile(file: File) {
     setUploadError(null);
     const problem = fileProblem(file);
@@ -118,26 +196,40 @@ export function ResumeFlow() {
     );
   }
 
+
   return (
     <div className="flex flex-col gap-8">
+      {wanted && dragging && (
+        <div aria-hidden className="drop-anywhere bg-background/92 pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-3xl border-2 border-dashed border-foreground">
+          <p className="font-display text-[clamp(2.5rem,7vw,6rem)] leading-none tracking-[-0.03em]">
+            Drop it <em>anywhere.</em>
+          </p>
+        </div>
+      )}
       {stage.kind === "review" ? (
-        <ProfileReview stage={stage} onReplace={onFile} uploadError={uploadError} />
+        review ? (
+          review({ profile: stage.profile, resume: stage.resume, replace: onFile, replaceError: uploadError })
+        ) : (
+          <ProfileReview stage={stage} onReplace={onFile} uploadError={uploadError} shelf={shelf} />
+        )
       ) : (
         <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
-          <UploadBox
-            onFile={onFile}
-            busy={stage.kind === "uploading" || stage.kind === "parsing"}
-            error={uploadError}
-          />
+          {stage.kind !== "uploading" && stage.kind !== "parsing" && <UploadBox onFile={onFile} busy={false} error={uploadError} />}
           {stage.kind === "uploading" && (
-            <Progress label={`Uploading ${stage.fileName}`} value={stage.progress} />
+            <div className="msg-in bg-card flex flex-col gap-5 rounded-3xl border p-6">
+              <Progress label={`Uploading ${stage.fileName}`} value={stage.progress} />
+            </div>
           )}
           {stage.kind === "parsing" && (
-            <div role="status" className="bg-card flex items-start gap-3 rounded-lg border p-4 text-sm">
-              <Loader2 className="text-primary mt-0.5 size-4 shrink-0 animate-spin" />
-              <div>
-                <p className="font-medium">Reading {stage.resume.file_name ?? "your resume"}…</p>
-                <p className="text-muted-foreground">
+            <div role="status" className="msg-in bg-card relative flex items-start gap-4 overflow-hidden rounded-3xl border p-6 text-sm">
+              {/* A line of light passing down the card while the file is read. */}
+              <span aria-hidden className="scan-line bg-foreground/[0.06] absolute inset-x-0 top-0 h-16" />
+              <span aria-hidden className="bg-secondary relative grid size-12 shrink-0 place-items-center rounded-2xl border">
+                <Loader2 className="size-5 animate-spin" />
+              </span>
+              <div className="relative flex flex-col gap-1">
+                <p className="text-base font-medium">Reading {stage.resume.file_name ?? "your resume"}…</p>
+                <p className="text-muted-foreground leading-relaxed">
                   {stage.resume.parse_status === "pending" ? "Waiting to start." : "Pulling out your roles, education and skills."}{" "}
                   This usually takes under a minute.
                 </p>
@@ -145,7 +237,7 @@ export function ResumeFlow() {
             </div>
           )}
           {stage.kind === "failed" && (
-            <div role="alert" className="border-destructive/30 bg-destructive/10 flex items-start gap-3 rounded-lg border p-4 text-sm">
+            <div role="alert" className="border-destructive/30 bg-destructive/10 flex items-start gap-3 rounded-2xl border p-4 text-sm">
               <AlertTriangle className="text-destructive mt-0.5 size-4 shrink-0" />
               <div>
                 <p className="font-medium">We could not read {stage.resume.file_name ?? "that resume"}.</p>
@@ -175,8 +267,8 @@ function Progress({ label: text, value }: { label: string; value: number }) {
         <span>{text}</span>
         <span className="text-muted-foreground tabular-nums">{percent}%</span>
       </div>
-      <div className="bg-secondary h-2 overflow-hidden rounded-full" aria-hidden>
-        <div className="bg-primary h-full transition-[width]" style={{ width: `${percent}%` }} />
+      <div className="bg-secondary h-1.5 overflow-hidden rounded-full" aria-hidden>
+        <div className="bg-primary h-full rounded-full transition-[width] duration-300" style={{ width: `${percent}%` }} />
       </div>
     </div>
   );
@@ -211,18 +303,18 @@ function UploadBox({
         }}
         data-testid="resume-dropzone"
         className={cn(
-          "bg-card flex flex-col items-center gap-3 rounded-xl border-2 border-dashed text-center",
-          compact ? "p-4" : "p-8",
-          over ? "border-primary bg-accent" : "border-border",
+          "bg-card flex flex-col items-center gap-4 rounded-3xl border border-dashed text-center transition-[border-color,background-color,scale] duration-200",
+          compact ? "p-4" : "px-6 py-12",
+          over ? "border-foreground bg-secondary scale-[1.015]" : "border-foreground/25 hover:border-foreground/50",
         )}
       >
         {!compact && (
-          <span aria-hidden className="bg-accent text-accent-foreground grid size-12 place-items-center rounded-full">
+          <span aria-hidden className={cn("bg-secondary grid size-14 place-items-center rounded-2xl border transition-transform duration-300", over && "-translate-y-1")}>
             <FileUp className="size-6" />
           </span>
         )}
         <div className="text-sm">
-          <p className="font-medium">{compact ? "Replace your resume" : "Drop your resume here"}</p>
+          <p className={compact ? "font-medium" : "text-lg font-medium"}>{compact ? "Replace your resume" : "Drop your resume here"}</p>
           <p className="text-muted-foreground">PDF or Word (.docx), up to 5 MB.</p>
         </div>
         <input
@@ -238,7 +330,7 @@ function UploadBox({
             e.target.value = "";
           }}
         />
-        <Button variant={compact ? "outline" : "default"} disabled={busy} onClick={() => input.current?.click()}>
+        <Button variant={compact ? "outline" : "default"} className={compact ? undefined : "h-11 rounded-full px-6"} disabled={busy} onClick={() => input.current?.click()}>
           {busy ? <Loader2 className="animate-spin" /> : <FileUp />} Choose a file
         </Button>
       </div>
@@ -255,11 +347,80 @@ function UploadBox({
 
 type Drop = { field?: string; value?: string; reason?: string };
 
+/** The resume file as a card: its name, what was read from it, and the way to replace it. */
+function BaseResumeCard({ stage, draft, onReplace, error }: { stage: Extract<Stage, { kind: "review" }>; draft: ProfileData; onReplace: (file: File) => void; error: string | null }) {
+  const input = React.useRef<HTMLInputElement>(null);
+  const [viewing, setViewing] = React.useState(false);
+  // The resume on file: the one just read, or (coming back later) the primary one.
+  const [onFile, setOnFile] = React.useState<{ id: string; file_name: string | null; created_at: string } | null>(stage.resume);
+  React.useEffect(() => {
+    if (stage.resume) return;
+    let stop = false;
+    void browserApi()
+      .GET("/api/people/resumes")
+      .then((r) => {
+        const items = r.data?.items ?? [];
+        const found = items.find((x) => x.is_primary) ?? items[0];
+        if (!stop && found) setOnFile(found);
+      });
+    return () => {
+      stop = true;
+    };
+  }, [stage.resume]);
+  const fileName = onFile?.file_name ?? stage.resume?.file_name ?? "Your resume";
+  const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+  const found = [n(draft.experiences?.length ?? 0, "role", "roles"), n(draft.education?.length ?? 0, "school", "schools"), n(draft.skills?.length ?? 0, "skill", "skills")].join(" · ");
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="note-rise bg-foreground text-background flex flex-wrap items-center gap-4 rounded-3xl p-5 sm:p-6" data-testid="base-resume">
+        <span aria-hidden className="bg-background text-foreground grid h-16 w-12 shrink-0 place-items-center rounded-lg">
+          <FileUp className="size-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="truncate text-lg font-medium">{fileName}</span>
+            <span className="border-background/40 rounded-full border px-2.5 py-0.5 text-xs font-medium">Default</span>
+          </span>
+          <span className="mt-0.5 block text-sm opacity-70">Read. {found}.</span>
+        </span>
+        <input
+          ref={input}
+          type="file"
+          accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          className="sr-only"
+          aria-label="Choose a resume file"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) onReplace(file);
+            e.target.value = "";
+          }}
+        />
+        {onFile && (
+          <button type="button" onClick={() => setViewing(true)} className="bg-background text-foreground hover:bg-background/85 inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition-[background-color,scale] active:scale-[0.97]" data-testid="open-resume">
+            <Eye className="size-4" aria-hidden /> Open
+          </button>
+        )}
+        <button type="button" onClick={() => input.current?.click()} className="border-background/40 hover:bg-background/10 inline-flex h-11 items-center gap-2 rounded-full border px-5 text-sm font-medium transition-[background-color,scale] active:scale-[0.97]">
+          <FileUp className="size-4" aria-hidden /> Replace
+        </button>
+        {viewing && onFile && <ResumeViewer resumeId={onFile.id} name={fileName} created={onFile.created_at} onClose={() => setViewing(false)} />}
+      </div>
+      {error && (
+        <p role="alert" data-testid="upload-error" className="text-destructive flex items-start gap-2 text-sm">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" /> {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function ProfileReview({
   stage,
   onReplace,
   uploadError,
+  shelf,
 }: {
+  shelf?: React.ReactNode;
   stage: Extract<Stage, { kind: "review" }>;
   onReplace: (file: File) => void;
   uploadError: string | null;
@@ -293,21 +454,24 @@ function ProfileReview({
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">Check what we read</h2>
-          <p className="text-muted-foreground max-w-prose text-sm">
-            From {stage.resume?.file_name ?? "your resume"}. Correct anything that is wrong, then save. Your
-            matches are built from this.
-          </p>
-        </div>
-        <div className="lg:w-80">
-          <UploadBox onFile={onReplace} busy={false} error={uploadError} compact />
-        </div>
+      {/* The file itself, as a document on a shelf with the copies tailored from it. */}
+      <section aria-labelledby="docs-title" className="flex flex-col gap-4">
+        <h2 id="docs-title" className="font-display text-3xl tracking-[-0.02em]">
+          Your resumes
+        </h2>
+        <BaseResumeCard stage={stage} draft={draft} onReplace={onReplace} error={uploadError} />
+        {shelf}
+      </section>
+
+      <div className="flex flex-col gap-1 border-t pt-8">
+        <h2 className="font-display text-3xl tracking-[-0.02em]">What I read</h2>
+        <p className="text-muted-foreground max-w-prose">
+          From {stage.resume?.file_name ?? "your resume"}. Correct anything that is wrong, then save. Your matches are built from this.
+        </p>
       </div>
 
       {drops.length > 0 && (
-        <section aria-labelledby="drops-title" className="bg-secondary/60 rounded-lg border p-4 text-sm">
+        <section aria-labelledby="drops-title" className="bg-secondary/60 rounded-2xl border p-4 text-sm">
           <h3 id="drops-title" className="flex items-center gap-2 font-medium">
             <AlertTriangle className="size-4" /> Left out because we could not find it in your resume
           </h3>
@@ -389,7 +553,7 @@ function ProfileReview({
         {(draft.experiences ?? []).length === 0 && <p className="text-muted-foreground text-sm">No roles found.</p>}
         <ol className="flex flex-col gap-4">
           {(draft.experiences ?? []).map((exp, i) => (
-            <li key={i} className="bg-card flex flex-col gap-3 rounded-lg border p-4" data-testid="experience">
+            <li key={i} className="bg-card flex flex-col gap-3 rounded-2xl border p-4" data-testid="experience">
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Title">
                   <Input value={exp.title} onChange={(e) => update({ experiences: replaceAt(draft.experiences, i, { ...exp, title: e.target.value }) })} />
@@ -446,7 +610,7 @@ function ProfileReview({
       <Section title="Education">
         <ul className="flex flex-col gap-3">
           {(draft.education ?? []).map((ed, i) => (
-            <li key={i} className="bg-card grid gap-3 rounded-lg border p-4 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end" data-testid="education">
+            <li key={i} className="bg-card grid gap-3 rounded-2xl border p-4 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end" data-testid="education">
               <Field label="Institution">
                 <Input value={ed.institution} onChange={(e) => update({ education: replaceAt(draft.education, i, { ...ed, institution: e.target.value }) })} />
               </Field>
@@ -568,7 +732,7 @@ function SkillsEditor({ skills, onChange }: { skills: string[]; onChange: (names
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-4">
-      <h3 className="text-base font-semibold">{title}</h3>
+      <h3 className="font-display text-2xl tracking-[-0.01em]">{title}</h3>
       {children}
     </section>
   );
@@ -591,7 +755,7 @@ function removeAt<T>(list: T[] | undefined, index: number): T[] {
   return (list ?? []).filter((_, i) => i !== index);
 }
 
-function toData(profile: ProfileRecord | ProfileData): ProfileData {
+export function toData(profile: ProfileRecord | ProfileData): ProfileData {
   const p = profile as ProfileData;
   return {
     contact: p.contact,
@@ -611,7 +775,7 @@ function toData(profile: ProfileRecord | ProfileData): ProfileData {
 }
 
 /** Empty strings back to null, and incomplete rows dropped, before saving. */
-function clean(data: ProfileData): ProfileData {
+export function clean(data: ProfileData): ProfileData {
   const blank = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null);
   return {
     ...data,

@@ -25,7 +25,7 @@ EXPECTED_TABLES = {
     # jobs
     "companies", "job_sources", "jobs", "ingest_runs",
     # matching
-    "match_runs", "matches", "match_history", "match_feedback",
+    "match_runs", "matches", "match_history", "match_feedback", "tracked_applications",
     # agent
     "conversations", "messages", "memory_events",
     # delivery

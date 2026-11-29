@@ -9,9 +9,9 @@ import { useTheme } from "@/lib/use-theme";
 import { cn } from "@/lib/utils";
 
 const OPTIONS: Array<{ value: Theme; label: string }> = [
-  { value: "system", label: "Match device" },
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
+  { value: "system", label: "Match device" },
 ];
 
 export function ThemeChoice() {
