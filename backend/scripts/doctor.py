@@ -12,7 +12,6 @@ import shutil
 import socket
 import subprocess
 import sys
-import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
@@ -21,7 +20,6 @@ from pathlib import Path
 import psycopg
 
 from app.core.config import REPO_ROOT, Settings, get_settings
-from app.core.email import mail_catcher_ports
 
 
 @dataclass
@@ -149,22 +147,6 @@ def check_ports(s: Settings) -> Result:
     )
 
 
-def check_mail(_: Settings) -> Result:
-    smtp, web = mail_catcher_ports()
-    try:
-        with urllib.request.urlopen(f"http://localhost:{web}/api/v1/info", timeout=2):
-            pass
-    except OSError:
-        return Result(
-            "warn",
-            "mail inbox",
-            "The mail catcher is not running, so emails go to the log. Start it with `make infra`.",
-        )
-    if not _port_open(smtp):
-        return Result("warn", "mail inbox", f"The inbox is up but SMTP port {smtp} is closed.")
-    return Result("ok", "mail inbox", f"Inbox at http://localhost:{web} (`make mail`).")
-
-
 def check_budget(s: Settings) -> Result:
     from app.llm import budget
 
@@ -194,7 +176,6 @@ CHECKS: list[Callable[[Settings], Result]] = [
     check_migrations,
     check_llm,
     check_ports,
-    check_mail,
     check_budget,
     check_env_file,
 ]
