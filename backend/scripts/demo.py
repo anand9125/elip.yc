@@ -1113,7 +1113,7 @@ def sign_in_table(settings_web: str) -> str:
         rows.append((f"candidate {c['name'].split()[0]}", email(c["key"]), notes.get(c["key"], "")))
     width = max(len(r[1]) for r in rows)
     lines = [
-        f"Sign in at {settings_web}/sign-in with any of these. The code arrives in the mail inbox (make mail).",
+        f"Sign in at {settings_web}/sign-in with any of these. The code is in the API log (the 'email (console)' line), unless real email is set up in .env.",
         "",
     ]
     lines.append(f"  {'who':<18} {'email':<{width}}  what to look at")

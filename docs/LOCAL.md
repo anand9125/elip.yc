@@ -1,6 +1,6 @@
 # Running it locally
 
-Everything runs on your machine: Postgres and a mail inbox in Docker, the API,
+Everything runs on your machine: Postgres in Docker, the API,
 the worker and the web app as local processes. Nothing here needs a real email
 provider or a server.
 
@@ -11,7 +11,7 @@ You need Docker, `uv`, `pnpm` (Node 22+) and `make`. Then:
 ```sh
 cp .env.example .env  # settings; put your OPENAI_API_KEY in it, or see below
 make install          # backend and web dependencies
-make infra            # Postgres (port 5544) and the mail inbox (8025, SMTP 1025)
+make infra            # Postgres (port 5544)
 make db               # create this session's database and migrate it
 make demo             # a ready-to-test world (see below); no paid calls
 make dev              # API, worker and web app together; Ctrl-C stops all three
@@ -29,7 +29,6 @@ warns about it). Plain `docker` commands in that shell still fail until you
 
 ```
 api http://localhost:8100  web http://localhost:3100  database elip_dev
-mail inbox http://localhost:8025
 ```
 
 The ports and the database name come from `.env.session` (or the defaults
@@ -49,7 +48,7 @@ DB_NAME=elip_demo make dev
 
 1. Open the web app and go to **Sign in**.
 2. Enter an email (any demo email from the table below, or your own).
-3. Open the mail inbox: `make mail` prints the URL and opens it.
+3. Find the sign-in code in the API log (the `email (console)` line), or in your mailbox when real email is set up.
 4. The newest message is the code; it also has a button back to the sign-in
    page. Type the code in.
 
@@ -57,22 +56,16 @@ The first sign-in with a new email creates a candidate account.
 
 ## Reading email
 
-In development every email the app sends (sign-in codes, the morning digest,
-introduction emails) goes to the local mail catcher, Mailpit. Its inbox at
-<http://localhost:8025> shows each message as HTML, as text and as raw source,
-and every link in it is clickable.
+There is no local mail inbox. Which sender is used is chosen in
+`backend/app/core/email.py`:
 
-- The sender is chosen in `backend/app/core/email.py`. When `EMAIL_PROVIDER`
-  is not set and `APP_ENV=development`, it sends over SMTP to
-  `localhost:1025`. When the catcher is not running, each email is written to
-  the API or worker log instead (look for `email (console)`), so nothing is
-  lost. Start the catcher with `make infra`; no restart is needed.
-- `EMAIL_PROVIDER=console` always writes to the log; `EMAIL_PROVIDER=smtp`
-  uses the `SMTP_*` settings. Tests always use the console sender.
-- The inbox keeps the last 2,000 messages, in memory. Restarting the
-  container (`make infra-down`, `make infra`) empties it.
-- Every email shares one layout (`backend/app/core/email_layout.py`): plain,
-  dark-mode aware, with a text version, and the product name from config.
+- With `EMAIL_PROVIDER` unset (or `console`), each email (sign-in codes, the
+  morning digest, introduction emails) is written to the API or worker log.
+  Look for the `email (console)` line; the code or link is in its text.
+- With `EMAIL_PROVIDER=smtp` and the `SMTP_*` settings in `.env`, emails are
+  really sent through that relay (for example Resend). The demo accounts use
+  `@demo.example.com` addresses, which cannot receive mail, so sign in to them
+  with real sending switched off.
 
 ## The demo world
 
@@ -140,7 +133,7 @@ OpenAI embeddings (`EMBEDDING_PROVIDER=openai`).
 - Every real call is checked against the shared ledger: the gateway refuses
   calls once the total reaches the guard (`LLM_HARD_BUDGET_USD`, 45 dollars).
   `make budget` shows the spend; `make doctor` shows what is left.
-- `make demo`, `make demo-reset`, `make jobs`, `make doctor` and `make mail`
+- `make demo`, `make demo-reset`, `make jobs` and `make doctor`
   never call a model.
 
 ## Resetting
@@ -148,16 +141,15 @@ OpenAI embeddings (`EMBEDDING_PROVIDER=openai`).
 | To reset | Run |
 | --- | --- |
 | The demo world only | `make demo-reset` (or `make demo` to rebuild it) |
-| The mail inbox | delete messages in the inbox, or restart: `make infra-down && make infra` |
 | A database's schema | `make db` migrates it to the latest version |
 | Everything in Docker (all databases!) | `make infra-down`, then `docker volume rm elip-infra_pgdata` |
 
 ## When something is wrong
 
 Run `make doctor`. It checks Docker, the database, the migrations, the OpenAI
-key, the ports, the mail inbox and the budget, and prints what to do:
+key, the ports and the budget, and prints what to do:
 
 ```
-  ok    docker      Docker is up; running: mailpit, postgres.
+  ok    docker      Docker is up; running: postgres.
   FAIL  database    Postgres does not answer on localhost:5544. Start it with `make infra`.
 ```

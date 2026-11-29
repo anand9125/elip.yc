@@ -55,7 +55,16 @@ const PAY_RANGE = { INR: { year: [10_000_000, 100_000], month: [800_000, 10_000]
 /** Where the setup ends: a new conversation that starts the search by itself. */
 const AFTER_SETUP = "/chat/new?first=1";
 
-const money = (amount: number, currency: Pay["currency"]) => new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+/** Rupees the way they are said: lakhs (L) and crores (Cr). Dollars in full. */
+function money(amount: number, currency: Pay["currency"]): string {
+  if (currency === "INR") {
+    const trim = (n: number) => String(Number(n.toFixed(2)));
+    if (amount >= 10_000_000) return `₹${trim(amount / 10_000_000)} Cr`;
+    if (amount >= 100_000) return `₹${trim(amount / 100_000)} L`;
+    return `₹${new Intl.NumberFormat("en-IN").format(amount)}`;
+  }
+  return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+}
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const sentence = (items: string[]) => (items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} or ${items.at(-1)}`);
 const year = (d?: string | null) => (d ? d.slice(0, 4) : "");
