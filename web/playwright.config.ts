@@ -50,6 +50,8 @@ export default defineConfig({
     // The machine's Chrome: no browser download needed.
     ...devices["Desktop Chrome"],
     channel: "chrome",
+    // Dates are shown in the reader's locale; fix it so assertions are stable.
+    locale: "en-US",
   },
   webServer: [
     {

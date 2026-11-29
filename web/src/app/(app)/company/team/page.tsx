@@ -12,8 +12,8 @@ export default async function TeamPage() {
   const myId = session.state === "signed-in" ? session.session.user.id : "";
   return (
     <>
-      <PageHeader title="Team" description={`The people from ${me.organization.name} who can use the company side.`} />
-      <PageBody className="max-w-3xl">
+      <PageHeader width="wide" title="Team" description={`The people from ${me.organization.name} who can use the company side.`} />
+      <PageBody width="wide">
         <Team
           organizationId={me.organization.id}
           myId={myId}

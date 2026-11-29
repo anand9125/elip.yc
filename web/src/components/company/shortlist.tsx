@@ -15,6 +15,7 @@ import {
   companyError,
   FIT_LABEL,
   INTRO_STATE_LABEL,
+  groupSimilar,
   isBuilding,
   latestIntroByProfile,
   type CompanyIntroduction,
@@ -274,7 +275,7 @@ export function ShortlistCard({
       )}
       <footer className="flex flex-col gap-3 border-t pt-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-muted-foreground text-xs">Your feedback:</span>
+          <span className="text-muted-foreground w-full text-xs sm:w-auto">Your feedback:</span>
           <Button
             size="sm"
             variant={feedback === "interested" ? "default" : "outline"}
@@ -314,6 +315,32 @@ export function ShortlistCard({
         )}
       </footer>
     </article>
+  );
+}
+
+/** The first of a group of near-identical people, with the rest one click away. */
+function SimilarGroup({
+  group,
+  children,
+}: {
+  group: ShortlistEntry[];
+  children: (entry: ShortlistEntry) => React.ReactNode;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const first = group[0] as ShortlistEntry;
+  const rest = group.slice(1);
+  if (rest.length === 0) return <>{children(first)}</>;
+  return (
+    <div className="flex flex-col gap-2" data-testid="similar-group">
+      {children(first)}
+      {open ? (
+        rest.map((e) => children(e))
+      ) : (
+        <Button variant="outline" size="sm" className="self-start" onClick={() => setOpen(true)} data-testid="show-similar">
+          <Users /> Show {rest.length} more {rest.length === 1 ? "person" : "people"} with the same profile
+        </Button>
+      )}
+    </div>
   );
 }
 
@@ -411,17 +438,21 @@ export function Shortlist({ role }: { role: RoleView }) {
             People are shown without their names or contact details. A shortlist is not confirmed interest: nobody on it
             knows about the role until you ask for an introduction.
           </p>
-          <div className="flex flex-col gap-4">
-            {entries.map((entry) => (
-              <ShortlistCard
-                key={entry.profile.id}
-                roleId={role.id}
-                entry={entry}
-                intro={latest.get(entry.profile.id)}
-                canRequest={live && canRequestIntro(latest.get(entry.profile.id))}
-                building={building}
-                onIntro={(intro) => setIntros((list) => [...list, intro])}
-              />
+          <div className="grid items-start gap-4 xl:grid-cols-2">
+            {groupSimilar(entries).map((group) => (
+              <SimilarGroup key={group[0]?.profile.id} group={group}>
+                {(entry) => (
+                  <ShortlistCard
+                    key={entry.profile.id}
+                    roleId={role.id}
+                    entry={entry}
+                    intro={latest.get(entry.profile.id)}
+                    canRequest={live && canRequestIntro(latest.get(entry.profile.id))}
+                    building={building}
+                    onIntro={(intro) => setIntros((list) => [...list, intro])}
+                  />
+                )}
+              </SimilarGroup>
             ))}
           </div>
         </>

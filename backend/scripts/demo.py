@@ -445,6 +445,17 @@ async def _jobs_and_matches(
     await session.flush()
     for m in world["candidate_matches"]:
         await _match(session, b, m, b.jobs[m["job"]].id, runs[m["cand"]].id)
+    # L4: the run's summary agrees with the matches it holds ("3 kept, 1 set aside").
+    for key, run in runs.items():
+        mine = [m for m in world["candidate_matches"] if m["cand"] == key]
+        kept = sum(1 for m in mine if m["status"] == "kept")
+        run.counts = {
+            "demo": True,
+            "eligible": len(mine),
+            "judged": len(mine),
+            "kept": kept,
+            "ruled_out": len(mine) - kept,
+        }
     await session.flush()
 
 

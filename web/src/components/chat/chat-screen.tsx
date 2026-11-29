@@ -7,7 +7,6 @@ import * as React from "react";
 import { ConversationList } from "@/components/chat/conversation-list";
 import { Message } from "@/components/chat/message";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { browserApi } from "@/lib/api/client";
 import { candidateBackend, companyBackend, type ChatBackend } from "@/lib/chat/backend";
 import {
   applyEvent,
@@ -20,6 +19,7 @@ import {
 import { postMessage, SendError } from "@/lib/chat/send";
 import { isAbort, readEvents } from "@/lib/chat/sse";
 import { cn } from "@/lib/utils";
+import { myProfile } from "@/lib/api/people";
 
 export const STARTERS = [
   "Find me new matches",
@@ -104,9 +104,7 @@ export function ChatScreen({
       setHasProfile(true);
       return;
     }
-    void browserApi()
-      .GET("/api/people/profile")
-      .then(({ response }) => setHasProfile(response.status !== 404));
+    void myProfile().then(({ profile, failed }) => setHasProfile(failed || profile !== null));
   }, [loadList, company]);
 
   // A different conversation was opened from the list: stop any reply and load it.

@@ -9,7 +9,7 @@ export default function NotificationsPage() {
   return (
     <>
       <PageHeader title="Notifications" description="Your morning matches and other updates." />
-      <PageBody className="max-w-3xl">
+      <PageBody>
         <NotificationList />
       </PageBody>
     </>

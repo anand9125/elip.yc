@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Tailored resume" };
 export default async function TailoredResumePage({ params }: PageProps<"/resume/tailored/[id]">) {
   const { id } = await params;
   return (
-    <PageBody className="max-w-5xl">
+    <PageBody>
       <TailoringReview id={id} />
     </PageBody>
   );

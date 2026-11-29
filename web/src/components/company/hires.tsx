@@ -11,6 +11,7 @@ import { browserApi, CSRF_COOKIE, CSRF_HEADER, readCookie, type Schemas } from "
 import { anonymousHeader, companyError, type CompanyIntroduction } from "@/lib/api/companies";
 import {
   claimDeadline,
+  feeHeading,
   feeSteps,
   HIRE_STATUS_LABEL,
   money,
@@ -21,6 +22,7 @@ import {
   type Preview,
   type Terms,
 } from "@/lib/company/fees";
+import { formatDate } from "@/lib/format";
 
 type Refund = Schemas["RefundOut"];
 type Claim = Schemas["ClaimOut"];
@@ -179,14 +181,16 @@ function ReportHire({
       {preview && (
         <div className="bg-secondary/60 flex flex-col gap-2 rounded-lg border p-3 text-sm" data-testid="fee-preview">
           <p className="text-base font-semibold" data-testid="fee-amount">
-            Fee: {money(preview.fee_amount, preview.currency)}
+            {feeHeading(preview)}
           </p>
           <ul className="flex list-disc flex-col gap-1 pl-5">
             {feeSteps(preview, terms).map((s, i) => (
               <li key={i}>{s}</li>
             ))}
           </ul>
-          <p className="text-muted-foreground text-xs">Confirming records the hire and raises the invoice at once.</p>
+          {preview.status !== "void" && preview.status !== "waived_prior_contact" && preview.fee_amount > 0 && (
+            <p className="text-muted-foreground text-xs">Confirming records the hire and raises the invoice at once.</p>
+          )}
         </div>
       )}
       {error && <ErrorNote message={error} />}
@@ -194,7 +198,8 @@ function ReportHire({
         {preview ? (
           <>
             <Button type="submit" disabled={busy} data-testid="confirm-hire">
-              {busy && <Loader2 className="animate-spin" />} Confirm the hire
+              {busy && <Loader2 className="animate-spin" />}{" "}
+              {preview.fee_amount > 0 && preview.status !== "void" ? "Confirm the hire and raise the invoice" : "Record the hire"}
             </Button>
             <Button type="button" variant="ghost" onClick={() => setPreview(null)} disabled={busy}>
               Change something
@@ -243,7 +248,7 @@ function RefundForm({ hire, terms, onDone }: { hire: Hire; terms: Terms; onDone:
     <div className="bg-secondary/60 flex flex-col gap-3 rounded-lg border p-3 text-sm" data-testid="refund-form">
       <p>
         A full refund is due when they resign or are let go for performance or conduct on or before{" "}
-        <strong>{hire.refund_deadline}</strong>, and you tell us within {terms.refund_report_days} days of their last day.
+        <strong>{formatDate(hire.refund_deadline)}</strong>, and you tell us within {terms.refund_report_days} days of their last day.
         We check your request against these rules at once; an admin confirms an eligible one.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -317,15 +322,15 @@ function HireCard({ hire, name, terms }: { hire: Hire; name: string; terms: Term
         </div>
         <div>
           <dt className="text-muted-foreground text-xs">Offer signed</dt>
-          <dd>{hire.offer_signed_date}</dd>
+          <dd>{formatDate(hire.offer_signed_date)}</dd>
         </div>
         <div>
           <dt className="text-muted-foreground text-xs">Starts</dt>
-          <dd>{hire.start_date}</dd>
+          <dd>{formatDate(hire.start_date)}</dd>
         </div>
         <div>
           <dt className="text-muted-foreground text-xs">Refund window ends</dt>
-          <dd>{hire.refund_deadline ?? "—"}</dd>
+          <dd>{hire.refund_deadline ? formatDate(hire.refund_deadline) : "—"}</dd>
         </div>
       </dl>
       {hire.closed_reason && <p className="text-muted-foreground text-sm">{hire.closed_reason}</p>}
@@ -333,8 +338,8 @@ function HireCard({ hire, name, terms }: { hire: Hire; name: string; terms: Term
         <div className="flex flex-col gap-1 rounded-lg border p-3 text-sm sm:flex-row sm:items-center sm:justify-between" data-testid="invoice">
           <span>
             Invoice <strong data-testid="invoice-number">{hire.invoice.number}</strong> · {money(hire.invoice.amount, hire.invoice.currency)} ·
-            issued {hire.invoice.issued_on} · <span data-testid="invoice-due">due {hire.invoice.due_on}</span>
-            {hire.paid_on && ` · paid ${hire.paid_on}`}
+            issued {formatDate(hire.invoice.issued_on)} · <span data-testid="invoice-due">due {formatDate(hire.invoice.due_on)}</span>
+            {hire.paid_on && ` · paid ${formatDate(hire.paid_on)}`}
           </span>
           <a
             href={`/api/companies/hires/${hire.id}/invoice.pdf`}

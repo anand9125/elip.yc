@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { navFor, sideFor } from "@/components/shell/nav";
+import { navFor, phoneItems, sideFor } from "@/components/shell/nav";
 
 import {
   accessStage,
@@ -8,6 +8,7 @@ import {
   changeRoleRule,
   citedForCompany,
   companyError,
+  groupSimilar,
   LAST_OWNER_REASON,
   latestIntroByProfile,
   orUnknown,
@@ -46,7 +47,9 @@ describe("access", () => {
     expect(sideFor("/company/roles/1")).toBe("company");
     expect(sideFor("/companyx")).toBe("candidate");
     expect(sideFor("/chat")).toBe("candidate");
-    expect(navFor("/company/roles", true).map((i) => i.label)).toEqual(["Chat", "Roles", "Introductions", "Hires and fees", "Team", "Company"]);
+    expect(navFor("/company/roles", true).map((i) => i.label)).toEqual(["Chat", "Roles", "Introductions", "Hires and fees", "Team", "Company profile"]);
+    expect(phoneItems(navFor("/company/roles", true))).toHaveLength(5);
+    expect(phoneItems(navFor("/chat", false))).toHaveLength(5);
     expect(navFor("/company", false).map((i) => i.label)).toContain("Matches");
     expect(navFor("/chat", true).map((i) => i.label)).toContain("Introductions");
   });
@@ -124,6 +127,25 @@ describe("shortlist and introductions", () => {
 });
 
 const member = (id: string, role: "owner" | "member"): Member => ({ user_id: id, email: `${id}@acme.com`, role, joined_at: "2026-11-01T00:00:00Z" });
+
+describe("near-identical shortlist people", () => {
+  const entry = (id: string, headline: string, years: number, label: "strong_fit" | "fit" = "fit") => ({
+    profile: { id, headline, current_title: null, seniority: "senior", years_experience: years, location: null },
+    label,
+  });
+  it("folds people with the same headline, level, years and label, keeping order", () => {
+    const groups = groupSimilar([
+      entry("a", "Backend engineer", 6.2),
+      entry("b", "Data engineer", 4),
+      entry("c", "backend  Engineer", 5.8),
+      entry("d", "Backend engineer", 6, "strong_fit"),
+    ] as never[]);
+    expect(groups.map((g) => g.map((e: { profile: { id: string } }) => e.profile.id))).toEqual([["a", "c"], ["b"], ["d"]]);
+  });
+  it("never folds people with no headline", () => {
+    expect(groupSimilar([entry("a", "", 3), entry("b", "", 3)] as never[])).toHaveLength(2);
+  });
+});
 
 describe("team rules", () => {
   const solo = [member("me", "owner"), member("bo", "member")];

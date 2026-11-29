@@ -13,10 +13,11 @@ export default async function HiresPage({ searchParams }: PageProps<"/company/hi
   return (
     <>
       <PageHeader
+        width="wide"
         title="Hires and fees"
         description="Report a hire, see the fee before you confirm, download invoices, and ask for a refund or a prior-contact waiver."
       />
-      <PageBody className="max-w-3xl">
+      <PageBody width="wide">
         <HiresScreen initialIntroduction={intro} />
       </PageBody>
     </>

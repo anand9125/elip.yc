@@ -5,6 +5,7 @@
  * `backend/app/companies/hires/terms.py` (working days, Monday to Friday).
  */
 import type { Schemas } from "@/lib/api/client";
+import { formatDate } from "@/lib/format";
 
 export type Terms = Schemas["TermsOut"];
 export type Preview = Schemas["PreviewOut"];
@@ -54,22 +55,29 @@ export function todayIso(now: Date = new Date()): string {
 export function feeSteps(p: Preview, terms: Pick<Terms, "invoice_due_days" | "refund_window_months">): string[] {
   if (p.status === "void")
     return [
-      `No fee: ${p.closed_reason ?? "no introduction counts for this hire."}`,
-      "The hire is still recorded so it can be checked later.",
+      // The backend's reason names the dates, e.g. an offer signed before the introduction.
+      p.closed_reason ?? "No introduction counts for this hire.",
+      "Nothing is invoiced. Confirming still records the hire, so the dates can be checked later.",
     ];
   if (p.status === "waived_prior_contact")
-    return [`No fee: ${p.closed_reason ?? "an accepted prior-contact claim waives it."}`];
+    return [p.closed_reason ?? "An accepted prior-contact claim waives the fee.", "Nothing is invoiced. Confirming records the hire."];
   const steps = [
     `${percent(p.fee_rate)} of the first-year base salary of ${money(p.base_salary, p.currency)} = ${money(p.fee_amount, p.currency)}.`,
     "Base salary only: bonus, equity and allowances are not counted. No tax is added.",
   ];
-  if (p.invoice_due_date) steps.push(`Due ${p.invoice_due_date}: ${terms.invoice_due_days} days after the offer was signed.`);
+  if (p.invoice_due_date) steps.push(`Due ${formatDate(p.invoice_due_date)}: ${terms.invoice_due_days} days after the offer was signed.`);
   if (p.refund_deadline)
     steps.push(
-      `Full refund if they resign or are let go for performance or conduct on or before ${p.refund_deadline} (${terms.refund_window_months} months from the start date).`,
+      `Full refund if they resign or are let go for performance or conduct on or before ${formatDate(p.refund_deadline)} (${terms.refund_window_months} months from the start date).`,
     );
   if (p.reported_late) steps.push("This is reported late (more than 30 days after the offer was signed). It is still accepted.");
   return steps;
+}
+
+/** The preview's heading: the fee, or plainly that none is due. */
+export function feeHeading(p: Pick<Preview, "status" | "fee_amount" | "currency">): string {
+  if (p.status === "void" || p.status === "waived_prior_contact" || p.fee_amount === 0) return "No fee is due for this hire";
+  return `Fee: ${money(p.fee_amount, p.currency)}`;
 }
 
 export const HIRE_STATUS_LABEL: Record<string, string> = {

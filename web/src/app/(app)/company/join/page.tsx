@@ -10,8 +10,8 @@ export default async function JoinPage({ searchParams }: PageProps<"/company/joi
   const value = Array.isArray(token) ? token[0] : token;
   return (
     <>
-      <PageHeader title="Invitation" />
-      <PageBody className="max-w-2xl">
+      <PageHeader width="focus" title="Invitation" />
+      <PageBody width="focus">
         <JoinInvitation token={value ?? null} />
       </PageBody>
     </>

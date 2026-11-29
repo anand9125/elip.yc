@@ -1,9 +1,12 @@
 "use client";
 
 import { AlertTriangle, Building2, Clock, Loader2, XCircle } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { when } from "@/components/company/states";
+import { NextSteps, WithAside } from "@/components/shell/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { browserApi } from "@/lib/api/client";
@@ -114,7 +117,33 @@ export function RequestAccessForm() {
 }
 
 /** What the company side looks like before an organization is approved. */
+const ACCESS_STEPS = [
+  "A person reads your request, usually within a working day.",
+  "We email you the answer. Approved: your team can describe roles here.",
+  "Each role you publish gets a shortlist of people who fit, with the reasons.",
+  "You pay one fee only when you hire someone we introduced.",
+];
+
 export function AccessScreen({ me }: { me: CompanyMe }) {
+  return (
+    <WithAside
+      aside={
+        <>
+          <NextSteps steps={ACCESS_STEPS} />
+          <p>
+            <Link href="/pricing" className="text-primary underline underline-offset-4">
+              See the fee terms
+            </Link>
+          </p>
+        </>
+      }
+    >
+      <AccessState me={me} />
+    </WithAside>
+  );
+}
+
+function AccessState({ me }: { me: CompanyMe }) {
   const stage = accessStage(me);
   const org = me.organization;
   if (stage === "none" || !org) return <RequestAccessForm />;
@@ -128,7 +157,7 @@ export function AccessScreen({ me }: { me: CompanyMe }) {
           We are opening access to a few companies at a time, and a person reads every request. We will email you and
           tell you here when it is approved. There is nothing else to do for now.
         </p>
-        <p className="text-xs">Asked on {new Date(org.created_at).toLocaleDateString(undefined, { dateStyle: "long" })}.</p>
+        <p className="text-xs">Asked on {when(org.created_at)}.</p>
       </StateCard>
     );
   if (stage === "rejected")

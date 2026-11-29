@@ -10,7 +10,7 @@ export default function ResumePage() {
   return (
     <>
       <PageHeader title="Resume" description="Your background, as your recruiter reads it." />
-      <PageBody className="max-w-5xl">
+      <PageBody>
         <ResumeFlow />
         <div className="mt-10">
           <TailoredList />

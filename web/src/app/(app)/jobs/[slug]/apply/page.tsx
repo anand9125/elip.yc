@@ -17,10 +17,11 @@ export default async function ApplyPage({ params }: PageProps<"/jobs/[slug]/appl
   return (
     <>
       <PageHeader
+        width="focus"
         title={got.state === "open" ? `Apply: ${got.job.title}` : "Apply"}
         description={got.state === "open" ? got.job.company.name : undefined}
       />
-      <PageBody className="max-w-2xl gap-4">
+      <PageBody width="focus" className="gap-4">
         <Link href={`/jobs/${slug}`} className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-sm">
           <ChevronLeft className="size-4" aria-hidden /> Back to the job
         </Link>

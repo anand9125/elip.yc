@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
 import { productName, productTagline } from "@/lib/config";
+import { InlineScript } from "@/components/ui/inline-script";
 import { themeScript } from "@/lib/theme";
 
 import "./globals.css";
@@ -23,7 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <InlineScript html={themeScript} />
       </head>
       <body className="min-h-dvh">{children}</body>
     </html>

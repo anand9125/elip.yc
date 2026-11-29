@@ -359,6 +359,30 @@ async def test_expired_invitation(
     assert r.status_code == 400 and r.json()["error"]["code"] == "invitation_expired"
 
 
+async def test_revoke_invitation(client: httpx.AsyncClient, outbox: ConsoleEmailSender) -> None:
+    """L4: an owner ends an open invitation; its link stops working at once."""
+    org_id = await approved_org(client)
+    url = f"/api/companies/organizations/{org_id}/invitations"
+    await client.post(url, json={"email": "dev@acme.com"}, headers=h("owner@acme.com"))
+    [row] = (await client.get(url, headers=h("owner@acme.com"))).json()
+    # Members cannot; owners can, once.
+    await invite_and_accept(client, outbox, org_id, "mem@acme.com")
+    r = await client.delete(f"{url}/{row['id']}", headers=h("mem@acme.com"))
+    assert r.status_code == 403
+    r = await client.delete(f"{url}/{row['id']}", headers=h("owner@acme.com"))
+    assert r.status_code == 204, r.text
+    assert (
+        await client.delete(f"{url}/{row['id']}", headers=h("owner@acme.com"))
+    ).status_code == 404
+    assert [i["email"] for i in (await client.get(url, headers=h("owner@acme.com"))).json()] == []
+    r = await client.post(
+        "/api/companies/invitations/accept",
+        json={"token": token_from(outbox, "dev@acme.com")},
+        headers=h("dev@acme.com"),
+    )
+    assert r.status_code == 400 and r.json()["error"]["code"] == "invitation_invalid"
+
+
 async def test_reused_invitation(client: httpx.AsyncClient, outbox: ConsoleEmailSender) -> None:
     org_id = await approved_org(client)
     await invite_and_accept(client, outbox, org_id, "dev@acme.com")

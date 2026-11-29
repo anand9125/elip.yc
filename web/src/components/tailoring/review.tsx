@@ -36,6 +36,8 @@ import {
 import { diffWords, side, type DiffSegment } from "@/lib/diff";
 import { cn } from "@/lib/utils";
 import { label } from "@/lib/vocab";
+import { formatDate } from "@/lib/format";
+import { myProfile } from "@/lib/api/people";
 
 const POLL_MS = 1500;
 const POLL_LIMIT_MS = 4 * 60_000;
@@ -74,10 +76,10 @@ export function TailoringReview({ id }: { id: string }) {
       if (!view) return;
       const [jobRes, profileRes] = await Promise.all([
         browserApi().GET("/api/jobs/{job_id}", { params: { path: { job_id: view.job_id } } }),
-        browserApi().GET("/api/people/profile"),
+        myProfile(),
       ]);
       setJob(jobRes.data ?? null);
-      setProfile(profileRes.data ?? null);
+      setProfile(profileRes.profile);
     })();
   }, [load]);
 
@@ -312,7 +314,7 @@ export function TailoringReview({ id }: { id: string }) {
         <section aria-label="Use this resume" className="bg-card flex flex-col gap-4 rounded-xl border p-4 sm:p-5" data-testid="approved">
           <p className="text-sm">
             Built with {accepted} accepted {accepted === 1 ? "change" : "changes"}
-            {view.decided_at ? ` on ${new Date(view.decided_at).toLocaleDateString(undefined, { dateStyle: "medium" })}` : ""}.
+            {view.decided_at ? ` on ${formatDate(view.decided_at)}` : ""}.
           </p>
           <div className="flex flex-wrap gap-2">
             <a href={fileUrl(id)} download className={buttonVariants()} data-testid="download">
@@ -321,7 +323,7 @@ export function TailoringReview({ id }: { id: string }) {
             {job?.origin === "hosted" ? null : application ? (
               <p className="text-success flex items-center gap-2 text-sm font-medium" data-testid="applied">
                 <Check className="size-4" /> Marked as applied
-                {application.submitted_at ? ` on ${new Date(application.submitted_at).toLocaleDateString(undefined, { dateStyle: "medium" })}` : ""}.
+                {application.submitted_at ? ` on ${formatDate(application.submitted_at)}` : ""}.
                 {job?.url && (
                   <a href={job.url} target="_blank" rel="noreferrer noopener" className="text-primary font-normal underline underline-offset-4">
                     Open the posting

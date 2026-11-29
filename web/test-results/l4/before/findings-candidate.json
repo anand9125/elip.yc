@@ -1,0 +1,296 @@
+[
+  {
+    "screen": "candidate-chat",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-chat",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  },
+  {
+    "screen": "candidate-chat",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-chat",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  },
+  {
+    "screen": "candidate-matches",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-matches",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .px-1.pt-3.border-t > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "candidate-matches",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-matches",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .px-1.pt-3.border-t > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "candidate-matches-set-aside",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-matches-set-aside",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "candidate-matches-set-aside",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-matches-set-aside",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "candidate-resume",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-resume",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "candidate-resume",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-resume",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "candidate-tailored",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-tailored",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "candidate-tailored",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-tailored",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "candidate-introductions",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | .text-primary"
+  },
+  {
+    "screen": "candidate-introductions",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3.border-t.px-1 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "candidate-introductions",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | .text-primary"
+  },
+  {
+    "screen": "candidate-introductions",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3.border-t.px-1 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "candidate-applications",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-applications",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  },
+  {
+    "screen": "candidate-applications",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-applications",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  },
+  {
+    "screen": "candidate-notifications",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-notifications",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "candidate-notifications",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-notifications",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "candidate-settings",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-settings",
+    "width": 768,
+    "theme": "light",
+    "kind": "layout",
+    "detail": "sideways scroll: 801 > 768"
+  },
+  {
+    "screen": "candidate-settings",
+    "width": 768,
+    "theme": "light",
+    "kind": "layout",
+    "detail": "runs off the screen: <button> \"Use this device’s time zone (Asia/Calcut\""
+  },
+  {
+    "screen": "candidate-settings",
+    "width": 768,
+    "theme": "light",
+    "kind": "layout",
+    "detail": "runs off the screen: <button> \"Add a dealbreaker or preference\""
+  },
+  {
+    "screen": "candidate-settings",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "candidate-settings",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "candidate-settings",
+    "width": 768,
+    "theme": "dark",
+    "kind": "layout",
+    "detail": "sideways scroll: 801 > 768"
+  },
+  {
+    "screen": "candidate-settings",
+    "width": 768,
+    "theme": "dark",
+    "kind": "layout",
+    "detail": "runs off the screen: <button> \"Use this device’s time zone (Asia/Calcut\""
+  },
+  {
+    "screen": "candidate-settings",
+    "width": 768,
+    "theme": "dark",
+    "kind": "layout",
+    "detail": "runs off the screen: <button> \"Add a dealbreaker or preference\""
+  },
+  {
+    "screen": "candidate-settings",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  }
+]

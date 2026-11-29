@@ -3,6 +3,7 @@ under ``/api/admin/hires``."""
 
 from __future__ import annotations
 
+import mimetypes
 import uuid
 from datetime import date, datetime
 from typing import Annotated, Literal
@@ -16,11 +17,13 @@ from app.companies.hires import render
 from app.companies.hires import service as svc
 from app.companies.hires import terms as t
 from app.companies.hires.models import HireInvoice, HireRefundRequest, PriorContactClaim
+from app.companies.intros.service import send_all
 from app.companies.models import Hire
 from app.contracts.enums import UserRole
 from app.core.auth import CurrentUser, require_role
 from app.core.db import get_session
 from app.core.errors import NotFoundError
+from app.core.files import get_file_store
 
 router = APIRouter(prefix="/hires", tags=["hires"])
 admin_router = APIRouter(prefix="/admin/hires", tags=["hires", "admin"])
@@ -410,8 +413,32 @@ async def decide_refund(
     req = await svc.decide_refund(
         session, admin.id, request_id, approve=body.approve, reason=body.reason
     )
+    messages = await svc.decision_emails(session, req)
     await session.commit()
+    await send_all(messages)
     return _refund(req)
+
+
+@admin_router.get("/claims/{claim_id}/evidence")
+async def claim_evidence(claim_id: uuid.UUID, admin: Admin, session: Session) -> Response:
+    """The file a company attached to a prior-contact claim (admins only, L4)."""
+    claim = await svc.get_claim(session, claim_id)
+    if not claim.evidence_file_key:
+        raise NotFoundError("This claim has no file.")
+    data = await get_file_store().get(claim.evidence_file_key)
+    raw = claim.evidence_file_name or "evidence"
+    name = (
+        "".join(c for c in raw if c.isascii() and c.isprintable() and c not in '"\\;') or "evidence"
+    )
+    media = mimetypes.guess_type(name)[0] or "application/octet-stream"
+    return Response(
+        data,
+        media_type=media,
+        headers={
+            "Content-Disposition": f'attachment; filename="{name}"',
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @admin_router.post("/claims/{claim_id}/decide", response_model=ClaimOut)
@@ -421,5 +448,7 @@ async def decide_claim(
     claim = await svc.decide_claim(
         session, admin.id, claim_id, accept=body.approve, reason=body.reason
     )
+    messages = await svc.decision_emails(session, claim)
     await session.commit()
+    await send_all(messages)
     return _claim(claim)

@@ -31,7 +31,12 @@ export function salaryLine(s: PublicJob["salary"]): string | null {
   return `${s.currency} ${range} a year`;
 }
 
-/** The JSON-LD as a script body, with `<` escaped (Next's JSON-LD guide). */
+/**
+ * The JSON-LD as a script body. `<`, `>` and `&` become `\u003c`-style escapes,
+ * so text in a posting can never close the script tag or start a comment; the
+ * line and paragraph separators (U+2028, U+2029) are escaped too. JSON parsers
+ * read all of them back as the same characters.
+ */
 export function jsonLdScript(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c");
+  return JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 }

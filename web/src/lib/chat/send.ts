@@ -1,5 +1,5 @@
 /** Posting a chat message. Raw `fetch`, because the reply is a stream. */
-import { CSRF_COOKIE, CSRF_HEADER, readCookie, signInUrl } from "@/lib/api/client";
+import { CSRF_COOKIE, CSRF_HEADER, quotaMessage, readCookie, signInUrl } from "@/lib/api/client";
 
 export class SendError extends Error {
   constructor(
@@ -36,8 +36,8 @@ export async function postMessage(
     if (response.status === 409) message = "Your previous reply is still being written. Wait a moment, then try again.";
     else {
       try {
-        const body = (await response.json()) as { error?: { message?: string } };
-        if (body.error?.message) message = body.error.message;
+        const body = (await response.json()) as { error?: { code?: string; message?: string } };
+        message = quotaMessage(body.error?.code) ?? body.error?.message ?? message;
       } catch {
         /* not JSON */
       }

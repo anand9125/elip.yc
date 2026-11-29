@@ -89,7 +89,7 @@ function BlockView({ b }: { b: Block }) {
     case "preview": {
       const Preview = PREVIEWS[b.which];
       return (
-        <figure className="flex max-w-2xl flex-col gap-3">
+        <figure className="flex w-full max-w-2xl flex-col gap-3">
           <Preview />
           <figcaption className="text-muted-foreground text-sm">{b.caption}</figcaption>
         </figure>
@@ -101,7 +101,7 @@ function BlockView({ b }: { b: Block }) {
 export function PageView({ page }: { page: Page }) {
   const legal = Boolean(page.draft);
   return (
-    <article className="mx-auto max-w-5xl px-4 sm:px-6">
+    <article className={legal ? "mx-auto max-w-3xl px-4 sm:px-6" : "mx-auto max-w-6xl px-4 sm:px-6"}>
       <header className={legal ? "pt-12 pb-8 sm:pt-16" : "pt-16 pb-14 sm:pt-24 sm:pb-20"}>
         {page.eyebrow && (
           <p
@@ -131,16 +131,46 @@ export function PageView({ page }: { page: Page }) {
         )}
       </header>
       <div className={legal ? "flex flex-col gap-10" : "flex flex-col gap-20"}>
-        {page.sections.map((s) => (
-          <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="flex scroll-mt-8 flex-col gap-5">
+        {page.sections.map((s) => {
+          const heading = (
             <h2 id={`${s.id}-h`} className={legal ? "text-xl font-semibold" : "text-2xl font-semibold tracking-tight sm:text-3xl"}>
               {s.heading}
             </h2>
-            {s.blocks.map((b, i) => (
-              <BlockView key={i} b={b} />
-            ))}
-          </section>
-        ))}
+          );
+          const previews = s.blocks.filter((b) => b.kind === "preview");
+          // L4: on a wide screen a preview sits beside its words, not under them.
+          if (!legal && previews.length > 0) {
+            const words = s.blocks.filter((b) => b.kind !== "preview");
+            return (
+              <section
+                key={s.id}
+                id={s.id}
+                aria-labelledby={`${s.id}-h`}
+                className="grid scroll-mt-8 items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12"
+              >
+                <div className="flex flex-col gap-5">
+                  {heading}
+                  {words.map((b, i) => (
+                    <BlockView key={i} b={b} />
+                  ))}
+                </div>
+                <div className="flex flex-col gap-5">
+                  {previews.map((b, i) => (
+                    <BlockView key={i} b={b} />
+                  ))}
+                </div>
+              </section>
+            );
+          }
+          return (
+            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="flex scroll-mt-8 flex-col gap-5">
+              {heading}
+              {s.blocks.map((b, i) => (
+                <BlockView key={i} b={b} />
+              ))}
+            </section>
+          );
+        })}
       </div>
       {page.action && !legal && (
         <div className="mt-20 flex flex-col items-start gap-4 border-t pt-10">

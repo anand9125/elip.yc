@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Loader2, Mail, UserMinus } from "lucide-react";
+import { Check, Loader2, Mail, UserMinus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
@@ -192,6 +192,54 @@ function MemberRow({
   );
 }
 
+/** An open invitation; an owner can end it, and its link stops working at once. */
+function InvitationRow({ invitation, organizationId, onDone }: { invitation: Invitation; organizationId: string; onDone: () => void }) {
+  const [confirming, setConfirming] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  async function revoke() {
+    setBusy(true);
+    setError(null);
+    const { error: e } = await browserApi().DELETE("/api/companies/organizations/{organization_id}/invitations/{invitation_id}", {
+      params: { path: { organization_id: organizationId, invitation_id: invitation.id } },
+    });
+    setBusy(false);
+    if (e) setError(companyError(e));
+    else onDone();
+  }
+
+  return (
+    <li className="bg-card flex flex-col gap-2 p-3" data-testid="invitation">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate">{invitation.email}</p>
+          <p className="text-muted-foreground text-xs">Link ends {when(invitation.expires_at)}</p>
+        </div>
+        {!confirming && (
+          <Button size="sm" variant="outline" onClick={() => setConfirming(true)}>
+            <X /> Cancel invitation
+          </Button>
+        )}
+      </div>
+      {confirming && (
+        <div className="bg-secondary/60 flex flex-col gap-2 rounded-md border p-3">
+          <p>The link in the email to {invitation.email} stops working at once. They are not told. You can invite them again later.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="destructive" onClick={() => void revoke()} disabled={busy}>
+              {busy && <Loader2 className="animate-spin" />} Cancel the invitation
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setConfirming(false)} disabled={busy}>
+              Keep it
+            </Button>
+          </div>
+        </div>
+      )}
+      {error && <ErrorNote message={error} />}
+    </li>
+  );
+}
+
 export function Team(props: Props) {
   const router = useRouter();
   const [members, setMembers] = React.useState<Member[] | null>(null);
@@ -221,7 +269,7 @@ export function Team(props: Props) {
   if (!members) return <Loading />;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-10">
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">People</h2>
         <ul className="flex flex-col divide-y overflow-hidden rounded-lg border" aria-label="Members">
@@ -251,12 +299,9 @@ export function Team(props: Props) {
           <>
             <Invite organizationId={props.organizationId} domain={props.domain} onSent={() => void load()} />
             {invites.length > 0 && (
-              <ul className="flex flex-col divide-y rounded-lg border text-sm" aria-label="Open invitations" data-testid="invitations">
+              <ul className="flex flex-col divide-y overflow-hidden rounded-lg border text-sm" aria-label="Open invitations" data-testid="invitations">
                 {invites.map((i) => (
-                  <li key={i.id} className="bg-card flex flex-col gap-0.5 p-3 sm:flex-row sm:justify-between">
-                    <span className="truncate">{i.email}</span>
-                    <span className="text-muted-foreground text-xs">Link ends {when(i.expires_at)}</span>
-                  </li>
+                  <InvitationRow key={i.id} invitation={i} organizationId={props.organizationId} onDone={() => void load()} />
                 ))}
               </ul>
             )}

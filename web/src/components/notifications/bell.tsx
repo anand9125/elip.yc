@@ -55,7 +55,7 @@ export function NotificationBell({ className }: { className?: string }) {
         <span
           aria-hidden
           data-testid="unread-count"
-          className="bg-destructive absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[0.625rem] leading-none font-semibold text-white"
+          className="bg-destructive absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[0.625rem] leading-none font-semibold text-destructive-foreground"
         >
           {unread > 99 ? "99+" : unread}
         </span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Gauge, Receipt, Rss } from "lucide-react";
+import { Building2, Download, Gauge, Receipt, Rss } from "lucide-react";
 import * as React from "react";
 
 import { ErrorNote, Loading, when, useLoad } from "@/components/company/states";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { browserApi, type Schemas } from "@/lib/api/client";
 import { companyError } from "@/lib/api/companies";
 import { HIRE_STATUS_LABEL, money, todayIso } from "@/lib/company/fees";
+import { formatDate } from "@/lib/format";
 
 type Org = Schemas["AdminOrganizationOut"];
 type Hire = Schemas["HireOut"];
@@ -281,10 +282,19 @@ function Hires({ orgName }: { orgName: (id: string | null | undefined) => string
               <li key={c.id} className="bg-card flex flex-col gap-2 p-3 text-sm" data-testid="admin-claim">
                 <p>
                   {orgName(c.organization_id)} says the person {c.kind === "applied" ? "applied to them" : "discussed the role with them"} on{" "}
-                  {c.contact_on} (filed {c.filed_on}).
+                  {formatDate(c.contact_on)} (filed {formatDate(c.filed_on)}).
                 </p>
                 {c.evidence_text && <p className="bg-secondary/50 rounded-md p-2">“{c.evidence_text}”</p>}
-                {c.evidence_file_name && <p className="text-muted-foreground text-xs">File attached: {c.evidence_file_name}</p>}
+                {c.evidence_file_name && (
+                  <a
+                    href={`/api/admin/hires/claims/${encodeURIComponent(c.id)}/evidence`}
+                    download
+                    className="text-primary inline-flex w-fit items-center gap-1.5 text-sm underline underline-offset-4"
+                    data-testid="claim-evidence"
+                  >
+                    <Download className="size-4" aria-hidden /> Download the evidence ({c.evidence_file_name})
+                  </a>
+                )}
                 <div className="flex flex-wrap gap-2">
                   <Confirmed
                     label="Accept the claim"
@@ -330,7 +340,7 @@ function Hires({ orgName }: { orgName: (id: string | null | undefined) => string
                 <p>
                   <span className="font-medium">{orgName(h.organization_id)}</span> · {h.role_title ?? "role"} ·{" "}
                   {money(h.fee_amount, h.currency)}
-                  {h.invoice && ` · ${h.invoice.number}, due ${h.invoice.due_on}`}
+                  {h.invoice && ` · ${h.invoice.number}, due ${formatDate(h.invoice.due_on)}`}
                   {h.anonymised && " · person deleted"}
                 </p>
                 <Badge variant={h.status === "paid" ? "success" : "secondary"} data-testid="admin-hire-status">
@@ -380,6 +390,51 @@ function Hires({ orgName }: { orgName: (id: string | null | undefined) => string
   );
 }
 
+type SpendRow = Spend["rows"][number];
+
+/** One line per session, biggest first; its purposes one click away. */
+function SpendBySession({ rows }: { rows: SpendRow[] }) {
+  const sessions = new Map<string, SpendRow[]>();
+  for (const r of rows) sessions.set(r.session, [...(sessions.get(r.session) ?? []), r]);
+  const total = (list: SpendRow[]) => list.reduce((sum, r) => sum + r.cost_usd, 0);
+  const ordered = [...sessions.entries()].sort((x, y) => total(y[1]) - total(x[1]));
+  return (
+    <ul className="flex flex-col divide-y rounded-lg border text-sm" data-testid="spend-sessions">
+      {ordered.map(([session, list]) => (
+        <li key={session} className="bg-card first:rounded-t-lg last:rounded-b-lg">
+          <details>
+            <summary className="hover:bg-secondary/60 flex cursor-pointer items-center justify-between gap-3 px-3 py-2">
+              <span className="font-medium">{session}</span>
+              <span className="text-muted-foreground tabular-nums">
+                {list.reduce((n, r) => n + r.calls, 0)} calls · ${total(list).toFixed(2)}
+              </span>
+            </summary>
+            <table className="w-full text-sm">
+              <caption className="sr-only">Spend of {session} by purpose</caption>
+              <thead className="text-muted-foreground text-left text-xs">
+                <tr>
+                  <th scope="col" className="px-3 py-1.5 font-medium">Purpose</th>
+                  <th scope="col" className="px-3 py-1.5 text-right font-medium">Calls</th>
+                  <th scope="col" className="px-3 py-1.5 text-right font-medium">USD</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y border-t">
+                {list.map((r) => (
+                  <tr key={r.purpose}>
+                    <td className="px-3 py-1.5 break-all">{r.purpose}</td>
+                    <td className="px-3 py-1.5 text-right tabular-nums">{r.calls}</td>
+                    <td className="px-3 py-1.5 text-right tabular-nums">{r.cost_usd.toFixed(4)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function SpendView() {
   const [spend, setSpend] = React.useState<Spend | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -402,28 +457,7 @@ function SpendView() {
           <p className="text-sm" data-testid="spend-total">
             ${spend.total_usd.toFixed(2)} spent of the ${spend.limit_usd.toFixed(2)} limit · ${spend.left_usd.toFixed(2)} left
           </p>
-          <div className="overflow-x-auto rounded-lg border">
-            <table className="w-full text-sm">
-              <thead className="bg-secondary/60 text-left text-xs">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Session</th>
-                  <th className="px-3 py-2 font-medium">Purpose</th>
-                  <th className="px-3 py-2 text-right font-medium">Calls</th>
-                  <th className="px-3 py-2 text-right font-medium">USD</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {spend.rows.map((r) => (
-                  <tr key={`${r.session}-${r.purpose}`}>
-                    <td className="px-3 py-1.5 whitespace-nowrap">{r.session}</td>
-                    <td className="px-3 py-1.5">{r.purpose}</td>
-                    <td className="px-3 py-1.5 text-right">{r.calls}</td>
-                    <td className="px-3 py-1.5 text-right">{r.cost_usd.toFixed(4)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <SpendBySession rows={spend.rows} />
         </>
       )}
     </section>
@@ -487,7 +521,7 @@ export function AdminConsole() {
   const names = React.useMemo(() => new Map(orgs.map((o) => [o.id, o.name])), [orgs]);
   const orgName = React.useCallback((id: string | null | undefined) => (id ? (names.get(id) ?? "An organization") : "An organization"), [names]);
   return (
-    <div className="flex flex-col gap-10">
+    <div className="grid items-start gap-10 xl:grid-cols-2 xl:gap-x-12">
       <Organizations onOrgs={setOrgs} />
       <Hires orgName={orgName} />
       <SpendView />

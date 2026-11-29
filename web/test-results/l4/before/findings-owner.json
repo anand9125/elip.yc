@@ -1,0 +1,254 @@
+[
+  {
+    "screen": "owner-company-chat",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-company-chat",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "owner-company-chat",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-company-chat",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "owner-roles",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-roles",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  },
+  {
+    "screen": "owner-roles",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-roles",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  },
+  {
+    "screen": "owner-role-shortlist",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-role-shortlist",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .px-1.pt-3.border-t > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "owner-role-shortlist",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-role-shortlist",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .px-1.pt-3.border-t > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "owner-role-applications",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-role-applications",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "owner-role-applications",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-role-applications",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "owner-role-new",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-role-new",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  },
+  {
+    "screen": "owner-role-new",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-role-new",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  },
+  {
+    "screen": "owner-company-introductions",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-company-introductions",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  },
+  {
+    "screen": "owner-company-introductions",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-company-introductions",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  },
+  {
+    "screen": "owner-hires",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-hires",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "owner-hires",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-hires",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "owner-team",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-team",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "owner-team",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-team",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "owner-company-profile",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-company-profile",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  },
+  {
+    "screen": "owner-company-profile",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): .relative:nth-child(3) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "owner-company-profile",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  }
+]

@@ -4,12 +4,30 @@ import { AlertTriangle, Loader2 } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
+import { formatDate } from "@/lib/format";
 
-export function Loading({ label = "Loading…" }: { label?: string }) {
+/**
+ * While a list loads: card-shaped placeholders the size of the rows to come
+ * (no jump when they arrive). With a `label` (a slow step), the words say what
+ * is happening instead.
+ */
+export function Loading({ label, rows = 3 }: { label?: string; rows?: number }) {
+  if (label)
+    return (
+      <p className="text-muted-foreground flex items-center gap-2 text-sm" role="status">
+        <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden /> {label}
+      </p>
+    );
   return (
-    <p className="text-muted-foreground flex items-center gap-2 text-sm" role="status">
-      <Loader2 className="size-4 animate-spin" aria-hidden /> {label}
-    </p>
+    <div role="status" className="flex flex-col gap-3">
+      <span className="sr-only">Loading…</span>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} aria-hidden className="bg-card flex flex-col gap-2 rounded-xl border p-4">
+          <div className="bg-muted h-4 w-1/3 rounded motion-safe:animate-pulse" />
+          <div className="bg-muted h-3 w-2/3 rounded motion-safe:animate-pulse" />
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -28,10 +46,8 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
   );
 }
 
-export function when(iso: string | null | undefined, withTime = false): string {
-  if (!iso) return "";
-  return new Date(iso).toLocaleString(undefined, withTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" });
-}
+/** The product's one date format (lib/format.ts). */
+export const when = formatDate;
 
 /** Run `load` when it changes (on mount, and when its inputs change), from a task rather than the effect body. */
 export function useLoad(load: () => void | Promise<void>) {

@@ -31,3 +31,13 @@ describe("api helpers", () => {
     expect(errorMessage(undefined, "Fallback")).toBe("Fallback");
   });
 });
+
+describe("daily limits", () => {
+  it("turns a quota_<action> 429 into a plain sentence", async () => {
+    const { errorMessage, quotaMessage } = await import("./client");
+    expect(errorMessage({ error: { code: "quota_match_run", message: "x" } })).toMatch(/search again tomorrow/);
+    expect(errorMessage({ error: { code: "quota_something_new", message: "x" } })).toMatch(/today's limit/);
+    expect(quotaMessage("not_found")).toBeNull();
+    expect(errorMessage({ error: { code: "not_found", message: "No such role." } })).toBe("No such role.");
+  });
+});

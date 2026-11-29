@@ -43,9 +43,11 @@ from app.companies.models import Hire, Introduction, Organization, Role
 from app.contracts.enums import HireStatus
 from app.core import audit as core_audit
 from app.core import userdata
+from app.core.email import EmailMessage
 from app.core.errors import BadRequestError, ConflictError, NotFoundError
 from app.core.files import get_file_store
 from app.core.ids import uuid7
+from app.core.users import get_user_email
 
 _CURRENCY = re.compile(r"^[A-Z]{3}$")
 
@@ -591,6 +593,91 @@ async def decide_refund(
         {"hire_id": hire.id, "reason": reason},
     )
     return req
+
+
+async def _company_recipients(
+    session: AsyncSession, organization_id: uuid.UUID, filed_by: uuid.UUID | None
+) -> list[uuid.UUID]:
+    """Who hears about a decision: the member who filed it, and every owner."""
+    from app.companies.models import OrgMember
+
+    owners = await session.scalars(
+        select(OrgMember.user_id).where(
+            OrgMember.organization_id == organization_id, OrgMember.role == "owner"
+        )
+    )
+    out = [filed_by] if filed_by else []
+    out += [u for u in owners if u not in out]
+    return out
+
+
+async def _role_title(session: AsyncSession, introduction_id: uuid.UUID | None) -> str:
+    if introduction_id is None:
+        return "this role"
+    title = await session.scalar(
+        select(Role.title)
+        .join(Introduction, Introduction.role_id == Role.id)
+        .where(Introduction.id == introduction_id)
+    )
+    return title or "this role"
+
+
+async def decision_emails(
+    session: AsyncSession, decided: HireRefundRequest | PriorContactClaim
+) -> list[EmailMessage]:
+    """In-app notifications now (in the caller's transaction) and the emails to
+    send after commit, for an admin's decision on a refund or a claim (L4)."""
+    from app.companies.hires import emails
+    from app.delivery import service as delivery
+
+    if isinstance(decided, HireRefundRequest):
+        hire = await get_hire(session, decided.hire_id)
+        org_id, intro_id = hire.organization_id, hire.introduction_id
+        approved = decided.status == "approved"
+        kind = "hire_refund_decided"
+    else:
+        org_id, intro_id = decided.organization_id, decided.introduction_id
+        approved = decided.status == "accepted"
+        kind = "prior_contact_claim_decided"
+    if org_id is None:
+        return []
+    title = await _role_title(session, intro_id)
+    word = (
+        ("approved" if approved else "not approved")
+        if kind == "hire_refund_decided"
+        else ("accepted" if approved else "not accepted")
+    )
+    what = "Refund" if kind == "hire_refund_decided" else "Prior-contact claim"
+    payload = {"message": f"{what} {word}: {title}", "role_title": title, "approved": approved}
+    out: list[EmailMessage] = []
+    for user_id in await _company_recipients(session, org_id, decided.filed_by):
+        await delivery.notify(session, user_id, kind, payload)
+        to = await get_user_email(session, user_id)
+        if not to:
+            continue
+        if isinstance(decided, HireRefundRequest):
+            fee = f"{hire.currency} {hire.fee_amount:,}"
+            out.append(
+                emails.refund_decided(
+                    to=to,
+                    request_id=decided.id,
+                    role_title=title,
+                    fee=fee,
+                    approved=approved,
+                    reason=decided.decision_reason,
+                )
+            )
+        else:
+            out.append(
+                emails.claim_decided(
+                    to=to,
+                    claim_id=decided.id,
+                    role_title=title,
+                    accepted=approved,
+                    reason=decided.decision_reason,
+                )
+            )
+    return out
 
 
 # --- prior-contact claims ---------------------------------------------------------------

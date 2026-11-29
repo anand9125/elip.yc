@@ -62,7 +62,13 @@ def match_link(match_id: uuid.UUID) -> str:
 
 
 def unsubscribe_link(profile_id: uuid.UUID) -> str:
+    """The one-click address mail apps call (``List-Unsubscribe``, RFC 8058)."""
     return f"{web_origin()}/api/delivery/digest/unsubscribe?token={make_token(profile_id)}"
+
+
+def unsubscribe_page(profile_id: uuid.UUID) -> str:
+    """The footer link: a page in the app that asks to confirm first (L4)."""
+    return f"{web_origin()}/unsubscribe?token={make_token(profile_id)}"
 
 
 def render(
@@ -105,7 +111,7 @@ def render(
             blocks=blocks,
             action=Action("Open your matches", f"{web_origin()}/matches"),
             footer=f"You get this email from {product} each morning when there is something new.",
-            footer_link=Action("Stop these emails", unsubscribe),
+            footer_link=Action("Stop these emails", unsubscribe_page(profile_id)),
             product_name=product,
         )
     )

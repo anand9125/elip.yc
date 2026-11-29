@@ -12,7 +12,7 @@ export default async function RolePage({ params }: PageProps<"/company/roles/[id
   await requireApprovedOrg();
   const { id } = await params;
   return (
-    <PageBody className="max-w-3xl gap-4">
+    <PageBody width="wide" className="gap-4">
       <Link href="/company/roles" className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-sm">
         <ChevronLeft className="size-4" aria-hidden /> All roles
       </Link>

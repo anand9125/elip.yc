@@ -11,7 +11,7 @@ export default async function RolesPage() {
   return (
     <>
       <PageHeader title="Roles" description="Each role you publish gets a shortlist of people who fit, with the reason for each." />
-      <PageBody className="max-w-3xl">
+      <PageBody>
         <RolesList />
       </PageBody>
     </>

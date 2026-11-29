@@ -1,15 +1,13 @@
-"""Application emails, plain text. Contact details appear only in the email to
-the company's members, who received them by the person's own choice."""
+"""Application emails, in the shared layout. Contact details never appear in
+them; members open the application in the product."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 from app.companies.intros.emails import web_origin
-from app.core.config import get_settings
 from app.core.email import EmailMessage
-
-SIGN = ["", "--", get_settings().public_name]
+from app.core.email_layout import Action, EmailLayout, Paragraph, layout_message
 
 STATUS_WORDS = {
     "reviewing": "is reviewing your application",
@@ -39,82 +37,84 @@ def _first(name: str | None) -> str:
     return (name or "").strip().split(" ")[0] or "there"
 
 
+def _see(application_id: str) -> str:
+    """The person's Applications page, opened at this application."""
+    return f"{web_origin()}/applications#application-{application_id}"
+
+
 def sent_to_person(m: Mail, to: str, name: str | None) -> EmailMessage:
-    text = "\n".join(
-        [
-            f"Hello {_first(name)},",
-            "",
-            f"Your application for {m.role_title} at {m.company} was sent.",
-            "",
-            f"{m.company} now has the resume you chose and your contact details, for this "
-            "role only. You can withdraw it until they open it:",
-            f"{web_origin()}/applications/{m.application_id}",
-            *SIGN,
-        ]
-    )
-    return EmailMessage(
+    return layout_message(
+        EmailLayout(
+            title=f"Your application to {m.company} was sent",
+            preheader=f"{m.role_title}: you can withdraw it until they open it.",
+            blocks=[
+                Paragraph(f"Hello {_first(name)},"),
+                Paragraph(f"Your application for {m.role_title} at {m.company} was sent."),
+                Paragraph(
+                    f"{m.company} now has the resume you chose and your contact details, for "
+                    "this role only. You can withdraw it until they open it."
+                ),
+            ],
+            action=Action("See your application", _see(m.application_id)),
+        ),
         to=to,
         subject=f"Your application to {m.company} was sent",
-        text=text,
         tags={"kind": "application_sent", "application_id": m.application_id},
     )
 
 
 def received_to_member(m: Mail, to: str, role_id: str) -> EmailMessage:
-    text = "\n".join(
-        [
-            "Hello,",
-            "",
-            f"Someone applied to your {m.role_title} role.",
-            "",
-            f"Open it: {web_origin()}/companies/roles/{role_id}/applications/{m.application_id}",
-            "",
-            "Applying counts as an introduction: the 12 months in the fee terms count "
-            "from the application date.",
-            *SIGN,
-        ]
-    )
-    return EmailMessage(
+    return layout_message(
+        EmailLayout(
+            title=f"New application for {m.role_title}",
+            preheader="Open it to see their resume and contact details.",
+            blocks=[
+                Paragraph("Hello,"),
+                Paragraph(f"Someone applied to your {m.role_title} role."),
+                Paragraph(
+                    "Applying counts as an introduction: the 12 months in the fee terms count "
+                    "from the application date.",
+                    muted=True,
+                ),
+            ],
+            action=Action(
+                "Open the application",
+                f"{web_origin()}/company/roles/{role_id}?tab=applications",
+            ),
+        ),
         to=to,
         subject=f"New application for {m.role_title}",
-        text=text,
         tags={"kind": "application_received", "application_id": m.application_id},
     )
 
 
 def opened_to_person(m: Mail, to: str, name: str | None) -> EmailMessage:
-    text = "\n".join(
-        [
-            f"Hello {_first(name)},",
-            "",
-            f"{m.company} opened your application for {m.role_title}.",
-            "",
-            f"See it: {web_origin()}/applications/{m.application_id}",
-            *SIGN,
-        ]
-    )
-    return EmailMessage(
+    return layout_message(
+        EmailLayout(
+            title=f"{m.company} opened your application",
+            blocks=[
+                Paragraph(f"Hello {_first(name)},"),
+                Paragraph(f"{m.company} opened your application for {m.role_title}."),
+            ],
+            action=Action("See your application", _see(m.application_id)),
+        ),
         to=to,
         subject=f"{m.company} opened your application",
-        text=text,
         tags={"kind": "application_opened", "application_id": m.application_id},
     )
 
 
 def status_to_person(m: Mail, to: str, name: str | None, status: str) -> EmailMessage:
-    text = "\n".join(
-        [
-            f"Hello {_first(name)},",
-            "",
-            f"{m.company} {STATUS_WORDS[status]} for {m.role_title}.",
-            "",
-            f"See it: {web_origin()}/applications/{m.application_id}",
-            *SIGN,
-        ]
-    )
-    return EmailMessage(
+    return layout_message(
+        EmailLayout(
+            title=f"An update on your application to {m.company}",
+            blocks=[
+                Paragraph(f"Hello {_first(name)},"),
+                Paragraph(f"{m.company} {STATUS_WORDS[status]} for {m.role_title}."),
+            ],
+            action=Action("See your application", _see(m.application_id)),
+        ),
         to=to,
         subject=f"An update on your application to {m.company}",
-        text=text,
         tags={"kind": "application_status", "application_id": m.application_id},
     )

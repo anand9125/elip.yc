@@ -6,6 +6,7 @@ import * as React from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { listMine, type TailoredResumeSummary } from "@/lib/api/tailoring";
+import { formatDate } from "@/lib/format";
 
 type State =
   | { kind: "loading" }
@@ -64,7 +65,7 @@ export function TailoredList() {
                     <span className="block truncate font-medium">{d.job_title ?? "A job that is no longer listed"}</span>
                     <span className="text-muted-foreground block truncate text-xs">
                       {d.company_name ? `${d.company_name} · ` : ""}
-                      {new Date(d.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })}
+                      {formatDate(d.created_at)}
                     </span>
                   </span>
                   <StatusBadge draft={d} />

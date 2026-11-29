@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { browserApi, errorMessage, markLeaving, type Schemas } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/format";
+import { myProfile } from "@/lib/api/people";
 
 type DigestSettings = Schemas["DigestSettingsView"];
 type Visibility = Schemas["ProfileVisibility"];
@@ -16,9 +18,7 @@ type Visibility = Schemas["ProfileVisibility"];
 function useProfileId(): string | null | undefined {
   const [id, setId] = React.useState<string | null | undefined>(undefined);
   React.useEffect(() => {
-    void browserApi()
-      .GET("/api/people/profile")
-      .then(({ data }) => setId(data?.id ?? null));
+    void myProfile().then(({ profile }) => setId(profile?.id ?? null));
   }, []);
   return id;
 }
@@ -197,12 +197,12 @@ export function DigestSection() {
       <div className="flex flex-wrap items-center gap-3 text-sm">
         {settings.enabled && (
           <span className="text-muted-foreground">
-            Next email: {new Date(settings.next_due_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}{" "}
+            Next email: {formatDate(settings.next_due_at, true)}{" "}
             your time.
           </span>
         )}
         {browserZone && browserZone !== settings.timezone && settings.enabled && (
-          <Button size="sm" variant="link" className="h-auto px-0" onClick={() => void save({ timezone: browserZone })}>
+          <Button size="sm" variant="link" className="h-auto px-0 text-left whitespace-normal" onClick={() => void save({ timezone: browserZone })}>
             Use this device’s time zone ({browserZone.replaceAll("_", " ")})
           </Button>
         )}
@@ -235,9 +235,7 @@ export function VisibilitySection() {
 
   React.useEffect(() => {
     if (!profileId) return;
-    void browserApi()
-      .GET("/api/people/profile")
-      .then(({ data }) => data && setValue(data.visibility));
+    void myProfile().then(({ profile }) => profile && setValue(profile.visibility));
   }, [profileId]);
 
   if (profileId === null) return <NeedsProfile what="Visibility applies to your profile." />;

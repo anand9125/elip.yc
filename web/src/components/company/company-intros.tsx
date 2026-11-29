@@ -50,7 +50,7 @@ function IntroRow({ intro }: { intro: CompanyIntroduction }) {
   const header = intro.profile ? anonymousHeader(intro.profile) : { title: "Account deleted", meta: "" };
   const title = intro.status === "accepted" && intro.contact?.name ? intro.contact.name : header.title;
   return (
-    <li className="bg-card flex flex-col gap-3 p-4" data-testid="company-intro">
+    <li className="bg-card flex flex-col gap-3 rounded-xl border p-4" data-testid="company-intro">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <p className="font-medium break-words">{title}</p>
@@ -136,7 +136,7 @@ export function CompanyIntroductions() {
             </Link>
             <span className="text-muted-foreground text-xs font-normal">{intros.length} requested</span>
           </h2>
-          <ul className="flex flex-col divide-y overflow-hidden rounded-lg border">
+          <ul className="grid items-start gap-3 lg:grid-cols-2">
             {intros.map((i) => (
               <IntroRow key={i.id} intro={i} />
             ))}
