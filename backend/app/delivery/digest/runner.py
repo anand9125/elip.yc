@@ -131,9 +131,9 @@ def _payload(digest: Digest, items: list[DigestItem]) -> dict[str, object]:
 async def _email_address(
     session: AsyncSession, user_id: uuid.UUID, contact: str | None
 ) -> str | None:
-    if contact:
-        return contact
-    return await users.get_user_email(session, user_id)
+    # The address the person signs in with is the one they proved they own; the one
+    # read off the resume may be old or not theirs (L6). It is only the fallback.
+    return await users.get_user_email(session, user_id) or contact
 
 
 async def run_digest(

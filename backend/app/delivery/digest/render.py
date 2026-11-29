@@ -94,7 +94,8 @@ def render(
         check = one_thing_to_check(m)
         lines = [f"{location(job)} · {label}", f"Why: {strip_citation(m.headline_reason)}"]
         if check:
-            lines.append(f"Check: {check}")
+            # Rule checks already start with "Check: " (matching/dealbreakers.py).
+            lines.append(f"Check: {check.removeprefix('Check: ')}")
         blocks.append(
             Item(
                 f"{job.title} at {job.company.name}",
