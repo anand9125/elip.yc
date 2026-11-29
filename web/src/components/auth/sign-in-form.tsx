@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Loader2, Mail } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, Mail } from "lucide-react";
 import * as React from "react";
 
 import { CODE_LENGTH, CodeInput } from "@/components/auth/code-input";
@@ -14,6 +14,19 @@ const GOOGLE_ERRORS: Record<string, string> = {
   google_failed: "Google sign-in did not complete. Try again, or use a code by email.",
   account_disabled: "This account is disabled.",
 };
+
+/** A heading that arrives word by word (see .rise in globals.css). */
+function Rise({ text }: { text: string }) {
+  return (
+    <h1 className="rise font-display text-5xl leading-none tracking-[-0.03em] text-balance">
+      {text.split(" ").map((w, i) => (
+        <React.Fragment key={i}>
+          <span style={{ "--i": i } as React.CSSProperties}>{w}</span>{" "}
+        </React.Fragment>
+      ))}
+    </h1>
+  );
+}
 
 type Step = { name: "email" } | { name: "code"; email: string };
 
@@ -56,6 +69,7 @@ export function SignInForm({
   );
   const [notice, setNotice] = React.useState<string | undefined>();
   const [busy, setBusy] = React.useState(false);
+  const [done, setDone] = React.useState(false);
   const [resendIn, setResendIn] = useCountdown();
   const verifying = React.useRef(false);
 
@@ -111,6 +125,7 @@ export function SignInForm({
         body: { email: step.email, code: value },
       });
       if (data) {
+        setDone(true);
         setNotice("Signed in. Taking you there…");
         window.location.assign(next);
         return;
@@ -138,9 +153,9 @@ export function SignInForm({
   return (
     <div className="flex w-full flex-col gap-6">
       {step.name === "email" ? (
-        <>
+        <div key="email" className="stagger step-in flex flex-col gap-6">
           <div className="flex flex-col gap-4">
-            <h1 className="font-display text-5xl leading-none tracking-[-0.03em] text-balance">{heading}</h1>
+            <Rise text={heading} />
             <p className="text-muted-foreground text-base leading-relaxed">{help}</p>
           </div>
           <form className="flex flex-col gap-4" onSubmit={onEmailSubmit} noValidate>
@@ -164,9 +179,10 @@ export function SignInForm({
                 disabled={busy}
               />
             </div>
-            <Button type="submit" size="lg" className="h-12 rounded-full" disabled={busy}>
+            <Button type="submit" size="lg" className="group h-12 rounded-full transition-[background-color,scale] duration-200 active:scale-[0.98]" disabled={busy}>
               {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Mail aria-hidden />}
               Email me a code
+              <ArrowRight className="-mr-1 transition-transform duration-200 group-hover:translate-x-1" aria-hidden />
             </Button>
           </form>
           {googleEnabled && (
@@ -181,11 +197,11 @@ export function SignInForm({
               </a>
             </>
           )}
-        </>
+        </div>
       ) : (
-        <>
+        <div key="code" className="stagger step-in flex flex-col gap-6">
           <div className="flex flex-col gap-4">
-            <h1 className="font-display text-5xl leading-none tracking-[-0.03em]">Check your email</h1>
+            <Rise text="Check your email" />
             <p className="text-muted-foreground text-base leading-relaxed" id="code-help">
               We sent a six-digit code to <span className="text-foreground font-medium">{step.email}</span>.
               It expires in 10 minutes.
@@ -205,8 +221,9 @@ export function SignInForm({
                 if (error) setError(undefined);
               }}
               onComplete={(value) => void verify(value)}
-              disabled={busy}
+              disabled={busy || done}
               invalid={Boolean(error)}
+              success={done}
               autoFocus
               describedBy={error ? "code-help sign-in-error" : "code-help"}
             />
@@ -239,7 +256,7 @@ export function SignInForm({
               {resendIn > 0 ? `Resend code in ${resendIn}s` : "Resend code"}
             </Button>
           </div>
-        </>
+        </div>
       )}
       <div aria-live="assertive" className="min-h-5 text-sm">
         {error && (
