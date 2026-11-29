@@ -18,6 +18,7 @@ import {
 import { postMessage, SendError } from "@/lib/chat/send";
 import { isAbort, readEvents } from "@/lib/chat/sse";
 import { cn } from "@/lib/utils";
+import { AllPicks } from "@/components/chat/picks-panel";
 import { SearchBar } from "@/components/chat/search-bar";
 import { myProfile } from "@/lib/api/people";
 
@@ -53,7 +54,10 @@ export function ChatScreen({
   phoneView,
   organizationId,
   autoStart,
+  picks = false,
 }: {
+  /** The Picks tab: the same conversation, with every current pick listed beside it. */
+  picks?: boolean;
   /** Sent once, by itself, into a new empty conversation. */
   autoStart?: string;
   conversationId: string | null;
@@ -75,6 +79,7 @@ export function ChatScreen({
   const [notice, setNotice] = React.useState<string | null>(null);
   const [announce, setAnnounce] = React.useState("");
   const [hasProfile, setHasProfile] = React.useState<boolean | null>(null);
+  const [side, setSide] = React.useState<HTMLElement | null>(null);
   const abortRef = React.useRef<AbortController | null>(null);
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
   const scrollRef = React.useRef<HTMLDivElement>(null);
@@ -269,9 +274,10 @@ export function ChatScreen({
   // One running conversation, no list: "/chat" opens the latest one (or a new one if there is none).
   React.useEffect(() => {
     if (!showList || conversationId || list.kind !== "ready" || !list.items[0] || autoStart) return;
-    window.history.replaceState(null, "", `${backend.route}/${list.items[0].id}`);
+    // On the Picks tab the address stays put, so the tab stays lit.
+    if (!picks) window.history.replaceState(null, "", `${backend.route}/${list.items[0].id}`);
     void loadThread(list.items[0].id).then(() => setActiveId(list.items[0]!.id));
-  }, [showList, conversationId, list, autoStart, backend.route, loadThread]);
+  }, [showList, conversationId, list, autoStart, backend.route, loadThread, picks]);
 
   return (
     <div className="flex h-[calc(100dvh-3.5rem-5rem)] min-h-0 md:h-dvh">
@@ -353,6 +359,9 @@ export function ChatScreen({
           {announce}
         </div>
       </section>
+      {/* Where "Your picks" docks beside the conversation (picks-panel.tsx renders into it). */}
+      <div id="chat-side" ref={setSide} className="min-h-0 empty:hidden lg:w-[46%] lg:max-w-[46rem] lg:shrink-0 lg:border-l [&>*:not(:last-child)]:hidden" />
+      {picks && side && <AllPicks />}
     </div>
   );
 }

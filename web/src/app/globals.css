@@ -304,6 +304,12 @@ html:has(.light-only) {
   .drop-anywhere {
     animation: drop-anywhere 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
+  .panel-in {
+    animation: panel-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .panel-fade {
+    animation: panel-fade 0.3s ease both;
+  }
   .digit-pop {
     animation: digit-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -499,6 +505,17 @@ html:has(.light-only) {
   from {
     opacity: 0;
     scale: 0.97;
+  }
+}
+@keyframes panel-in {
+  from {
+    translate: 2.5rem 0;
+    opacity: 0;
+  }
+}
+@keyframes panel-fade {
+  from {
+    opacity: 0;
   }
 }
 @keyframes digit-pop {

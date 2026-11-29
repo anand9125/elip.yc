@@ -132,6 +132,12 @@ RULES: dict[str, Rule] = {
     f"POST {P}/matching/matches/{{match_id}}/feedback": Rule(
         "own", {"match_id": "match_a"}, body={"action": "saved"}
     ),
+    f"GET {P}/matching/tracked": Rule("user"),
+    f"POST {P}/matching/tracked": Rule("user", body={"company": "x", "role": "y"}),
+    f"PATCH {P}/matching/tracked/{{tracked_id}}": Rule(
+        "own", {"tracked_id": "tracked_a"}, body={"stage": "interview"}
+    ),
+    f"DELETE {P}/matching/tracked/{{tracked_id}}": Rule("own", {"tracked_id": "tracked_a"}),
     # --- candidate agent
     f"POST {P}/agent/conversations": Rule("user"),
     f"GET {P}/agent/conversations": Rule("user"),
@@ -337,6 +343,7 @@ PRIVATE_IDS = (
     "resume_a",
     "pref_a",
     "match_a",
+    "tracked_a",
     "run_a",
     "conv_a",
     "company_conv_a",

@@ -30,6 +30,7 @@ from app.contracts.enums import (
     MatchStatus,
     MatchSubjectKind,
     MatchTrigger,
+    TrackerStage,
 )
 from app.core.db import Base, enum_check
 
@@ -137,3 +138,23 @@ class MatchFeedback(Base):
     )
     action: Mapped[str] = mapped_column(String(32), nullable=False)
     reason: Mapped[str | None] = mapped_column(Text)
+
+
+class TrackedApplication(Base):
+    """A job the person added to their Tracker by hand: one we did not find for them."""
+
+    __tablename__ = "tracked_applications"
+    __table_args__ = (
+        enum_check("stage", TrackerStage),
+        Index("ix_tracked_applications_user_id", "user_id"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    company: Mapped[str] = mapped_column(String(200), nullable=False)
+    role: Mapped[str] = mapped_column(String(200), nullable=False)
+    url: Mapped[str | None] = mapped_column(String(2000))
+    stage: Mapped[str] = mapped_column(String(32), nullable=False)
+    # When it last changed column, for "Applied today" on the card.
+    stage_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
