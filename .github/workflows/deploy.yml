@@ -1,0 +1,132 @@
+name: Deploy
+
+# Ships main to the production VM once CI has passed on it. Can also be run by hand, either
+# to build and deploy a ref, or to put an already-built image tag back (rollback).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Already-built image tag (full commit SHA) to deploy. Empty builds the selected ref.
+        required: false
+        default: ""
+
+# One deploy at a time; a running deploy is never cancelled half-way.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ghcr.io/anand9125/elip-yc
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }} image
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.image_tag == '') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    # The VM is arm64, so build natively on an arm64 runner.
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - name: api
+            context: backend
+          - name: web
+            context: web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          platforms: linux/arm64
+          push: true
+          # Only the web image reads this; it fixes canonical links and share images.
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=https://${{ vars.APP_DOMAIN }}
+          tags: |
+            ${{ env.IMAGE_PREFIX }}-${{ matrix.name }}:${{ env.SHA }}
+            ${{ env.IMAGE_PREFIX }}-${{ matrix.name }}:latest
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,scope=${{ matrix.name }},mode=max
+
+  deploy:
+    name: Deploy to VM
+    needs: build
+    if: >-
+      !cancelled() &&
+      (needs.build.result == 'success' ||
+       (needs.build.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.image_tag != ''))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    environment:
+      name: production
+      url: https://${{ vars.APP_DOMAIN }}
+    env:
+      TAG: ${{ inputs.image_tag || github.event.workflow_run.head_sha || github.sha }}
+      SSH_TARGET: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
+      APP_DIR: /opt/kith
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Copy stack files
+        run: |
+          scp docker-compose.prod.yml infra/caddy/kith.caddy infra/deploy/deploy.sh infra/deploy/backup.sh \
+            "$SSH_TARGET:$APP_DIR/"
+
+      - name: Roll out
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | ssh "$SSH_TARGET" \
+            "GHCR_USER='${{ github.actor }}' sh '$APP_DIR/deploy.sh' '$TAG'"
+
+      - name: Smoke test
+        env:
+          APP_DOMAIN: ${{ vars.APP_DOMAIN }}
+        run: |
+          # The API through the web app's /api proxy: signed out, it answers 401 (not a proxy error).
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' --retry 10 --retry-delay 6 \
+            --retry-all-errors "https://$APP_DOMAIN/api/me")
+          echo "/api/me -> $code"
+          test "$code" = 401 || test "$code" = 200
+          curl --fail --silent --show-error --output /dev/null --retry 10 --retry-delay 6 --retry-all-errors \
+            "https://$APP_DOMAIN/"
+          curl --fail --silent --show-error --output /dev/null --retry 5 --retry-delay 6 --retry-all-errors \
+            "https://$APP_DOMAIN/sign-in"
+          echo "Live: https://$APP_DOMAIN ($TAG)" >> "$GITHUB_STEP_SUMMARY"
