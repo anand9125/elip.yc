@@ -164,3 +164,27 @@ async def test_the_model_cannot_spend_past_the_limits(
     )
     assert r.status_code == 200
     assert r.text.count("Try again tomorrow") >= 2, r.text
+
+
+async def test_editing_an_open_role_counts_as_a_shortlist_refresh(
+    db: AsyncSession, client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An edit that changes an open role's job rebuilds the shortlist: same limit."""
+    from app.companies.models import Role
+    from tests.companies.roles.conftest import INTAKE_REPLY
+
+    w = await build_world(db, client)
+    await db.execute(
+        Role.__table__.update()
+        .where(Role.id == uuid.UUID(w.id("role")))
+        .values(structured_role=INTAKE_REPLY)
+    )
+    await db.commit()
+    monkeypatch.setattr(get_settings(), "quota_shortlist_refresh", 0)
+    r = await client.patch(
+        f"/api/companies/roles/{w.id('role')}",
+        json={"description": "Build the ledger, now in Go and Rust as well. " * 3},
+        headers=as_(w.owner_a),
+    )
+    assert r.status_code == 429, r.text
+    assert r.json()["error"]["code"] == "quota_shortlist_refresh"

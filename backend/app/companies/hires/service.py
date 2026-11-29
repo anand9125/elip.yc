@@ -40,10 +40,10 @@ from app.companies.hires.models import (
 )
 from app.companies.intros import service as intros_service
 from app.companies.models import Hire, Introduction, Organization, Role
-from app.contracts.enums import HireStatus
+from app.contracts.enums import HireStatus, OrgMemberRole
 from app.core import audit as core_audit
 from app.core import userdata
-from app.core.errors import BadRequestError, ConflictError, NotFoundError
+from app.core.errors import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from app.core.files import get_file_store
 from app.core.ids import uuid7
 
@@ -500,12 +500,20 @@ async def void_hire(
 # --- refunds ---------------------------------------------------------------------------
 
 
+def _require_owner(member: Membership) -> None:
+    """B50: any approved member may report a hire; refunds and prior-contact claims,
+    which change what the organization pays, are for owners only."""
+    if member.role != OrgMemberRole.OWNER.value:
+        raise ForbiddenError("Only an owner can do this.", code="owner_only")
+
+
 async def request_refund(
     session: AsyncSession, member: Membership, hire_id: uuid.UUID, *, reason: str, left_on: date
 ) -> HireRefundRequest:
     """Record the company's report that the hire left. An eligible request waits
     for an admin (``pending``); an ineligible one is stored ``refused`` with why."""
     hire = await get_hire(session, hire_id, member.organization_id)
+    _require_owner(member)  # B50: after the lookup, so another organization still gets 404
     if hire.status not in (INVOICED, PAID):
         raise ConflictError(f"A hire that is {hire.status} has no fee to refund.", code="bad_state")
     open_request = await session.scalar(
@@ -608,6 +616,7 @@ async def file_claim(
 ) -> PriorContactClaim:
     """The company says it was already in contact with the person before the
     introduction. Allowed within 10 business days of the introduction."""
+    _require_owner(member)  # B50
     terms = t.get_terms()
     if kind not in CLAIM_KINDS:
         raise BadRequestError("Kind is 'applied' or 'role_discussed'.", code="bad_kind")

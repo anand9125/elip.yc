@@ -51,7 +51,7 @@ from app.contracts import (
     MatchTrigger,
     RoleStatus,
 )
-from app.core import userdata
+from app.core import quotas, userdata
 from app.core.errors import BadRequestError, ConflictError, NotFoundError
 from app.core.queue import enqueue
 
@@ -166,6 +166,8 @@ async def update_role(
         if role.status == RoleStatus.PAUSED.value:
             await jobs_service.close_hosted_job(session, role.job_id)
         elif job.content_hash != old:
+            # L3: a changed open role rebuilds its shortlist, a paid run like a refresh.
+            await quotas.spend(session, "shortlist_refresh", organization_id=member.organization_id)
             await start_shortlist(session, role, actor_id)
     await audit.write(
         session, actor_id, "role.updated", role.id, before=before,
