@@ -101,7 +101,7 @@ export function AccountMenu({
           aria-label="Account"
           onKeyDown={onMenuKey}
           className={cn(
-            "bg-popover text-popover-foreground absolute z-50 mt-2 w-64 rounded-lg border p-1.5 shadow-lg",
+            "bg-popover text-popover-foreground absolute z-50 mt-2 w-64 rounded-2xl border p-1.5 shadow-lg",
             align === "end" ? "right-0" : "left-0 bottom-full mb-2 mt-0",
           )}
         >

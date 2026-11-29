@@ -272,7 +272,7 @@ export function Team(props: Props) {
     <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-10">
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">People</h2>
-        <ul className="flex flex-col divide-y overflow-hidden rounded-lg border" aria-label="Members">
+        <ul className="flex flex-col divide-y overflow-hidden rounded-2xl border" aria-label="Members">
           {members.map((m) => (
             <MemberRow
               key={m.user_id}
@@ -299,7 +299,7 @@ export function Team(props: Props) {
           <>
             <Invite organizationId={props.organizationId} domain={props.domain} onSent={() => void load()} />
             {invites.length > 0 && (
-              <ul className="flex flex-col divide-y overflow-hidden rounded-lg border text-sm" aria-label="Open invitations" data-testid="invitations">
+              <ul className="flex flex-col divide-y overflow-hidden rounded-2xl border text-sm" aria-label="Open invitations" data-testid="invitations">
                 {invites.map((i) => (
                   <InvitationRow key={i.id} invitation={i} organizationId={props.organizationId} onDone={() => void load()} />
                 ))}

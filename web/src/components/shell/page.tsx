@@ -32,11 +32,11 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="border-b px-4 py-5 sm:px-8 sm:py-6">
+    <div className="px-4 pt-8 pb-4 sm:px-10 sm:pt-12 sm:pb-6">
       <div className={cn("flex w-full flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", WIDTH[width])}>
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-xl font-semibold tracking-tight text-balance sm:text-2xl">{title}</h1>
-          {description && <p className="text-muted-foreground max-w-prose text-sm text-pretty">{description}</p>}
+          <h1 className="note-rise font-display text-4xl leading-[1.02] tracking-[-0.03em] text-balance sm:text-5xl">{title}</h1>
+          {description && <p className="text-muted-foreground mt-2 max-w-prose text-base text-pretty">{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
       </div>
@@ -54,7 +54,7 @@ export function PageBody({
   width?: PageWidth;
 }) {
   return (
-    <div className="flex flex-1 flex-col px-4 py-6 sm:px-8 sm:py-8">
+    <div className="flex flex-1 flex-col px-4 py-6 sm:px-10 sm:py-8">
       <div className={cn("flex w-full flex-1 flex-col", WIDTH[width], className)}>{children}</div>
     </div>
   );
@@ -77,15 +77,15 @@ export function EmptyState({ icon: Icon, title, children, action, note }: EmptyS
       aria-labelledby="empty-title"
       className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center gap-4 py-10 text-center"
     >
-      <span aria-hidden className="bg-accent text-accent-foreground grid size-12 place-items-center rounded-full">
-        <Icon className="size-6" />
+      <span aria-hidden className="bg-secondary grid size-16 place-items-center rounded-2xl border">
+        <Icon className="size-7" />
       </span>
-      <h2 id="empty-title" className="text-lg font-semibold">
+      <h2 id="empty-title" className="font-display text-3xl tracking-[-0.02em]">
         {title}
       </h2>
-      <div className="text-muted-foreground flex flex-col gap-2 text-sm">{children}</div>
+      <div className="text-muted-foreground flex flex-col gap-2 text-base leading-relaxed">{children}</div>
       {action && (
-        <Link href={action.href} className={cn(buttonVariants(), "mt-2")}>
+        <Link href={action.href} className={cn(buttonVariants({ size: "lg" }), "mt-2")}>
           {action.label}
         </Link>
       )}

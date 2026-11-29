@@ -275,7 +275,7 @@ function Actions({ role, onChanged }: { role: RoleView; onChanged: (r: RoleView)
         </div>
       )}
       {pending && (
-        <div className="bg-secondary/60 flex flex-col gap-3 rounded-lg border p-4" role="group" aria-label={pending.label} data-testid="action-confirm">
+        <div className="bg-secondary/60 flex flex-col gap-3 rounded-2xl border p-4" role="group" aria-label={pending.label} data-testid="action-confirm">
           <p className="text-sm">{pending.explain}</p>
           <div className="flex flex-wrap gap-2">
             <Button variant={pending.destructive ? "destructive" : "default"} onClick={() => void run(pending)} disabled={busy}>

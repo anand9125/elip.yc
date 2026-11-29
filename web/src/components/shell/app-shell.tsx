@@ -75,7 +75,7 @@ export function AppShell({
   const home = side === "company" && member ? "/company" : "/chat";
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="bg-sidebar flex min-h-dvh">
       <a
         href="#main"
         className="bg-primary text-primary-foreground sr-only z-50 rounded-md px-3 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -83,8 +83,8 @@ export function AppShell({
         Skip to content
       </a>
 
-      <aside className="bg-sidebar sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r px-3 py-4 md:flex">
-        <div className="flex items-center justify-between pb-4 pl-2">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col px-3 py-4 md:flex">
+        <div className="flex items-center justify-between pb-6 pl-2">
           <Brand href={home} />
           <NotificationBell />
         </div>
@@ -107,13 +107,11 @@ export function AppShell({
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-3 rounded-md px-2.5 py-2 text-sm transition-colors",
-                  active
-                    ? "bg-accent text-accent-foreground font-medium"
-                    : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                  "group flex min-h-10 items-center gap-3 rounded-xl px-3 text-[0.95rem] transition-[background-color,color] duration-200",
+                  active ? "bg-card text-foreground font-medium shadow-[0_1px_2px_rgb(0_0_0/0.06),0_0_0_1px_var(--border)]" : "text-muted-foreground hover:bg-card/70 hover:text-foreground",
                 )}
               >
-                <Icon className="size-4" aria-hidden />
+                <Icon className="size-[1.05rem] transition-transform duration-200 group-hover:scale-110" aria-hidden />
                 {label}
               </Link>
             );
@@ -124,7 +122,7 @@ export function AppShell({
             </div>
           )}
         </nav>
-        <div className="flex items-center gap-2 border-t px-1 pt-3">
+        <div className="bg-card flex items-center gap-2.5 rounded-2xl border p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
           <AccountMenu user={user} align="start" />
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{user.name || user.email.split("@")[0]}</p>
@@ -146,7 +144,7 @@ export function AppShell({
             <AccountMenu user={user} extra={phoneMenuItems(items).filter((i) => i.href !== "/settings")} />
           </div>
         </header>
-        <main id="main" tabIndex={-1} className="flex flex-1 flex-col pb-20 focus:outline-none md:pb-0">
+        <main id="main" tabIndex={-1} className="bg-background flex flex-1 flex-col pb-20 focus:outline-none md:my-3 md:mr-3 md:overflow-hidden md:rounded-3xl md:border md:pb-0 md:shadow-[0_1px_3px_rgb(0_0_0/0.04)]">
           {children}
           {!member && side === "candidate" && (
             <div className="px-2 pb-2 md:hidden">
@@ -169,7 +167,7 @@ export function AppShell({
                 title={label}
                 className={cn(
                   "flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs",
-                  active ? "text-primary font-medium" : "text-muted-foreground",
+                  active ? "text-foreground font-semibold" : "text-muted-foreground",
                 )}
               >
                 <Icon className="size-5" aria-hidden />

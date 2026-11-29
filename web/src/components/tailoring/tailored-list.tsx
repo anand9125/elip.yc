@@ -55,7 +55,7 @@ export function TailoredList() {
         </p>
       )}
       {state.kind === "ready" && state.drafts.length > 0 && (
-        <ul className="flex flex-col divide-y rounded-lg border">
+        <ul className="flex flex-col divide-y rounded-2xl border">
           {state.drafts.map((d) => {
             return (
               <li key={d.id}>

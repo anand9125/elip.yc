@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ArrowUp, Loader2, RotateCcw, Square } from "lucide-react";
+import { AlertTriangle, ArrowUp, Loader2, Paperclip, RotateCcw, SlidersHorizontal, Square, Zap } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -18,6 +18,7 @@ import {
 import { postMessage, SendError } from "@/lib/chat/send";
 import { isAbort, readEvents } from "@/lib/chat/sse";
 import { cn } from "@/lib/utils";
+import { SearchBar } from "@/components/chat/search-bar";
 import { myProfile } from "@/lib/api/people";
 
 /** What the setup sends for a new job seeker as their first message. */
@@ -279,6 +280,7 @@ export function ChatScreen({
         className={cn("flex min-h-0 min-w-0 flex-1 flex-col", empty && "md:justify-center")}
       >
         <h1 className="sr-only">{company ? "Hiring chat" : "Chat"}</h1>
+        {!company && <SearchBar />}
         <h2 className="sr-only">
           {listItems.find((c) => c.id === activeId)?.title ?? "New conversation"}
         </h2>
@@ -327,7 +329,7 @@ export function ChatScreen({
                 />
               ))}
             {notice && (
-              <p role="status" className="bg-secondary/60 rounded-lg border p-3 text-sm" data-testid="chat-notice">
+              <p role="status" className="bg-secondary/60 rounded-2xl border p-3 text-sm" data-testid="chat-notice">
                 {notice}
               </p>
             )}
@@ -343,6 +345,9 @@ export function ChatScreen({
           streaming={streaming}
           disabled={thread.kind !== "ready"}
           placeholder={company ? "Message your hiring assistant" : "Message your recruiter"}
+          actions={company ? COMPANY_STARTERS : STARTERS}
+          onAction={(t) => void send(t)}
+          candidate={!company}
         />
         <div aria-live="polite" aria-atomic="true" className="sr-only" data-testid="chat-announcer">
           {announce}
@@ -418,7 +423,13 @@ function Composer({
   streaming,
   disabled,
   placeholder,
+  actions,
+  onAction,
+  candidate,
 }: {
+  actions: string[];
+  onAction: (text: string) => void;
+  candidate: boolean;
   placeholder: string;
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
   value: string;
@@ -437,6 +448,7 @@ function Composer({
   }, [value, inputRef]);
 
   const blocked = streaming || disabled;
+  const [open, setOpen] = React.useState(false);
   return (
     <form
       className="px-3 pt-1 pb-4 sm:px-6"
@@ -445,7 +457,8 @@ function Composer({
         if (!blocked) onSend();
       }}
     >
-      <div className="bg-card focus-within:border-foreground/40 mx-auto flex w-full max-w-3xl items-end gap-2 rounded-[1.75rem] border py-2.5 pr-2.5 pl-4 shadow-[0_20px_44px_-30px_rgb(0_0_0/0.4)] transition-colors duration-200">
+      <div className="bg-card focus-within:border-foreground/40 mx-auto w-full max-w-3xl rounded-[1.75rem] border shadow-[0_20px_44px_-30px_rgb(0_0_0/0.4)] transition-colors duration-200">
+      <div className="flex items-end gap-2 py-2.5 pr-2.5 pl-4">
         <label htmlFor="chat-input" className="sr-only">
           {placeholder}
         </label>
@@ -480,6 +493,35 @@ function Composer({
             <ArrowUp />
           </Button>
         )}
+      </div>
+      <div className="relative flex flex-wrap items-center gap-2 border-t px-3 py-2">
+        <div className="relative">
+          <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="hover:bg-secondary inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors duration-200">
+            <Zap className="size-3.5" aria-hidden /> Actions
+          </button>
+          {open && (
+            <ul className="msg-in bg-card absolute bottom-full left-0 z-20 mb-2 flex w-72 flex-col rounded-2xl border p-1.5 shadow-[0_20px_44px_-24px_rgb(0_0_0/0.35)]">
+              {actions.map((t) => (
+                <li key={t}>
+                  <button type="button" disabled={streaming || disabled} onClick={() => { setOpen(false); onAction(t); }} className="hover:bg-secondary w-full rounded-xl px-3 py-2.5 text-left text-sm transition-colors disabled:opacity-50">
+                    {t}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        {candidate && (
+          <>
+            <Link href="/resume" className="hover:bg-secondary inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors duration-200">
+              <Paperclip className="size-3.5" aria-hidden /> Resume
+            </Link>
+            <Link href="/settings#preferences" className="text-muted-foreground hover:text-foreground ml-auto hidden min-h-9 items-center gap-1.5 px-2 text-sm transition-colors sm:inline-flex">
+              <SlidersHorizontal className="size-3.5" aria-hidden /> Your search
+            </Link>
+          </>
+        )}
+      </div>
       </div>
       <p id="chat-input-help" className="text-muted-foreground mx-auto mt-2.5 hidden max-w-3xl text-center text-xs sm:block">
         Enter sends. Shift+Enter starts a new line.

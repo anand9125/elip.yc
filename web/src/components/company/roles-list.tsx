@@ -59,7 +59,7 @@ export function RolesList() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">{newButton}</div>
-      <ul className="flex flex-col divide-y rounded-lg border" aria-label="Roles">
+      <ul className="flex flex-col divide-y rounded-2xl border" aria-label="Roles">
         {roles.map((r) => (
           <li key={r.id} className="bg-card first:rounded-t-lg last:rounded-b-lg" data-testid="role-row">
             <Link href={`/company/roles/${r.id}`} className="hover:bg-secondary/60 flex items-center gap-3 p-4">
