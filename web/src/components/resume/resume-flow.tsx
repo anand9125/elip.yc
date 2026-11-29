@@ -39,8 +39,11 @@ export type ReviewContext = { profile: ProfileRecord; resume: ResumeDetail | nul
 export function ResumeFlow({
   onStage,
   review,
+  onResume,
 }: {
   onStage?: (stage: ResumeStage) => void;
+  /** Told the name of the file being sent or read, when there is one. */
+  onResume?: (fileName: string | null) => void;
   /** Draw the stage after the resume is read, instead of the full review form. */
   review?: (ctx: ReviewContext) => React.ReactNode;
 } = {}) {
@@ -48,6 +51,10 @@ export function ResumeFlow({
   React.useEffect(() => {
     onStage?.(stage.kind);
   }, [stage.kind, onStage]);
+  const fileName = stage.kind === "uploading" ? stage.fileName : "resume" in stage ? (stage.resume?.file_name ?? null) : null;
+  React.useEffect(() => {
+    if (fileName) onResume?.(fileName);
+  }, [fileName, onResume]);
   const [uploadError, setUploadError] = React.useState<string | null>(null);
 
   const loadProfile = React.useCallback(async (resume: ResumeDetail | null) => {
