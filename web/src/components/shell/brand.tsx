@@ -2,29 +2,34 @@ import Link from "next/link";
 
 import { productName } from "@/lib/config";
 
-/** Two circles meeting: the two sides of a hire. Our own mark, name-independent. */
+/**
+ * Two discs that overlap, with the part they share cut out: the two sides of
+ * a hire, and the place they meet. Solid shapes, so it holds at tab-icon size.
+ */
 export function Mark({ className = "size-6" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden focusable="false">
-      <circle cx="12" cy="16" r="8" fill="none" stroke="currentColor" strokeWidth="3" />
-      <circle cx="20" cy="16" r="8" fill="currentColor" fillOpacity="0.35" stroke="currentColor" strokeWidth="3" />
+      <path
+        fill="currentColor"
+        fillRule="evenodd"
+        d="M4 16a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z M12 16a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z"
+      />
     </svg>
   );
 }
 
-
 /**
- * The product mark, the same everywhere (app, public pages, marketing, the
- * tab icon): two circles meeting on the accent, and the name from config.
+ * The product mark, the same everywhere (app, public pages, the tab icon):
+ * the mark on a black tile, and the name from config in the display serif.
  * `compact`: the mark only (the name stays for screen readers).
  */
 export function Brand({ href = "/", compact = false }: { href?: string; compact?: boolean }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-2 rounded-md text-base font-semibold tracking-tight">
-      <span aria-hidden className="bg-primary text-primary-foreground grid size-7 place-items-center rounded-md">
-        <Mark className="size-5" />
+    <Link href={href} className="group inline-flex items-center gap-2.5 rounded-lg">
+      <span aria-hidden className="bg-primary text-primary-foreground grid size-8 place-items-center rounded-[0.6rem] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-rotate-6">
+        <Mark className="size-[1.35rem]" />
       </span>
-      <span className={compact ? "sr-only" : undefined}>{productName}</span>
+      <span className={compact ? "sr-only" : "font-display text-[1.45rem] leading-none tracking-[-0.02em]"}>{productName}</span>
     </Link>
   );
 }
