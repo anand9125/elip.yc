@@ -14,7 +14,6 @@ import uuid
 from sqlalchemy import ColumnElement, and_, delete, exists, literal, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.companies import service as companies
 from app.contracts import CompanyProfileView, ProfileRecord, ProfileVisibility
 from app.core.errors import BadRequestError, NotFoundError
 from app.people.models import EmployerBlock, Profile
@@ -35,11 +34,15 @@ def normalise_domain(value: str) -> str:
 
 def organization_domain(organization_id: uuid.UUID) -> ColumnElement[str | None]:
     """The organization's domain as a scalar subquery, from ``companies.service``."""
+    from app.companies import service as companies  # lazy: breaks an import cycle
+
     return companies.organization_domain_expr(organization_id)
 
 
 def visible_to(organization_id: uuid.UUID) -> ColumnElement[bool]:
     """True for profiles the organization may see. Use in every company-side query."""
+    from app.companies import service as companies  # lazy: breaks an import cycle
+
     domain = organization_domain(organization_id)
     blocked = exists().where(
         EmployerBlock.profile_id == Profile.id,
@@ -79,6 +82,8 @@ def company_view(record: ProfileRecord) -> CompanyProfileView:
 async def set_visibility(
     session: AsyncSession, profile_id: uuid.UUID, visibility: ProfileVisibility
 ) -> None:
+    from app.companies import service as companies  # lazy: breaks an import cycle
+
     row = await session.get(Profile, profile_id)
     if row is None:
         raise NotFoundError("Profile not found.")
@@ -89,6 +94,8 @@ async def set_visibility(
 
 
 async def add_block(session: AsyncSession, profile_id: uuid.UUID, domain: str) -> str:
+    from app.companies import service as companies  # lazy: breaks an import cycle
+
     domain = normalise_domain(domain)
     exists_already = await session.scalar(
         select(EmployerBlock.id).where(

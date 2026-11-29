@@ -332,7 +332,16 @@ async def assess_hire(
     waived = carries and await _accepted_claim_exists(session, org_id, intro.profile_id)
     fee = t.compute_fee(base_salary, terms.fee_rate) if carries and not waived else 0
 
-    if not carries:
+    if not carries and anchor is None and offer_signed_date < introduced_on(intro):
+        # P3-S8: say it plainly when the offer predates this introduction.
+        status, closed = (
+            VOID,
+            (
+                f"The offer was signed on {offer_signed_date}, before the introduction on "
+                f"{introduced_on(intro)}, so this introduction does not carry a fee."
+            ),
+        )
+    elif not carries:
         status, closed = (
             VOID,
             (

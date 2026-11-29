@@ -776,3 +776,28 @@ async def test_preview_matches_the_hire_it_would_record(
     terms = await client.get("/api/companies/hires/terms", headers={"X-Dev-User": acme.email})
     assert terms.json()["fee_rate"] == 0.1 and terms.json()["invoice_due_days"] == 14
     assert terms.json()["refundable_reasons"] == ["conduct", "performance", "resigned"]
+
+
+async def test_preview_says_when_the_offer_is_before_the_introduction(
+    db: AsyncSession, client: httpx.AsyncClient, acme: Org, clock: Clock
+) -> None:
+    _, pid = await make_person(db)
+    intro = await make_intro(db, acme.roles[0], pid, on=date(2026, 11, 20))
+    got = await client.post(
+        "/api/companies/hires/preview",
+        json={
+            "introduction_id": str(intro),
+            "offer_signed_date": "2026-11-10",
+            "start_date": "2026-11-15",
+            "base_salary": 100_000,
+            "currency": "USD",
+        },
+        headers={"X-Dev-User": acme.email},
+    )
+    assert got.status_code == 200, got.text
+    p = got.json()
+    assert p["status"] == "void" and p["fee_amount"] == 0
+    assert p["closed_reason"] == (
+        "The offer was signed on 2026-11-10, before the introduction on 2026-11-20, "
+        "so this introduction does not carry a fee."
+    )

@@ -30,3 +30,24 @@ async def test_a_worker_in_tests_defers_no_periodic_job(db: object) -> None:
         n = await session.scalar(text("SELECT count(*) FROM procrastinate_periodic_defers"))
     assert n == 0
     assert queue_app.periodic_registry.periodic_tasks  # restored afterwards
+
+
+async def test_worker_periodic_false_pauses_periodic_jobs(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """P3-S8: a gate walk runs the worker with WORKER_PERIODIC=false."""
+    from app.core import worker
+    from app.core.config import get_settings
+
+    queue_app.perform_import_paths()
+    settings = get_settings().model_copy(
+        update={"app_env": "development", "worker_periodic": False}
+    )
+    seen: dict[str, int] = {}
+
+    async def fake_run(s: object, *, wait: bool, queues: object) -> None:
+        seen["tasks"] = len(queue_app.periodic_registry.periodic_tasks)
+
+    monkeypatch.setattr(worker, "get_settings", lambda: settings)
+    monkeypatch.setattr(worker, "_run", fake_run)
+    await worker.run_worker(wait=False)
+    assert seen["tasks"] == 0
+    assert queue_app.periodic_registry.periodic_tasks  # restored afterwards

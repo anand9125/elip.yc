@@ -3,6 +3,8 @@
 // on its own and is checked before the next (real money).
 // Usage (from web/): node e2e-real/p3-gate/run.mjs e2e-real/p3-gate/<step>.mjs
 // Env: WEB_URL, API_LOG (the API's JSON log, for emails), GATE_DIR (profiles and state).
+// Start the worker with WORKER_PERIODIC=false so the morning digest and job refresh do
+// not run (and spend) during the walk: the spend per step must be the walk's own.
 import { chromium } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

@@ -262,7 +262,7 @@ test("company gate: admin console, company chat, public page, application, hire 
   await form.getByLabel("Start date").fill(isoDay(-10));
   await form.getByLabel("First-year base salary").fill("1850000");
   await form.getByTestId("check-fee").click();
-  await expect(page.getByTestId("fee-preview")).toContainText("No fee: No introduction in the 12 months before the offer was signed.");
+  await expect(page.getByTestId("fee-preview")).toContainText(/No fee: The offer was signed on .*, before the introduction on .*, so this introduction does not carry a fee./);
   await form.getByLabel("Offer signed on").fill(isoDay(0));
   await form.getByLabel("Start date").fill(isoDay(0));
   await form.getByLabel("First-year base salary").fill("1850000");

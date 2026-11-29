@@ -53,6 +53,9 @@ class Settings(BaseSettings):
 
     # --- queue -------------------------------------------------------------
     worker_concurrency: int = 4
+    # P3-S8: False pauses the periodic jobs (digest tick, job refresh, intro expiry),
+    # e.g. for a gate walk-through whose spend must be its own. WORKER_PERIODIC=false.
+    worker_periodic: bool = True
 
     # --- LLM (chat and structured output) ----------------------------------
     llm_provider: Literal["openai", "fake"] = "openai"
