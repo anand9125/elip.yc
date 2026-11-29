@@ -38,10 +38,15 @@ export function SignInForm({
   next,
   googleEnabled,
   initialError,
+  heading = "Sign in",
+  help = "We will email you a six-digit code. No password needed. New here? The same code creates your account.",
 }: {
   next: string;
   googleEnabled: boolean;
   initialError?: string;
+  /** The words above the email field; the sign-in page fits them to who is arriving. */
+  heading?: string;
+  help?: string;
 }) {
   const [step, setStep] = React.useState<Step>({ name: "email" });
   const [email, setEmail] = React.useState("");
@@ -135,11 +140,8 @@ export function SignInForm({
       {step.name === "email" ? (
         <>
           <div className="flex flex-col gap-4">
-            <h1 className="font-display text-5xl leading-none tracking-[-0.03em]">Sign in</h1>
-            <p className="text-muted-foreground text-base leading-relaxed">
-              We will email you a six-digit code. No password needed. New here? The same code
-              creates your account.
-            </p>
+            <h1 className="font-display text-5xl leading-none tracking-[-0.03em] text-balance">{heading}</h1>
+            <p className="text-muted-foreground text-base leading-relaxed">{help}</p>
           </div>
           <form className="flex flex-col gap-4" onSubmit={onEmailSubmit} noValidate>
             <div className="flex flex-col gap-2">
