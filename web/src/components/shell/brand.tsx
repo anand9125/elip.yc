@@ -2,34 +2,35 @@ import Link from "next/link";
 
 import { productName } from "@/lib/config";
 
-/**
- * Two discs that overlap, with the part they share cut out: the two sides of
- * a hire, and the place they meet. Solid shapes, so it holds at tab-icon size.
- */
-export function Mark({ className = "size-6" }: { className?: string }) {
+/** The name as the logo writes it: lowercase, with a full stop ("kith."). */
+const wordmark = `${productName.toLowerCase()}.`;
+
+/** The short form, for a tile where the whole word does not fit: the first letter and the full stop. */
+export function Mark({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden focusable="false">
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M4 16a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z M12 16a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z"
-      />
-    </svg>
+    <span aria-hidden className={`font-display leading-none tracking-[-0.03em] ${className}`}>
+      {wordmark[0]}.
+    </span>
   );
 }
 
 /**
- * The product mark, the same everywhere (app, public pages, the tab icon):
- * the mark on a black tile, and the name from config in the display serif.
- * `compact`: the mark only (the name stays for screen readers).
+ * The logo, the same everywhere: the name in the display serif, lowercase,
+ * with a full stop, and nothing else. `compact`: the short form on a black
+ * tile (the name stays for screen readers).
  */
 export function Brand({ href = "/", compact = false }: { href?: string; compact?: boolean }) {
   return (
-    <Link href={href} className="group inline-flex items-center gap-2.5 rounded-lg">
-      <span aria-hidden className="bg-primary text-primary-foreground grid size-8 place-items-center rounded-[0.6rem] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-rotate-6">
-        <Mark className="size-[1.35rem]" />
-      </span>
-      <span className={compact ? "sr-only" : "font-display text-[1.45rem] leading-none tracking-[-0.02em]"}>{productName}</span>
+    <Link href={href} aria-label={productName} className="inline-flex items-center rounded-lg">
+      {compact ? (
+        <span aria-hidden className="bg-primary text-primary-foreground grid size-9 place-items-center rounded-[0.65rem] pb-0.5">
+          <Mark className="text-[1.35rem]" />
+        </span>
+      ) : (
+        <span aria-hidden className="font-display text-[1.75rem] leading-none tracking-[-0.03em]">
+          {wordmark}
+        </span>
+      )}
     </Link>
   );
 }
