@@ -4,6 +4,7 @@ and headers (area 10)."""
 from __future__ import annotations
 
 import logging
+import re
 
 import httpx
 import pytest
@@ -257,7 +258,9 @@ async def test_no_code_or_token_or_personal_data_in_logs(
         settings.app_env = original
     r = await client.post("/api/auth/email/request", json={"email": "logcheck@example.com"})
     assert r.status_code == 202
-    code = sender.sent[-1].text.split("code is ")[1][:6]
+    found = re.search(r"\b(\d{6})\b", sender.sent[-1].subject + " " + sender.sent[-1].text)
+    assert found
+    code = found.group(1)
     r = await client.post(
         "/api/auth/email/verify", json={"email": "logcheck@example.com", "code": code}
     )

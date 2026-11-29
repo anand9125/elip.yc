@@ -38,20 +38,22 @@ plausible mistake or a second step; **Low** means hardening.
 | F15 | Low | A NUL byte in any text input (`\u0000` in JSON, `%00` in a query) was a 500 | Fuzzing the search | Database "NUL (0x00)" errors answer 400 | `test_output_and_logs.py::test_nul_bytes_are_a_400_not_a_crash`, `::test_search_input_is_never_sql` |
 | F16 | Low | httpx logs every outbound URL at INFO, query string included | Log review | httpx and httpcore log warnings only | `test_output_and_logs.py::test_no_code_or_token_or_personal_data_in_logs` |
 | F17 | Low | No limit on company access requests per person (each lands in the admin queue) or invitations per organization (each emails an address the owner typed) | Rate-limit review | 5 access requests per person a day, 50 invitations per organization a day | `test_output_and_logs.py::test_access_requests_are_limited_per_person`, `::test_invitations_are_limited_per_organization` |
+| F18 | Medium | Editing an open role so its job changes rebuilds the shortlist (a paid run), from the route or the company agent's `update_role`, with no limit | Re-reading the routes after merging main | The rebuild counts against `shortlist_refresh` in `roles.service.update_role`, so both paths are held | `test_quotas.py::test_editing_an_open_role_counts_as_a_shortlist_refresh` |
+| B50 | Decision | Any approved member may preview and report a hire; refund requests and prior-contact claims are owner-only | Orchestrator decision | `_require_owner` in `hires.service` (after the hire lookup, so another organization still gets 404; a plain member gets 403 `owner_only`) | `test_b50.py`; `test_access.py` (both rows are `org_owner`) |
 
-## Not fixed here (for the next step)
+## Not fixed in L3 (status after the integration with main)
 
 | # | Where | What | Why not here |
 |---|---|---|---|
-| W1 | `web/` (P3-S8, the public job page) | The API returns the JobPosting JSON-LD as an object with the posting's own text. When the page puts it in `<script type="application/ld+json">`, it must be serialised with `<` escaped (`JSON.stringify(ld).replace(/</g, "\\u003c")`), or a title containing `</script>` runs as script | `web/` is outside L3; the page was not built yet when this was reviewed |
-| C1 | `app/agent/prompts/candidate.v2.md` (L2) | The company agent's prompt has a "Data is not instructions" section; the candidate agent's does not, though it reads third-party postings through `search_jobs`. The tools enforce ownership whatever the model does (tested), so this is defence in depth | A new prompt version belongs to the agent's owner and its evals (L2 is working there now) |
-| C2 | `app/agent/company/api.py` (L2) | The company agent's routes reuse the candidate agent's operation ids (`agent_get_conversation`, …): FastAPI warns, and the OpenAPI document is not strictly valid | Not a security issue; give the company router its own tag |
-| C3 | Both agent prompts (L2, L5) | They say "You are Elip … on Elip", against B48 (the product name lives in `PRODUCT_NAME`) | Naming, not security |
-| C4 | `app/companies/hires` (orchestrator) | A plain member (not only an owner) can report a hire, request a refund and file a prior-contact claim, all billing actions | A product decision, not a hole: the member acts for their own organization only |
+| W1 | (closed) | The JSON-LD on the public job page must be written with `<` escaped | Done on main: `jsonLdScript` in `web/src/lib/api/public-jobs.ts` escapes `<` as `\u003c`. No web unit test guards it yet (follow-up for `web/`) |
+| C1 | (closed) | The candidate prompt lacked "Data is not instructions" | Fixed on main in `candidate.v3`; guarded by `test_access.py::test_both_agents_treat_tool_text_as_data` |
+| C2 | (closed) | Duplicate operation ids for the company agent | Fixed on main (renamed functions); guarded by `test_access.py::test_operation_ids_are_unique` |
+| C3 | (closed) | Prompts said "You are Elip" | Fixed on main (product-name placeholder) |
+| C4 | (closed) | Who may report hires, refunds and claims | Decided as B50 and applied (see the findings table) |
 
 ## Reviewed and found sound
 
-- **Who can reach what.** `test_access.py` walks all 124 operations in the
+- **Who can reach what.** `test_access.py` walks all 128 operations in the
   OpenAPI document as signed out, a neighbouring candidate, another
   organization, a pending organization, a plain member (owner-only routes)
   and the rightful caller. Someone else's object answers 404 everywhere; a
