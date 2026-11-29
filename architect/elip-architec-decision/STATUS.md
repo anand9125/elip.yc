@@ -5,10 +5,10 @@ Updated by the orchestrator on every launch, report, return and merge.
 States: `planned` → `briefed` → `running` → `reported` → `merged`
 (or `returned` when sent back for fixes, `blocked` when stuck).
 
-**Now:** Phases 1 and 2 are complete. Phase 3: every backend part and the
-first company screens are merged. P3-S8 is running, alone: it completes the
-company side in the browser and runs the Phase 3 gate. Then Phase 4-local
-(L1 to L6).
+**Now: PAUSED for a laptop shutdown (2026-11-29).** Read `RESUME.md` first.
+Phases 1 and 2 are complete. Phase 3 is built and proven; its last step
+(P3-S8) is not merged. L5 is merged; L1, L2 and L3 are saved unfinished on
+their branches; L4 and L6 are not started.
 
 ## Phase 1: Core engine
 
@@ -49,18 +49,18 @@ company side in the browser and runs the Phase 3 gate. Then Phase 4-local
 | P3-S4 | Hosted applications and public job pages (backend) | merged | `p3-s4-applications` | `reports/P3-S4.md` | 2026-11-29 |
 | P3-S6 | Company agent and company-facing explanations | merged | `p3-s6-company-agent` | `reports/P3-S6.md` | 2026-11-29 |
 | P3-S7 | Company screens, first pass | merged | `p3-s7-company-ui` | `reports/P3-S7.md` | 2026-11-29, `fbef33c` |
-| P3-S8 | Company side completed, and the Phase 3 gate | running | `p3-s8-company-gate` | | |
+| P3-S8 | Company side completed, and the Phase 3 gate | PAUSED: reported, integrating with main | `p3-s8-company-gate` | `reports/P3-S8.md` (on its branch) | |
 | P3-S9 | (folded into P3-S8) | | | | |
 
 ## Phase 4-local: Complete and polished (A21, B44)
 
 | Step | Name | State | Branch | Report | Merged |
 |---|---|---|---|---|---|
-| L1 | Local operations: mail inbox, scheduled jobs, `make demo` | running | `l1-local-ops` | | |
-| L2 | Quality pass | running | `l2-quality` | | |
-| L3 | Security and privacy review | running | `l3-security` | | |
+| L1 | Local operations: mail inbox, scheduled jobs, `make demo` | PAUSED: reported, three fixes applied, checks unfinished | `l1-local-ops` | `reports/L1.md` (on its branch) | |
+| L2 | Quality pass | PAUSED: work and measurements done, final check and report unfinished | `l2-quality` | | |
+| L3 | Security and privacy review | PAUSED: tests written, full run and report unfinished | `l3-security` | | |
 | L4 | UI and UX pass, both sides | planned (after P3-S8 and L5) | | | |
-| L5 | Launch surface: landing, pricing, questions, legal, the name | running | `l5-launch` | | |
+| L5 | Launch surface: landing, pricing, questions, legal, the name | merged | `l5-launch` | `reports/L5.md` | 2026-11-29, `aacd5c4` |
 | L6 | Final local gate and Anand's test checklist | planned (last) | | | |
 
 ## Phase 6: Production
@@ -139,3 +139,7 @@ Not started. Waits for Anand's word (A21).
 | 2026-11-29 | P3-S8 launched: second web pass, admin console, public job page, the reported gaps, and the Phase 3 gate walk-through |
 | 2026-11-29 | B47 to B49 recorded. L1, L2 and L5 launched beside P3-S8. Working public name: Kith |
 | 2026-11-29 | Anand asked to go as fast as possible. L3 launched now, beside P3-S8, L1, L2 and L5 (five sessions; Chrome closed and the dev app stopped to make room) |
+| 2026-11-29 | L5 reported "done with gaps" and merged as `aacd5c4`: six public pages, the name Kith. It found the product calling itself by the reference product's name in agent prompts, invoices and email sign-offs; P3-S8 fixed that |
+| 2026-11-29 | L1 reported "done". Orchestrator check on main: 949 backend and 77 web tests pass, but 13 of 23 browser tests fail (they read the sign-in code from the API log; L1 moved development email to the mail inbox). Not merged; returned with three fixes. Process change: every merge runs `make e2e` and reads its exit code |
+| 2026-11-29 | P3-S8 reported "done with gaps" (0.30 US dollars): the whole company journey passed a real walk-through, from an access request to an anonymised hire after account deletion. Returned to merge main (L5) |
+| 2026-11-29 | **Paused for shutdown at Anand's request.** The four running sessions were interrupted and their work saved as WIP commits on their branches; tmux sessions closed; containers stopped cleanly. Spend 28.99 US dollars. `RESUME.md` holds the exact state and the first steps |
