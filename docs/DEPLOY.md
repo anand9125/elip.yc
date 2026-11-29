@@ -17,8 +17,9 @@ Production runs on one Azure VM, shared with another app (careerai), and is depl
 ```
 
 - The `api` container migrates the database, then serves. The `worker` starts once the API
-  is healthy. In production the worker runs the six-hourly job refresh and the digest tick,
-  and both make paid model calls, up to `LLM_HARD_BUDGET_USD`.
+  is healthy. The six-hourly job refresh is **off** unless `JOBS_REFRESH_ENABLED=true` is in `.env`
+  (it pays for a model call per new or changed posting). In production the worker runs the digest tick,
+  which makes paid model calls (a match search per due digest), up to `LLM_HARD_BUDGET_USD`.
 - Uploaded files are in the `kith_files` volume, the database in `kith_pgdata`.
 - `web` has a fixed address (`172.31.0.10`) and Caddy has one on the `edge` network
   (`172.30.0.2`). Both are listed in `TRUSTED_PROXIES`, so sign-in limits see the visitor's
