@@ -194,12 +194,12 @@ def kind_from_wording(statement: str, proposed: PreferenceKind) -> PreferenceKin
 _REMOTE = re.compile(r"\b(remote|remotely|from home|wfh|work from anywhere|distributed)\b")
 _HYBRID = re.compile(r"\bhybrid\b|\b(one|two|three|four|1|2|3|4) days? (a|per) week\b")
 _OFFICE = re.compile(
-    r"\b(on-?site|in-?office|in the office|office week|office five days|"
+    r"\b(on[- ]?site|in-?office|in the office|office week|office five days|"
     r"office every day|five days? (a|per) week|5 days? (a|per) week)\b"
 )
 _NEGATED_OFFICE = re.compile(
     r"\b(no|not|never|don't|do not|won't|will not|can't|cannot|nothing)\b[^.;]*?"
-    r"\b(on-?site|in-?office|office|five days?|5 days?)\b"
+    r"\b(on[- ]?site|in-?office|office|five days?|5 days?)\b"
 )
 
 
@@ -621,6 +621,12 @@ def _one_rule_per_wish(ops: list[Operation], drop: Any) -> list[Operation]:
                 and o.data.dimension is d.dimension
                 and o.data.operator is PreferenceOperator.IN
                 and not set(map(str, o.data.value)) & set(map(str, d.value))
+                # A soft "remote is best, hybrid is fine" excludes nothing, so it
+                # does not imply a hard "never on site" (L6): keep the dealbreaker.
+                and not (
+                    d.kind is PreferenceKind.DEALBREAKER
+                    and o.data.kind is not PreferenceKind.DEALBREAKER
+                )
             ),
             None,
         )

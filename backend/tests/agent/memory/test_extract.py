@@ -600,3 +600,44 @@ def test_a_soft_work_mode_statement_is_stored_when_the_model_returns_nothing(
 )
 def test_no_soft_work_mode_from_questions_the_past_or_hard_rules(text: str) -> None:
     assert check(text).operations == []
+
+
+# --- L6: a soft work-mode wish does not swallow a hard "never on site" ----------------
+
+
+def test_a_soft_remote_wish_keeps_the_never_onsite_dealbreaker() -> None:
+    text = (
+        "Remote from India is best. Hybrid in Pune is fine. "
+        "I will not take anything fully on site five days a week."
+    )
+    out = check(
+        text,
+        raw_op(
+            statement="Remote from India is best. Hybrid in Pune is fine.",
+            kind="preference",
+            operator="in",
+            values=["remote", "hybrid"],
+            weight=0.8,
+        ),
+        raw_op(statement="I will not take anything fully on site five days a week"),
+    )
+    kinds = sorted((o.data.kind.value, o.data.operator.value) for o in out.operations if o.data)
+    assert kinds == [("dealbreaker", "not_in"), ("preference", "in")]
+
+
+def test_a_hard_remote_only_rule_still_implies_not_onsite() -> None:
+    text = "Remote only. Never on-site."
+    out = check(
+        text,
+        raw_op(statement="Remote only", operator="in", values=["remote"]),
+        raw_op(statement="Never on-site"),
+    )
+    assert [o.data.operator.value for o in out.operations if o.data] == ["in"]
+    assert out.dropped[-1][1] == "implied by an 'only' rule on the same dimension"
+
+
+def test_on_site_with_a_space_is_work_mode() -> None:
+    assert ex.work_mode_from_wording("I will not work on site") == (
+        ex.PreferenceOperator.NOT_IN,
+        ["onsite"],
+    )

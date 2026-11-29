@@ -6,13 +6,24 @@ provider or a server.
 
 ## First run
 
+You need Docker, `uv`, `pnpm` (Node 22+) and `make`. Then:
+
 ```sh
+cp .env.example .env  # settings; put your OPENAI_API_KEY in it, or see below
 make install          # backend and web dependencies
 make infra            # Postgres (port 5544) and the mail inbox (8025, SMTP 1025)
 make db               # create this session's database and migrate it
 make demo             # a ready-to-test world (see below); no paid calls
 make dev              # API, worker and web app together; Ctrl-C stops all three
 ```
+
+No OpenAI key? Set `LLM_PROVIDER=fake` and `EMBEDDING_PROVIDER=fake` in `.env`:
+everything works and costs nothing, with canned model replies.
+
+If your shell exports a `DOCKER_HOST` that nobody answers on, the make
+targets notice, ignore it and use the Docker that is running (`make doctor`
+warns about it). Plain `docker` commands in that shell still fail until you
+`unset DOCKER_HOST`.
 
 `make dev` prints where everything is:
 
