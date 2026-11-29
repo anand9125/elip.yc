@@ -192,15 +192,18 @@ Every action shows what will happen before it happens.
 5. **A wrong file:** a .txt, a picture, a PDF over 5 MB, an empty PDF. Each
    should be refused in plain words.
 6. **A dealbreaker that removes everything:** tell the agent "only jobs in
-   Antarctica". You should see an honest empty state that says why, not a
-   broken page.
+   Antarctica" and search. You should see an empty list with the reason
+   (everything was ruled out by your rules), not a broken page. (Not
+   tried in the final gate: it needs a paid search.)
 7. **Declining:** decline an introduction. The company must see only
    "declined".
 8. **Hiding:** hide your profile (Settings) or block the company that asked
    for an introduction. The open request should be withdrawn.
 9. **Deleting:** delete an account with an accepted introduction and a hire.
    The company keeps the hire and invoice, anonymised.
-10. **An expired code:** request two codes and use the first. It is refused.
+10. **An old code:** request a code, wait 30 seconds (sooner, it says "Wait
+    a moment before asking for another"), request a second, then type the
+    first. It is refused.
 11. **Signed-out pages:** `/`, `/companies`, `/pricing`, `/questions`,
     `/terms`, `/privacy`, a public job page.
 
