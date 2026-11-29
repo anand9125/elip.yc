@@ -23,11 +23,11 @@ sent: every email lands in a local inbox.
    make dev
    ```
    **You should see** `make demo` print a table of demo accounts. `make dev`
-   prints `api http://localhost:8100  web http://localhost:3100` and
-   `mail inbox http://localhost:8025`, then keeps running. Leave that
-   terminal open. Ctrl-C stops everything.
-3. Open **<http://localhost:3100>** (the app) and **<http://localhost:8025>**
-   (the mail inbox) in two browser tabs.
+   prints `api http://localhost:8100  web http://localhost:3100`, then keeps
+   running. Leave that terminal open. Ctrl-C stops everything.
+3. Open **<http://localhost:3100>** (the app). Emails are written to the
+   `make dev` terminal (the `email (console)` lines) unless real email is set
+   up in `.env`; see "Reading email" in `docs/LOCAL.md`.
 4. If anything fails, run `make doctor`. It names what is wrong and what to
    run.
 
@@ -38,8 +38,9 @@ sent: every email lands in a local inbox.
 ### How signing in works (every account)
 
 1. Go to **Sign in**, type the email, click **Email me a code**.
-2. In the mail inbox tab, open the newest message. It shows a six-digit
-   code.
+2. Find the newest `email (console)` line in the `make dev` terminal. Its
+   text holds a six-digit code. (With real email set up, the code arrives in
+   that mailbox instead.)
 3. Type the code. You are in. A new email creates a new candidate account.
 
 Use a private window (or a second browser) for each extra account, so you
@@ -240,7 +241,6 @@ Rough costs measured in the final gate:
 | To reset | Run |
 |---|---|
 | The demo world | `make demo` (rebuilds it the same every time) or `make demo-reset` (removes it) |
-| The mail inbox | delete messages in the inbox, or `make infra-down && make infra` |
 | Your test accounts | delete them in Settings (candidates); companies stay until `make demo-reset` or a fresh database |
 | A whole fresh database | `DB_NAME=elip_try2 make db demo`, then `DB_NAME=elip_try2 make dev` |
 

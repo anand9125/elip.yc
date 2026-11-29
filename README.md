@@ -28,11 +28,12 @@ You need Docker, `uv`, `pnpm` (Node 22+) and `make`.
 ```sh
 cp .env.example .env    # add OPENAI_API_KEY, or set LLM_PROVIDER=fake and EMBEDDING_PROVIDER=fake
 make install infra db demo
-make dev                # web http://localhost:3100, mail inbox http://localhost:8025
+make dev                # web http://localhost:3100
 ```
 
 Sign in as any demo account (for example `asha@demo.example.com`). The
-sign-in code arrives in the mail inbox. `make doctor` tells you in plain words
+sign-in code is in the API log (the `email (console)` line), or in the real
+mailbox when `EMAIL_PROVIDER=smtp` is set in `.env`. `make doctor` tells you in plain words
 what is wrong.
 
 - Full setup and reference: [`docs/LOCAL.md`](docs/LOCAL.md)
@@ -58,7 +59,7 @@ what is wrong.
                      ├── evals      quality suites with versioned datasets
                      └── contracts  typed shapes shared between modules
                                                    ▼
-                     Postgres 16 + pgvector (one database per session)   Mailpit (dev email)
+                     Postgres 16 + pgvector (one database per session)   SMTP (email)
 ```
 
 - Modules talk to each other only through their `service.py` and

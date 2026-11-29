@@ -10,18 +10,15 @@ Two senders:
 ``SMTP_HOST``, ``SMTP_PORT``, ``SMTP_USERNAME``, ``SMTP_PASSWORD``,
 ``SMTP_SECURITY`` (``starttls``, ``ssl`` or ``none``) and ``SMTP_TIMEOUT_SECONDS``.
 
-In development, when ``EMAIL_PROVIDER`` is not set at all, the sender is the
-local mail catcher (decision B45, ``make mail``): SMTP on
-``localhost:MAIL_SMTP_PORT`` (1025), no TLS, no login. When the catcher is not
-running, the message goes to the console log instead, so nothing is lost.
-Tests always get the console sender.
+When ``EMAIL_PROVIDER`` is not set, the console sender is used: the message
+(a sign-in code, for example) is in the API log. Tests always get the console
+sender.
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
-import os
 import smtplib
 import ssl
 from dataclasses import dataclass, field
@@ -139,63 +136,20 @@ class SmtpEmailSender:
         logger.info("email (smtp)", extra={"kind": message.tags.get("kind", "")})
 
 
-MAIL_CATCHER_SMTP_PORT = 1025
-MAIL_CATCHER_WEB_PORT = 8025
-
-
-def mail_catcher_ports() -> tuple[int, int]:
-    """(SMTP port, web inbox port) of the local mail catcher."""
-    smtp = int(os.environ.get("MAIL_SMTP_PORT") or MAIL_CATCHER_SMTP_PORT)
-    web = int(os.environ.get("MAIL_WEB_PORT") or MAIL_CATCHER_WEB_PORT)
-    return smtp, web
-
-
-class MailCatcherSender:
-    """Development: SMTP to the local mail catcher, falling back to the console.
-
-    The fallback is per message, so starting the catcher later needs no restart.
-    """
-
-    def __init__(self, settings: Settings, default_sender: str, port: int) -> None:
-        local = settings.model_copy(
-            update={
-                "smtp_host": "localhost",
-                "smtp_port": port,
-                "smtp_security": "none",
-                "smtp_username": None,
-                "smtp_password": None,
-                "smtp_timeout_seconds": 5.0,
-            }
-        )
-        self.smtp = SmtpEmailSender(local, default_sender)
-        self.console = ConsoleEmailSender(default_sender=default_sender)
-        self._warned = False
-
-    async def send(self, message: EmailMessage) -> None:
-        try:
-            await self.smtp.send(message)
-        except EmailSendError as exc:
-            if not self._warned:
-                self._warned = True
-                logger.warning(
-                    "mail catcher not reachable; writing emails to the log (start it: make infra)",
-                    extra={"error": str(exc)},
-                )
-            await self.console.send(message)
-
-
 def make_email_sender(settings: Settings | None = None) -> EmailSender:
     """The sender ``settings`` (default: the app settings) ask for."""
     provider = settings or get_settings()
     default_sender = provider.email_from
     if provider.email_provider == "smtp":
         return SmtpEmailSender(provider, default_sender)
-    explicit = "email_provider" in provider.model_fields_set
-    if provider.app_env == "development" and not explicit:
-        return MailCatcherSender(provider, default_sender, mail_catcher_ports()[0])
     return ConsoleEmailSender(default_sender=default_sender)
 
 
 @lru_cache(maxsize=1)
 def get_email_sender() -> EmailSender:
+    # Tests never send: a real provider set in .env must not reach them. (A test
+    # that wants the SMTP sender builds one with make_email_sender.)
+    settings = get_settings()
+    if settings.app_env == "test":
+        return ConsoleEmailSender(default_sender=settings.email_from)
     return make_email_sender()

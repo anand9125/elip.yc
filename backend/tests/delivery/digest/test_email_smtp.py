@@ -24,7 +24,13 @@ def _settings(**values: object) -> Settings:
 
 def _sender(fake: FakeSmtp) -> SmtpEmailSender:
     settings = _settings(
-        email_provider="smtp", smtp_host=fake.host, smtp_port=fake.port, smtp_security="none"
+        email_provider="smtp",
+        smtp_host=fake.host,
+        smtp_port=fake.port,
+        smtp_security="none",
+        # The fake server takes no login, whatever .env holds.
+        smtp_username=None,
+        smtp_password=None,
     )
     sender = make_email_sender(settings)
     assert isinstance(sender, SmtpEmailSender)

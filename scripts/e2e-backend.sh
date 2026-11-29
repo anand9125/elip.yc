@@ -15,7 +15,7 @@ case "${DB_NAME:-}" in
   *) echo "e2e-backend.sh: refusing to run on DB_NAME='${DB_NAME:-}' (must end in _e2e)" >&2; exit 64 ;;
 esac
 export LLM_PROVIDER=fake EMBEDDING_PROVIDER=fake FAKE_REPLIES=true
-# The helpers read sign-in codes from the API log: never depend on the mail catcher.
+# The helpers read sign-in codes from the API log: no mail service is needed.
 export EMAIL_PROVIDER=console
 uv run python -m app.core.db_admin migrate >/dev/null
 uv run python -m scripts.seed >/dev/null

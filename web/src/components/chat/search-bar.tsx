@@ -17,6 +17,15 @@ import { label } from "@/lib/vocab";
  */
 type Search = { profileId: string; role: string | null; where: string | null; pay: string | null; visible: boolean };
 
+/** Rupees in lakhs (L) and crores (Cr); other currencies in full. */
+function pay(amount: number, currency: string): string {
+  if (currency === "INR" && amount >= 100_000) {
+    const crore = amount >= 10_000_000;
+    return `₹${Number((amount / (crore ? 10_000_000 : 100_000)).toFixed(2))} ${crore ? "Cr" : "L"}`;
+  }
+  return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+}
+
 export function SearchBar() {
   const [search, setSearch] = React.useState<Search | null>(null);
   const [open, setOpen] = React.useState(false);
@@ -38,7 +47,7 @@ export function SearchBar() {
         profileId: profile.id,
         role: profile.current_title ?? null,
         where: [modes?.map((m) => label(m)).join(" / "), place].filter(Boolean).join(" · ") || null,
-        pay: salary ? `${new Intl.NumberFormat(salary.currency === "INR" ? "en-IN" : "en-US", { style: "currency", currency: salary.currency, maximumFractionDigits: 0 }).format(salary.amount)} a year or more` : null,
+        pay: salary ? `${pay(salary.amount, salary.currency)} a year or more` : null,
         visible: profile.visibility !== "hidden",
       });
     })();
