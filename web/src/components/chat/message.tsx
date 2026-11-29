@@ -12,8 +12,15 @@ import {
   RotateCcw,
   Search,
   X,
+  ChevronLeft,
+  ChevronRight,
+  List,
 } from "lucide-react";
 import Link from "next/link";
+import * as React from "react";
+
+import { browserApi } from "@/lib/api/client";
+import { myProfile } from "@/lib/api/people";
 
 import { RichText } from "@/components/chat/rich-text";
 import { Badge } from "@/components/ui/badge";
@@ -167,11 +174,7 @@ function ToolLine({ part, hide }: { part: ToolPart; hide: Set<string> }) {
         {part.state === "failed" && part.error && <span className="text-muted-foreground">: {part.error}</span>}
       </p>
       {cards.matches.length > 0 && (
-        <ul className="grid gap-3 sm:grid-cols-2" aria-label="Matches">
-          {cards.matches.slice(0, 6).map((m) => (
-            <MatchResult key={m.match_id} match={m} />
-          ))}
-        </ul>
+<Picks matches={cards.matches.slice(0, 8)} />
       )}
       {cards.jobs.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2" aria-label="Jobs">
@@ -195,11 +198,7 @@ function ToolLine({ part, hide }: { part: ToolPart; hide: Set<string> }) {
         </Link>
       )}
       <CompanyResult cards={companyCards(part)} />
-      {cards.runStarted && (
-        <Link href="/matches" className="text-primary flex w-fit items-center gap-1 text-xs font-medium underline underline-offset-4">
-          <Search className="size-3.5" aria-hidden /> Follow the search in Matches
-        </Link>
-      )}
+      {cards.runStarted && part.state === "done" && <LivePicks runId={runIdOf(part.result)} />}
     </div>
   );
 }
@@ -271,6 +270,94 @@ function Monogram({ name }: { name?: string | null }) {
     <span aria-hidden className="font-display bg-secondary grid size-8 shrink-0 place-items-center rounded-lg border text-base">
       {(name ?? "?").trim()[0]?.toUpperCase() ?? "?"}
     </span>
+  );
+}
+
+const runIdOf = (r: unknown): string | null => { const v = (r as { run_id?: unknown } | null)?.run_id; return typeof v === "string" ? v : null; };
+
+/**
+ * A search started in this reply: wait for it to finish, then show the kept
+ * matches as picks. While it runs, say so; if it ends with none, say that.
+ */
+function LivePicks({ runId }: { runId: string | null }) {
+  const [state, setState] = React.useState<{ kind: "running" } | { kind: "done"; picks: MatchCard[] } | { kind: "failed" }>({ kind: "running" });
+  React.useEffect(() => {
+    let stop = false;
+    let timer = 0;
+    const api = browserApi();
+    async function load() {
+      const mine = await myProfile();
+      if (stop || !mine.profile) return setState({ kind: "failed" });
+      const id = mine.profile.id;
+      const run = runId ? await api.GET("/api/matching/runs/{run_id}", { params: { path: { run_id: runId } } }) : await api.GET("/api/matching/profiles/{profile_id}/runs/latest", { params: { path: { profile_id: id } } });
+      if (stop) return;
+      if (run.data?.state === "running") {
+        timer = window.setTimeout(() => void load(), 2000);
+        return;
+      }
+      const got = await api.GET("/api/matching/profiles/{profile_id}/matches", { params: { path: { profile_id: id }, query: { status: "kept", limit: 8 } } });
+      if (stop) return;
+      const picks: MatchCard[] = (got.data?.items ?? []).map((m) => ({
+        match_id: m.id,
+        job_id: m.job_id,
+        title: m.job?.title ?? null,
+        company: m.job?.company_name ?? null,
+        status: "kept",
+        label: m.label ?? null,
+        headline_reason: m.headline_reason,
+      }));
+      setState({ kind: "done", picks });
+    }
+    void load();
+    return () => {
+      stop = true;
+      window.clearTimeout(timer);
+    };
+  }, [runId]);
+
+  if (state.kind === "running")
+    return (
+      <p role="status" className="msg-in text-muted-foreground flex items-center gap-2 text-sm" data-testid="picks-running">
+        <Loader2 className="size-4 animate-spin" aria-hidden /> Reading today&apos;s roles for you…
+      </p>
+    );
+  if (state.kind === "failed" || state.picks.length === 0)
+    return (
+      <p className="text-muted-foreground text-sm">
+        {state.kind === "failed" ? "The search could not be read here." : "Nothing cleared the bar this time. I will keep looking."}{" "}
+        <Link href="/matches" className="text-foreground font-medium underline underline-offset-4">See Matches</Link>
+      </p>
+    );
+  return <Picks matches={state.picks} />;
+}
+
+/** Matches in a reply, as a row of cards to page through, with a list view. */
+function Picks({ matches }: { matches: MatchCard[] }) {
+  const row = React.useRef<HTMLUListElement>(null);
+  const [asList, setAsList] = React.useState(false);
+  const [edge, setEdge] = React.useState({ start: true, end: matches.length <= 2 });
+  const onScroll = () => {
+    const el = row.current;
+    if (el) setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
+  };
+  const page = (dir: 1 | -1) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.8, behavior: "smooth" });
+  const btn = "hover:bg-card grid size-9 place-items-center rounded-full border bg-background transition-colors disabled:opacity-40";
+  return (
+    <section aria-label="Your picks" className="msg-in bg-secondary/60 overflow-hidden rounded-3xl border">
+      <div className="flex items-center justify-between gap-3 px-5 py-3.5">
+        <h3 className="font-display text-xl tracking-[-0.01em]">Your picks <span className="text-muted-foreground font-sans text-sm">{matches.length}</span></h3>
+        <div className="flex gap-1.5">
+          <button type="button" className={btn} aria-pressed={asList} aria-label={asList ? "Show as cards" : "Show as a list"} onClick={() => setAsList((v) => !v)}><List className="size-4" aria-hidden /></button>
+          {!asList && (<>
+            <button type="button" className={btn} aria-label="Previous picks" disabled={edge.start} onClick={() => page(-1)}><ChevronLeft className="size-4" aria-hidden /></button>
+            <button type="button" className={btn} aria-label="Next picks" disabled={edge.end} onClick={() => page(1)}><ChevronRight className="size-4" aria-hidden /></button>
+          </>)}
+        </div>
+      </div>
+      <ul ref={row} onScroll={onScroll} className={asList ? "grid gap-2 px-2 pb-2" : "flex snap-x snap-mandatory gap-2 overflow-x-auto px-2 pb-2 [scrollbar-width:none] [&>li]:w-[min(20rem,82%)] [&>li]:shrink-0 [&>li]:snap-start"} aria-label="Matches">
+        {matches.map((m) => <MatchResult key={m.match_id} match={m} />)}
+      </ul>
+    </section>
   );
 }
 
