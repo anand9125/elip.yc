@@ -52,7 +52,8 @@ const STARTS = ["Immediately", "In 15 days", "In 1 month", "In 2 months", "In 3 
 const MAX_YEARS = 15;
 /** The top of the pay slider and its step, for each currency and period. */
 const PAY_RANGE = { INR: { year: [10_000_000, 100_000], month: [800_000, 10_000] }, USD: { year: [300_000, 5_000], month: [25_000, 500] } } as const;
-const AFTER_SETUP = "/chat/new";
+/** Where the setup ends: a new conversation that starts the search by itself. */
+const AFTER_SETUP = "/chat/new?first=1";
 
 const money = (amount: number, currency: Pay["currency"]) => new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

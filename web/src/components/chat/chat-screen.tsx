@@ -1,10 +1,9 @@
 "use client";
 
-import { AlertTriangle, ArrowLeft, ArrowUp, Loader2, MessageSquarePlus, RotateCcw, Square } from "lucide-react";
+import { AlertTriangle, ArrowUp, Loader2, RotateCcw, Square } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
-import { ConversationList } from "@/components/chat/conversation-list";
 import { Message } from "@/components/chat/message";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { candidateBackend, companyBackend, type ChatBackend } from "@/lib/chat/backend";
@@ -20,6 +19,9 @@ import { postMessage, SendError } from "@/lib/chat/send";
 import { isAbort, readEvents } from "@/lib/chat/sse";
 import { cn } from "@/lib/utils";
 import { myProfile } from "@/lib/api/people";
+
+/** What the setup sends for a new job seeker as their first message. */
+export const FIRST_MESSAGE = "Find the best jobs for me";
 
 export const STARTERS = [
   "Find me new matches",
@@ -49,7 +51,10 @@ export function ChatScreen({
   conversationId,
   phoneView,
   organizationId,
+  autoStart,
 }: {
+  /** Sent once, by itself, into a new empty conversation. */
+  autoStart?: string;
   conversationId: string | null;
   phoneView: "list" | "conversation";
   /** Set on the company side: the hiring-manager agent for this organization. */
@@ -161,6 +166,15 @@ export function ChatScreen({
     setNotice("The reply has not arrived yet. Reload the page in a minute to see it.");
   }, [backend]);
 
+  // Sent once when the page opens empty with a profile; the address loses ?first=1 so a reload does not send it again.
+  const autoSent = React.useRef(false);
+  React.useEffect(() => {
+    if (!autoStart || autoSent.current || hasProfile !== true || thread.kind !== "ready" || items.length > 0 || streaming) return;
+    autoSent.current = true;
+    window.history.replaceState(null, "", window.location.pathname);
+    void send(autoStart);
+  });
+
   async function send(text: string) {
     const content = text.trim();
     if (!content || streaming) return;
@@ -251,35 +265,20 @@ export function ChatScreen({
   const showList = phoneView === "list";
   const empty = thread.kind === "ready" && items.length === 0;
   const listItems = list.kind === "ready" ? list.items : [];
-  const noConversations = list.kind === "ready" && list.items.length === 0;
+  // One running conversation, no list: "/chat" opens the latest one (or a new one if there is none).
+  React.useEffect(() => {
+    if (!showList || conversationId || list.kind !== "ready" || !list.items[0] || autoStart) return;
+    window.history.replaceState(null, "", `${backend.route}/${list.items[0].id}`);
+    void loadThread(list.items[0].id).then(() => setActiveId(list.items[0]!.id));
+  }, [showList, conversationId, list, autoStart, backend.route, loadThread]);
 
   return (
     <div className="flex h-[calc(100dvh-3.5rem-5rem)] min-h-0 md:h-dvh">
-      <aside
-        aria-label="Conversations"
-        className={cn(
-          "bg-sidebar/60 min-h-0 w-full flex-col border-r md:flex md:w-72 md:shrink-0",
-          showList && !noConversations ? "flex" : "hidden",
-        )}
-      >
-        <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
-          <h1 className="font-display text-xl tracking-[-0.01em]">{company ? "Hiring chat" : "Chat"}</h1>
-          <Link href={`${backend.route}/new`} className={buttonVariants({ size: "sm", variant: "outline" })} data-testid="new-conversation">
-            <MessageSquarePlus /> New
-          </Link>
-        </div>
-        <ConversationList state={list} activeId={activeId} onRetry={() => void loadList()} route={backend.route} />
-      </aside>
-
       <section
         aria-label="Conversation"
-        className={cn("min-h-0 min-w-0 flex-1 flex-col", empty && "md:justify-center", showList && !noConversations ? "hidden md:flex" : "flex")}
+        className={cn("flex min-h-0 min-w-0 flex-1 flex-col", empty && "md:justify-center")}
       >
-        <div className="flex items-center gap-2 border-b px-2 py-2 md:hidden">
-          <Link href={backend.route} className={buttonVariants({ size: "sm", variant: "ghost" })} aria-label="All conversations">
-            <ArrowLeft /> Conversations
-          </Link>
-        </div>
+        <h1 className="sr-only">{company ? "Hiring chat" : "Chat"}</h1>
         <h2 className="sr-only">
           {listItems.find((c) => c.id === activeId)?.title ?? "New conversation"}
         </h2>
