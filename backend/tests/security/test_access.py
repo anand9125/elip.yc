@@ -73,6 +73,7 @@ RULES: dict[str, Rule] = {
     f"POST {P}/people/resumes": Rule("user", files=True),
     f"GET {P}/people/resumes": Rule("user"),
     f"GET {P}/people/resumes/{{resume_id}}": Rule("own", {"resume_id": "resume_a"}),
+    f"GET {P}/people/resumes/{{resume_id}}/file": Rule("own", {"resume_id": "resume_a"}),
     f"GET {P}/people/profile": Rule("user"),
     f"PUT {P}/people/profile": Rule("user", body={}),
     f"GET {P}/people/profiles/{{profile_id}}": Rule("own", {"profile_id": "profile_a"}),
@@ -132,6 +133,7 @@ RULES: dict[str, Rule] = {
     f"POST {P}/matching/matches/{{match_id}}/feedback": Rule(
         "own", {"match_id": "match_a"}, body={"action": "saved"}
     ),
+    f"GET {P}/matching/matches/{{match_id}}/feedback": Rule("own", {"match_id": "match_a"}),
     f"GET {P}/matching/tracked": Rule("user"),
     f"POST {P}/matching/tracked": Rule("user", body={"company": "x", "role": "y"}),
     f"PATCH {P}/matching/tracked/{{tracked_id}}": Rule(

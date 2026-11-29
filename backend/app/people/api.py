@@ -136,6 +136,30 @@ async def get_resume(session: Session, user: User, resume_id: uuid.UUID) -> Resu
     return _detail(await resumes.get_for_user(session, user.id, resume_id))
 
 
+@router.get("/resumes/{resume_id}/file")
+async def get_resume_file(session: Session, user: User, resume_id: uuid.UUID) -> Response:
+    """The resume file as the person uploaded it, to look at or save.
+
+    A PDF is shown in place; any other type is sent as a download, so the
+    browser never renders an uploaded file as a page.
+    """
+    from app.core.files import get_file_store
+
+    row = await resumes.get_for_user(session, user.id, resume_id)  # not theirs -> 404
+    data = await get_file_store().get(row.file_key)
+    is_pdf = row.content_type == "application/pdf"
+    name = "".join(c for c in (row.file_name or "resume") if c.isalnum() or c in " ._-()")[:120]
+    return Response(
+        content=data,
+        media_type="application/pdf" if is_pdf else "application/octet-stream",
+        headers={
+            "Content-Disposition": f'{"inline" if is_pdf else "attachment"}; filename="{name or "resume"}"',
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
+    )
+
+
 # --- profile ------------------------------------------------------------------------
 
 

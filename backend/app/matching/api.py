@@ -305,6 +305,24 @@ async def add_feedback(
     return FeedbackOut(match_id=match.id, action=body.action)
 
 
+class FeedbackEvent(BaseModel):
+    action: MatchFeedbackAction
+    at: datetime
+
+
+@router.get("/matches/{match_id}/feedback")
+async def feedback_history(
+    match_id: uuid.UUID, session: Session, user: User
+) -> list[FeedbackEvent]:
+    """Every action the person took on one match, oldest first (the Tracker's progress)."""
+    match = await service.get_match(session, match_id)  # NotFoundError -> 404
+    await _check_owner(session, user, match.profile_id)
+    return [
+        FeedbackEvent(action=action, at=at)
+        for action, at in await service.feedback_history(session, match.id)
+    ]
+
+
 # --- the Tracker: jobs the person added by hand ------------------------------------
 
 

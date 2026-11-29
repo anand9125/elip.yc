@@ -1,11 +1,13 @@
 "use client";
 
-import { Briefcase } from "lucide-react";
+import { Briefcase, LogOut, PanelLeft } from "lucide-react";
 import Link from "next/link";
+import * as React from "react";
 import { usePathname } from "next/navigation";
 
 import { AccountMenu } from "@/components/shell/account-menu";
 import { Brand } from "@/components/shell/brand";
+import { signOut } from "@/components/shell/sign-out";
 import { isActive, navFor, phoneItems, phoneMenuItems, sideFor, type Side } from "@/components/shell/nav";
 import { NotificationBell } from "@/components/notifications/bell";
 import type { CurrentUser } from "@/lib/api/client";
@@ -54,6 +56,36 @@ function HiringLink() {
   );
 }
 
+/** Whether the sidebar is closed to icons; remembered on this device. */
+const NARROW_KEY = "sidebar";
+const narrowListeners = new Set<() => void>();
+function useSidebarNarrow(): [boolean, (v: boolean) => void] {
+  const narrow = React.useSyncExternalStore(
+    (l) => {
+      narrowListeners.add(l);
+      return () => narrowListeners.delete(l);
+    },
+    () => {
+      try {
+        return localStorage.getItem(NARROW_KEY) === "narrow";
+      } catch {
+        return false;
+      }
+    },
+    () => false,
+  );
+  const set = (v: boolean) => {
+    try {
+      if (v) localStorage.setItem(NARROW_KEY, "narrow");
+      else localStorage.removeItem(NARROW_KEY);
+    } catch {
+      // Storage blocked: it stays as it is on this page.
+    }
+    for (const l of narrowListeners) l();
+  };
+  return [narrow, set];
+}
+
 /**
  * The signed-in frame. Desktop: a sidebar. Phone: a top bar and a tab bar at
  * the bottom, so every section is one thumb away.
@@ -68,6 +100,7 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [narrow, setNarrow] = useSidebarNarrow();
   const stage = accessStage(company);
   const member = stage !== "none";
   const side = sideFor(pathname);
@@ -83,12 +116,25 @@ export function AppShell({
         Skip to content
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col px-3 py-4 md:flex">
-        <div className="flex items-center justify-between pb-6 pl-2">
-          <Brand href={home} />
-          <NotificationBell />
+      <aside className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col py-4 transition-[width,padding] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] md:flex", narrow ? "w-[4.5rem] px-2.5" : "w-64 px-3")} data-collapsed={narrow || undefined}>
+        <div className={cn("flex items-center pb-6", narrow ? "flex-col gap-3" : "justify-between pl-2")}>
+          <Brand href={home} compact={narrow} />
+          <div className={cn("flex items-center", narrow ? "flex-col gap-1" : "gap-0.5")}>
+            <NotificationBell />
+            <button
+              type="button"
+              onClick={() => setNarrow(!narrow)}
+              aria-label={narrow ? "Open the sidebar" : "Close the sidebar"}
+              aria-expanded={!narrow}
+              title={narrow ? "Open the sidebar" : "Close the sidebar"}
+              data-testid="sidebar-toggle"
+              className="text-muted-foreground hover:bg-card hover:text-foreground grid size-9 place-items-center rounded-lg transition-colors"
+            >
+              <PanelLeft className="size-[1.05rem]" aria-hidden />
+            </button>
+          </div>
         </div>
-        {member && (
+        {member && !narrow && (
           <div className="pb-4">
             <SideSwitch side={side} />
             {side === "company" && company?.organization && (
@@ -106,29 +152,43 @@ export function AppShell({
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
+                title={narrow ? label : undefined}
                 className={cn(
-                  "group flex min-h-10 items-center gap-3 rounded-xl px-3 text-[0.95rem] transition-[background-color,color] duration-200",
+                  "group flex min-h-10 items-center rounded-xl text-[0.95rem] transition-[background-color,color] duration-200",
+                  narrow ? "justify-center" : "gap-3 px-3",
                   active ? "bg-card text-foreground font-medium shadow-[0_1px_2px_rgb(0_0_0/0.06),0_0_0_1px_var(--border)]" : "text-muted-foreground hover:bg-card/70 hover:text-foreground",
                 )}
               >
-                <Icon className="size-[1.05rem] transition-transform duration-200 group-hover:scale-110" aria-hidden />
-                {label}
+                <Icon className="size-[1.05rem] shrink-0 transition-transform duration-200 group-hover:scale-110" aria-hidden />
+                <span className={narrow ? "sr-only" : undefined}>{label}</span>
               </Link>
             );
           })}
-          {!member && side === "candidate" && (
+          {!member && side === "candidate" && !narrow && (
             <div className="mt-auto">
               <HiringLink />
             </div>
           )}
         </nav>
-        <div className="bg-card flex items-center gap-2.5 rounded-2xl border p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
-          <AccountMenu user={user} align="start" />
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{user.name || user.email.split("@")[0]}</p>
-            <p className="text-muted-foreground truncate text-xs">{user.email}</p>
+        {narrow ? (
+          <div className="flex justify-center">
+            <AccountMenu user={user} align="start" />
           </div>
-        </div>
+        ) : (
+          <div className="bg-card flex items-center gap-1 rounded-2xl border p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+            <AccountMenu user={user} align="start" wide />
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              aria-label="Sign out"
+              title="Sign out"
+              data-testid="sidebar-sign-out"
+              className="text-muted-foreground hover:bg-secondary hover:text-foreground grid size-9 shrink-0 place-items-center rounded-full transition-colors"
+            >
+              <LogOut className="size-4" aria-hidden />
+            </button>
+          </div>
+        )}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">

@@ -22,7 +22,6 @@ export type NavItem = { href: string; label: string; short?: string; icon: Lucid
 export const NAV_ITEMS: NavItem[] = [
   { href: "/chat", label: "Chat", icon: MessageSquare },
   { href: "/picks", label: "Picks", icon: Inbox },
-  { href: "/introductions", label: "Introductions", short: "Intros", icon: Handshake },
   { href: "/tracker", label: "Tracker", icon: Kanban },
   { href: "/resume", label: "Resume", icon: FileText },
   { href: "/settings", label: "Settings", icon: Settings, phone: false },
