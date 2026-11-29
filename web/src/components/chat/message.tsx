@@ -12,12 +12,14 @@ import {
   RotateCcw,
   Search,
   X,
+  Bookmark,
   ChevronLeft,
   ChevronRight,
   List,
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
+import { PicksPanel } from "@/components/chat/picks-panel";
 
 import { browserApi } from "@/lib/api/client";
 import { myProfile } from "@/lib/api/people";
@@ -285,19 +287,29 @@ function LivePicks({ runId }: { runId: string | null }) {
     let stop = false;
     let timer = 0;
     const api = browserApi();
+    let tries = 0;
+    // A slow or failed read is tried again (for about a minute) before giving up: the wait stays on screen meanwhile.
+    const again = () => {
+      tries += 1;
+      if (tries > 30) return setState({ kind: "failed" });
+      timer = window.setTimeout(() => void load(), 2000);
+    };
     async function load() {
       const mine = await myProfile();
-      if (stop || !mine.profile) return setState({ kind: "failed" });
+      if (stop) return;
+      if (!mine.profile) return again();
       const id = mine.profile.id;
       const run = runId ? await api.GET("/api/matching/runs/{run_id}", { params: { path: { run_id: runId } } }) : await api.GET("/api/matching/profiles/{profile_id}/runs/latest", { params: { path: { profile_id: id } } });
       if (stop) return;
-      if (run.data?.state === "running") {
+      if (!run.data) return again();
+      if (run.data.state === "running") {
         timer = window.setTimeout(() => void load(), 2000);
         return;
       }
       const got = await api.GET("/api/matching/profiles/{profile_id}/matches", { params: { path: { profile_id: id }, query: { status: "kept", limit: 8 } } });
       if (stop) return;
-      const picks: MatchCard[] = (got.data?.items ?? []).map((m) => ({
+      if (!got.data) return again();
+      const picks: MatchCard[] = got.data.items.map((m) => ({
         match_id: m.id,
         job_id: m.job_id,
         title: m.job?.title ?? null,
@@ -334,7 +346,21 @@ function LivePicks({ runId }: { runId: string | null }) {
 /** Matches in a reply, as a row of cards to page through, with a list view. */
 function Picks({ matches }: { matches: MatchCard[] }) {
   const row = React.useRef<HTMLUListElement>(null);
-  const [asList, setAsList] = React.useState(false);
+  // The panel beside the chat: open on the list (id null) or on one job.
+  const [panel, setPanel] = React.useState<{ id: string | null; n: number } | null>(null);
+  const [gone, setGone] = React.useState<string[]>([]);
+  const shown = matches.filter((m) => !gone.includes(m.match_id));
+  const asList = panel !== null;
+  // While the panel is open the address is /picks, so the Picks tab is the lit one; closing puts it back.
+  React.useEffect(() => {
+    if (!asList) return;
+    const before = window.location.pathname;
+    if (before === "/picks") return;
+    window.history.pushState(null, "", "/picks");
+    return () => {
+      if (window.location.pathname === "/picks") window.history.replaceState(null, "", before);
+    };
+  }, [asList]);
   const [edge, setEdge] = React.useState({ start: true, end: matches.length <= 2 });
   const onScroll = () => {
     const el = row.current;
@@ -345,31 +371,40 @@ function Picks({ matches }: { matches: MatchCard[] }) {
   return (
     <section aria-label="Your picks" className="msg-in bg-secondary/60 overflow-hidden rounded-3xl border">
       <div className="flex items-center justify-between gap-3 px-5 py-3.5">
-        <h3 className="font-display text-xl tracking-[-0.01em]">Your picks <span className="text-muted-foreground font-sans text-sm">{matches.length}</span></h3>
+        <h3 className="font-display text-xl tracking-[-0.01em]">Your picks <span className="text-muted-foreground font-sans text-sm">{shown.length}</span></h3>
         <div className="flex gap-1.5">
-          <button type="button" className={btn} aria-pressed={asList} aria-label={asList ? "Show as cards" : "Show as a list"} onClick={() => setAsList((v) => !v)}><List className="size-4" aria-hidden /></button>
-          {!asList && (<>
-            <button type="button" className={btn} aria-label="Previous picks" disabled={edge.start} onClick={() => page(-1)}><ChevronLeft className="size-4" aria-hidden /></button>
-            <button type="button" className={btn} aria-label="Next picks" disabled={edge.end} onClick={() => page(1)}><ChevronRight className="size-4" aria-hidden /></button>
-          </>)}
+          <button type="button" className={btn} aria-expanded={asList} aria-label="Show all picks as a list" onClick={() => setPanel((p) => (p ? null : { id: null, n: 1 }))}><List className="size-4" aria-hidden /></button>
+          <button type="button" className={btn} aria-label="Previous picks" disabled={edge.start} onClick={() => page(-1)}><ChevronLeft className="size-4" aria-hidden /></button>
+          <button type="button" className={btn} aria-label="Next picks" disabled={edge.end} onClick={() => page(1)}><ChevronRight className="size-4" aria-hidden /></button>
         </div>
       </div>
-      <ul ref={row} onScroll={onScroll} className={asList ? "grid gap-2 px-2 pb-2" : "flex snap-x snap-mandatory gap-2 overflow-x-auto px-2 pb-2 [scrollbar-width:none] [&>li]:w-[min(20rem,82%)] [&>li]:shrink-0 [&>li]:snap-start"} aria-label="Matches">
-        {matches.map((m) => <MatchResult key={m.match_id} match={m} />)}
+      <ul ref={row} onScroll={onScroll} className="flex snap-x snap-mandatory gap-2 overflow-x-auto px-2 pb-2 [scrollbar-width:none] [&>li]:w-[min(20rem,82%)] [&>li]:shrink-0 [&>li]:snap-start" aria-label="Matches">
+        {shown.map((m) => <MatchResult key={m.match_id} match={m} onOpen={() => setPanel((p) => ({ id: m.match_id, n: (p?.n ?? 0) + 1 }))} onDismiss={() => setGone((g) => [...g, m.match_id])} />)}
       </ul>
+      {panel && <PicksPanel key={panel.n} cards={shown} initial={panel.id} onClose={() => setPanel(null)} />}
     </section>
   );
 }
 
-function MatchResult({ match }: { match: MatchCard }) {
+/** One pick in the row. It opens the job beside the chat; on hover (or focus) it can be saved or passed on. */
+function MatchResult({ match, onOpen, onDismiss }: { match: MatchCard; onOpen: () => void; onDismiss: () => void }) {
+  const [saved, setSaved] = React.useState(false);
+  const act = async (action: "saved" | "not_for_me") => {
+    const { data } = await browserApi().POST("/api/matching/matches/{match_id}/feedback", { params: { path: { match_id: match.match_id } }, body: { action } });
+    if (!data) return;
+    if (action === "saved") setSaved(true);
+    else onDismiss();
+  };
+  const icon = "hover:bg-secondary grid size-8 place-items-center rounded-full transition-colors";
   return (
-    <li>
-      <Link
-        href={`/matches?match=${encodeURIComponent(match.match_id)}`}
-        className="msg-in bg-card hover:border-foreground/40 focus-visible:outline-ring flex h-full flex-col gap-1.5 rounded-2xl border p-4 text-sm transition-[border-color,translate] duration-200 hover:-translate-y-0.5 focus-visible:outline-2"
+    <li className="group/pick relative">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="msg-in bg-card hover:border-foreground/40 focus-visible:outline-ring flex h-full w-full flex-col gap-1.5 rounded-2xl border p-4 text-left text-sm transition-[border-color,translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-20px_rgb(0_0_0/0.4)] focus-visible:outline-2"
         data-testid="match-result"
       >
-        <span className="flex flex-wrap items-center gap-2">
+        <span className="flex flex-wrap items-center gap-2 pr-16">
           <Monogram name={match.company} />
           <span className="text-muted-foreground text-sm">{match.company}</span>
           {match.status === "set_aside" ? (
@@ -380,7 +415,17 @@ function MatchResult({ match }: { match: MatchCard }) {
         </span>
         <span className="text-base font-semibold">{match.title ?? "A job"}</span>
         <span className="text-muted-foreground line-clamp-2 text-sm leading-relaxed">{stripCite(match.headline_reason)}</span>
-      </Link>
+      </button>
+      {match.status !== "set_aside" && (
+        <span className={cn("bg-card absolute top-3 right-3 flex gap-0.5 rounded-full transition-opacity duration-200 group-focus-within/pick:opacity-100 group-hover/pick:opacity-100", saved ? "opacity-100" : "opacity-0")}>
+          <button type="button" className={icon} aria-label={`Not for me: ${match.title ?? "this job"}`} onClick={() => void act("not_for_me")}>
+            <X className="size-4" aria-hidden />
+          </button>
+          <button type="button" className={icon} aria-label={saved ? "Saved" : `Save ${match.title ?? "this job"}`} disabled={saved} onClick={() => void act("saved")}>
+            <Bookmark className={cn("size-4", saved && "fill-current")} aria-hidden />
+          </button>
+        </span>
+      )}
     </li>
   );
 }

@@ -36,7 +36,7 @@ async def test_seed_loads_everything(db: AsyncSession, tmp_path: Path) -> None:
     assert counts["preferences"] >= 36 and counts["profile_skills"] >= 72
     assert counts["profile_experiences"] >= 12 and counts["profile_education"] >= 12
     assert counts["llm_calls"] == 0  # seeding makes no gateway calls
-    assert len(counts) == 50  # every table is counted (P3-S6: +2, P3-S4: +2, L3: +1)
+    assert len(counts) == 51  # every table is counted (P3-S6: +2, P3-S4: +2, L3: +1, tracker: +1)
 
     # Every job and profile has a fake vector, labelled as fake.
     assert (

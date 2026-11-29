@@ -602,6 +602,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/matching/tracked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tracked
+         * @description The jobs this person added to their Tracker by hand, oldest first.
+         */
+        get: operations["matching_list_tracked"];
+        put?: never;
+        /**
+         * Add Tracked
+         * @description Add a job the person found themselves to their Tracker.
+         */
+        post: operations["matching_add_tracked"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matching/tracked/{tracked_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Tracked
+         * @description Take a hand-added job off the Tracker.
+         */
+        delete: operations["matching_remove_tracked"];
+        options?: never;
+        head?: never;
+        /**
+         * Move Tracked
+         * @description Move a hand-added job to another column.
+         */
+        patch: operations["matching_move_tracked"];
+        trace?: never;
+    };
     "/api/agent/conversations": {
         parameters: {
             query?: never;
@@ -3383,7 +3431,7 @@ export interface components {
          * MatchFeedbackAction
          * @enum {string}
          */
-        MatchFeedbackAction: "saved" | "dismissed" | "applied" | "not_for_me";
+        MatchFeedbackAction: "saved" | "dismissed" | "applied" | "not_for_me" | "ready" | "interview" | "offer" | "closed";
         /**
          * MatchLabel
          * @enum {string}
@@ -3468,6 +3516,8 @@ export interface components {
             job?: components["schemas"]["JobCard"] | null;
             rule?: components["schemas"]["RuleRef"] | null;
             feedback?: components["schemas"]["MatchFeedbackAction"] | null;
+            /** Feedback At */
+            feedback_at?: string | null;
         };
         /**
          * MeOut
@@ -4606,6 +4656,52 @@ export interface components {
             /** Hire Report Days */
             hire_report_days: number;
         };
+        /** TrackedIn */
+        TrackedIn: {
+            /** Company */
+            company: string;
+            /** Role */
+            role: string;
+            /** Url */
+            url?: string | null;
+            /** @default applied */
+            stage: components["schemas"]["TrackerStage"];
+        };
+        /** TrackedOut */
+        TrackedOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Company */
+            company: string;
+            /** Role */
+            role: string;
+            /** Url */
+            url: string | null;
+            stage: components["schemas"]["TrackerStage"];
+            /**
+             * Stage At
+             * Format: date-time
+             */
+            stage_at: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** TrackedPatch */
+        TrackedPatch: {
+            stage: components["schemas"]["TrackerStage"];
+        };
+        /**
+         * TrackerStage
+         * @description Where a job is on the person's Tracker board.
+         * @enum {string}
+         */
+        TrackerStage: "saved" | "ready" | "applied" | "interview" | "offer" | "closed";
         /** UnreadCount */
         UnreadCount: {
             /** Unread */
@@ -6600,6 +6696,216 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeedbackOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    matching_list_tracked: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackedOut"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    matching_add_tracked: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrackedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackedOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    matching_remove_tracked: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                tracked_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    matching_move_tracked: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                tracked_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrackedPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackedOut"];
                 };
             };
             /** @description Unauthorized */

@@ -32,7 +32,7 @@ export const DIMENSIONS: Array<{ value: Dimension; label: string }> = [
 
 const SPECIAL: Record<string, string> = {
   ai: "AI", saas: "SaaS", hr_tech: "HR tech", legal_tech: "Legal tech", ecommerce: "E-commerce",
-  onsite: "On-site", strong_fit: "Strong fit", not_for_me: "Not for me", customer_success: "Customer success",
+  onsite: "On-site", strong_fit: "Strong fit", ready: "Ready to apply", interview: "Interview", offer: "Offer", closed: "Closed", not_for_me: "Not for me", customer_success: "Customer success",
 };
 
 /** "developer_tools" -> "Developer tools". */

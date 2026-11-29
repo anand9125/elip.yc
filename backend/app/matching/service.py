@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.contracts import (
@@ -29,7 +29,7 @@ from app.core import userdata
 from app.core.errors import NotFoundError
 from app.core.queue import enqueue
 from app.matching import funnel, store
-from app.matching.models import Match, MatchFeedback, MatchHistory, MatchRun
+from app.matching.models import Match, MatchFeedback, MatchHistory, MatchRun, TrackedApplication
 
 # Feedback that takes a match out of the person's list (digest, agent).
 DISMISSING = (MatchFeedbackAction.DISMISSED, MatchFeedbackAction.NOT_FOR_ME)
@@ -215,6 +215,20 @@ async def record_feedback(
     return row.id
 
 
+async def latest_feedback_at(
+    session: AsyncSession, match_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, datetime]:
+    """When the newest feedback on each of these matches was given."""
+    if not match_ids:
+        return {}
+    rows = await session.execute(
+        select(MatchFeedback.match_id, func.max(MatchFeedback.created_at))
+        .where(MatchFeedback.match_id.in_(list(match_ids)))
+        .group_by(MatchFeedback.match_id)
+    )
+    return {row[0]: row[1] for row in rows}
+
+
 async def latest_feedback(
     session: AsyncSession, match_ids: Sequence[uuid.UUID]
 ) -> dict[uuid.UUID, MatchFeedbackAction]:
@@ -299,6 +313,12 @@ async def export_for_user(session: AsyncSession, user_id: uuid.UUID) -> dict[str
             .where((MatchFeedback.match_id.in_(match_ids)) | (MatchFeedback.actor_id == user_id))
             .order_by(MatchFeedback.created_at),
         ),
+        "tracked_applications": await userdata.rows(
+            session,
+            select(TrackedApplication)
+            .where(TrackedApplication.user_id == user_id)
+            .order_by(TrackedApplication.created_at),
+        ),
     }
 
 
@@ -326,6 +346,7 @@ async def delete_for_user(session: AsyncSession, user_id: uuid.UUID) -> userdata
     await session.execute(
         update(MatchFeedback).where(MatchFeedback.actor_id == user_id).values(actor_id=None)
     )
+    await session.execute(delete(TrackedApplication).where(TrackedApplication.user_id == user_id))
     return out
 
 

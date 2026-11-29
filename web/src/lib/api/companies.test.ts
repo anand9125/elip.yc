@@ -50,7 +50,7 @@ describe("access", () => {
     expect(navFor("/company/roles", true).map((i) => i.label)).toEqual(["Chat", "Roles", "Introductions", "Hires and fees", "Team", "Company profile"]);
     expect(phoneItems(navFor("/company/roles", true))).toHaveLength(5);
     expect(phoneItems(navFor("/chat", false))).toHaveLength(5);
-    expect(navFor("/company", false).map((i) => i.label)).toContain("Matches");
+    expect(navFor("/company", false).map((i) => i.label)).toContain("Resume");
     expect(navFor("/chat", true).map((i) => i.label)).toContain("Introductions");
   });
 });
