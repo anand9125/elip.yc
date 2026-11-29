@@ -173,13 +173,21 @@ async def apply_postings(
     return [
         job
         for job in existing.values()
-        if job.closed_at is None
-        and job.duplicate_of is None
-        and (
-            job.enriched_hash != job.content_hash
-            or job.enrichment_version not in (PROMPT_VERSION, FAILED_VERSION)
-        )
+        if job.closed_at is None and job.duplicate_of is None and needs_enrichment(job)
     ]
+
+
+def needs_enrichment(job: Job) -> bool:
+    """New and changed postings only (B32, L2).
+
+    A new prompt version does not re-enrich the index: an unchanged posting
+    keeps the fields an earlier version gave it. A posting that failed for a
+    lasting reason under an earlier version is tried once more.
+    """
+    if job.enriched_hash != job.content_hash or job.enrichment_version is None:
+        return True
+    failed_before = job.enrichment_version.endswith(":failed")
+    return failed_before and job.enrichment_version != FAILED_VERSION
 
 
 async def _link_duplicates(session: AsyncSession, jobs: list[Job], result: BoardResult) -> None:

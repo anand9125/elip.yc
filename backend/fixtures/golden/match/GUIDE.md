@@ -172,3 +172,13 @@ genuinely two-way cases `borderline`.
 ### Version
 
 `v1`, 2026-11-28.
+
+## v4 (L2)
+
+v3 plus 6 cases built by `tests/matching/golden_l2.py` under B47: a real job
+that is on site or hybrid and names only a country, for a fixture person with
+a home city in that country who has not said they would relocate. Each is
+`ruled_out` with `location_rule` true. The first is the BitGo "Product
+Designer – India" case from the P2-S9 walk, with the rules Priya gave there.
+Oliver's candidate (Elastic, "United Kingdom") was left out: his rules accept
+anywhere in the UK, so B47 does not apply.

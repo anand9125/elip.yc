@@ -221,6 +221,53 @@ def work_mode_from_wording(statement: str) -> tuple[PreferenceOperator, list[str
     return None
 
 
+# The words that name each level, so a seniority rule is stored only when the
+# person said that level (L2: "lead or principal" is not "staff").
+_LEVEL_WORDS: dict[str, re.Pattern[str]] = {
+    "intern": re.compile(r"\bintern(ship)?s?\b"),
+    "entry": re.compile(r"\b(entry|junior|jr|graduate|grad|new grad|fresher)\b"),
+    "mid": re.compile(r"\b(mid|mid-level|intermediate)\b"),
+    "senior": re.compile(r"\b(senior|sr)\b"),
+    "staff": re.compile(r"\bstaff\b"),
+    "manager": re.compile(r"\b(manager|management|managing|em)\b"),
+    "director": re.compile(r"\b(director|head of)\b"),
+    "executive": re.compile(r"\b(vp|vice president|chief|c-level|cto|ceo|cpo|coo|executive)\b"),
+}
+
+
+def level_said(statement: str, levels: list[str]) -> bool:
+    """Every level in ``levels`` is named in the person's words."""
+    text = normalize(statement)
+    return all(
+        (pattern := _LEVEL_WORDS.get(level)) is not None and pattern.search(text)
+        for level in levels
+    )
+
+
+_PAST = re.compile(r"\b(was|were|used to|had|last job|previous|before)\b")
+# "Remote or hybrid is fine": a soft work-mode statement the model may leave out.
+_ACCEPTS = re.compile(
+    r"\b(is fine|are fine|fine with|fine by me|works for me|work for me|okay|ok|open to|"
+    r"happy with|happy to|prefer|would like|i'd like|ideally|either)\b"
+)
+
+
+def soft_work_mode(text: str) -> tuple[str, list[str]] | None:
+    """(the sentence, the modes) when ``text`` softly accepts a work mode."""
+    for sentence in sentences(text):
+        folded = normalize(sentence)
+        if sentence.rstrip().endswith("?") or HYPOTHETICAL.search(folded):
+            continue
+        if not _ACCEPTS.search(folded) or HARD.search(folded) or _PAST.search(folded):
+            continue
+        mode = work_mode_from_wording(sentence)
+        # Only remote and hybrid: "on-site is fine now" is a change of mind the
+        # model must handle (it closes the remembered rule).
+        if mode is not None and mode[0] is PreferenceOperator.IN and "onsite" not in mode[1]:
+            return sentence.strip(), mode[1]
+    return None
+
+
 def is_sensitive(*texts: str | None) -> bool:
     return any(t and SENSITIVE.search(normalize(t)) for t in texts)
 
@@ -239,7 +286,18 @@ def build_data(raw: RawOperation) -> PreferenceData:
     if dim is PreferenceDimension.OTHER and (mode := work_mode_from_wording(raw.statement)):
         # "Remote, or hybrid at most two days a week" is a work_mode rule, not ``other``.
         dim, (op, values) = PreferenceDimension.WORK_MODE, mode
+    levels = {m.value for m in Seniority}
     if (
+        dim is PreferenceDimension.SENIORITY
+        and values
+        and all(v.strip().lower() in levels for v in values)
+        and (len(values) == 1 or op not in (PreferenceOperator.GTE, PreferenceOperator.LTE))
+        and not level_said(raw.statement, [v.strip().lower() for v in values])
+    ):
+        # The ladder has no "lead" or "principal": keep the person's own words (L2).
+        dim, op = PreferenceDimension.OTHER, PreferenceOperator.MATCHES
+        other_text = f"level: {raw.statement.strip()}"
+    elif (
         dim is PreferenceDimension.ROLE_TYPE
         and "people" in [v.strip().lower() for v in values]
         and _MANAGING.search(normalize(raw.statement))
@@ -455,9 +513,55 @@ def check(raw: RawExtraction, text: str, active: list[PreferenceRecord]) -> Extr
             out.operations.append(Operation("add", statement, data=data))
 
     out.operations = _one_rule_per_wish(out.operations, drop)
+    _add_soft_work_mode(out, text, active)
     if out.clarify and is_sensitive(out.clarify):
         out.clarify = None
     return out
+
+
+def _add_soft_work_mode(out: Extraction, text: str, active: list[PreferenceRecord]) -> None:
+    """ "Remote or hybrid is fine" is a work-mode preference, stored and acknowledged
+    even when the model returned nothing for it (P2-S9)."""
+    if any(
+        o.data is not None and o.data.dimension is PreferenceDimension.WORK_MODE
+        for o in out.operations
+    ):
+        return
+    if any(
+        o.action == "close"
+        and o.target is not None
+        and o.target.dimension is PreferenceDimension.WORK_MODE
+        for o in out.operations
+    ):
+        return
+    found = soft_work_mode(text)
+    if found is None:
+        return
+    sentence, modes = found
+    if is_sensitive(sentence):
+        return
+    data = PreferenceData(
+        kind=PreferenceKind.PREFERENCE,
+        dimension=PreferenceDimension.WORK_MODE,
+        operator=PreferenceOperator.IN,
+        value=modes,
+        weight=0.5,
+        statement=sentence,
+    )
+    if any(same_rule(data, r) for r in active):
+        return
+    current = next(
+        (
+            r
+            for r in active
+            if (r.dimension, r.operator) == (PreferenceDimension.WORK_MODE, PreferenceOperator.IN)
+        ),
+        None,
+    )
+    if current is not None:
+        out.operations.append(Operation("replace", sentence, data=data, target=current))
+    else:
+        out.operations.append(Operation("add", sentence, data=data))
 
 
 _LIST_DIMENSIONS = {

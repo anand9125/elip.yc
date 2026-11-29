@@ -23,7 +23,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -200,8 +200,84 @@ def memory_note(result: ports.MemoryResult) -> str:
     return "\n".join(lines) or "Nothing new from this message."
 
 
+NO_FOLLOWUP = "(none)"
+# Kept in the reply's ``attachments`` (unused otherwise): the run this reply reported.
+REPORTED = "match_run_reported"
+
+
+@dataclass(frozen=True)
+class Followup:
+    note: str = NO_FOLLOWUP
+    reported: uuid.UUID | None = None  # set when this note tells a finished result
+
+
+def _latest_run_id(history: Sequence[Any]) -> uuid.UUID | None:
+    """The newest match run a ``find_matches`` call in this conversation started."""
+    for message in reversed(history):
+        for result in reversed(getattr(message, "tool_results", None) or []):
+            if result.get("name") != "find_matches" or not result.get("ok"):
+                continue
+            try:
+                return uuid.UUID(str((result.get("result") or {}).get("run_id")))
+            except ValueError:
+                continue
+    return None
+
+
+def _already_reported(history: Sequence[Any], run_id: uuid.UUID) -> bool:
+    return any(
+        item.get("kind") == REPORTED and item.get("run_id") == str(run_id)
+        for message in history
+        for item in (getattr(message, "attachments", None) or [])
+    )
+
+
+def reported_marker(followup: Followup) -> list[dict[str, Any]] | None:
+    if followup.reported is None:
+        return None
+    return [{"kind": REPORTED, "run_id": str(followup.reported)}]
+
+
+async def followup_note(session: AsyncSession, history: Sequence[Any]) -> Followup:
+    """What the agent should say about the match search it started (L2).
+
+    A finished result is told once: the reply that tells it is marked, and
+    later turns see no note.
+    """
+    run_id = _latest_run_id(history)
+    if run_id is None or _already_reported(history, run_id):
+        return Followup()
+    try:
+        outcome = await ports.match_run_outcome(session, run_id)
+    except Exception as exc:
+        logger.warning("match run lookup failed", extra={"error": str(exc)[:300]})
+        return Followup()
+    if outcome is None:
+        return Followup()
+    if outcome.finished_at is None:
+        return Followup(
+            "The match search you started is still running. If they ask, say it is still"
+            " running and that they will get a notification when it is done."
+        )
+    if outcome.failed:
+        return Followup(
+            "The match search you started did not finish. Say so once, in one sentence,"
+            " and offer to try again.",
+            reported=run_id,
+        )
+    return Followup(
+        f"The match search you started has finished: {outcome.summary}. Say this once,"
+        " in one sentence, before anything else, and that the kept ones are in Matches."
+        " Do not list them.",
+        reported=run_id,
+    )
+
+
 async def system_prompt(
-    session: AsyncSession, profile_id: uuid.UUID | None, memory: ports.MemoryResult
+    session: AsyncSession,
+    profile_id: uuid.UUID | None,
+    memory: ports.MemoryResult,
+    followup: str = NO_FOLLOWUP,
 ) -> tuple[str, str]:
     prompt = prompts.load(PROMPT_MODULE, PROMPT_NAME)
     if profile_id is None:
@@ -213,7 +289,10 @@ async def system_prompt(
             logger.warning("memory context failed", extra={"error": str(exc)[:300]})
             context = await ports.basic_context(session, profile_id)
     text = prompt.render(
-        today=datetime.now(UTC).date().isoformat(), context=context, memory=memory_note(memory)
+        today=datetime.now(UTC).date().isoformat(),
+        context=context,
+        memory=memory_note(memory),
+        followup=followup,
     )
     return text, prompt.version_tag
 
@@ -243,7 +322,8 @@ async def _turn(session: AsyncSession, turn: Turn) -> None:
     await session.commit()
     turn.emit(events.memory_update(memory))
 
-    prompt_text, version = await system_prompt(session, profile_id, memory)
+    followup = await followup_note(session, history)
+    prompt_text, version = await system_prompt(session, profile_id, memory, followup.note)
     factory = turn.toolbox_factory or DbToolBox
     toolbox: ToolBox = factory(
         session=session, user_id=turn.user.id, profile_id=profile_id, memory_result=memory
@@ -297,6 +377,7 @@ async def _turn(session: AsyncSession, turn: Turn) -> None:
                     message_id=turn.message_id,
                     input_tokens=total_in,
                     output_tokens=total_out,
+                    attachments=reported_marker(followup),
                 )
                 await session.commit()
                 turn.emit(

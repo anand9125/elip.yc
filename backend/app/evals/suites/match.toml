@@ -5,10 +5,10 @@ timeout_seconds = 120
 
 [dataset]
 path = "match"          # backend/fixtures/golden/match/dataset.<version>.json
-version = "v3"
+version = "v4"
 
 [target]
-path = "app.matching.judge:judge_pair"      # built by P1-S6
+path = "app.matching.judge:judge_pair_detailed"  # L2: verdict plus what the code changed
 stub = "app.evals.stubs:judge_pair"         # rules only, used until P1-S6 merges
 adapter = "app.evals.suites.match"
 

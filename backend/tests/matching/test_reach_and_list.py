@@ -277,3 +277,111 @@ def test_excluded_functions_fire_only_on_what_was_ruled_out() -> None:
     }
     # Wanting a track is a preference, not a ban on the other track.
     assert said("I want to keep leading engineering teams as a manager.") == set()
+
+
+# ------------------------------------------------------------- B47 (L2)
+
+PRIYA = _profile("Mumbai, India", "IN")
+BITGO = _job(["India"], ["IN"], WorkMode.ONSITE, company="BitGo", title="Product Designer – India")
+
+
+@pytest.mark.parametrize(
+    ("job", "expected", "reason"),
+    [
+        (BITGO, reach.Reach.NO, "on site, but the posting does not say which city"),
+        (
+            _job(["India"], ["IN"], WorkMode.HYBRID),
+            reach.Reach.NO,
+            "hybrid, but the posting does not say which city",
+        ),
+        (_job(["APAC"], ["IN"], WorkMode.ONSITE), reach.Reach.NO, None),
+        (_job(["Mumbai, India"], ["IN"], WorkMode.ONSITE), reach.Reach.YES, None),
+        (_job(["Bombay"], ["IN"], WorkMode.HYBRID), reach.Reach.YES, None),
+        (_job(["India"], ["IN"], WorkMode.REMOTE), reach.Reach.YES, None),
+        (_job(["Remote - India"], ["IN"], WorkMode.ONSITE), reach.Reach.UNCLEAR, None),
+        (_job(["India"], ["IN"], None), reach.Reach.UNCLEAR, None),
+    ],
+)
+def test_on_site_with_no_city_is_set_aside_for_a_person_with_a_home_city(
+    job: JobData, expected: reach.Reach, reason: str | None
+) -> None:
+    result = reach.check_pair(PRIYA, [], job)
+    assert result.reach is expected
+    if reason:
+        assert result.reason == reason
+
+
+def test_country_only_on_site_is_kept_for_someone_without_a_city_or_who_relocates() -> None:
+    country_only = _profile("India", "IN")
+    assert reach.check_pair(country_only, [], BITGO).reach is reach.Reach.UNCLEAR
+    moves = PreferenceData(
+        kind=PreferenceKind.PREFERENCE,
+        dimension=PreferenceDimension.OTHER,
+        operator=PreferenceOperator.MATCHES,
+        value="would relocate",
+        statement="I'd relocate for the right role.",
+    )
+    assert reach.check_pair(PRIYA, [moves], BITGO).reach is reach.Reach.YES
+
+
+def test_judge_cannot_keep_the_bitgo_case() -> None:
+    result = finish(_raw_kept(), PRIYA, [], BITGO, [])
+    assert result.verdict.status is MatchStatus.RULED_OUT and result.overridden
+    assert result.verdict.ruled_out_reason == "on site, but the posting does not say which city"
+
+
+def test_the_rerank_prefers_the_persons_own_function() -> None:
+    from app.contracts import RoleType
+    from app.matching import rerank
+
+    sneha = ProfileData.model_validate(
+        {
+            "contact": {"full_name": "S"},
+            "headline": "Frontend engineer building learning products",
+            "current_title": "Frontend Engineer",
+            "location": "Pune, India",
+            "country": "IN",
+        }
+    )
+    assert rerank.person_functions(sneha, []) == {RoleType.ENGINEERING}
+    assert rerank.function_of_title("Engineering Manager") is RoleType.ENGINEERING
+    assert rerank.function_of_title("Senior Product Designer") is RoleType.DESIGN
+    assert rerank.function_of_title("Head of Fulfillment Operations") is RoleType.OPERATIONS
+
+    def record(role: RoleType) -> JobRecord:
+        from datetime import UTC, datetime
+
+        now = datetime.now(UTC)
+        return JobRecord(
+            id=uuid.uuid4(),
+            company_id=uuid.uuid4(),
+            company=CompanyData(name="Acme"),
+            source="greenhouse",
+            title="Customer Success Specialist",
+            description="Help schools use our product.",
+            locations=["Pune, India"],
+            country_codes=["IN"],
+            work_mode=WorkMode.HYBRID,
+            role_type=role,
+            content_hash="h",
+            first_seen=now,
+            last_seen=now,
+        )
+
+    same = rerank.score_job(
+        similarity=0.5, profile=sneha, preferences=[], job=record(RoleType.ENGINEERING)
+    )
+    other = rerank.score_job(
+        similarity=0.5, profile=sneha, preferences=[], job=record(RoleType.CUSTOMER_SUCCESS)
+    )
+    assert same.parts["function"] == 1.0 and other.parts["function"] == 0.0
+    assert same.score > other.score
+
+    wants_design = PreferenceData(
+        kind=PreferenceKind.PREFERENCE,
+        dimension=PreferenceDimension.ROLE_TYPE,
+        operator=PreferenceOperator.IN,
+        value=["design"],
+        statement="Design roles.",
+    )
+    assert rerank.person_functions(sneha, [wants_design]) == {RoleType.DESIGN}

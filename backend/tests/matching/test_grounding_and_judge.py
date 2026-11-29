@@ -8,7 +8,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import llm
-from app.contracts import MatchStatus, PreferenceData, ProfileData, SkillData
+from app.contracts import MatchLabel, MatchStatus, PreferenceData, ProfileData, SkillData
 from app.matching import grounding
 from app.matching.grounding import Cited, SourceKind
 from app.matching.judge import (
@@ -176,3 +176,33 @@ def test_judge_v6_states_the_function_and_strong_fit_principles() -> None:
     assert "A preferred or listed degree field" in text
     assert "Start from `strong_fit`" in text
     assert load_prompt("judge.v5") != text  # v5 is kept unchanged
+
+
+def _strong() -> JudgeOutput:
+    return raw(label="strong_fit")
+
+
+def test_strong_fit_that_breaks_a_strong_preference_becomes_fit() -> None:
+    from app.matching.judge import finish
+
+    wants_health = PreferenceData(
+        kind="preference",
+        dimension="industry",
+        operator="in",
+        value=["healthcare"],
+        weight=0.6,
+        statement="Health products are where I want to stay.",
+    )
+    the_job = job(industry="ai", description="Kafka at scale")
+    stepped = finish(_strong(), PROFILE, [*PREFS, wants_health], the_job, [])
+    assert stepped.verdict.label is MatchLabel.FIT
+    assert stepped.stepped_down and stepped.unmet is wants_health
+    assert stepped.verdict.status is MatchStatus.KEPT  # never changes keep or rule out
+
+    weak = wants_health.model_copy(update={"weight": 0.5})
+    kept = finish(_strong(), PROFILE, [*PREFS, weak], the_job, [])
+    assert kept.verdict.label is MatchLabel.STRONG_FIT and not kept.stepped_down
+
+    health_job = job(industry="healthcare", description="Kafka at scale")
+    met = finish(_strong(), PROFILE, [*PREFS, wants_health], health_job, [])
+    assert met.verdict.label is MatchLabel.STRONG_FIT

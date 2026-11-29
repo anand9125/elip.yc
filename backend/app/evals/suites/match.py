@@ -10,7 +10,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.contracts import JobData, JudgeVerdict, PreferenceData, ProfileData
+from app.contracts import JobData, JudgeVerdict, MatchLabel, PreferenceData, ProfileData
+from app.matching.judge import JudgeResult
 
 
 def build_call(case_input: dict[str, Any]) -> tuple[list[Any], dict[str, Any]]:
@@ -21,4 +22,18 @@ def build_call(case_input: dict[str, Any]) -> tuple[list[Any], dict[str, Any]]:
 
 
 def to_actual(result: Any) -> dict[str, Any]:
+    """The verdict; with ``judge_pair_detailed``, also what the code changed (L2).
+
+    ``judge_label`` is the label before the strong-fit check, so one run
+    measures the judge with and without it.
+    """
+    if isinstance(result, JudgeResult):
+        actual = result.verdict.model_dump(mode="json")
+        actual["stepped_down"] = result.stepped_down
+        actual["judge_label"] = (
+            MatchLabel.STRONG_FIT.value if result.stepped_down else actual["label"]
+        )
+        actual["overridden"] = result.overridden
+        actual["unmet_preference"] = result.unmet.statement if result.unmet else None
+        return actual
     return JudgeVerdict.model_validate(result).model_dump(mode="json")

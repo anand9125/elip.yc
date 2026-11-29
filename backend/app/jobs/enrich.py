@@ -30,7 +30,7 @@ from app.jobs.connectors import RawPosting
 from app.llm import prompts
 
 PROMPT_NAME = "job_enrichment"
-PROMPT_VERSION = f"{PROMPT_NAME}.v1"
+PROMPT_VERSION = f"{PROMPT_NAME}.v2"
 PURPOSE = "jobs.enrich"
 
 HEAD_CHARS = 4000
@@ -67,10 +67,29 @@ class EnrichmentResult(BaseModel):
     summary: str
 
 
+# Lines about where and how the work is done. A long posting is clipped to its
+# head and tail; these lines are kept from the part that is cut (v2, P1-S2 #12, #28).
+_POLICY_LINE = re.compile(
+    r"hybrid|remote|on[- ]?site|in[- ]office|in the office|office policy|work from home"
+    r"|days? (a|per|each) week|in[- ]person|#li-(hybrid|onsite|remote)",
+    re.I,
+)
+POLICY_CHARS = 800
+
+
 def _clip(description: str) -> str:
     if len(description) <= HEAD_CHARS + TAIL_CHARS:
         return description
-    return description[:HEAD_CHARS] + "\n[...]\n" + description[-TAIL_CHARS:]
+    middle = description[HEAD_CHARS:-TAIL_CHARS]
+    kept: list[str] = []
+    used = 0
+    for line in middle.splitlines():
+        line = line.strip()
+        if line and _POLICY_LINE.search(line) and used + len(line) <= POLICY_CHARS:
+            kept.append(line)
+            used += len(line)
+    policy = ("\n".join(kept) + "\n[...]\n") if kept else ""
+    return description[:HEAD_CHARS] + "\n[...]\n" + policy + description[-TAIL_CHARS:]
 
 
 def build_messages(posting: RawPosting, company: CompanyData) -> list[llm.Message]:

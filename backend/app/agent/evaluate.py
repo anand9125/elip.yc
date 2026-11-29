@@ -105,7 +105,11 @@ class FixtureToolBox(BaseToolBox):
 
     async def tool_find_matches(self, args: NoArgs) -> dict[str, Any]:
         self.actions.append(("find_matches", {}))
-        return {"run_id": "0195f000-0000-7000-8000-00000000a001", "state": "queued"}
+        return {
+            "run_id": "0195f000-0000-7000-8000-00000000a001",
+            "state": "queued",
+            "when_done": "the person gets a notification with the counts",
+        }
 
     async def tool_tailor_resume(self, args: JobArgs) -> dict[str, Any]:
         if not any(j["job_id"] == str(args.job_id) for j in self.world["jobs"]):
@@ -166,6 +170,7 @@ async def _run(case_input: dict[str, Any]) -> dict[str, Any]:
         today=date(2026, 11, 28).isoformat(),
         context=_context(world),
         memory=service.memory_note(memory),
+        followup=case_input.get("followup", service.NO_FOLLOWUP),
     )
     history: list[Item] = [
         llm_tools.text_item(m["role"], m["content"]) for m in case_input.get("history", [])

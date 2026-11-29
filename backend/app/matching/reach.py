@@ -10,6 +10,9 @@ and the judge all apply the same rule:
 * **on-site or hybrid** job: reachable only in a city the person can work
   from (their own city, or one their location rules name; any city of a
   country their location rules name without cities).
+  An on-site or hybrid job that names only a country or region is not
+  reachable for a person with a home city (B47): "on site, but the posting
+  does not say which city".
 * **work mode unknown**: a job that names a place is taken to be based there.
   In another country it is unreachable. In another city of the person's
   country it is *probably* unreachable: the judge rules it out unless the
@@ -68,6 +71,7 @@ class Place:
     cities: set[str] = field(default_factory=set)  # folded, aliases expanded
     countries_any_city: set[str] = field(default_factory=set)
     relocates: bool = False
+    home_city: bool = False  # the profile names a city, not only a country
     label: str = ""  # "Bengaluru, India", for reasons
 
 
@@ -263,6 +267,7 @@ def place_of(
     city = _city_of(profile.location)
     if city and fold(city) not in _COUNTRY_WORDS.get(country or "", set()):
         place.cities |= _expand(city)
+        place.home_city = True
     for pref in _location_rules(preferences):
         assert isinstance(pref.value, LocationValue)
         for c in pref.value.cities:
@@ -382,6 +387,16 @@ def check(place: Place, job: JobData) -> ReachResult:
         to_check = None if mode else "Check the work mode: the posting does not say"
         return ReachResult(Reach.YES, to_check=to_check, same_city=True)
     if not locations or not any(_names_city(loc) for loc in locations):
+        # B47: on site or hybrid "somewhere in India" is a coin flip on location
+        # for someone with a home city who will not move. Set it aside.
+        if (
+            mode in (WorkMode.ONSITE, WorkMode.HYBRID)
+            and place.home_city
+            and (locations or codes)
+            and not remote_listed
+        ):
+            what = "on site" if mode is WorkMode.ONSITE else "hybrid"
+            return ReachResult(Reach.NO, reason=f"{what}, but the posting does not say which city")
         return ReachResult(Reach.UNCLEAR, to_check="Check which city this job is based in")
     if mode is None:
         return ReachResult(

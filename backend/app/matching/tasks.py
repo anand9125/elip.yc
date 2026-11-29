@@ -7,6 +7,7 @@ through only judges the pairs it had not finished.
 
 from __future__ import annotations
 
+import logging
 import uuid
 from datetime import UTC, datetime
 
@@ -15,6 +16,8 @@ from app.core.db import session_scope
 from app.core.queue import DEFAULT_RETRY, queue_app
 from app.matching import funnel, store
 from app.matching.models import MatchRun
+
+logger = logging.getLogger(__name__)
 
 
 def _progress_writer(run_id: uuid.UUID | None) -> funnel.Progress | None:
@@ -57,7 +60,10 @@ async def _record_error(run_id: uuid.UUID | None, error: BaseException) -> None:
 
 @queue_app.task(name="matching.run_for_profile", queue="default", retry=DEFAULT_RETRY)
 async def run_for_profile_task(
-    profile_id: str, trigger: str = MatchTrigger.ON_DEMAND.value, run_id: str | None = None
+    profile_id: str,
+    trigger: str = MatchTrigger.ON_DEMAND.value,
+    run_id: str | None = None,
+    notify: bool = False,
 ) -> None:
     rid = uuid.UUID(run_id) if run_id else None
     options = funnel.RunOptions(run_id=rid, progress=_progress_writer(rid))
@@ -68,6 +74,19 @@ async def run_for_profile_task(
     except Exception as exc:
         await _record_error(rid, exc)
         raise
+    if notify and rid is not None:
+        await _notify(rid)
+
+
+async def _notify(run_id: uuid.UUID) -> None:
+    """The person asked in chat; tell them it is done. A failure here never fails the run."""
+    from app.matching import service
+
+    try:
+        async with session_scope() as session:
+            await service.notify_run_done(session, run_id)
+    except Exception:
+        logger.exception("match run notification failed", extra={"run_id": str(run_id)})
 
 
 @queue_app.task(name="matching.run_for_job", queue="default", retry=DEFAULT_RETRY)

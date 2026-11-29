@@ -5,7 +5,7 @@ timeout_seconds = 60
 
 [dataset]
 path = "memory"
-version = "v2"
+version = "v3"
 
 [target]
 path = "app.agent.memory.extract:extract"        # built by P2-S1
