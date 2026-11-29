@@ -108,14 +108,14 @@ def _all_emails() -> dict[str, EmailMessage]:
             ["Approved."],
             "organization.approved",
             ("Start hiring", f"{get_auth_settings().web_origin}/company"),
-        ),  # fmt: skip
+        ),
         "org_invitation": org_email(
             "m@n.example",
             "Join Northwind",
             ["You are invited."],
             "org.invitation",
             ("Join Northwind", f"{get_auth_settings().web_origin}/company/join?token=abc"),
-        ),  # fmt: skip
+        ),
         "intro_request": intro_emails.request_email(
             intro_emails.RequestEmail(
                 intro_id=_ID,
@@ -147,7 +147,7 @@ def _all_emails() -> dict[str, EmailMessage]:
             fee="EUR 8,000",
             approved=False,
             reason="Outside the window.",
-        ),  # fmt: skip
+        ),
         "claim_decided": hire_emails.claim_decided(
             to="o@n.example", claim_id=_ID, role_title="Data Engineer", accepted=True, reason=None
         ),

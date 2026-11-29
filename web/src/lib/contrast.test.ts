@@ -76,7 +76,7 @@ const PAIRS: Array<[string, string, number, string]> = [
   ["success", "success/10", 4.5, "success badge"],
   ["popover-foreground", "popover", 4.5, "menus"],
   ["ring", "background", 3, "focus ring"],
-  ["input", "background", 1.5, "input border (paired with a label; not text)"],
+  ["input", "background", 3, "input and select borders (WCAG 1.4.11)"],
 ];
 
 function measure(theme: Record<string, string>) {

@@ -418,7 +418,7 @@ function ClaimForm({ intros, terms, onDone }: { intros: CompanyIntroduction[]; t
       </label>
       {deadline && (
         <p className={closed ? "text-destructive" : "text-muted-foreground"} data-testid="claim-deadline">
-          {closed ? `The window closed on ${deadline}.` : `File by ${deadline}.`}
+          {closed ? `The window closed on ${formatDate(deadline)}.` : `File by ${formatDate(deadline)}.`}
         </p>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -495,7 +495,8 @@ export function HiresScreen({ initialIntroduction }: { initialIntroduction: stri
   const hireable = accepted.filter((i) => !hires.some((h) => h.introduction_id === i.id));
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-10">
+      <div className="flex min-w-0 flex-col gap-6">
       <TermsBox terms={terms} />
       <ReportHire
         key={hireable.map((i) => i.id).join()}
@@ -518,6 +519,8 @@ export function HiresScreen({ initialIntroduction }: { initialIntroduction: stri
           </ul>
         )}
       </section>
+      </div>
+      <div className="flex min-w-0 flex-col gap-6">
       <ClaimForm intros={accepted} terms={terms} onDone={(c) => setClaims((all) => [c, ...all])} />
       {claims.length > 0 && (
         <section className="flex flex-col gap-2" aria-label="Claims" data-testid="claims">
@@ -527,8 +530,8 @@ export function HiresScreen({ initialIntroduction }: { initialIntroduction: stri
               <li key={c.id} className="bg-card flex flex-wrap items-center gap-2 p-3">
                 <Badge variant={c.status === "accepted" ? "success" : c.status === "rejected" ? "destructive" : "secondary"}>{c.status}</Badge>
                 <span>
-                  {personName(byIntro.get(c.introduction_id))} · {c.kind === "applied" ? "applied" : "role discussed"} on {c.contact_on} · filed{" "}
-                  {c.filed_on}
+                  {personName(byIntro.get(c.introduction_id))} · {c.kind === "applied" ? "applied" : "role discussed"} on {formatDate(c.contact_on)} · filed{" "}
+                  {formatDate(c.filed_on)}
                 </span>
                 {c.decision_reason && <span className="text-muted-foreground">Admin: {c.decision_reason}</span>}
               </li>
@@ -567,7 +570,7 @@ export function HiresScreen({ initialIntroduction }: { initialIntroduction: stri
                 <tbody className="divide-y">
                   {account.ledger.map((l) => (
                     <tr key={l.id}>
-                      <td className="px-3 py-2 whitespace-nowrap">{l.occurred_on}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">{formatDate(l.occurred_on)}</td>
                       <td className="px-3 py-2">{l.note ?? l.kind}</td>
                       <td className="px-3 py-2 text-right whitespace-nowrap">{money(l.amount, l.currency)}</td>
                     </tr>
@@ -578,6 +581,7 @@ export function HiresScreen({ initialIntroduction }: { initialIntroduction: stri
           )}
         </section>
       )}
+      </div>
     </div>
   );
 }
