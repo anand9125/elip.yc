@@ -19,19 +19,31 @@ logger = logging.getLogger(__name__)
 
 
 JOB_REFRESH_ID = "jobs.refresh"
+DIGEST_TICK_ID = "delivery.digest_tick"
 
 
 class _RefreshFlag(BaseSettings):
     model_config = SettingsConfigDict(env_file=ENV_FILES, extra="ignore")
     jobs_refresh_enabled: bool | None = None
+    digest_tick_enabled: bool | None = None
+
+
+def _on_outside_development(flag: bool | None, settings: Settings) -> bool:
+    if flag is not None:
+        return flag
+    return settings.app_env != "development"
 
 
 def job_refresh_enabled(settings: Settings) -> bool:
     """The scheduled job refresh runs outside development always, in development on request."""
-    flag = _RefreshFlag().jobs_refresh_enabled
-    if flag is not None:
-        return flag
-    return settings.app_env != "development"
+    return _on_outside_development(_RefreshFlag().jobs_refresh_enabled, settings)
+
+
+def digest_tick_enabled(settings: Settings) -> bool:
+    """The morning-digest tick (each due digest runs a paid search) follows the same rule
+    (L6): off in development unless DIGEST_TICK_ENABLED=true. One digest by hand
+    (`python -m app.delivery.digest run <email>`) does not use the tick."""
+    return _on_outside_development(_RefreshFlag().digest_tick_enabled, settings)
 
 
 async def run_worker(*, wait: bool = True, queues: list[str] | None = None) -> None:
@@ -50,15 +62,22 @@ async def run_worker(*, wait: bool = True, queues: list[str] | None = None) -> N
         if not settings.is_test:
             logger.info("periodic jobs paused (WORKER_PERIODIC=false)")
         queue_app.periodic_registry = PeriodicRegistry()  # type: ignore[no-untyped-call]
-    elif not job_refresh_enabled(settings):
-        # L1: in development the six-hourly board refresh (which can start a paid
-        # enrichment run) is off unless JOBS_REFRESH_ENABLED=true.
-        local = PeriodicRegistry()  # type: ignore[no-untyped-call]
-        local.periodic_tasks = {
-            k: v for k, v in registry.periodic_tasks.items() if k[1] != JOB_REFRESH_ID
-        }
-        queue_app.periodic_registry = local
-        logger.info("jobs.refresh is off in development (set JOBS_REFRESH_ENABLED=true)")
+    else:
+        # L1/L6: in development the paid periodic jobs are off unless asked for: the
+        # six-hourly board refresh (enrichment) and the digest tick (a search per digest).
+        off = set()
+        if not job_refresh_enabled(settings):
+            off.add(JOB_REFRESH_ID)
+            logger.info("jobs.refresh is off in development (set JOBS_REFRESH_ENABLED=true)")
+        if not digest_tick_enabled(settings):
+            off.add(DIGEST_TICK_ID)
+            logger.info("delivery.digest_tick is off in development (set DIGEST_TICK_ENABLED=true)")
+        if off:
+            local = PeriodicRegistry()  # type: ignore[no-untyped-call]
+            local.periodic_tasks = {
+                k: v for k, v in registry.periodic_tasks.items() if k[1] not in off
+            }
+            queue_app.periodic_registry = local
     try:
         await _run(settings, wait=wait, queues=queues)
     finally:

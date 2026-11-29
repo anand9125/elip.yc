@@ -26,7 +26,12 @@ from app import models as _all_models  # noqa: F401
 from app.core.config import get_settings
 from app.core.db import dispose_engine
 from app.core.queue import queue_app
-from app.core.worker import JOB_REFRESH_ID, job_refresh_enabled
+from app.core.worker import (
+    DIGEST_TICK_ID,
+    JOB_REFRESH_ID,
+    digest_tick_enabled,
+    job_refresh_enabled,
+)
 
 WHAT = {
     "jobs.refresh": "Refresh every job board (fetch, then enrich changed jobs: can cost money)",
@@ -49,7 +54,15 @@ def scheduled(now: datetime | None = None) -> list[Scheduled]:
     """Every periodic task the worker knows, with its next run time (UTC)."""
     queue_app.perform_import_paths()  # type: ignore[no-untyped-call]
     now = now or datetime.now(UTC)
-    refresh_on = job_refresh_enabled(get_settings())
+    settings = get_settings()
+    off = {
+        pid
+        for pid, on in (
+            (JOB_REFRESH_ID, job_refresh_enabled(settings)),
+            (DIGEST_TICK_ID, digest_tick_enabled(settings)),
+        )
+        if not on
+    }
     out = []
     for (task_name, pid), periodic in sorted(
         queue_app.periodic_registry.periodic_tasks.items(), key=lambda kv: kv[0][1]
@@ -61,7 +74,7 @@ def scheduled(now: datetime | None = None) -> list[Scheduled]:
                 task_name=task_name,
                 cron=periodic.cron,
                 next_run=nxt,
-                enabled=refresh_on or pid != JOB_REFRESH_ID,
+                enabled=pid not in off,
                 what=WHAT.get(pid, ""),
             )
         )
@@ -74,10 +87,16 @@ def print_table(rows: list[Scheduled]) -> None:
         state = "on" if r.enabled else "OFF"
         when = r.next_run.strftime("%Y-%m-%d %H:%M") if r.enabled else "-"
         print(f"{r.periodic_id:<24} {r.cron:<14} {when:<18} {state:<5} {r.what}")
-    if any(not r.enabled for r in rows):
+    off = {r.periodic_id for r in rows if not r.enabled}
+    if JOB_REFRESH_ID in off:
         print("\nOFF: jobs.refresh does not run on its own in development. Set")
         print("JOBS_REFRESH_ENABLED=true (in .env or the environment) to turn it on,")
         print("or run it once with: make job id=jobs.refresh force=1")
+    if DIGEST_TICK_ID in off:
+        print("\nOFF: delivery.digest_tick does not run on its own in development (each")
+        print("due digest runs a paid search). Set DIGEST_TICK_ENABLED=true to turn it on,")
+        print("or send one person's digest now:")
+        print("  cd backend && uv run python -m app.delivery.digest run <email> --no-matching")
     print("\nRun one now: make job id=<job>")
 
 

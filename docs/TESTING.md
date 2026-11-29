@@ -109,7 +109,8 @@ The fixtures in `backend/fixtures/resumes/` work, for example
     **See:** an email "3 new matches for you today" in the inbox, each match
     with its reason, one thing to check and a link. The link opens that
     match. The bell in the app shows a new notification. (Without
-    `--no-matching` it first runs a fresh search, which costs money.)
+    `--no-matching` it first runs a fresh search, which costs money. The
+    automatic 07:00 send is off in development; see section 7.)
 12. **Export:** Settings → **Download my data**. **See:** one JSON file with
     everything (profile, rules, matches, chats, digests…).
 13. **Delete:** Settings → **Delete my account…**, type your email,
@@ -225,10 +226,12 @@ Rough costs measured in the final gate:
   Spend. `make doctor` shows what is left.
 - **Hard stop:** the app refuses model calls once the shared ledger reaches
   $45 (`LLM_HARD_BUDGET_USD`).
-- **Background spend:** `make dev` also runs the morning-digest tick every
-  15 minutes, and each due digest runs a paid search for that person. To
-  stop it, run `WORKER_PERIODIC=false make dev`. The job-board refresh is
-  off in development unless you turn it on.
+- **No background spend:** in development `make dev` runs neither the
+  morning-digest tick (each due digest would run a paid search) nor the
+  job-board refresh. Nothing costs money until you click something. Turn them
+  on with `DIGEST_TICK_ENABLED=true` and `JOBS_REFRESH_ENABLED=true` in
+  `.env`. `make jobs` shows which are on. Sending one digest by hand (step 3.11)
+  still works.
 - **To spend nothing:** `LLM_PROVIDER=fake` and `EMBEDDING_PROVIDER=fake` in
   `.env`.
 

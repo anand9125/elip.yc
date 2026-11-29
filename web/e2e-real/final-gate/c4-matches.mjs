@@ -1,5 +1,5 @@
 // C4. Matches from the run started in chat: kept, one opened, the set-aside list with reasons.
-export default async function c4({ open, shot, state, save, sql }) {
+export default async function c4({ open, shot, state, sql }) {
   const page = await open("cand");
   await page.goto("/matches");
   const t = Date.now();

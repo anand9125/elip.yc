@@ -111,13 +111,19 @@ The worker started by `make dev` also runs the scheduled jobs:
 $ make jobs
 job                      cron (UTC)     next run (UTC)     state what
 companies.intro_expiry   */15 * * * *   2026-11-29 10:15   on    Expire introduction requests past their date
-delivery.digest_tick     */15 * * * *   2026-11-29 10:15   on    Queue the morning digests that are due
+delivery.digest_tick     */15 * * * *   -                  OFF   Queue the morning digests that are due
 jobs.refresh             0 */6 * * *    -                  OFF   Refresh every job board (...can cost money)
 ```
 
-- Run one now: `make job id=delivery.digest_tick`. It runs in your terminal;
-  the work it queues (one digest per person) is done by the running worker,
-  and the emails land in the inbox.
+- The digest tick is **off in development**: each due digest runs a paid
+  match search for that person, so `make dev` with a real key spends nothing
+  until you click something. Turn it on with `DIGEST_TICK_ENABLED=true` in
+  `.env`. Send one person's digest by hand with
+  `cd backend && uv run python -m app.delivery.digest run <email>` (add
+  `--no-matching` to reuse today's matches, which costs nothing), or run the
+  tick once for everyone due with `make job id=delivery.digest_tick`. The
+  digests it queues are done by the running worker, and the emails land in
+  the inbox.
 - `jobs.refresh` is **off in development**: it fetches every board and enriches
   changed jobs with the model, which costs money. Turn it on with
   `JOBS_REFRESH_ENABLED=true` in `.env`, or run it once with

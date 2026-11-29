@@ -1,9 +1,8 @@
 // C10. Download my data, then delete the account (checks after deletion: k9-after-delete).
 import { readFileSync } from "node:fs";
 import path from "node:path";
-export default async function c10({ open, shot, state, sql, SHOTS }) {
+export default async function c10({ open, shot, state, SHOTS }) {
   const c = state.cand;
-  const [[userId]] = sql("select user_id from profiles where id = %s", c.pid);
   const page = await open("cand");
   await page.goto("/settings");
   const data = page.getByTestId("section-data");
