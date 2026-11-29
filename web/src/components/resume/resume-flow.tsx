@@ -40,7 +40,10 @@ export function ResumeFlow({
   onStage,
   review,
   onResume,
+  dropAnywhere = false,
 }: {
+  /** While a file is wanted, take one dropped anywhere on the page, not only on the box. */
+  dropAnywhere?: boolean;
   onStage?: (stage: ResumeStage) => void;
   /** Told the name of the file being sent or read, when there is one. */
   onResume?: (fileName: string | null) => void;
@@ -107,6 +110,53 @@ export function ResumeFlow({
     return () => window.clearInterval(timer);
   }, [parsingId, loadProfile]);
 
+  // The whole page is the drop zone while a file is wanted (the first run asks for this).
+  const [dragging, setDragging] = React.useState(false);
+  const wanted = dropAnywhere && (stage.kind === "empty" || stage.kind === "failed");
+  const onFileRef = React.useRef<(file: File) => void>(() => {});
+  React.useEffect(() => {
+    if (!wanted) return;
+    let depth = 0;
+    const hasFile = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
+    const enter = (e: DragEvent) => {
+      if (!hasFile(e)) return;
+      depth += 1;
+      setDragging(true);
+    };
+    const leave = (e: DragEvent) => {
+      if (!hasFile(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDragging(false);
+    };
+    const over = (e: DragEvent) => {
+      if (hasFile(e)) e.preventDefault();
+    };
+    const drop = (e: DragEvent) => {
+      if (!hasFile(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setDragging(false);
+      const file = e.dataTransfer?.files[0];
+      if (file) onFileRef.current(file);
+    };
+    window.addEventListener("dragenter", enter);
+    window.addEventListener("dragleave", leave);
+    window.addEventListener("dragover", over);
+    window.addEventListener("drop", drop);
+    return () => {
+      window.removeEventListener("dragenter", enter);
+      window.removeEventListener("dragleave", leave);
+      window.removeEventListener("dragover", over);
+      window.removeEventListener("drop", drop);
+      setDragging(false);
+    };
+  }, [wanted]);
+
+  // Kept current for the page-wide drop above (onFile is declared just below).
+  React.useEffect(() => {
+    onFileRef.current = (file) => void onFile(file);
+  });
+
   async function onFile(file: File) {
     setUploadError(null);
     const problem = fileProblem(file);
@@ -141,8 +191,16 @@ export function ResumeFlow({
     );
   }
 
+
   return (
     <div className="flex flex-col gap-8">
+      {wanted && dragging && (
+        <div aria-hidden className="drop-anywhere bg-background/92 pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-3xl border-2 border-dashed border-foreground">
+          <p className="font-display text-[clamp(2.5rem,7vw,6rem)] leading-none tracking-[-0.03em]">
+            Drop it <em>anywhere.</em>
+          </p>
+        </div>
+      )}
       {stage.kind === "review" ? (
         review ? (
           review({ profile: stage.profile, resume: stage.resume, replace: onFile, replaceError: uploadError })
