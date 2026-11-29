@@ -6,15 +6,32 @@ import asyncio
 import logging
 
 from procrastinate.periodic import PeriodicRegistry
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app import models as _all_models  # noqa: F401  (every table's mapper, so FKs resolve in tasks)
 from app.core import fake_replies
-from app.core.config import Settings, get_settings
+from app.core.config import ENV_FILES, Settings, get_settings
 from app.core.db import dispose_engine
 from app.core.logging import configure_logging
 from app.core.queue import queue_app
 
 logger = logging.getLogger(__name__)
+
+
+JOB_REFRESH_ID = "jobs.refresh"
+
+
+class _RefreshFlag(BaseSettings):
+    model_config = SettingsConfigDict(env_file=ENV_FILES, extra="ignore")
+    jobs_refresh_enabled: bool | None = None
+
+
+def job_refresh_enabled(settings: Settings) -> bool:
+    """The scheduled job refresh runs outside development always, in development on request."""
+    flag = _RefreshFlag().jobs_refresh_enabled
+    if flag is not None:
+        return flag
+    return settings.app_env != "development"
 
 
 async def run_worker(*, wait: bool = True, queues: list[str] | None = None) -> None:
@@ -26,6 +43,16 @@ async def run_worker(*, wait: bool = True, queues: list[str] | None = None) -> N
         # Tests run the worker to drain the queue; a cron slot falling inside a test
         # (jobs.refresh at 00, 06, 12, 18 UTC) must not fetch real boards (P2-S8).
         queue_app.periodic_registry = PeriodicRegistry()  # type: ignore[no-untyped-call]
+    elif not job_refresh_enabled(settings):
+        queue_app.perform_import_paths()  # type: ignore[no-untyped-call]
+        # L1: in development the six-hourly board refresh (which can start a paid
+        # enrichment run) is off unless JOBS_REFRESH_ENABLED=true.
+        local = PeriodicRegistry()  # type: ignore[no-untyped-call]
+        local.periodic_tasks = {
+            k: v for k, v in registry.periodic_tasks.items() if k[1] != JOB_REFRESH_ID
+        }
+        queue_app.periodic_registry = local
+        logger.info("jobs.refresh is off in development (set JOBS_REFRESH_ENABLED=true)")
     try:
         await _run(settings, wait=wait, queues=queues)
     finally:
