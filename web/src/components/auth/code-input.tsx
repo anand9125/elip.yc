@@ -13,6 +13,8 @@ type CodeInputProps = {
   onComplete?: (code: string) => void;
   disabled?: boolean;
   invalid?: boolean;
+  /** The code was accepted: the boxes turn solid, one after another. */
+  success?: boolean;
   autoFocus?: boolean;
   describedBy?: string;
 };
@@ -28,6 +30,7 @@ export function CodeInput({
   onComplete,
   disabled,
   invalid,
+  success,
   autoFocus,
   describedBy,
 }: CodeInputProps) {
@@ -69,7 +72,7 @@ export function CodeInput({
       role="group"
       aria-label="Sign-in code"
       aria-describedby={describedBy}
-      className="flex gap-2 sm:gap-3"
+      className={cn("flex gap-2 sm:gap-3", invalid && "shake")}
     >
       {digits.map((digit, index) => (
         <input
@@ -86,10 +89,13 @@ export function CodeInput({
           autoFocus={autoFocus && index === 0}
           disabled={disabled}
           value={digit}
+          style={success ? { transitionDelay: `${index * 70}ms` } : undefined}
           className={cn(
-            "border-input bg-card h-12 w-full min-w-0 max-w-12 rounded-md border text-center font-mono text-xl tabular-nums transition-colors sm:h-14 sm:max-w-14",
+            "border-input bg-card h-14 w-full min-w-0 flex-1 rounded-xl border text-center text-2xl font-medium tabular-nums transition-[border-color,scale] duration-200 focus:scale-[1.04] sm:h-16",
             "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-1 disabled:opacity-50",
             invalid && "border-destructive",
+            digit && "digit-pop border-foreground",
+            success && "bg-foreground text-background disabled:opacity-100",
           )}
           onChange={(event) => {
             const text = event.target.value;

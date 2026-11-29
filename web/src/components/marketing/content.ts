@@ -41,7 +41,7 @@ const day = (y: number, m: number, d: number) =>
 const p = (text: string): Block => ({ kind: "p", text });
 const list = (...items: string[]): Block => ({ kind: "list", items });
 
-export const CANDIDATE_START: Action = { label: "Start with your resume", href: "/sign-in?next=%2Fresume" };
+export const CANDIDATE_START: Action = { label: "Start with your resume", href: "/sign-in?next=%2Fwelcome" };
 export const COMPANY_START: Action = { label: "Ask for access", href: "/sign-in?next=%2Fcompany" };
 
 const home: Page = {
@@ -94,13 +94,6 @@ const home: Page = {
       blocks: [
         p("Each change is shown line by line. Accept or reject each one, then approve. For a company hiring through us, the approved resume is what we send. For a public listing, you apply on the company's site yourself."),
         { kind: "preview", which: "diff", caption: "One proposed edit in the review screen (example data)." },
-      ],
-    },
-    {
-      id: "pay",
-      heading: "Who pays",
-      blocks: [
-        p(`Job seekers pay nothing. Companies pay ${F.feePercent}% of first-year base salary, and only when they hire someone they met through ${name}. No company can pay to appear in your matches or to see you first.`),
       ],
     },
     {
@@ -258,6 +251,17 @@ const questions: Page = {
 };
 
 const DRAFT = "Draft for legal review. Not yet reviewed by a lawyer.";
+
+/** The home page repeats the first questions people ask, word for word from the questions page. */
+const HOME_QUESTIONS = ["Where do the jobs come from?", "Why did I get no matches today?", "Are my dealbreakers really respected?", "Does it apply for me?", "Who can see my profile?", "Does it cost anything?"];
+{
+  const all = questions.sections.flatMap((s) => s.blocks).flatMap((b) => (b.kind === "qa" ? b.items : []));
+  home.sections.push({
+    id: "questions",
+    heading: "Questions people ask first",
+    blocks: [{ kind: "qa", items: HOME_QUESTIONS.map((q) => all.find((x) => x.q === q)!) }],
+  });
+}
 
 const terms: Page = {
   slug: "terms",

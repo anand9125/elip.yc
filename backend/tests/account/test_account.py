@@ -37,7 +37,7 @@ from app.core.files import get_file_store
 from app.delivery.digest.models import DigestSettings
 from app.delivery.models import Application, Digest, Notification, TailoredResume
 from app.jobs.models import Job
-from app.matching.models import Match, MatchFeedback, MatchHistory, MatchRun
+from app.matching.models import Match, MatchFeedback, MatchHistory, MatchRun, TrackedApplication
 from app.people.models import (
     EmployerBlock,
     Preference,
@@ -141,6 +141,15 @@ async def make_full_person(db: AsyncSession, email: str) -> Person:
     await db.flush()
     db.add(MatchHistory(match_id=match.id, run_id=run.id, version=1, status="kept", data={}))
     db.add(MatchFeedback(match_id=match.id, actor_id=user.id, action="saved"))
+    db.add(
+        TrackedApplication(
+            user_id=user.id,
+            company="Pixelcraft",
+            role="Designer",
+            stage="applied",
+            stage_at=datetime.now(UTC),
+        )
+    )
 
     conv = Conversation(user_id=user.id, side="candidate", subject_kind="profile", subject_id=pid)
     db.add(conv)
@@ -244,6 +253,7 @@ async def user_rows(db: AsyncSession, p: Person) -> dict[str, int]:
         "matches": "SELECT count(*) FROM matches WHERE profile_id = :p",
         "match_history": "SELECT count(*) FROM match_history WHERE match_id = :m",
         "match_feedback": "SELECT count(*) FROM match_feedback WHERE match_id = :m OR actor_id = :u",
+        "tracked_applications": "SELECT count(*) FROM tracked_applications WHERE user_id = :u",
         "conversations": "SELECT count(*) FROM conversations WHERE user_id = :u OR subject_id = :p",
         "messages": "SELECT count(*) FROM messages m JOIN conversations c"
         " ON c.id = m.conversation_id WHERE c.user_id = :u",
@@ -369,6 +379,7 @@ async def user_rows_ids(db: AsyncSession, p: Person) -> dict[str, list[str]]:
         "matches": "SELECT id FROM matches WHERE profile_id = :p",
         "match_history": "SELECT id FROM match_history WHERE match_id = :m",
         "match_feedback": "SELECT id FROM match_feedback WHERE match_id = :m",
+        "tracked_applications": "SELECT id FROM tracked_applications WHERE user_id = :u",
         "conversations": "SELECT id FROM conversations WHERE user_id = :u",
         "messages": "SELECT m.id FROM messages m JOIN conversations c"
         " ON c.id = m.conversation_id WHERE c.user_id = :u",
@@ -428,6 +439,7 @@ async def test_export_holds_every_category(seeded: AsyncSession) -> None:
     assert match["headline_reason"] == "Strong Go background"
     assert match["gaps"] == ["No Rust"] and match["history"]
     assert data["feedback"][0]["action"] == "saved"
+    assert data["tracked_applications"][0]["company"] == "Pixelcraft"
     assert data["conversations"][0]["messages"][0]["content"] == "I want remote work"
     assert data["conversations"][0]["memory_events"]
     assert data["digests"] and data["notifications"] and data["tailored_resumes"]

@@ -16,7 +16,7 @@ function Contact({ intro }: { intro: CompanyIntroduction }) {
   if (intro.status !== "accepted" || !intro.contact) return null;
   const c = intro.contact;
   return (
-    <div className="bg-success/5 border-success/30 flex flex-col gap-1.5 rounded-lg border p-3 text-sm" data-testid="contact">
+    <div className="bg-success/5 border-success/30 flex flex-col gap-1.5 rounded-2xl border p-3 text-sm" data-testid="contact">
       {c.name && (
         <p className="flex items-center gap-2 font-medium">
           <User className="size-4" aria-hidden /> {c.name}

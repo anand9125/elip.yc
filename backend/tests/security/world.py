@@ -28,7 +28,7 @@ from app.core.auth_models import User
 from app.core.files import get_file_store
 from app.delivery.models import Notification, TailoredResume
 from app.jobs.models import Company, Job
-from app.matching.models import Match, MatchRun
+from app.matching.models import Match, MatchRun, TrackedApplication
 from app.people.models import EmployerBlock, Preference, Profile, Resume
 
 # Private values of candidate A. None may reach a company before consent.
@@ -312,6 +312,14 @@ async def build_world(db: AsyncSession, client: httpx.AsyncClient) -> World:
     conv = Conversation(user_id=user_a.id, side="candidate", title="chat")
     conv_b = Conversation(user_id=user_b.id, side="candidate", title="chat")
     note = Notification(user_id=user_a.id, kind="match_new", payload={"x": 1})
+    tracked = TrackedApplication(
+        user_id=user_a.id,
+        company="Pixelcraft",
+        role="Designer",
+        stage="applied",
+        stage_at=datetime.now(UTC),
+    )
+    db.add(tracked)
     db.add_all([pref, pref_floor, block, run, conv, conv_b, note])
     await db.flush()
     from app.agent.models import Message
@@ -388,6 +396,7 @@ async def build_world(db: AsyncSession, client: httpx.AsyncClient) -> World:
         "pref_a": str(pref.id),
         "block_a": SECRET_BLOCKED,
         "match_a": str(match_a.id),
+        "tracked_a": str(tracked.id),
         "run_a": str(run.id),
         "conv_a": str(conv.id),
         "company_conv_a": company_conv_id,

@@ -27,7 +27,7 @@ function Section({
   return (
     <section id={id} aria-labelledby={`${id}-title`} data-testid={`section-${id}`} className="grid gap-4 border-b py-6 first:pt-0 last:border-b-0 lg:grid-cols-[14rem_1fr] lg:gap-8">
       <div>
-        <h2 id={`${id}-title`} className="text-base font-semibold">
+        <h2 id={`${id}-title`} className="font-display text-2xl tracking-[-0.01em]">
           {title}
         </h2>
         <p className="text-muted-foreground text-sm">{description}</p>

@@ -70,7 +70,7 @@ function Confirmed({
     onDone();
   }
   return (
-    <div className="bg-secondary/60 flex w-full flex-col gap-2 rounded-lg border p-3 text-sm" data-testid="confirm-panel">
+    <div className="bg-secondary/60 flex w-full flex-col gap-2 rounded-2xl border p-3 text-sm" data-testid="confirm-panel">
       <p>{explain}</p>
       {extra?.(more, setMore)}
       {reason && (
@@ -129,7 +129,7 @@ function Organizations({ onOrgs }: { onOrgs: (o: Org[]) => void }) {
       ) : orgs.length === 0 ? (
         <p className="text-muted-foreground text-sm">None {state}.</p>
       ) : (
-        <ul className="flex flex-col divide-y overflow-hidden rounded-lg border">
+        <ul className="flex flex-col divide-y overflow-hidden rounded-2xl border">
           {orgs.map((o) => (
             <li key={o.id} className="bg-card flex flex-col gap-2 p-4" data-testid="admin-org" data-org={o.name}>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -231,7 +231,7 @@ function Hires({ orgName }: { orgName: (id: string | null | undefined) => string
       {refunds.length > 0 && (
         <div className="flex flex-col gap-2">
           <h3 className="text-sm font-medium">Refund requests to decide</h3>
-          <ul className="flex flex-col divide-y overflow-hidden rounded-lg border">
+          <ul className="flex flex-col divide-y overflow-hidden rounded-2xl border">
             {refunds.map((r) => {
               const h = hireById.get(r.hire_id);
               return (
@@ -277,7 +277,7 @@ function Hires({ orgName }: { orgName: (id: string | null | undefined) => string
       {claims.length > 0 && (
         <div className="flex flex-col gap-2">
           <h3 className="text-sm font-medium">Prior-contact claims to decide</h3>
-          <ul className="flex flex-col divide-y overflow-hidden rounded-lg border">
+          <ul className="flex flex-col divide-y overflow-hidden rounded-2xl border">
             {claims.map((c) => (
               <li key={c.id} className="bg-card flex flex-col gap-2 p-3 text-sm" data-testid="admin-claim">
                 <p>
@@ -333,7 +333,7 @@ function Hires({ orgName }: { orgName: (id: string | null | undefined) => string
       ) : hires.length === 0 ? (
         <p className="text-muted-foreground text-sm">No hires reported yet.</p>
       ) : (
-        <ul className="flex flex-col divide-y overflow-hidden rounded-lg border">
+        <ul className="flex flex-col divide-y overflow-hidden rounded-2xl border">
           {hires.map((h) => (
             <li key={h.id} className="bg-card flex flex-col gap-2 p-3 text-sm" data-testid="admin-hire" data-hire={h.id}>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -399,7 +399,7 @@ function SpendBySession({ rows }: { rows: SpendRow[] }) {
   const total = (list: SpendRow[]) => list.reduce((sum, r) => sum + r.cost_usd, 0);
   const ordered = [...sessions.entries()].sort((x, y) => total(y[1]) - total(x[1]));
   return (
-    <ul className="flex flex-col divide-y rounded-lg border text-sm" data-testid="spend-sessions">
+    <ul className="flex flex-col divide-y rounded-2xl border text-sm" data-testid="spend-sessions">
       {ordered.map(([session, list]) => (
         <li key={session} className="bg-card first:rounded-t-lg last:rounded-b-lg">
           <details>
@@ -489,7 +489,7 @@ function IngestionView() {
           </p>
           <ul className="grid gap-2 sm:grid-cols-2">
             {data.sources.map((s) => (
-              <li key={`${s.kind}-${s.status}`} className="bg-card rounded-lg border p-3 text-sm">
+              <li key={`${s.kind}-${s.status}`} className="bg-card rounded-2xl border p-3 text-sm">
                 <span className="font-medium">{s.kind}</span>{" "}
                 <Badge variant={s.status === "failing" ? "destructive" : "secondary"}>{s.status}</Badge>
                 <span className="text-muted-foreground block text-xs">

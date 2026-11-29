@@ -226,7 +226,7 @@ export function TailoringReview({ id }: { id: string }) {
       </div>
 
       {drafting && (
-        <div role="status" className="bg-card flex items-start gap-3 rounded-lg border p-4 text-sm" data-testid="drafting">
+        <div role="status" className="bg-card flex items-start gap-3 rounded-2xl border p-4 text-sm" data-testid="drafting">
           <Loader2 className="text-primary mt-0.5 size-4 shrink-0 animate-spin" />
           <div>
             <p className="font-medium">Reading the posting against your resume.</p>
@@ -239,7 +239,7 @@ export function TailoringReview({ id }: { id: string }) {
       )}
 
       {view.draft_status === "failed" && (
-        <div role="alert" className="border-destructive/30 bg-destructive/10 flex flex-col items-start gap-3 rounded-lg border p-4 text-sm" data-testid="draft-failed">
+        <div role="alert" className="border-destructive/30 bg-destructive/10 flex flex-col items-start gap-3 rounded-2xl border p-4 text-sm" data-testid="draft-failed">
           <p className="flex items-center gap-2 font-medium">
             <AlertTriangle className="text-destructive size-4" /> The edits could not be written.
           </p>
@@ -253,7 +253,7 @@ export function TailoringReview({ id }: { id: string }) {
       {view.draft_status === "done" && dropped.length > 0 && <TruthCheck dropped={dropped} />}
 
       {view.draft_status === "done" && edits.length === 0 && (
-        <p className="bg-secondary/60 rounded-lg border p-4 text-sm" data-testid="no-edits">
+        <p className="bg-secondary/60 rounded-2xl border p-4 text-sm" data-testid="no-edits">
           No changes suggested for this job. {open ? "You can still approve it to download your resume as it is." : ""}
         </p>
       )}
@@ -346,7 +346,7 @@ export function TailoringReview({ id }: { id: string }) {
       )}
 
       {view.status === "rejected" && (
-        <p className="bg-secondary/60 rounded-lg border p-4 text-sm" data-testid="rejected">
+        <p className="bg-secondary/60 rounded-2xl border p-4 text-sm" data-testid="rejected">
           You discarded this draft. It stays here, read only.{" "}
           <button type="button" className="text-primary underline underline-offset-4" onClick={() => void retry()} disabled={action !== null}>
             Start a new draft for this job
@@ -394,7 +394,7 @@ function StatusLine({ view, left, accepted, total }: { view: TailoredResumeView;
 
 function TruthCheck({ dropped }: { dropped: NonNullable<TailoredResumeView["dropped_edits"]> }) {
   return (
-    <details className="bg-card rounded-lg border p-3 text-sm" data-testid="truth-check">
+    <details className="bg-card rounded-2xl border p-3 text-sm" data-testid="truth-check">
       <summary className="flex cursor-pointer items-center gap-2">
         <ShieldCheck className="text-success size-4 shrink-0" />
         The truth check removed {dropped.length} {dropped.length === 1 ? "change" : "changes"} that said more than your resume does.

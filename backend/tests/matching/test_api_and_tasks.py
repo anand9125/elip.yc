@@ -165,3 +165,64 @@ async def test_match_cards_feedback_and_latest_run(
             f"/api/matching/matches/{first['id']}/feedback", json={"action": "saved"}, headers=other
         )
     ).status_code == 404  # L3: not yours is 404
+
+
+async def test_tracker_stages_and_hand_added_applications(
+    seeded: AsyncSession, client: httpx.AsyncClient
+) -> None:
+    pid = await profile_id_for(seeded, ASHA)
+    await seeded.commit()
+    headers = {"X-Dev-User": ASHA}
+    await client.post(f"/api/matching/profiles/{pid}/runs", headers=headers)
+    await _drain()
+    matches = (await client.get(f"/api/matching/profiles/{pid}/matches", headers=headers)).json()
+    first = matches["items"][0]
+    assert first["feedback_at"] is None
+
+    # A match moves along the board: the newest stage is the one shown, with its time.
+    for stage in ("saved", "ready", "interview", "offer", "closed"):
+        moved = await client.post(
+            f"/api/matching/matches/{first['id']}/feedback", json={"action": stage}, headers=headers
+        )
+        assert moved.status_code == 201
+    again = (await client.get(f"/api/matching/profiles/{pid}/matches", headers=headers)).json()
+    shown = next(m for m in again["items"] if m["id"] == first["id"])
+    assert shown["feedback"] == "closed"
+    assert shown["feedback_at"] is not None
+
+    # A job the person found themselves: add it, move it, and only they can see or change it.
+    added = await client.post(
+        "/api/matching/tracked",
+        json={"company": " Pixelcraft ", "role": "Designer", "url": "https://example.com/job"},
+        headers=headers,
+    )
+    assert added.status_code == 201
+    row = added.json()
+    assert (row["company"], row["stage"]) == ("Pixelcraft", "applied")
+    assert (
+        await client.post(
+            "/api/matching/tracked",
+            json={"company": "X", "role": "Y", "url": "javascript:alert(1)"},
+            headers=headers,
+        )
+    ).status_code == 422
+    moved = await client.patch(
+        f"/api/matching/tracked/{row['id']}", json={"stage": "interview"}, headers=headers
+    )
+    assert moved.json()["stage"] == "interview"
+
+    other = {"X-Dev-User": "wei.tan@example.com"}
+    assert (await client.get("/api/matching/tracked", headers=other)).json() == []
+    assert (
+        await client.patch(
+            f"/api/matching/tracked/{row['id']}", json={"stage": "offer"}, headers=other
+        )
+    ).status_code == 404
+    assert (
+        await client.delete(f"/api/matching/tracked/{row['id']}", headers=other)
+    ).status_code == 404
+    assert len((await client.get("/api/matching/tracked", headers=headers)).json()) == 1
+    assert (
+        await client.delete(f"/api/matching/tracked/{row['id']}", headers=headers)
+    ).status_code == 204
+    assert (await client.get("/api/matching/tracked", headers=headers)).json() == []

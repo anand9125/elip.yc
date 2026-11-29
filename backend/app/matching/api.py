@@ -23,8 +23,8 @@ from datetime import datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel
-from sqlalchemy import select
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.contracts import (
@@ -37,13 +37,14 @@ from app.contracts import (
     MatchTrigger,
     UserRole,
 )
+from app.contracts.enums import TrackerStage
 from app.core import quotas
 from app.core.auth import CurrentUser, get_current_user, require_role
 from app.core.db import get_session
 from app.core.errors import NotFoundError
 from app.core.queue import enqueue
 from app.matching import service, store
-from app.matching.models import MatchRun
+from app.matching.models import MatchRun, TrackedApplication
 from app.matching.sources import get_sources
 
 router = APIRouter(prefix="/matching", tags=["matching"])
@@ -106,6 +107,7 @@ class MatchView(MatchRecord):
     job: JobCard | None = None
     rule: RuleRef | None = None
     feedback: MatchFeedbackAction | None = None  # the person's latest action on it
+    feedback_at: datetime | None = None  # and when they took it
 
 
 class MatchPage(BaseModel):
@@ -228,6 +230,7 @@ async def _views(
     jobs = {j.id: j for j in await src.get_jobs(session, [m.job_id for m in items])}
     rules = {p.id: p for p in await src.list_active_preferences(session, profile_id)}
     latest = await service.latest_feedback(session, [m.id for m in items])
+    latest_at = await service.latest_feedback_at(session, [m.id for m in items])
     from app.jobs import service as jobs_service  # P3-S8
 
     hosted_ids = [j.id for j in jobs.values() if j.origin is JobOrigin.HOSTED]
@@ -265,6 +268,7 @@ async def _views(
                 if rule is None
                 else RuleRef(id=rule.id, statement=rule.statement, dimension=rule.dimension.value),
                 feedback=latest.get(m.id),
+                feedback_at=latest_at.get(m.id),
             )
         )
     return views
@@ -299,3 +303,114 @@ async def add_feedback(
         session, match_id=match.id, actor_id=user.id, action=body.action, reason=body.reason
     )
     return FeedbackOut(match_id=match.id, action=body.action)
+
+
+class FeedbackEvent(BaseModel):
+    action: MatchFeedbackAction
+    at: datetime
+
+
+@router.get("/matches/{match_id}/feedback")
+async def feedback_history(
+    match_id: uuid.UUID, session: Session, user: User
+) -> list[FeedbackEvent]:
+    """Every action the person took on one match, oldest first (the Tracker's progress)."""
+    match = await service.get_match(session, match_id)  # NotFoundError -> 404
+    await _check_owner(session, user, match.profile_id)
+    return [
+        FeedbackEvent(action=action, at=at)
+        for action, at in await service.feedback_history(session, match.id)
+    ]
+
+
+# --- the Tracker: jobs the person added by hand ------------------------------------
+
+
+class TrackedIn(BaseModel):
+    company: str = Field(min_length=1, max_length=200)
+    role: str = Field(min_length=1, max_length=200)
+    url: str | None = Field(default=None, max_length=2000, pattern=r"^https?://")
+    stage: TrackerStage = TrackerStage.APPLIED
+
+
+class TrackedPatch(BaseModel):
+    stage: TrackerStage
+
+
+class TrackedOut(BaseModel):
+    id: uuid.UUID
+    company: str
+    role: str
+    url: str | None
+    stage: TrackerStage
+    stage_at: datetime
+    created_at: datetime
+
+
+def _tracked(row: TrackedApplication) -> TrackedOut:
+    return TrackedOut(
+        id=row.id,
+        company=row.company,
+        role=row.role,
+        url=row.url,
+        stage=TrackerStage(row.stage),
+        stage_at=row.stage_at,
+        created_at=row.created_at,
+    )
+
+
+async def _own_tracked(
+    session: AsyncSession, user: CurrentUser, tracked_id: uuid.UUID
+) -> TrackedApplication:
+    row = await session.get(TrackedApplication, tracked_id)
+    if row is None or row.user_id != user.id:
+        raise NotFoundError("No such application.")
+    return row
+
+
+@router.get("/tracked")
+async def list_tracked(session: Session, user: User) -> list[TrackedOut]:
+    """The jobs this person added to their Tracker by hand, oldest first."""
+    rows = await session.scalars(
+        select(TrackedApplication)
+        .where(TrackedApplication.user_id == user.id)
+        .order_by(TrackedApplication.created_at, TrackedApplication.id)
+    )
+    return [_tracked(r) for r in rows]
+
+
+@router.post("/tracked", status_code=201)
+async def add_tracked(body: TrackedIn, session: Session, user: User) -> TrackedOut:
+    """Add a job the person found themselves to their Tracker."""
+    row = TrackedApplication(
+        user_id=user.id,
+        company=body.company.strip(),
+        role=body.role.strip(),
+        url=body.url,
+        stage=body.stage.value,
+        stage_at=func.now(),
+    )
+    session.add(row)
+    await session.flush()
+    await session.refresh(row)
+    return _tracked(row)
+
+
+@router.patch("/tracked/{tracked_id}")
+async def move_tracked(
+    tracked_id: uuid.UUID, body: TrackedPatch, session: Session, user: User
+) -> TrackedOut:
+    """Move a hand-added job to another column."""
+    row = await _own_tracked(session, user, tracked_id)
+    row.stage = body.stage.value
+    row.stage_at = func.now()
+    await session.flush()
+    await session.refresh(row)
+    return _tracked(row)
+
+
+@router.delete("/tracked/{tracked_id}", status_code=204)
+async def remove_tracked(tracked_id: uuid.UUID, session: Session, user: User) -> None:
+    """Take a hand-added job off the Tracker."""
+    row = await _own_tracked(session, user, tracked_id)
+    await session.delete(row)
