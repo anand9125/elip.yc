@@ -2,12 +2,9 @@ import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import * as React from "react";
 
-import { OnboardingVideo } from "@/components/auth/onboarding-video";
+import { AuthPanel } from "@/components/auth/auth-panel";
 import { SignInForm } from "@/components/auth/sign-in-form";
-import { Tilt } from "@/components/auth/tilt";
-import { Brand } from "@/components/shell/brand";
 import { getProviders, getSession } from "@/lib/api/server";
 import { productName, productTagline } from "@/lib/config";
 import { safeNext } from "@/lib/paths";
@@ -32,39 +29,12 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   const deleted = params.deleted === "1";
   // Who is arriving decides the words: a new job seeker, a company, or someone coming back.
   const hiring = next.startsWith("/company");
-  const intent = next.startsWith("/resume") ? INTENTS.seeker : hiring ? INTENTS.company : INTENTS.back;
-  const words = intent.line.split(" ");
-  const lead = words.slice(0, -intent.italic).join(" ");
-  const tail = words.slice(-intent.italic).join(" ");
-  const other = hiring ? { label: "Looking for work?", href: "/sign-in?next=%2Fresume" } : { label: "Hiring?", href: "/sign-in?next=%2Fcompany" };
+  const intent = next.startsWith("/welcome") ? INTENTS.seeker : hiring ? INTENTS.company : INTENTS.back;
+  const other = hiring ? { label: "Looking for work?", href: "/sign-in?next=%2Fwelcome" } : { label: "Hiring?", href: "/sign-in?next=%2Fcompany" };
 
   return (
     <main className="light-only grid min-h-dvh gap-3 p-3 lg:h-dvh lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:grid-rows-[minmax(0,1fr)]">
-      {/* The picture: the onboarding film, with the drawn scene behind it as a fallback. */}
-      <section className="panel-open bg-secondary relative flex min-h-64 flex-col overflow-hidden rounded-3xl [perspective:1400px] lg:min-h-0">
-        <div className="absolute top-0 left-0 z-10 p-5 sm:p-7">
-          <Brand href="/home" />
-        </div>
-        <Tilt className="relative min-h-64 flex-1">
-          <OnboardingVideo />
-        </Tilt>
-        <div className="relative hidden items-end justify-between gap-6 p-7 lg:flex xl:p-9">
-          <p className="rise font-display max-w-[16ch] text-4xl leading-[1.02] tracking-[-0.025em] text-balance xl:text-5xl">
-            {lead.split(" ").map((w, i) => (
-              <React.Fragment key={i}>
-                <span style={{ "--i": i + 4 } as React.CSSProperties}>{w}</span>{" "}
-              </React.Fragment>
-            ))}
-            <em className="rise">
-              {tail.split(" ").map((w, i) => (
-                <React.Fragment key={i}>
-                  <span style={{ "--i": i + 4 + lead.split(" ").length } as React.CSSProperties}>{w}</span>{" "}
-                </React.Fragment>
-              ))}
-            </em>
-          </p>
-        </div>
-      </section>
+      <AuthPanel line={intent.line} italic={intent.italic} />
 
       <div className="flex min-h-0 flex-col lg:overflow-y-auto">
         <header className="flex items-center justify-end px-2 py-2 sm:px-5 sm:py-4">

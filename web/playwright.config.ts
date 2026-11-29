@@ -52,6 +52,9 @@ export default defineConfig({
     channel: "chrome",
     // Dates are shown in the reader's locale; fix it so assertions are stable.
     locale: "en-US",
+    // The product is light by default; the tests run on "Match device" so that
+    // emulating a dark device still exercises the dark theme.
+    storageState: { cookies: [], origins: [{ origin: webUrl, localStorage: [{ name: "theme", value: "system" }] }] },
   },
   webServer: [
     {

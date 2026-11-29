@@ -258,12 +258,12 @@ export function ChatScreen({
       <aside
         aria-label="Conversations"
         className={cn(
-          "bg-card/40 min-h-0 w-full flex-col border-r md:flex md:w-72 md:shrink-0",
+          "bg-sidebar/60 min-h-0 w-full flex-col border-r md:flex md:w-72 md:shrink-0",
           showList && !noConversations ? "flex" : "hidden",
         )}
       >
         <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
-          <h1 className="text-base font-semibold">{company ? "Hiring chat" : "Chat"}</h1>
+          <h1 className="font-display text-xl tracking-[-0.01em]">{company ? "Hiring chat" : "Chat"}</h1>
           <Link href={`${backend.route}/new`} className={buttonVariants({ size: "sm", variant: "outline" })} data-testid="new-conversation">
             <MessageSquarePlus /> New
           </Link>
@@ -273,7 +273,7 @@ export function ChatScreen({
 
       <section
         aria-label="Conversation"
-        className={cn("min-h-0 min-w-0 flex-1 flex-col", showList && !noConversations ? "hidden md:flex" : "flex")}
+        className={cn("min-h-0 min-w-0 flex-1 flex-col", empty && "md:justify-center", showList && !noConversations ? "hidden md:flex" : "flex")}
       >
         <div className="flex items-center gap-2 border-b px-2 py-2 md:hidden">
           <Link href={backend.route} className={buttonVariants({ size: "sm", variant: "ghost" })} aria-label="All conversations">
@@ -284,8 +284,8 @@ export function ChatScreen({
           {listItems.find((c) => c.id === activeId)?.title ?? "New conversation"}
         </h2>
 
-        <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto" data-testid="thread">
-          <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6">
+        <div ref={scrollRef} onScroll={onScroll} className={cn("min-h-0 overflow-y-auto", empty ? "flex-1 md:flex-none" : "flex-1")} data-testid="thread">
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-7 px-4 py-8 sm:px-6">
             {thread.kind === "loading" && (
               <p role="status" className="text-muted-foreground flex items-center gap-2 text-sm">
                 <Loader2 className="size-4 animate-spin" /> Loading the conversation…
@@ -355,14 +355,14 @@ export function ChatScreen({
 
 function StarterList({ starters, onPick, disabled }: { starters: string[]; onPick: (text: string) => void; disabled: boolean }) {
   return (
-    <ul className="flex max-w-xl flex-wrap justify-center gap-2" aria-label="Ways to start">
+    <ul className="stagger flex max-w-2xl flex-wrap justify-center gap-2" aria-label="Ways to start">
       {starters.map((s) => (
         <li key={s}>
           <button
             type="button"
             disabled={disabled}
             onClick={() => onPick(s)}
-            className="bg-card hover:bg-secondary focus-visible:outline-ring rounded-full border px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+            className="bg-card hover:bg-foreground hover:text-background focus-visible:outline-ring min-h-11 rounded-full border border-foreground/15 px-4 text-sm font-medium transition-[background-color,color,scale] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.97] disabled:opacity-50"
           >
             {s}
           </button>
@@ -374,9 +374,9 @@ function StarterList({ starters, onPick, disabled }: { starters: string[]; onPic
 
 function CompanyFirstTime({ onPick, disabled }: { onPick: (text: string) => void; disabled: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-4 py-8 text-center" data-testid="chat-first-time">
-      <h3 className="text-lg font-semibold">Who are you hiring?</h3>
-      <p className="text-muted-foreground max-w-md text-sm">
+    <div className="flex flex-col items-center gap-6 py-6 text-center" data-testid="chat-first-time">
+      <h3 className="note-rise font-display text-4xl leading-[1.02] tracking-[-0.03em] text-balance sm:text-6xl">Who are you hiring?</h3>
+      <p className="text-muted-foreground max-w-lg text-base leading-relaxed">
         Describe the role in your own words. Your assistant asks what it needs, repeats the role back, and publishes it
         only when you say so. It can also read your shortlists and ask people for an introduction.
       </p>
@@ -387,19 +387,19 @@ function CompanyFirstTime({ onPick, disabled }: { onPick: (text: string) => void
 
 function FirstTime({ onPick, disabled, hasProfile }: { onPick: (text: string) => void; disabled: boolean; hasProfile: boolean | null }) {
   return (
-    <div className="flex flex-col items-center gap-4 py-8 text-center" data-testid="chat-first-time">
-      <h3 className="text-lg font-semibold">What do you want next?</h3>
-      <p className="text-muted-foreground max-w-md text-sm">
+    <div className="flex flex-col items-center gap-6 py-6 text-center" data-testid="chat-first-time">
+      <h3 className="note-rise font-display text-4xl leading-[1.02] tracking-[-0.03em] text-balance sm:text-6xl">What do you want next?</h3>
+      <p className="text-muted-foreground max-w-lg text-base leading-relaxed">
         Tell your recruiter the job you want, what you will not take, or ask about your matches. It remembers what
         you say, and you can change it any time in Settings.
       </p>
       {hasProfile === false ? (
-        <div className="bg-secondary/60 flex max-w-md flex-col items-center gap-3 rounded-lg border p-4 text-sm" data-testid="chat-needs-resume">
+        <div className="bg-secondary/60 flex max-w-md flex-col items-center gap-4 rounded-2xl border p-5 text-base" data-testid="chat-needs-resume">
           <p>
             <span className="font-medium">Start with your resume.</span> Your recruiter needs it to find matches,
             tailor your resume and remember what you want.
           </p>
-          <Link href="/resume" className={buttonVariants()}>
+          <Link href="/resume" className={cn(buttonVariants(), "h-11 rounded-full px-6")}>
             Add your resume
           </Link>
         </div>
@@ -440,13 +440,13 @@ function Composer({
   const blocked = streaming || disabled;
   return (
     <form
-      className="bg-background border-t px-3 py-3 sm:px-6"
+      className="px-3 pt-1 pb-4 sm:px-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (!blocked) onSend();
       }}
     >
-      <div className="bg-card focus-within:ring-ring/40 mx-auto flex w-full max-w-3xl items-end gap-2 rounded-xl border p-2 focus-within:ring-2">
+      <div className="bg-card focus-within:border-foreground/40 mx-auto flex w-full max-w-3xl items-end gap-2 rounded-[1.75rem] border py-2.5 pr-2.5 pl-4 shadow-[0_20px_44px_-30px_rgb(0_0_0/0.4)] transition-colors duration-200">
         <label htmlFor="chat-input" className="sr-only">
           {placeholder}
         </label>
@@ -470,19 +470,19 @@ function Composer({
               if (!blocked && value.trim()) onSend();
             }
           }}
-          className="placeholder:text-muted-foreground max-h-[200px] min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-base outline-none aria-disabled:opacity-60 sm:text-sm"
+          className="placeholder:text-muted-foreground max-h-[200px] min-h-11 flex-1 resize-none bg-transparent px-1 py-2.5 text-base outline-none aria-disabled:opacity-60"
         />
         {streaming ? (
-          <Button type="button" size="icon" variant="outline" onClick={onStop} aria-label="Stop the reply" data-testid="stop">
+          <Button type="button" size="icon" variant="outline" className="size-11 rounded-full" onClick={onStop} aria-label="Stop the reply" data-testid="stop">
             <Square className="fill-current" />
           </Button>
         ) : (
-          <Button type="submit" size="icon" aria-label="Send" disabled={disabled || !value.trim()}>
+          <Button type="submit" size="icon" className="size-11 rounded-full transition-[background-color,scale,opacity] duration-200 active:scale-[0.94]" aria-label="Send" disabled={disabled || !value.trim()}>
             <ArrowUp />
           </Button>
         )}
       </div>
-      <p id="chat-input-help" className="text-muted-foreground mx-auto mt-1.5 hidden max-w-3xl px-1 text-xs sm:block">
+      <p id="chat-input-help" className="text-muted-foreground mx-auto mt-2.5 hidden max-w-3xl text-center text-xs sm:block">
         Enter sends. Shift+Enter starts a new line.
       </p>
     </form>

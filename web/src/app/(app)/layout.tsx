@@ -14,8 +14,6 @@ export default async function SignedInLayout({ children }: LayoutProps<"/">) {
   if (session.state === "signed-out") {
     // The cookie was there (the proxy checked) but the API no longer accepts it.
     const path = (await headers()).get("x-pathname") ?? "/";
-    // At "/" a dead cookie should not hide the home page behind sign-in.
-    if (path === "/") redirect("/home");
     redirect(signInUrl(path));
   }
   if (session.state === "unavailable") return <ApiUnavailable message={session.message} />;

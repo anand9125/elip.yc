@@ -61,8 +61,8 @@ export function ConversationList({
                 href={`${route}/${c.id}`}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "focus-visible:outline-ring flex flex-col gap-0.5 rounded-md px-3 py-2 text-sm focus-visible:outline-2",
-                  active ? "bg-accent text-accent-foreground" : "hover:bg-secondary",
+                  "focus-visible:outline-ring flex flex-col gap-0.5 rounded-xl px-3 py-2.5 text-sm transition-colors duration-150 focus-visible:outline-2",
+                  active ? "bg-foreground text-background [&_span]:text-inherit" : "hover:bg-secondary",
                 )}
               >
                 <span className="truncate font-medium">{c.title || "New conversation"}</span>

@@ -222,6 +222,45 @@ html:has(.light-only) {
   animation: pick-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* The years slider in the setup: a hairline track that fills in black, and a
+   ring for the thumb. */
+.years-range {
+  appearance: none;
+  height: 1.75rem;
+  background: transparent;
+  cursor: pointer;
+}
+.years-range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--foreground) var(--fill, 0%), var(--border) var(--fill, 0%));
+}
+.years-range::-moz-range-track {
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--foreground) var(--fill, 0%), var(--border) var(--fill, 0%));
+}
+.years-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: calc(-0.6875rem + 1.5px);
+  border: 2px solid var(--foreground);
+  border-radius: 9999px;
+  background: var(--card);
+  transition: scale 0.15s ease;
+}
+.years-range::-moz-range-thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--foreground);
+  border-radius: 9999px;
+  background: var(--card);
+}
+.years-range:active::-webkit-slider-thumb {
+  scale: 1.15;
+}
+
 /* A hairline at the top of the page that fills as you scroll. */
 .scroll-progress {
   position: fixed;
@@ -254,6 +293,13 @@ html:has(.light-only) {
   }
   .stagger > :nth-child(5) {
     animation-delay: 0.36s;
+  }
+  /* Chat: each message and card settles in as it arrives. */
+  .msg-in {
+    animation: msg-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .scan-line {
+    animation: scan 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
   .digit-pop {
     animation: digit-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
@@ -403,6 +449,21 @@ html:has(.light-only) {
   }
   to {
     clip-path: inset(0 0 0 0 round 1.5rem);
+  }
+}
+@keyframes msg-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+    scale: 0.98;
+  }
+}
+@keyframes scan {
+  from {
+    translate: 0 -100%;
+  }
+  to {
+    translate: 0 250%;
   }
 }
 @keyframes digit-pop {
