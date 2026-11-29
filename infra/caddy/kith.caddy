@@ -1,0 +1,7 @@
+# Site block for the VM's edge Caddy. deploy.sh writes it to /opt/caddy-sites/kith.caddy
+# with APP_DOMAIN filled in from .env.
+APP_DOMAIN {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy kith-web:3100
+}

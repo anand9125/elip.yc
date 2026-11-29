@@ -39,6 +39,7 @@ what is wrong.
 - Full setup and reference: [`docs/LOCAL.md`](docs/LOCAL.md)
 - Step-by-step test checklist: [`docs/TESTING.md`](docs/TESTING.md)
 - Security model: [`docs/SECURITY.md`](docs/SECURITY.md)
+- Deployment and CI: [`docs/DEPLOY.md`](docs/DEPLOY.md)
 
 ## Architecture in one page
 
