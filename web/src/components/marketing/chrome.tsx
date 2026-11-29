@@ -14,8 +14,8 @@ const link = "text-muted-foreground hover:text-foreground rounded-sm underline-o
 
 export function SiteHeader() {
   return (
-    <header className="border-b">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 sm:px-6">
+    <header className="bg-background/85 top-0 z-40 backdrop-blur sm:sticky">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
         <Wordmark />
         <nav aria-label="Main" className="order-3 w-full sm:order-2 sm:w-auto">
           <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
@@ -28,7 +28,7 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <Link href="/sign-in" className="order-2 rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-secondary sm:order-3">
+        <Link href="/sign-in" className="order-2 rounded-full border border-foreground/20 px-4 py-2 text-sm font-medium transition-colors hover:bg-foreground hover:text-background sm:order-3">
           Sign in
         </Link>
       </div>

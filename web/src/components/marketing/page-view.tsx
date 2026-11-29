@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { productName, siteUrl } from "@/lib/config";
 
-import type { Action, Block, Page } from "./content";
-import { PREVIEWS } from "./previews";
+import { CANDIDATE_START, type Block, type Page, type Section } from "./content";
+import { ActionLink, CheckRows, Closing, FillText, Headline, Screen, SecondaryLink, StepRows, h2, shell } from "./parts";
 
 /** Page metadata from the same content: title, description, canonical, social card. */
 export function pageMetadata(page: Page): Metadata {
@@ -27,157 +26,172 @@ export function pageMetadata(page: Page): Metadata {
   };
 }
 
-const primary =
-  "bg-primary text-primary-foreground hover:bg-primary/90 inline-flex min-h-11 items-center justify-center rounded-md px-5 text-base font-medium";
+/** Kept under its old name for callers outside the public pages. */
+export { ActionLink as PrimaryAction } from "./parts";
 
-export function PrimaryAction({ action }: { action: Action }) {
+const pick = <K extends Block["kind"]>(s: Section, kind: K) => s.blocks.find((b): b is Extract<Block, { kind: K }> => b.kind === kind);
+const twoCol = `${shell} grid scroll-mt-24 gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]`;
+
+/** One section, laid out by what it holds. The same data renders as text in `/text/<page>`. */
+function SectionView({ s }: { s: Section }) {
+  const head = (
+    <h2 id={`${s.id}-h`} className={h2}>
+      {s.heading}
+    </h2>
+  );
+  const label = { id: s.id, "aria-labelledby": `${s.id}-h` };
+  const steps = pick(s, "steps");
+  const preview = pick(s, "preview");
+  const list = pick(s, "list");
+  const qa = pick(s, "qa");
+  const terms = pick(s, "terms");
+  const para = pick(s, "p");
+
+  if (steps)
+    return (
+      <section {...label} className={`${shell} scroll-mt-24`}>
+        {head}
+        <div className="mt-12">
+          <StepRows items={steps.items} />
+        </div>
+      </section>
+    );
+  // An app screen gets the inverted band, words on one side and the screen on the other.
+  if (preview)
+    return (
+      <div className="band-open bg-ink text-ink-foreground py-24 sm:py-32">
+        <section {...label} className={`${shell} grid scroll-mt-24 items-center gap-x-16 gap-y-8 lg:grid-cols-2`}>
+          <div className="flex flex-col gap-5">
+            {head}
+            {para && <p className="text-ink-muted max-w-[50ch] text-lg leading-relaxed text-pretty sm:text-xl">{para.text}</p>}
+          </div>
+          <Screen preview={preview} onInk />
+        </section>
+      </div>
+    );
+  if (list)
+    return (
+      <section {...label} className={twoCol}>
+        {head}
+        <CheckRows items={list.items} />
+      </section>
+    );
+  if (qa)
+    return (
+      <section {...label} className={twoCol}>
+        <div className="lg:sticky lg:top-28 lg:self-start">{head}</div>
+        <dl className="border-b">
+          {qa.items.map((x) => (
+            <div key={x.q} className="reveal flex flex-col gap-3 border-t py-7">
+              <dt className="font-display text-2xl tracking-[-0.01em] sm:text-3xl">{x.q}</dt>
+              <dd className="text-muted-foreground max-w-[62ch] text-lg leading-relaxed">{x.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    );
+  if (terms)
+    return (
+      <section {...label} className={`${shell} scroll-mt-24`}>
+        {head}
+        <dl className="mt-12 border-b">
+          {terms.rows.map((r) => (
+            <div key={r.term} className="reveal grid gap-x-8 gap-y-2 border-t py-6 sm:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] sm:items-baseline sm:py-7">
+              <dt className="font-display text-2xl tracking-[-0.01em] sm:text-3xl">{r.term}</dt>
+              <dd className="text-muted-foreground max-w-[62ch] text-lg leading-relaxed">{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    );
+  // A short statement inks itself in at display size; a long one is set to be read.
+  if (para && para.text.length <= 220)
+    return (
+      <section {...label} className={`${shell} flex scroll-mt-24 flex-col items-start gap-8`}>
+        <h2 id={`${s.id}-h`} className="text-muted-foreground text-lg font-medium">
+          {s.heading}
+        </h2>
+        <FillText text={para.text} />
+      </section>
+    );
   return (
-    <Link href={action.href} className={primary} data-testid="primary-action">
-      {action.label}
-    </Link>
+    <section {...label} className={twoCol}>
+      {head}
+      <div className="flex flex-col gap-5">
+        {s.blocks.map((b, i) => (b.kind === "p" ? <p key={i} className="max-w-[62ch] text-xl leading-relaxed text-pretty">{b.text}</p> : null))}
+      </div>
+    </section>
   );
 }
 
-function BlockView({ b }: { b: Block }) {
-  switch (b.kind) {
-    case "p":
-      return <p className="max-w-[65ch] text-base leading-relaxed">{b.text}</p>;
-    case "list":
-      return (
-        <ul className="flex max-w-[65ch] list-disc flex-col gap-2 pl-5 leading-relaxed">
-          {b.items.map((i) => (
-            <li key={i}>{i}</li>
-          ))}
-        </ul>
-      );
-    case "steps":
-      return (
-        <ol className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {b.items.map((s, i) => (
-            <li key={s.title} className="flex flex-col gap-1">
-              <span className="text-primary font-mono text-sm" aria-hidden>
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="text-lg font-semibold">{s.title}</h3>
-              <p className="text-muted-foreground leading-relaxed">{s.text}</p>
-            </li>
-          ))}
-        </ol>
-      );
-    case "qa":
-      return (
-        <dl className="flex max-w-[70ch] flex-col divide-y border-y">
-          {b.items.map((x) => (
-            <div key={x.q} className="flex flex-col gap-2 py-5">
-              <dt className="text-lg font-semibold">{x.q}</dt>
-              <dd className="text-muted-foreground leading-relaxed">{x.a}</dd>
-            </div>
-          ))}
-        </dl>
-      );
-    case "terms":
-      return (
-        <dl className="flex flex-col divide-y border-y">
-          {b.rows.map((r) => (
-            <div key={r.term} className="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
-              <dt className="font-semibold">{r.term}</dt>
-              <dd className="text-muted-foreground max-w-[65ch] leading-relaxed">{r.value}</dd>
-            </div>
-          ))}
-        </dl>
-      );
-    case "preview": {
-      const Preview = PREVIEWS[b.which];
-      return (
-        <figure className="flex w-full max-w-2xl flex-col gap-3">
-          <Preview />
-          <figcaption className="text-muted-foreground text-sm">{b.caption}</figcaption>
-        </figure>
-      );
-    }
-  }
-}
-
-export function PageView({ page }: { page: Page }) {
-  const legal = Boolean(page.draft);
+/** Terms and privacy: plain reading pages, marked as drafts. */
+function LegalView({ page }: { page: Page }) {
   return (
-    <article className={legal ? "mx-auto max-w-3xl px-4 sm:px-6" : "mx-auto max-w-6xl px-4 sm:px-6"}>
-      <header className={legal ? "pt-12 pb-8 sm:pt-16" : "pt-16 pb-14 sm:pt-24 sm:pb-20"}>
+    <article className="mx-auto max-w-3xl px-4 sm:px-6">
+      <header className="pt-12 pb-10 sm:pt-20">
         {page.eyebrow && (
-          <p
-            className={
-              legal
-                ? "border-destructive/30 bg-destructive/10 text-destructive mb-6 w-fit rounded-md border px-3 py-1 text-sm font-medium"
-                : "text-primary mb-4 text-sm font-medium"
-            }
-            data-testid={legal ? "draft-notice" : undefined}
-          >
+          <p className="mb-6 w-fit rounded-full border border-foreground px-3 py-1 text-sm font-medium" data-testid="draft-notice">
             {page.eyebrow}
           </p>
         )}
-        <h1 className={legal ? "text-3xl font-semibold tracking-tight sm:text-4xl" : "max-w-[18ch] text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-6xl"}>
-          {page.headline}
-        </h1>
+        <h1 className="font-display text-5xl leading-[1.02] tracking-[-0.03em] sm:text-6xl">{page.headline}</h1>
         <p className="text-muted-foreground mt-6 max-w-[58ch] text-lg leading-relaxed">{page.lede}</p>
-        {(page.action || page.secondary) && (
-          <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
-            {page.action && <PrimaryAction action={page.action} />}
-            {page.secondary && (
-              <Link href={page.secondary.href} className="text-primary rounded-sm underline underline-offset-4">
-                {page.secondary.label}
-              </Link>
+      </header>
+      <div className="flex flex-col gap-12">
+        {page.sections.map((s) => (
+          <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="flex scroll-mt-24 flex-col gap-4">
+            <h2 id={`${s.id}-h`} className="font-display text-2xl tracking-[-0.01em] sm:text-3xl">
+              {s.heading}
+            </h2>
+            {s.blocks.map((b, i) =>
+              b.kind === "p" ? (
+                <p key={i} className="max-w-[65ch] text-lg leading-relaxed">
+                  {b.text}
+                </p>
+              ) : b.kind === "list" ? (
+                <ul key={i} className="flex max-w-[65ch] list-disc flex-col gap-2 pl-5 text-lg leading-relaxed">
+                  {b.items.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              ) : b.kind === "terms" ? (
+                <dl key={i} className="flex flex-col divide-y border-y">
+                  {b.rows.map((r) => (
+                    <div key={r.term} className="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                      <dt className="font-semibold">{r.term}</dt>
+                      <dd className="text-muted-foreground max-w-[65ch] leading-relaxed">{r.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null,
             )}
+          </section>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+export function PageView({ page }: { page: Page }) {
+  if (page.draft) return <LegalView page={page} />;
+  const hiring = page.slug === "companies" || page.slug === "pricing";
+  return (
+    <article className="flex flex-col gap-28 sm:gap-36">
+      <div className="scroll-progress" aria-hidden />
+      <header className={`${shell} flex flex-col items-start pt-16 sm:pt-24`}>
+        <Headline text={page.headline} className="max-w-[16ch] text-[clamp(2.75rem,8.4vw,6.5rem)]" />
+        <p className="text-foreground/80 mt-8 max-w-[52ch] text-lg leading-relaxed text-pretty sm:text-2xl sm:leading-relaxed">{page.lede}</p>
+        {(page.action || page.secondary) && (
+          <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-5">
+            {page.action && <ActionLink action={page.action} />}
+            {page.secondary && <SecondaryLink action={page.secondary} />}
           </div>
         )}
       </header>
-      <div className={legal ? "flex flex-col gap-10" : "flex flex-col gap-20"}>
-        {page.sections.map((s) => {
-          const heading = (
-            <h2 id={`${s.id}-h`} className={legal ? "text-xl font-semibold" : "text-2xl font-semibold tracking-tight sm:text-3xl"}>
-              {s.heading}
-            </h2>
-          );
-          const previews = s.blocks.filter((b) => b.kind === "preview");
-          // L4: on a wide screen a preview sits beside its words, not under them.
-          if (!legal && previews.length > 0) {
-            const words = s.blocks.filter((b) => b.kind !== "preview");
-            return (
-              <section
-                key={s.id}
-                id={s.id}
-                aria-labelledby={`${s.id}-h`}
-                className="grid scroll-mt-8 items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12"
-              >
-                <div className="flex flex-col gap-5">
-                  {heading}
-                  {words.map((b, i) => (
-                    <BlockView key={i} b={b} />
-                  ))}
-                </div>
-                <div className="flex flex-col gap-5">
-                  {previews.map((b, i) => (
-                    <BlockView key={i} b={b} />
-                  ))}
-                </div>
-              </section>
-            );
-          }
-          return (
-            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="flex scroll-mt-8 flex-col gap-5">
-              {heading}
-              {s.blocks.map((b, i) => (
-                <BlockView key={i} b={b} />
-              ))}
-            </section>
-          );
-        })}
-      </div>
-      {page.action && !legal && (
-        <div className="mt-20 flex flex-col items-start gap-4 border-t pt-10">
-          <p className="text-xl font-semibold">{page.slug === "companies" || page.slug === "pricing" ? "Ready to hire?" : "Ready when you are."}</p>
-          <PrimaryAction action={page.action} />
-        </div>
-      )}
+      {page.sections.map((s) => (
+        <SectionView key={s.id} s={s} />
+      ))}
+      <Closing lead="Ready" tail={hiring ? "to hire?" : "when you are."} action={page.action ?? CANDIDATE_START} />
     </article>
   );
 }

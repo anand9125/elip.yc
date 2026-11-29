@@ -134,9 +134,9 @@ export function SignInForm({
     <div className="flex w-full flex-col gap-6">
       {step.name === "email" ? (
         <>
-          <div className="flex flex-col gap-1.5">
-            <h1 className="text-xl font-semibold tracking-tight">Sign in</h1>
-            <p className="text-muted-foreground text-sm">
+          <div className="flex flex-col gap-4">
+            <h1 className="font-display text-5xl leading-none tracking-[-0.03em]">Sign in</h1>
+            <p className="text-muted-foreground text-base leading-relaxed">
               We will email you a six-digit code. No password needed. New here? The same code
               creates your account.
             </p>
@@ -154,6 +154,7 @@ export function SignInForm({
                 inputMode="email"
                 autoFocus
                 placeholder="you@example.com"
+                className="h-12 text-base"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 aria-invalid={error ? true : undefined}
@@ -161,7 +162,7 @@ export function SignInForm({
                 disabled={busy}
               />
             </div>
-            <Button type="submit" size="lg" disabled={busy}>
+            <Button type="submit" size="lg" className="h-12 rounded-full" disabled={busy}>
               {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Mail aria-hidden />}
               Email me a code
             </Button>
@@ -173,7 +174,7 @@ export function SignInForm({
                 or
                 <span className="bg-border h-px flex-1" />
               </div>
-              <a href={googleHref} className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
+              <a href={googleHref} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 rounded-full")}>
                 Continue with Google
               </a>
             </>
@@ -181,9 +182,9 @@ export function SignInForm({
         </>
       ) : (
         <>
-          <div className="flex flex-col gap-1.5">
-            <h1 className="text-xl font-semibold tracking-tight">Check your email</h1>
-            <p className="text-muted-foreground text-sm" id="code-help">
+          <div className="flex flex-col gap-4">
+            <h1 className="font-display text-5xl leading-none tracking-[-0.03em]">Check your email</h1>
+            <p className="text-muted-foreground text-base leading-relaxed" id="code-help">
               We sent a six-digit code to <span className="text-foreground font-medium">{step.email}</span>.
               It expires in 10 minutes.
             </p>
@@ -207,7 +208,7 @@ export function SignInForm({
               autoFocus
               describedBy={error ? "code-help sign-in-error" : "code-help"}
             />
-            <Button type="submit" size="lg" disabled={busy || code.length !== CODE_LENGTH}>
+            <Button type="submit" size="lg" className="h-12 rounded-full" disabled={busy || code.length !== CODE_LENGTH}>
               {busy && <Loader2 className="animate-spin" aria-hidden />}
               Sign in
             </Button>

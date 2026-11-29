@@ -97,13 +97,6 @@ const home: Page = {
       ],
     },
     {
-      id: "pay",
-      heading: "Who pays",
-      blocks: [
-        p(`Job seekers pay nothing. Companies pay ${F.feePercent}% of first-year base salary, and only when they hire someone they met through ${name}. No company can pay to appear in your matches or to see you first.`),
-      ],
-    },
-    {
       id: "privacy",
       heading: "You stay in charge of your profile",
       blocks: [
@@ -258,6 +251,17 @@ const questions: Page = {
 };
 
 const DRAFT = "Draft for legal review. Not yet reviewed by a lawyer.";
+
+/** The home page repeats the first questions people ask, word for word from the questions page. */
+const HOME_QUESTIONS = ["Where do the jobs come from?", "Why did I get no matches today?", "Are my dealbreakers really respected?", "Does it apply for me?", "Who can see my profile?", "Does it cost anything?"];
+{
+  const all = questions.sections.flatMap((s) => s.blocks).flatMap((b) => (b.kind === "qa" ? b.items : []));
+  home.sections.push({
+    id: "questions",
+    heading: "Questions people ask first",
+    blocks: [{ kind: "qa", items: HOME_QUESTIONS.map((q) => all.find((x) => x.q === q)!) }],
+  });
+}
 
 const terms: Page = {
   slug: "terms",
