@@ -12,10 +12,7 @@ export default function Image() {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 80, background: "#fafafa", color: "#111111" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <svg width="72" height="72" viewBox="0 0 32 32">
-            <path fill="#111111" fillRule="evenodd" d="M4 16a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z M12 16a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z" />
-          </svg>
-          <span style={{ fontSize: 56, fontWeight: 700 }}>{productName}</span>
+          <span style={{ fontSize: 64, fontWeight: 600, letterSpacing: -2 }}>{`${productName.toLowerCase()}.`}</span>
         </div>
         <div style={{ fontSize: 84, fontWeight: 700, lineHeight: 1.05, maxWidth: 950 }}>Only the jobs worth your morning.</div>
         <div style={{ fontSize: 32, color: "#666666" }}>Free for job seekers. Companies pay only on a hire.</div>
