@@ -239,6 +239,7 @@ async def publish_role(
     before = role.status
     role.status = RoleStatus.OPEN.value
     await session.flush()
+    await jobs_service.public_slug(session, role.job_id)  # P3-S8: its public page exists once live
     await start_shortlist(session, role, actor_id)
     await audit.write(
         session, actor_id, "role.published", role.id, before={"status": before},
@@ -368,8 +369,14 @@ async def build_shortlist(session: AsyncSession, shortlist_id: uuid.UUID) -> Sho
     started = time.monotonic()
     result = await matching_service.run_for_job(session, role.job_id, MatchTrigger.ON_DEMAND)
     org = await _organization(session, role.organization_id)
+    # P3-S8: people who declined this role (or let it lapse) stay off its list.
+    from app.companies.intros import service as intros_service
+
+    declined = await intros_service.excluded_profile_ids(session, role.id)
     entries: list[uuid.UUID] = []
     for match in shortlisted(result.matches):
+        if match.profile_id in declined:
+            continue
         if await _visible(session, org, match.profile_id) is None:
             continue
         entries.append(match.id)
@@ -438,6 +445,9 @@ async def get_shortlist(
             select(ShortlistFeedback).where(ShortlistFeedback.role_id == role.id)
         )
     }
+    from app.companies.intros import service as intros_service  # P3-S8
+
+    declined = await intros_service.excluded_profile_ids(session, role.id)
     entries: list[ShortlistEntry] = []
     for match_id in shown.entries or []:
         try:
@@ -445,6 +455,8 @@ async def get_shortlist(
         except NotFoundError:
             continue
         if match.job_id != role.job_id or match.status is not MatchStatus.KEPT:
+            continue
+        if match.profile_id in declined:
             continue
         view = await _visible(session, org, match.profile_id)
         if view is None:

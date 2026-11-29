@@ -19,6 +19,7 @@ import { RichText } from "@/components/chat/rich-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  companyCards,
   memoryNotes,
   resultCards,
   toolLabel,
@@ -26,12 +27,23 @@ import {
   type ChatItem,
   type JobCard,
   type MatchCard,
+  type CompanyCards,
   type ToolPart,
 } from "@/lib/chat/model";
 import { cn } from "@/lib/utils";
 import { label } from "@/lib/vocab";
 
-export function Message({ item, onRetry, retryDisabled }: { item: ChatItem; onRetry?: () => void; retryDisabled?: boolean }) {
+export function Message({
+  item,
+  onRetry,
+  retryDisabled,
+  speaker = "Your recruiter",
+}: {
+  item: ChatItem;
+  onRetry?: () => void;
+  retryDisabled?: boolean;
+  speaker?: string;
+}) {
   if (item.kind === "user") {
     return (
       <div className="flex justify-end" data-testid="user-message">
@@ -42,10 +54,20 @@ export function Message({ item, onRetry, retryDisabled }: { item: ChatItem; onRe
       </div>
     );
   }
-  return <Reply item={item} onRetry={onRetry} retryDisabled={retryDisabled} />;
+  return <Reply item={item} onRetry={onRetry} retryDisabled={retryDisabled} speaker={speaker} />;
 }
 
-function Reply({ item, onRetry, retryDisabled }: { item: AssistantItem; onRetry?: () => void; retryDisabled?: boolean }) {
+function Reply({
+  item,
+  onRetry,
+  retryDisabled,
+  speaker,
+}: {
+  item: AssistantItem;
+  onRetry?: () => void;
+  retryDisabled?: boolean;
+  speaker: string;
+}) {
   const memory = memoryNotes(item);
   const streaming = item.status === "streaming";
   const lastText = [...item.parts].reverse().find((p) => p.type === "text");
@@ -65,7 +87,7 @@ function Reply({ item, onRetry, retryDisabled }: { item: AssistantItem; onRetry?
       data-status={item.status}
       aria-busy={streaming}
     >
-      <span className="sr-only">Your recruiter said:</span>
+      <span className="sr-only">{speaker} said:</span>
       {memory.learned.length > 0 && <MemoryNote learned={memory.learned} />}
       {memory.error && (
         <p className="text-muted-foreground text-xs" data-testid="memory-error">
@@ -172,12 +194,74 @@ function ToolLine({ part, hide }: { part: ToolPart; hide: Set<string> }) {
           <ArrowRight className="size-4" aria-hidden />
         </Link>
       )}
+      <CompanyResult cards={companyCards(part)} />
       {cards.runStarted && (
         <Link href="/matches" className="text-primary flex w-fit items-center gap-1 text-xs font-medium underline underline-offset-4">
           <Search className="size-3.5" aria-hidden /> Follow the search in Matches
         </Link>
       )}
     </div>
+  );
+}
+
+const ROLE_STATUS: Record<string, string> = { draft: "Draft", open: "Open", paused: "Paused", closed: "Closed" };
+
+function CompanyResult({ cards }: { cards: CompanyCards }) {
+  const link = "bg-card hover:bg-secondary focus-visible:outline-ring flex items-center gap-3 rounded-lg border p-3 focus-visible:outline-2";
+  return (
+    <>
+      {cards.role && (
+        <Link href={`/company/roles/${cards.role.role_id}`} className={link} data-testid="role-card">
+          <FileText className="text-primary size-5 shrink-0" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-center gap-2 font-medium">
+              {cards.role.title ?? "Untitled role"}
+              <Badge variant="outline">{ROLE_STATUS[cards.role.status] ?? cards.role.status}</Badge>
+            </span>
+            <span className="text-muted-foreground block text-xs">
+              {cards.role.status === "draft" ? "Check every field before you publish." : "Open the role page."}
+            </span>
+          </span>
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      )}
+      {cards.shortlist && (
+        <div className="flex flex-col gap-2" data-testid="shortlist-card">
+          <ul className="grid gap-2 sm:grid-cols-2" aria-label="Shortlist">
+            {cards.shortlist.people.slice(0, 4).map((p) => (
+              <li key={p.profile_id} className="bg-card rounded-lg border p-3">
+                <span className="block font-medium">{p.headline ?? "A candidate"}</span>
+                <span className="text-muted-foreground block text-xs">
+                  {[p.seniority ? label(p.seniority) : null, p.location].filter(Boolean).join(" · ")}
+                </span>
+                {p.label && (
+                  <Badge variant="outline" className="mt-1">
+                    {label(p.label)}
+                  </Badge>
+                )}
+              </li>
+            ))}
+          </ul>
+          {cards.shortlist.role_id && (
+            <Link href={`/company/roles/${cards.shortlist.role_id}`} className="text-primary flex w-fit items-center gap-1 text-xs font-medium underline underline-offset-4">
+              <Search className="size-3.5" aria-hidden /> See all {cards.shortlist.count} on the role page
+            </Link>
+          )}
+        </div>
+      )}
+      {cards.intro && (
+        <Link href="/company/introductions" className={link} data-testid="intro-card">
+          <BookmarkCheck className="text-primary size-5 shrink-0" aria-hidden />
+          <span className="flex-1">
+            <span className="block font-medium">Introduction requested</span>
+            <span className="text-muted-foreground block text-xs">
+              They decide. You see their name and contact details only if they accept.
+            </span>
+          </span>
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      )}
+    </>
   );
 }
 

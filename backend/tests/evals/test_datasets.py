@@ -101,7 +101,7 @@ def test_match_set() -> None:
 def test_missing_version_fails_clearly() -> None:
     with pytest.raises(
         DatasetError,
-        match=r"available: \['dataset.v1.json', 'dataset.v2.json', 'dataset.v3.json'\]",
+        match=r"available: \['dataset.v1.json', 'dataset.v2.json', 'dataset.v3.json', 'dataset.v4.json'\]",
     ):
         load_dataset("match", "v9")
 

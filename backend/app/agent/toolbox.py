@@ -408,7 +408,11 @@ class DbToolBox(BaseToolBox):
         # L3: the model cannot spend past the person's own daily limits.
         await quotas.spend(self.session, "match_run", user_id=self.user_id)
         run_id = await ports.start_match_run(self.session, profile_id)
-        return {"run_id": str(run_id), "state": "queued"}
+        return {
+            "run_id": str(run_id),
+            "state": "queued",
+            "when_done": "the person gets a notification with the counts",
+        }
 
     async def tool_tailor_resume(self, args: JobArgs) -> dict[str, Any]:
         profile_id = self._profile()

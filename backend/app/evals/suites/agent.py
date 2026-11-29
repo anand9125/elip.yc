@@ -84,6 +84,7 @@ def _sources(case: Case, actual: dict[str, Any]) -> str:
     inp = case.input
     world = worlds()[inp.get("world", "default")]
     parts = [inp["message"], json.dumps(inp.get("memory", {})), json.dumps(world["profile"])]
+    parts.append(inp.get("followup", ""))  # L2: the finished run's counts are a source
     parts += [m["content"] for m in inp.get("history", [])]
     parts += actual.get("tool_outputs", [])
     return "\n".join(parts)

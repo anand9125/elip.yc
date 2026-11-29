@@ -9,6 +9,8 @@ from datetime import date
 from decimal import Decimal
 from xml.sax.saxutils import escape
 
+from app.core.config import get_settings
+
 
 @dataclass(frozen=True)
 class InvoiceDoc:
@@ -56,7 +58,7 @@ def render_invoice(doc: InvoiceDoc) -> bytes:
         p(f"Due: {doc.due_on.isoformat()}"),
         p(f"Status: {doc.status}"),
         Spacer(1, 4 * mm),
-        p("From: Elip"),
+        p(f"From: {get_settings().public_name}"),
         p(f"Bill to: {doc.organization}" + (f" ({doc.domain})" if doc.domain else "")),
         Spacer(1, 4 * mm),
         p(f"Placement fee: {rate} of first-year base salary (base only)"),

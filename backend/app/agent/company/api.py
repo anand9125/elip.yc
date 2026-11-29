@@ -52,7 +52,7 @@ class MessageList(BaseModel):
 
 
 @router.post("/conversations", status_code=status.HTTP_201_CREATED)
-async def create_conversation(
+async def company_create_conversation(
     session: Session, user: User, body: CreateConversation | None = None
 ) -> CompanyConversationView:
     body = body or CreateConversation()
@@ -60,21 +60,23 @@ async def create_conversation(
 
 
 @router.get("/conversations")
-async def list_conversations(
+async def company_list_conversations(
     session: Session, user: User, organization_id: uuid.UUID | None = None
 ) -> ConversationList:
     return ConversationList(items=await service.list_conversations(session, user, organization_id))
 
 
 @router.get("/conversations/{conversation_id}")
-async def get_conversation(
+async def company_get_conversation(
     session: Session, user: User, conversation_id: uuid.UUID
 ) -> CompanyConversationView:
     return await service.get_conversation(session, user, conversation_id)
 
 
 @router.get("/conversations/{conversation_id}/messages")
-async def list_messages(session: Session, user: User, conversation_id: uuid.UUID) -> MessageList:
+async def company_list_messages(
+    session: Session, user: User, conversation_id: uuid.UUID
+) -> MessageList:
     return MessageList(items=await service.list_messages(session, user, conversation_id))
 
 
@@ -83,7 +85,7 @@ async def list_messages(session: Session, user: User, conversation_id: uuid.UUID
     response_class=StreamingResponse,
     responses={200: {"content": {"text/event-stream": {}}, "description": "Server-sent events"}},
 )
-async def post_message(
+async def company_post_message(
     session: Session, user: User, conversation_id: uuid.UUID, body: PostMessage
 ) -> StreamingResponse:
     """Send a message; the reply streams back as server-sent events (P3-S6 report).

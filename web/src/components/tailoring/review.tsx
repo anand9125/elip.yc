@@ -15,6 +15,8 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+
+import { ApplyPanel } from "@/components/applications/apply";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
@@ -316,11 +318,11 @@ export function TailoringReview({ id }: { id: string }) {
             <a href={fileUrl(id)} download className={buttonVariants()} data-testid="download">
               <Download /> Download PDF
             </a>
-            {application ? (
+            {job?.origin === "hosted" ? null : application ? (
               <p className="text-success flex items-center gap-2 text-sm font-medium" data-testid="applied">
                 <Check className="size-4" /> Marked as applied
                 {application.submitted_at ? ` on ${new Date(application.submitted_at).toLocaleDateString(undefined, { dateStyle: "medium" })}` : ""}.
-                {job?.url && job.origin !== "hosted" && (
+                {job?.url && (
                   <a href={job.url} target="_blank" rel="noreferrer noopener" className="text-primary font-normal underline underline-offset-4">
                     Open the posting
                   </a>
@@ -329,13 +331,15 @@ export function TailoringReview({ id }: { id: string }) {
             ) : (
               <Button variant="outline" onClick={() => void apply()} disabled={action !== null || !job} data-testid="apply">
                 {action === "apply" ? <Loader2 className="animate-spin" /> : <ExternalLink />}
-                {job?.url && job.origin !== "hosted" ? "Open the posting and mark applied" : "Apply"}
+                {job?.url ? "Open the posting and mark applied" : "Mark applied"}
               </Button>
             )}
           </div>
           {!application && job?.url && job.origin !== "hosted" && (
             <p className="text-muted-foreground text-xs">The posting opens in a new tab. Apply there with the PDF; we note that you applied.</p>
           )}
+          {/* P3-S8: a job hosted here takes the application in the product, with this resume offered first. */}
+          {job?.origin === "hosted" && <ApplyPanel jobId={job.id} />}
         </section>
       )}
 

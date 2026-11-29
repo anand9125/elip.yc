@@ -12,6 +12,7 @@ from urllib.parse import quote
 
 from app.companies.intros.tokens import make_token
 from app.core.auth_config import get_auth_settings
+from app.core.config import get_settings
 from app.core.email import EmailMessage
 
 _CITATION = re.compile(r"\s*\[(?:profile|preference|job):\s*\"[^\"]*\"\]")
@@ -80,14 +81,14 @@ def request_email(e: RequestEmail) -> EmailMessage:
         f"This request ends on {_day(e.expires_at)} if you do not reply.",
         "",
         "--",
-        "elip-yc",
+        get_settings().public_name,
     ]
     return EmailMessage(
         to=e.to,
         subject=f"{e.company} would like to meet you about {e.role_title}",
         text="\n".join(lines),
         tags={"kind": "introduction_requested", "introduction_id": str(e.intro_id)},
-        headers={"Message-ID": f"<intro-request-{e.intro_id}@elip-yc.local>"},
+        headers={"Message-ID": f"<intro-request-{e.intro_id}@mail.local>"},
     )
 
 
@@ -120,7 +121,7 @@ def accepted_to_person(e: AcceptedEmails) -> EmailMessage:
             f"{e.company} now has your name, email and phone number for this role only.",
             "",
             "--",
-            "elip-yc",
+            get_settings().public_name,
         ]
     )
     return EmailMessage(
@@ -128,7 +129,7 @@ def accepted_to_person(e: AcceptedEmails) -> EmailMessage:
         subject=f"You and {e.company} are introduced",
         text=text,
         tags={"kind": "introduction_accepted", "introduction_id": str(e.intro_id)},
-        headers={"Message-ID": f"<intro-accepted-p-{e.intro_id}@elip-yc.local>"},
+        headers={"Message-ID": f"<intro-accepted-p-{e.intro_id}@mail.local>"},
     )
 
 
@@ -150,7 +151,7 @@ def accepted_to_company(e: AcceptedEmails, to: str) -> EmailMessage:
             "terms count from this date.",
             "",
             "--",
-            "elip-yc",
+            get_settings().public_name,
         ]
     )
     return EmailMessage(
@@ -158,5 +159,5 @@ def accepted_to_company(e: AcceptedEmails, to: str) -> EmailMessage:
         subject=f"{name} agreed to meet about {e.role_title}",
         text=text,
         tags={"kind": "introduction_accepted", "introduction_id": str(e.intro_id)},
-        headers={"Message-ID": f"<intro-accepted-c-{e.intro_id}-{to}@elip-yc.local>"},
+        headers={"Message-ID": f"<intro-accepted-c-{e.intro_id}-{to}@mail.local>"},
     )

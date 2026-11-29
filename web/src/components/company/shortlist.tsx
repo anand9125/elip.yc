@@ -29,6 +29,57 @@ const POLL_MS = 2000;
 const textareaClass =
   "border-input bg-card placeholder:text-muted-foreground w-full min-w-0 rounded-md border px-3 py-2 text-base focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-1";
 
+type Explanation = NonNullable<ShortlistEntry["explanation"]>;
+
+/** Lines with the words they rest on (B43: the company's own explanation). */
+function EvidenceList({
+  title,
+  items,
+  testid,
+  from,
+}: {
+  title: string;
+  items: Array<{ text: string; evidence?: string | null }>;
+  testid: string;
+  from: string;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-1" data-testid={testid}>
+      <h4 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{title}</h4>
+      <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+        {items.map((item, i) => (
+          <li key={i}>
+            {item.text}
+            {item.evidence && (
+              <span className="text-muted-foreground mt-0.5 block text-xs break-words">
+                {from}: “{item.evidence}”
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The company explanation for one card, or null when none was written. */
+export function explanationLines(entry: ShortlistEntry): {
+  headline: string | null;
+  reasons: Array<{ text: string; evidence?: string | null }>;
+  checks: Array<{ text: string; evidence?: string | null }>;
+  appeal: string[];
+} | null {
+  const e: Explanation | null | undefined = entry.explanation;
+  if (!e) return null;
+  return {
+    headline: e.headline ?? null,
+    reasons: e.reasons ?? [],
+    checks: e.to_check ?? [],
+    appeal: (e.appeal ?? []).map((a) => a.text),
+  };
+}
+
 function List({ title, items, testid }: { title: string; items: string[]; testid: string }) {
   if (items.length === 0) return null;
   return (
@@ -147,6 +198,7 @@ export function ShortlistCard({
   const [feedback, setFeedback] = React.useState(entry.feedback ?? null);
   const [error, setError] = React.useState<string | null>(null);
   const { title, meta } = anonymousHeader(entry.profile);
+  const explained = explanationLines(entry);
 
   async function give(verdict: "interested" | "not_a_fit") {
     const before = feedback;
@@ -180,14 +232,45 @@ export function ShortlistCard({
           <IntroBadge intro={intro} />
         </div>
       </header>
-      {entry.headline_reason && <p className="text-sm font-medium">{citedForCompany(entry.headline_reason).claim}</p>}
-      <List title="Why they fit" items={entry.reasons} testid="why-fit" />
-      <List title="What to check" items={[...entry.gaps, ...entry.to_check]} testid="to-check" />
-      {entry.appeal && (
-        <div className="flex flex-col gap-1" data-testid="appeal">
-          <h4 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">Why the role might appeal to them</h4>
-          <p className="text-sm">{entry.appeal}</p>
-        </div>
+      {explained ? (
+        <>
+          {explained.headline && (
+            <p className="text-sm font-medium" data-testid="card-reason">
+              {explained.headline}
+            </p>
+          )}
+          <EvidenceList title="Why they fit" items={explained.reasons} testid="why-fit" from="From their profile" />
+          <EvidenceList title="What to check" items={explained.checks} testid="to-check" from="From your role" />
+          {explained.appeal.length > 0 && (
+            <div className="flex flex-col gap-1" data-testid="appeal">
+              <h4 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                Why the role might appeal to them
+              </h4>
+              <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+                {explained.appeal.map((a, i) => (
+                  <li key={i}>{a}</li>
+                ))}
+              </ul>
+              <p className="text-muted-foreground text-xs">From what they have said they want. Not confirmed interest.</p>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          {entry.headline_reason && (
+            <p className="text-sm font-medium" data-testid="card-reason">
+              {citedForCompany(entry.headline_reason).claim}
+            </p>
+          )}
+          <List title="Why they fit" items={entry.reasons} testid="why-fit" />
+          <List title="What to check" items={[...entry.gaps, ...entry.to_check]} testid="to-check" />
+          {entry.appeal && (
+            <div className="flex flex-col gap-1" data-testid="appeal">
+              <h4 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">Why the role might appeal to them</h4>
+              <p className="text-sm">{entry.appeal}</p>
+            </div>
+          )}
+        </>
       )}
       <footer className="flex flex-col gap-3 border-t pt-3">
         <div className="flex flex-wrap items-center gap-2">

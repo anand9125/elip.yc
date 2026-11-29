@@ -77,6 +77,7 @@ class CompanyApplication(BaseModel):
     role_id: uuid.UUID
     job_id: uuid.UUID
     profile_id: uuid.UUID | None = None
+    introduction_id: uuid.UUID | None = None  # P3-S8: a hire is reported against it
     name: str | None = None
     review_status: Review
     applied_directly: bool  # not on the role's current shortlist

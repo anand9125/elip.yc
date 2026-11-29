@@ -185,7 +185,7 @@ async def test_fee_in_the_salary_currency_and_due_date(
     assert hire.invoice_due_date == date(2026, 12, 4)  # offer + 14 days
     invoice = await svc.get_invoice(db, hire.id)
     assert invoice is not None and invoice.due_on == date(2026, 12, 4)
-    assert (invoice.amount, invoice.currency, invoice.number) == (fee, currency, "ELIP-2026-0001")
+    assert (invoice.amount, invoice.currency, invoice.number) == (fee, currency, "INV-2026-0001")
     assert hire.refund_deadline == date(2027, 3, 1)  # start + 3 months
     assert not hire.reported_late
 
@@ -312,7 +312,7 @@ async def test_invoice_numbers_have_no_gaps_under_concurrent_hires(
     seqs = sorted((await db.scalars(select(HireInvoice.seq))).all())
     assert seqs == list(range(1, 13))
     numbers = set((await db.scalars(select(HireInvoice.number))).all())
-    assert numbers == {f"ELIP-2026-{n:04d}" for n in range(1, 13)}
+    assert numbers == {f"INV-2026-{n:04d}" for n in range(1, 13)}
     # A new year starts at 1.
     clock.set(date(2027, 1, 4))
     _, pid = await make_person(db, "New year")
@@ -324,7 +324,7 @@ async def test_invoice_numbers_have_no_gaps_under_concurrent_hires(
         start=date(2027, 2, 1),
     )
     inv = await svc.get_invoice(db, hire.id)
-    assert inv is not None and inv.number == "ELIP-2027-0001"
+    assert inv is not None and inv.number == "INV-2027-0001"
 
 
 # --- refunds ----------------------------------------------------------------------------
@@ -664,7 +664,7 @@ async def test_api_end_to_end_and_audit(
     assert r.status_code == 201, r.text
     hire = r.json()
     assert hire["status"] == "invoiced" and hire["fee_amount"] == 9_500
-    assert hire["invoice"]["number"] == "ELIP-2026-0001"
+    assert hire["invoice"]["number"] == "INV-2026-0001"
     assert (await client.get(f"/api/companies/hires/{hire['id']}", headers=h)).json()["id"] == hire[
         "id"
     ]
@@ -672,7 +672,7 @@ async def test_api_end_to_end_and_audit(
     pdf = await client.get(f"/api/companies/hires/{hire['id']}/invoice.pdf", headers=h)
     assert pdf.headers["content-type"] == "application/pdf"
     body = _pdf_text(pdf.content)
-    assert "ELIP-2026-0001" in body and "EUR 9,500" in body and "2026-12-04" in body
+    assert "INV-2026-0001" in body and "EUR 9,500" in body and "2026-12-04" in body
     assert "Lena Vogel" in body and "No payment processor" in body
 
     r = await client.post(
@@ -736,3 +736,68 @@ async def test_write_sample_invoice_text(
     out = tmp_path_factory.getbasetemp() / "sample_invoice.txt"
     out.write_text(_pdf_text(pdf.content))
     assert "INR 185,000" in out.read_text()
+
+
+# --- P3-S8: the fee shown before confirming, and the terms -------------------------------
+
+
+async def test_preview_matches_the_hire_it_would_record(
+    db: AsyncSession, client: httpx.AsyncClient, acme: Org, clock: Clock
+) -> None:
+    _, pid = await make_person(db)
+    intro = await make_intro(db, acme.roles[0], pid)
+    body = {
+        "introduction_id": str(intro),
+        "offer_signed_date": "2026-11-20",
+        "start_date": "2026-12-01",
+        "base_salary": 1_850_005,
+        "currency": "inr",
+    }
+    got = await client.post(
+        "/api/companies/hires/preview", json=body, headers={"X-Dev-User": acme.email}
+    )
+    assert got.status_code == 200, got.text
+    p = got.json()
+    assert p["fee_amount"] == 185_001  # 185,000.5 rounds half up
+    assert p["currency"] == "INR" and p["status"] == "invoiced"
+    assert p["invoice_due_date"] == "2026-12-04" and p["refund_deadline"] == "2027-03-01"
+    # Nothing was saved.
+    assert (
+        await client.get("/api/companies/hires", headers={"X-Dev-User": acme.email})
+    ).json() == []
+    made = await client.post("/api/companies/hires", json=body, headers={"X-Dev-User": acme.email})
+    assert made.status_code == 201, made.text
+    h = made.json()
+    assert (h["fee_amount"], h["invoice_due_date"], h["refund_deadline"]) == (
+        p["fee_amount"],
+        p["invoice_due_date"],
+        p["refund_deadline"],
+    )
+    terms = await client.get("/api/companies/hires/terms", headers={"X-Dev-User": acme.email})
+    assert terms.json()["fee_rate"] == 0.1 and terms.json()["invoice_due_days"] == 14
+    assert terms.json()["refundable_reasons"] == ["conduct", "performance", "resigned"]
+
+
+async def test_preview_says_when_the_offer_is_before_the_introduction(
+    db: AsyncSession, client: httpx.AsyncClient, acme: Org, clock: Clock
+) -> None:
+    _, pid = await make_person(db)
+    intro = await make_intro(db, acme.roles[0], pid, on=date(2026, 11, 20))
+    got = await client.post(
+        "/api/companies/hires/preview",
+        json={
+            "introduction_id": str(intro),
+            "offer_signed_date": "2026-11-10",
+            "start_date": "2026-11-15",
+            "base_salary": 100_000,
+            "currency": "USD",
+        },
+        headers={"X-Dev-User": acme.email},
+    )
+    assert got.status_code == 200, got.text
+    p = got.json()
+    assert p["status"] == "void" and p["fee_amount"] == 0
+    assert p["closed_reason"] == (
+        "The offer was signed on 2026-11-10, before the introduction on 2026-11-20, "
+        "so this introduction does not carry a fee."
+    )

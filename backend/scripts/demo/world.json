@@ -1,0 +1,169 @@
+{
+  "_about": "Prepared data for `make demo`. Every person, company and email here is made up. Nothing in this file is sent to a model.",
+  "staff": [
+    {"key": "admin", "name": "Ada Admin", "role": "admin"},
+    {"key": "nw_owner", "name": "Nora Owens", "role": "company_member"},
+    {"key": "nw_member", "name": "Milo Reyes", "role": "company_member"},
+    {"key": "bb_owner", "name": "Bea Lund", "role": "company_member"}
+  ],
+  "candidates": [
+    {
+      "key": "asha", "name": "Asha Rao", "headline": "Senior backend engineer, payments and data pipelines",
+      "summary": "Backend engineer with eight years building payment systems and data pipelines in Python and Go. Led the move of a ledger service to event sourcing.",
+      "years": 8, "seniority": "senior", "title": "Senior Backend Engineer", "company": "Ledgerline",
+      "location": "Bengaluru, India", "country": "IN", "auth": "Indian citizen",
+      "skills": ["Python", "Go", "PostgreSQL", "Kafka", "AWS"],
+      "experience": [
+        {"company": "Ledgerline", "title": "Senior Backend Engineer", "start": "2021-03-01", "current": true,
+         "bullets": ["Moved the ledger service to event sourcing, cutting reconciliation time from hours to minutes.", "Run the on-call rotation for the payments platform."]},
+        {"company": "Cartwheel", "title": "Backend Engineer", "start": "2017-07-01", "end": "2021-02-28",
+         "bullets": ["Built the order pipeline in Python on PostgreSQL.", "Wrote the first data warehouse loaders."]}
+      ],
+      "education": [{"institution": "RV College of Engineering", "degree": "BE", "field": "Computer Science", "start": 2013, "end": 2017}],
+      "rules": [
+        {"kind": "dealbreaker", "dimension": "work_mode", "operator": "in", "value": ["remote", "hybrid"], "statement": "I will not go back to five days in an office."},
+        {"kind": "preference", "dimension": "industry", "operator": "in", "value": ["fintech", "data_infrastructure"], "weight": 0.7, "statement": "I like payments and data infrastructure most."},
+        {"kind": "dealbreaker", "dimension": "salary", "operator": "gte", "value": {"amount": 4500000, "currency": "INR"}, "statement": "Nothing under 45 lakh base."}
+      ]
+    },
+    {
+      "key": "ben", "name": "Ben Okafor", "headline": "Product designer for complex B2B tools",
+      "summary": "Product designer who turns dense workflows into calm screens. Six years across analytics and developer tools.",
+      "years": 6, "seniority": "senior", "title": "Senior Product Designer", "company": "Graphite",
+      "location": "London, United Kingdom", "country": "GB", "auth": "UK citizen",
+      "skills": ["Figma", "Design systems", "User research", "Prototyping"],
+      "experience": [
+        {"company": "Graphite", "title": "Senior Product Designer", "start": "2022-01-01", "current": true,
+         "bullets": ["Redesigned the query builder; support tickets about it fell by a third.", "Own the design system used by four teams."]},
+        {"company": "Brightdesk", "title": "Product Designer", "start": "2019-05-01", "end": "2021-12-31",
+         "bullets": ["Designed the reporting suite from research to launch."]}
+      ],
+      "education": [{"institution": "University of the Arts London", "degree": "BA", "field": "Interaction Design", "start": 2015, "end": 2018}],
+      "rules": [
+        {"kind": "preference", "dimension": "work_mode", "operator": "in", "value": ["hybrid"], "weight": 0.6, "statement": "Two days in the office suits me."}
+      ]
+    },
+    {
+      "key": "chloe", "name": "Chloe Martin", "headline": "Data engineer, streaming and analytics platforms",
+      "summary": "Data engineer building streaming pipelines and analytics platforms on Spark and dbt.",
+      "years": 5, "seniority": "mid", "title": "Data Engineer", "company": "Fluxbase",
+      "location": "Berlin, Germany", "country": "DE", "auth": "EU citizen",
+      "skills": ["Spark", "dbt", "Airflow", "Python", "SQL"],
+      "experience": [
+        {"company": "Fluxbase", "title": "Data Engineer", "start": "2021-09-01", "current": true,
+         "bullets": ["Built the streaming ingestion layer on Kafka and Spark.", "Introduced dbt tests across 200 models."]}
+      ],
+      "education": [{"institution": "TU Berlin", "degree": "MSc", "field": "Data Science", "start": 2018, "end": 2020}],
+      "rules": [
+        {"kind": "dealbreaker", "dimension": "industry", "operator": "not_in", "value": ["crypto"], "statement": "No crypto, please."}
+      ]
+    },
+    {
+      "key": "dev", "name": "Dev Patel", "headline": "Engineering manager for platform teams",
+      "summary": "Engineering manager who has grown two platform teams from three to twelve people.",
+      "years": 11, "seniority": "manager", "title": "Engineering Manager", "company": "Stackwise",
+      "location": "Toronto, Canada", "country": "CA", "auth": "Canadian permanent resident",
+      "skills": ["People management", "Kubernetes", "Hiring", "Go"],
+      "experience": [
+        {"company": "Stackwise", "title": "Engineering Manager", "start": "2020-02-01", "current": true,
+         "bullets": ["Grew the platform team from three to twelve engineers.", "Cut deploy time from forty minutes to eight."]}
+      ],
+      "education": [{"institution": "University of Waterloo", "degree": "BASc", "field": "Software Engineering", "start": 2009, "end": 2014}],
+      "rules": []
+    },
+    {
+      "key": "elena", "name": "Elena Petrova", "headline": "Full-stack engineer, React and Node",
+      "summary": "Full-stack engineer shipping customer-facing products in React, TypeScript and Node.",
+      "years": 4, "seniority": "mid", "title": "Full-stack Engineer", "company": "Parcelpath",
+      "location": "Lisbon, Portugal", "country": "PT", "auth": "EU citizen",
+      "skills": ["TypeScript", "React", "Node.js", "PostgreSQL"],
+      "experience": [
+        {"company": "Parcelpath", "title": "Full-stack Engineer", "start": "2022-04-01", "current": true,
+         "bullets": ["Built the delivery tracking page used by two million people a month."]}
+      ],
+      "education": [{"institution": "University of Lisbon", "degree": "BSc", "field": "Computer Engineering", "start": 2016, "end": 2020}],
+      "rules": [
+        {"kind": "dealbreaker", "dimension": "work_mode", "operator": "in", "value": ["remote"], "statement": "Remote only."}
+      ]
+    },
+    {
+      "key": "farid", "name": "Farid Haddad", "headline": "Machine learning engineer, ranking and search",
+      "summary": "ML engineer who builds ranking and search systems, from features to serving.",
+      "years": 7, "seniority": "senior", "title": "ML Engineer", "company": "Findly",
+      "location": "Dubai, United Arab Emirates", "country": "AE", "auth": "Needs sponsorship outside the UAE",
+      "skills": ["PyTorch", "Python", "Search", "Ranking", "Elasticsearch"],
+      "experience": [
+        {"company": "Findly", "title": "ML Engineer", "start": "2019-06-01", "current": true,
+         "bullets": ["Shipped a learning-to-rank model that lifted search conversion by nine percent."]}
+      ],
+      "education": [{"institution": "American University of Beirut", "degree": "BE", "field": "Computer and Communications Engineering", "start": 2013, "end": 2017}],
+      "rules": [
+        {"kind": "preference", "dimension": "role_type", "operator": "in", "value": ["engineering", "research"], "weight": 0.5, "statement": "Hands-on ML work, not a manager role."}
+      ]
+    }
+  ],
+  "public_companies": [
+    {"key": "tallyhq", "name": "TallyHQ (demo)", "industry": "fintech", "size": "51-200"},
+    {"key": "orbitdata", "name": "Orbit Data (demo)", "industry": "data_infrastructure", "size": "201-1000"},
+    {"key": "pixelmint", "name": "Pixelmint (demo)", "industry": "crypto", "size": "11-50"}
+  ],
+  "public_jobs": [
+    {"key": "tally_backend", "company": "tallyhq", "title": "Staff Backend Engineer, Payments", "work_mode": "remote", "seniority": "staff", "role_type": "engineering", "locations": ["India"], "countries": ["IN"], "salary": [5000000, 7000000, "INR"], "skills": ["Go", "PostgreSQL", "Kafka"],
+     "description": "Own the money movement services at TallyHQ. Go and PostgreSQL, event-driven, fully remote within India. You will lead the design of the new payouts ledger."},
+    {"key": "tally_data", "company": "tallyhq", "title": "Data Platform Engineer", "work_mode": "hybrid", "seniority": "mid", "role_type": "data", "locations": ["Berlin, Germany"], "countries": ["DE"], "salary": [70000, 90000, "EUR"], "skills": ["Spark", "dbt", "Airflow"],
+     "description": "Build TallyHQ's analytics platform on Spark, dbt and Airflow. Hybrid, two days a week in our Berlin office."},
+    {"key": "orbit_pipelines", "company": "orbitdata", "title": "Senior Engineer, Streaming Pipelines", "work_mode": "remote", "seniority": "senior", "role_type": "engineering", "locations": ["Remote"], "countries": [], "salary": [150000, 190000, "USD"], "skills": ["Kafka", "Python", "AWS"],
+     "description": "Design the streaming pipelines behind Orbit Data's warehouse sync. Python, Kafka and AWS. Remote anywhere."},
+    {"key": "orbit_design", "company": "orbitdata", "title": "Senior Product Designer", "work_mode": "hybrid", "seniority": "senior", "role_type": "design", "locations": ["London, United Kingdom"], "countries": ["GB"], "salary": [85000, 105000, "GBP"], "skills": ["Figma", "Design systems"],
+     "description": "Shape the console our customers use every day. You will own the design system and work closely with research. Hybrid in London."},
+    {"key": "orbit_onsite", "company": "orbitdata", "title": "Backend Engineer, Core API", "work_mode": "onsite", "seniority": "senior", "role_type": "engineering", "locations": ["San Francisco, United States"], "countries": ["US"], "salary": [180000, 220000, "USD"], "skills": ["Python", "PostgreSQL"],
+     "description": "Five days a week in our San Francisco office, building the core API in Python on PostgreSQL."},
+    {"key": "pixel_fullstack", "company": "pixelmint", "title": "Full-stack Engineer, Wallet", "work_mode": "remote", "seniority": "mid", "role_type": "engineering", "locations": ["Europe"], "countries": [], "salary": [60000, 80000, "EUR"], "skills": ["TypeScript", "React", "Node.js"],
+     "description": "Build Pixelmint's crypto wallet in React and Node. Remote within Europe."}
+  ],
+  "candidate_matches": [
+    {"cand": "asha", "job": "tally_backend", "status": "kept", "label": "strong_fit", "score": 0.91, "headline": "Your payments ledger work is exactly what this team needs.",
+     "reasons": ["Eight years in payments backends, the core of this role.", "Go, PostgreSQL and Kafka are all on your profile."], "gaps": ["The role is staff level; you are senior today."], "to_check": ["Ask how much people leadership the staff title carries."], "appeal": "Fully remote within India, as you asked.", "feedback": "saved"},
+    {"cand": "asha", "job": "orbit_pipelines", "status": "kept", "label": "fit", "score": 0.78, "headline": "Streaming pipelines in Python on AWS, close to your data work.",
+     "reasons": ["You built data warehouse loaders and run Kafka in production."], "gaps": [], "to_check": ["Pay is in USD; check how they pay people in India."], "appeal": "Remote anywhere."},
+    {"cand": "asha", "job": "tally_data", "status": "kept", "label": "stretch", "score": 0.55, "headline": "A data platform role, a step sideways from backend.",
+     "reasons": ["Your warehouse loader work overlaps."], "gaps": ["Spark and dbt are not on your profile."], "to_check": [], "appeal": null, "feedback": "dismissed"},
+    {"cand": "asha", "job": "orbit_onsite", "status": "ruled_out", "rule": 0, "reason": "On site five days a week; you said you will not go back to an office full time.", "headline": "Set aside: on site in San Francisco."},
+    {"cand": "ben", "job": "orbit_design", "status": "kept", "label": "strong_fit", "score": 0.88, "headline": "Design system ownership in a data product, your two strengths.",
+     "reasons": ["You own a design system used by four teams.", "Analytics tools are your background."], "gaps": [], "to_check": ["Ask how research is staffed."], "appeal": "Hybrid in London."},
+    {"cand": "chloe", "job": "tally_data", "status": "kept", "label": "strong_fit", "score": 0.9, "headline": "Spark, dbt and Airflow, in Berlin: a direct fit.",
+     "reasons": ["Every listed skill is on your profile."], "gaps": [], "to_check": [], "appeal": "Two office days in Berlin."},
+    {"cand": "chloe", "job": "pixel_fullstack", "status": "ruled_out", "rule": 0, "reason": "A crypto company; you said no crypto.", "headline": "Set aside: crypto."},
+    {"cand": "elena", "job": "pixel_fullstack", "status": "kept", "label": "fit", "score": 0.74, "headline": "React and Node, remote in Europe.",
+     "reasons": ["TypeScript, React and Node match the stack."], "gaps": ["Wallet or crypto experience is not on your profile."], "to_check": [], "appeal": "Remote, as you asked."},
+    {"cand": "farid", "job": "orbit_pipelines", "status": "kept", "label": "stretch", "score": 0.5, "headline": "Pipelines work near your search systems background.",
+     "reasons": ["Python at production scale."], "gaps": ["Kafka is not on your profile."], "to_check": ["Check visa sponsorship."], "appeal": null}
+  ],
+  "org": {
+    "approved": {"key": "northwind", "name": "Northwind Labs (demo)", "domain": "northwind-demo.example.com", "industry": "saas", "description": "Northwind Labs builds scheduling software for clinics. This is a demo company."},
+    "pending": {"key": "bluebird", "name": "Bluebird Health (demo)", "domain": "bluebird-demo.example.com", "note": "We are a 40-person health startup hiring two engineers this quarter. (demo)"}
+  },
+  "roles": [
+    {"key": "r_backend", "status": "open", "title": "Senior Backend Engineer", "seniority": "senior", "work_mode": "remote", "role_type": "engineering", "industry": "saas", "locations": ["Remote"], "countries": [], "salary": [140000, 170000, "USD"], "skills": ["Python", "PostgreSQL", "Kafka"],
+     "description": "Northwind Labs is hiring a senior backend engineer to own our scheduling engine. Python and PostgreSQL, with Kafka for events. Fully remote. You will work with a team of six and report to the CTO.",
+     "shortlist": ["asha", "dev", "farid"]},
+    {"key": "r_frontend", "status": "open", "title": "Full-stack Engineer", "seniority": "mid", "work_mode": "remote", "role_type": "engineering", "industry": "saas", "locations": ["Europe"], "countries": [], "salary": [65000, 85000, "EUR"], "skills": ["TypeScript", "React", "Node.js"],
+     "description": "Build the booking flow patients use to see a clinician. TypeScript, React and Node, remote within Europe. You will ship to production every day.",
+     "shortlist": ["elena", "chloe"]},
+    {"key": "r_design", "status": "open", "title": "Product Designer", "seniority": "senior", "work_mode": "hybrid", "role_type": "design", "industry": "saas", "locations": ["London, United Kingdom"], "countries": ["GB"], "salary": [80000, 100000, "GBP"], "skills": ["Figma", "Design systems", "User research"],
+     "description": "Design Northwind's clinic dashboard end to end, from research to shipped screens. Hybrid, two days a week in our London office.",
+     "shortlist": ["ben"]},
+    {"key": "r_data", "status": "paused", "title": "Data Engineer", "seniority": "mid", "work_mode": "hybrid", "role_type": "data", "industry": "saas", "locations": ["Berlin, Germany"], "countries": ["DE"], "salary": [65000, 80000, "EUR"], "skills": ["dbt", "Airflow"],
+     "description": "Paused while we finish the backend hire. Build the analytics pipelines behind clinic reporting, with dbt and Airflow.",
+     "shortlist": ["chloe"]},
+    {"key": "r_draft", "status": "draft", "title": "Head of Customer Success", "seniority": "director", "work_mode": "hybrid", "role_type": "customer_success", "industry": "saas", "locations": ["London, United Kingdom"], "countries": ["GB"], "salary": [null, null, null], "skills": [],
+     "description": "Draft. We want someone to build the customer success team from zero as we grow past 300 clinics.",
+     "shortlist": []}
+  ],
+  "chat": [
+    {"role": "user", "content": "Hi! I'm looking for a senior backend role, ideally in payments. Remote or hybrid only."},
+    {"role": "assistant", "content": "Thanks, Asha. I have noted that you will not take a role that is five days in an office, and that payments and data infrastructure interest you most. Is there a salary floor I should hold to?"},
+    {"role": "user", "content": "Nothing under 45 lakh base, please."},
+    {"role": "assistant", "content": "Got it: nothing under 45 lakh base. I found three roles worth your time; the strongest is Staff Backend Engineer, Payments at TallyHQ. It is fully remote within India."}
+  ]
+}

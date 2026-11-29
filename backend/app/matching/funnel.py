@@ -65,7 +65,7 @@ from app.matching.sources import MatchSources, get_sources
 
 logger = logging.getLogger(__name__)
 
-ENGINE_VERSION = "match-engine.v2"
+ENGINE_VERSION = "match-engine.v3"  # v3 (L2): the rerank scores the function
 RETRIEVE_LIMIT = 200
 # Retrieval asks for more than it keeps: after the country filter (B25) the
 # per-job city check still drops some, and the 200 kept should all be takeable.

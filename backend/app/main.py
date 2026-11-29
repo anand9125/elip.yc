@@ -12,6 +12,7 @@ from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
 from app import models as _all_models  # noqa: F401  (every table's mapper, so FKs resolve)
+from app.admin.api import router as admin_router
 from app.agent.api import router as agent_router
 from app.companies.api import router as companies_router
 from app.companies.applications.api import candidate_router as applications_router  # P3-S4
@@ -49,6 +50,7 @@ MODULE_ROUTERS = (
     introductions_router,  # P3-S3: /api/introductions (candidate side)
     applications_router,  # P3-S4: /api/applications (candidate side)
     public_jobs_router,  # P3-S4: /api/public/jobs (no sign-in)
+    admin_router,  # P3-S8: /api/admin/spend and /api/admin/ingestion (read-only)
     evals_router,
 )
 

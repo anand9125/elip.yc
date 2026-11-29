@@ -45,6 +45,31 @@ const intro = (status: CompanyIntroduction["status"]): CompanyIntroduction => ({
 });
 
 describe("ShortlistCard", () => {
+  it("uses the company explanation, with its evidence, never the judge's words (B43)", () => {
+    const explained: ShortlistEntry = {
+      ...entry,
+      headline_reason: "You said: no fintech", // the judge's text must not show
+      reasons: ["you would love this"],
+      explanation: {
+        version: 1,
+        headline: "They led a settlement ledger rebuild in Go.",
+        reasons: [{ text: "Rebuilt a ledger in Go", evidence: "settlement ledger rebuild in Go" }],
+        to_check: [{ text: "Kafka in production", evidence: "run Kafka in production" }],
+        appeal: [{ text: "Hybrid in Bengaluru fits what they want", want: "open to hybrid work", source: "code" }],
+        wants: ["open to hybrid work"],
+        dropped: 0,
+        prompt_version: "company_explain.v1",
+      },
+    };
+    render(<ShortlistCard roleId="r1" entry={explained} intro={undefined} canRequest onIntro={() => {}} />);
+    expect(screen.getByTestId("card-reason")).toHaveTextContent("They led a settlement ledger rebuild in Go.");
+    expect(screen.getByTestId("why-fit")).toHaveTextContent("From their profile: “settlement ledger rebuild in Go”");
+    expect(screen.getByTestId("to-check")).toHaveTextContent("From your role: “run Kafka in production”");
+    expect(screen.getByTestId("appeal")).toHaveTextContent("Hybrid in Bengaluru fits what they want");
+    expect(document.body).not.toHaveTextContent("You said");
+    expect(document.body).not.toHaveTextContent("you would love this");
+  });
+
   it("shows the anonymous header, fit label, reasons, checks and appeal", () => {
     render(<ShortlistCard roleId="r1" entry={entry} intro={undefined} canRequest onIntro={() => {}} />);
     expect(screen.getByTestId("card-headline")).toHaveTextContent("Senior backend engineer, payments");

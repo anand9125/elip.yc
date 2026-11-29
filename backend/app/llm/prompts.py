@@ -43,7 +43,14 @@ class Prompt:
         return f"{self.name}.v{self.version}"
 
     def render(self, **values: str) -> str:
-        """Fill ``{placeholders}``. A placeholder without a value raises ``KeyError``."""
+        """Fill ``{placeholders}``. A placeholder without a value raises ``KeyError``.
+
+        ``{product_name}`` defaults to the public name from settings (B48: prompts
+        never hard-code a product name)."""
+        if "product_name" not in values:
+            from app.core.config import get_settings
+
+            values = {**values, "product_name": get_settings().public_name}
         return self.text.format(**values)
 
 

@@ -91,15 +91,15 @@ async def test_a_statement_is_stored_with_its_message_and_an_event(db: AsyncSess
     assert [r.dimension.value for r in update.created] == ["work_mode", "industry"]
     assert update.closed == []
     assert update.clarify is None
+    # One short line for the message, not one per rule (L2).
     assert update.learned == [
-        'Noted a dealbreaker: "I will never work on-site".',
-        'Noted a preference: "I\'d like fintech".',
+        'Noted dealbreaker "I will never work on-site"; preference "I\'d like fintech".'
     ]
     active = await people.list_active_preferences(db, profile)
     assert {r.id for r in active} == {r.id for r in update.created}
     assert all(r.source_message_id == msg for r in active)
     rows = await events(db, msg)
-    assert [e.learned for e in rows] == update.learned
+    assert [e.learned for e in rows] == [*update.learned, service.NOTHING_LEARNED]
     assert [e.created_preference_ids for e in rows] == [[r.id] for r in update.created]
     assert all(e.conversation_id == conv and e.closed_preference_ids == [] for e in rows)
 
@@ -239,3 +239,34 @@ async def test_context_for_prompt(db: AsyncSession) -> None:
             '- salary gte 4000000 INR a year, weight 0.6 (they said: "Ideally 40 LPA or more")',
         ]
     )
+
+
+def test_note_line_is_one_short_line() -> None:
+    from app.agent.memory.extract import Operation
+    from app.contracts import PreferenceData
+
+    def pref(dim: str, op: str, value: object, statement: str) -> PreferenceData:
+        return PreferenceData.model_validate(
+            {
+                "kind": "preference",
+                "dimension": dim,
+                "operator": op,
+                "value": value,
+                "weight": 0.5,
+                "statement": statement,
+            }
+        )
+
+    ops = [
+        Operation(
+            "add",
+            "s",
+            data=pref("other", "matches", "level: lead or principal", "lead or principal"),
+        ),
+        Operation("add", "s", data=pref("role_type", "in", ["design"], "product designer")),
+        Operation("add", "s", data=pref("industry", "in", ["healthcare"], "healthtech")),
+    ]
+    line = service.note_line(ops)
+    assert line == 'Noted preferences "lead or principal", "product designer", "healthtech".'
+    assert "\n" not in line
+    assert service.note_line(ops[:1]) == 'Noted a preference: "lead or principal".'

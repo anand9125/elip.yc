@@ -745,6 +745,15 @@ async def public_slugs(session: AsyncSession, job_ids: list[uuid.UUID]) -> dict[
 
 Existing public slugs of these jobs (none are made).
 
+#### `jobs.service.ingestion_health`
+
+```python
+async def ingestion_health(session: AsyncSession) -> dict[str, Any]:
+```
+
+Sources by kind and status, the newest run, the failing sources with their error,
+and how many jobs are open and were first seen in the last day and week.
+
 ### `people.service` (`app/people/service.py`)
 
 #### `people.service.get_profile`
@@ -905,6 +914,17 @@ async def get_primary_resume(session: AsyncSession, profile_id: uuid.UUID) -> Pr
 
 The person's primary resume (id and extracted text), or None when there is none.
 
+#### `people.service.get_primary_resume_file`
+
+```python
+async def get_primary_resume_file(
+    session: AsyncSession, profile_id: uuid.UUID
+) -> tuple[bytes, str, str] | None:
+```
+
+The primary resume's file as ``(bytes, file name, content type)`` (P3-S8), or
+None when there is no primary resume or its file is missing.
+
 #### `people.service.get_primary_resume_text`
 
 ```python
@@ -1002,13 +1022,35 @@ async def start_profile_run(
     session: AsyncSession,
     profile_id: uuid.UUID,
     trigger: MatchTrigger = MatchTrigger.ON_DEMAND,
+    *,
+    notify: bool = False,
 ) -> uuid.UUID:
 ```
 
 Create a run row and queue the run in the caller's transaction. Returns the run id.
 
 The caller checks the profile exists and belongs to the person. The run
-happens when the transaction commits and a worker picks it up.
+happens when the transaction commits and a worker picks it up. With
+``notify``, the person gets an in-app notification with the counts when the
+run finishes (L2: the agent says it will tell them, and does).
+
+#### `matching.service.run_outcome`
+
+```python
+async def run_outcome(session: AsyncSession, run_id: uuid.UUID) -> RunOutcome | None:
+```
+
+A run's state and counts; None when there is no such run.
+
+#### `matching.service.notify_run_done`
+
+```python
+async def notify_run_done(session: AsyncSession, run_id: uuid.UUID) -> uuid.UUID | None:
+```
+
+Tell the person their match search is done, with the counts. In the caller's
+transaction; returns the notification id, or None when the run is not a
+finished profile run.
 
 #### `matching.service.get_match`
 

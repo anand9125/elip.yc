@@ -10,7 +10,8 @@ import json
 import logging
 import uuid
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -28,7 +29,7 @@ from app.contracts import (
 from app.core.errors import NotFoundError
 from app.jobs.convert import apply_enrichment
 from app.jobs.embedding import embed_jobs
-from app.jobs.models import Company, Job
+from app.jobs.models import Company, Job, JobSource
 from app.jobs.search import (
     LEG_DEPTH,
     MAX_LIMIT,
@@ -230,3 +231,57 @@ async def public_slugs(session: AsyncSession, job_ids: list[uuid.UUID]) -> dict[
     from app.jobs import public
 
     return await public.public_slugs(session, job_ids)
+
+
+# --- ingestion health (read-only, the admin console, P3-S8) --------------------------
+
+
+async def ingestion_health(session: AsyncSession) -> dict[str, Any]:
+    """Sources by kind and status, the newest run, the failing sources with their error,
+    and how many jobs are open and were first seen in the last day and week."""
+    now = datetime.now(UTC)
+    by_kind = (
+        await session.execute(
+            select(
+                JobSource.kind,
+                JobSource.status,
+                func.count(),
+                func.max(JobSource.last_run_at),
+            ).group_by(JobSource.kind, JobSource.status)
+        )
+    ).all()
+    failing = (
+        await session.execute(
+            select(
+                JobSource.kind, JobSource.board_token, JobSource.last_run_at, JobSource.last_error
+            )
+            .where(JobSource.status == "failing")
+            .order_by(JobSource.last_run_at.desc().nulls_last())
+            .limit(20)
+        )
+    ).all()
+    open_jobs = await session.scalar(select(func.count()).where(Job.closed_at.is_(None)))
+    day = await session.scalar(
+        select(func.count()).where(Job.first_seen >= now - timedelta(days=1))
+    )
+    week = await session.scalar(
+        select(func.count()).where(Job.first_seen >= now - timedelta(days=7))
+    )
+    closed_week = await session.scalar(
+        select(func.count()).where(Job.closed_at >= now - timedelta(days=7))
+    )
+    return {
+        "sources": [
+            {"kind": k, "status": st, "count": int(n), "last_run_at": last}
+            for k, st, n, last in by_kind
+        ],
+        "failing": [
+            {"kind": k, "board_token": b, "last_run_at": last, "last_error": (e or "")[:500]}
+            for k, b, last, e in failing
+        ],
+        "open_jobs": int(open_jobs or 0),
+        "new_last_day": int(day or 0),
+        "new_last_week": int(week or 0),
+        "closed_last_week": int(closed_week or 0),
+        "checked_at": now,
+    }

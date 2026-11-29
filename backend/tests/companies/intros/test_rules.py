@@ -135,7 +135,13 @@ async def test_hidden_blocked_working_there_and_not_shortlisted(
         {"i": d.profile_id},
     )
     # e is dropped from the current shortlist (a newer one without them).
-    db.add(Shortlist(role_id=w.role_id, entries=[a.match_id, b.match_id, c.match_id, d.match_id]))
+    db.add(
+        Shortlist(
+            role_id=w.role_id,
+            entries=[a.match_id, b.match_id, c.match_id, d.match_id],
+            status="done",
+        )
+    )
     await db.commit()
     for i in range(4):
         got = await _request(client, w, i)
@@ -185,7 +191,7 @@ async def test_open_cap_counts_every_role_of_the_org(
     other = Role(organization_id=w.org_id, title="SRE", raw_description="x", status="open")
     db.add(other)
     await db.flush()
-    db.add(Shortlist(role_id=other.id, entries=[w.people[1].match_id]))
+    db.add(Shortlist(role_id=other.id, entries=[w.people[1].match_id], status="done"))
     await db.commit()
     assert (await _request(client, w, 0)).status_code == 201
     got = await client.post(
@@ -247,7 +253,7 @@ async def test_hide_withdraws_an_open_request(
     assert (await _request(client, w)).status_code == 201
 
 
-async def test_block_withdraws_via_the_periodic_task(
+async def test_block_withdraws_at_once_and_the_periodic_task_finds_nothing_left(
     db: AsyncSession, client: httpx.AsyncClient, outbox: ConsoleEmailSender
 ) -> None:
     w = await make_world(db)
@@ -259,7 +265,8 @@ async def test_block_withdraws_via_the_periodic_task(
 
     from app.companies.intros.tasks import run_expiry
 
-    assert await run_expiry() == {"expired": 0, "withdrawn": 1}
+    # P3-S8: ``people`` withdraws the request when the block is added.
+    assert await run_expiry() == {"expired": 0, "withdrawn": 0}
     listed = await client.get(BASE, params={"role_id": str(w.role_id)}, headers=as_(w.member_email))
     assert listed.json() == []
 

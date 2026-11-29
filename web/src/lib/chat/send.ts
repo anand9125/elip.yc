@@ -15,11 +15,12 @@ export async function postMessage(
   conversationId: string,
   content: string,
   signal: AbortSignal,
+  url: string = `/api/agent/conversations/${encodeURIComponent(conversationId)}/messages`,
 ): Promise<ReadableStream<Uint8Array>> {
   const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "text/event-stream" };
   const token = readCookie(CSRF_COOKIE, document.cookie);
   if (token) headers[CSRF_HEADER] = token;
-  const response = await fetch(`/api/agent/conversations/${encodeURIComponent(conversationId)}/messages`, {
+  const response = await fetch(url, {
     method: "POST",
     headers,
     body: JSON.stringify({ content }),

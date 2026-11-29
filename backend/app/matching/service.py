@@ -9,12 +9,15 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.contracts import (
+    FunnelCounts,
     MatchFeedbackAction,
     MatchRecord,
     MatchRunResult,
@@ -77,24 +80,95 @@ async def start_profile_run(
     session: AsyncSession,
     profile_id: uuid.UUID,
     trigger: MatchTrigger = MatchTrigger.ON_DEMAND,
+    *,
+    notify: bool = False,
 ) -> uuid.UUID:
     """Create a run row and queue the run in the caller's transaction. Returns the run id.
 
     The caller checks the profile exists and belongs to the person. The run
-    happens when the transaction commits and a worker picks it up.
+    happens when the transaction commits and a worker picks it up. With
+    ``notify``, the person gets an in-app notification with the counts when the
+    run finishes (L2: the agent says it will tell them, and does).
     """
     from app.matching.tasks import run_for_profile_task
 
     run = await store.create_run(session, MatchSubjectKind.PROFILE, profile_id, trigger)
-    await enqueue(
-        session,
-        run_for_profile_task,
-        lock=f"match:profile:{profile_id}",
-        profile_id=str(profile_id),
-        trigger=trigger.value,
-        run_id=str(run.id),
-    )
+    task_args: dict[str, Any] = {
+        "profile_id": str(profile_id),
+        "trigger": trigger.value,
+        "run_id": str(run.id),
+    }
+    if notify:
+        task_args["notify"] = True
+    await enqueue(session, run_for_profile_task, lock=f"match:profile:{profile_id}", **task_args)
     return run.id
+
+
+@dataclass(frozen=True)
+class RunOutcome:
+    """Where one run stands, for the agent's follow-up."""
+
+    run_id: uuid.UUID
+    finished_at: datetime | None
+    failed: bool
+    counts: FunnelCounts
+
+    @property
+    def summary(self) -> str:
+        """ "2 kept, 34 set aside", in the person's words."""
+        return done_message(self.counts)
+
+
+def done_message(counts: FunnelCounts) -> str:
+    kept = f"{counts.kept} kept" if counts.kept != 1 else "1 kept"
+    return f"{kept}, {counts.ruled_out} set aside"
+
+
+async def run_outcome(session: AsyncSession, run_id: uuid.UUID) -> RunOutcome | None:
+    """A run's state and counts; None when there is no such run."""
+    run = await session.get(MatchRun, run_id)
+    if run is None:
+        return None
+    return RunOutcome(
+        run_id=run.id,
+        finished_at=run.finished_at,
+        failed=run.error is not None,
+        counts=store.read_counts(run),
+    )
+
+
+NOTIFICATION_KIND = "match_run_done"
+
+
+async def notify_run_done(session: AsyncSession, run_id: uuid.UUID) -> uuid.UUID | None:
+    """Tell the person their match search is done, with the counts. In the caller's
+    transaction; returns the notification id, or None when the run is not a
+    finished profile run."""
+    from app.delivery import service as delivery_service
+    from app.people import service as people_service
+
+    run = await session.get(MatchRun, run_id)
+    if run is None or run.finished_at is None or run.subject_kind != MatchSubjectKind.PROFILE:
+        return None
+    profile = await people_service.get_profile(session, run.subject_id)
+    counts = store.read_counts(run)
+    if run.error is not None:
+        message = "Your match search did not finish. Try again from Matches."
+    else:
+        message = f"Your match search is done: {done_message(counts)}"
+    return await delivery_service.notify(
+        session,
+        profile.user_id,
+        NOTIFICATION_KIND,
+        {
+            "message": message,
+            "run_id": str(run.id),
+            "kept": counts.kept,
+            "ruled_out": counts.ruled_out,
+            "held_back": counts.held_back,
+            "failed": run.error is not None,
+        },
+    )
 
 
 async def get_match(session: AsyncSession, match_id: uuid.UUID) -> MatchRecord:

@@ -26,7 +26,7 @@ class HireTerms(BaseSettings):
     claim_window_business_days: int = 10  # from the introduction
     introduction_validity_months: int = 12  # an introduction carries the fee this long
     hire_report_days: int = 30  # after the offer signed date; later reports are flagged
-    invoice_prefix: str = "ELIP"
+    invoice_prefix: str = "INV"  # B48: neutral; set HIRES_INVOICE_PREFIX to change
 
 
 @lru_cache

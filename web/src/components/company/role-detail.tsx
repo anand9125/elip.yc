@@ -4,6 +4,7 @@ import { Check, Loader2, Pencil } from "lucide-react";
 import * as React from "react";
 
 import { StatusBadge } from "@/components/company/roles-list";
+import { PublicPageLink, RoleApplications } from "@/components/company/applications";
 import { Shortlist } from "@/components/company/shortlist";
 import { ErrorNote, Loading, useLoad } from "@/components/company/states";
 import { Button } from "@/components/ui/button";
@@ -313,7 +314,11 @@ function Summary({ f }: { f: RoleFields }) {
 export function RoleDetail({ roleId }: { roleId: string }) {
   const [role, setRole] = React.useState<RoleView | null>(null);
   const [error, setError] = React.useState<string | null>(null);
-  const [tab, setTab] = React.useState<"shortlist" | "details">("shortlist");
+  const [tab, setTab] = React.useState<"shortlist" | "applications" | "details">(() => {
+    if (typeof window === "undefined") return "shortlist";
+    const t = new URLSearchParams(window.location.search).get("tab");
+    return t === "applications" || t === "details" ? t : "shortlist";
+  });
   const [version, setVersion] = React.useState(0);
 
   const load = React.useCallback(() => {
@@ -348,12 +353,14 @@ export function RoleDetail({ roleId }: { roleId: string }) {
         </div>
         <Summary f={role.fields} />
         <Actions role={role} onChanged={changed} />
+        <PublicPageLink key={`${role.id}-${role.status}`} role={role} />
       </section>
 
       <div role="tablist" aria-label="Role" className="flex gap-1 border-b">
         {(
           [
             ["shortlist", "Shortlist"],
+            ["applications", "Applications"],
             ["details", "Details"],
           ] as const
         ).map(([key, text]) => (
@@ -386,6 +393,8 @@ export function RoleDetail({ roleId }: { roleId: string }) {
             <p className="bg-secondary/50 mt-2 rounded-md p-3 whitespace-pre-wrap">{role.description}</p>
           </details>
         </div>
+      ) : tab === "applications" ? (
+        <RoleApplications key={role.id} role={role} />
       ) : (
         <Shortlist key={`${role.id}-${role.status}-${version}`} role={role} />
       )}

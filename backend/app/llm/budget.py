@@ -129,6 +129,36 @@ async def add(
         )
 
 
+async def summary() -> dict[str, object]:
+    """The ledger by session and purpose, with the total and the hard limit (read-only,
+    for the admin console, P3-S8)."""
+    settings = get_settings()
+    async with await _connect(settings) as conn:
+        rows = await (
+            await conn.execute(
+                "SELECT session, purpose, count(*), sum(cost_usd), max(created_at) FROM spend "
+                "GROUP BY 1, 2 ORDER BY 1, 4 DESC"
+            )
+        ).fetchall()
+    limit = Decimal(str(settings.llm_hard_budget_usd))
+    grand = sum((Decimal(r[3]) for r in rows), Decimal(0))
+    return {
+        "rows": [
+            {
+                "session": r[0],
+                "purpose": r[1],
+                "calls": int(r[2]),
+                "cost_usd": float(r[3]),
+                "last_at": r[4],
+            }
+            for r in rows
+        ],
+        "total_usd": float(grand),
+        "limit_usd": float(limit),
+        "left_usd": float(max(limit - grand, Decimal(0))),
+    }
+
+
 async def report() -> str:
     settings = get_settings()
     async with await _connect(settings) as conn:

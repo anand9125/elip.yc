@@ -36,6 +36,43 @@ def learned_sentence(op: Operation) -> str:
     return f'Noted a {label}: "{op.data.statement}".'
 
 
+_NOTE_QUOTE_CHARS = 60
+
+
+def _quoted(text: str) -> str:
+    text = text.strip().rstrip(".")
+    if len(text) > _NOTE_QUOTE_CHARS:
+        text = text[: _NOTE_QUOTE_CHARS - 1].rstrip() + "…"
+    return f'"{text}"'
+
+
+def note_line(ops: list[Operation]) -> str:
+    """One short line for everything one message changed (L2: not one line per rule)."""
+    if not ops:
+        return NOTHING_LEARNED
+    if len(ops) == 1:
+        return learned_sentence(ops[0])
+    parts: list[str] = []
+    for kind, word in (
+        (PreferenceKind.DEALBREAKER, "dealbreaker"),
+        (PreferenceKind.PREFERENCE, "preference"),
+    ):
+        said = [
+            _quoted(o.data.statement)
+            for o in ops
+            if o.action == "add" and o.data is not None and o.data.kind is kind
+        ]
+        if said:
+            parts.append(f"{word}{'s' if len(said) > 1 else ''} {', '.join(dict.fromkeys(said))}")
+    updated = [_quoted(o.data.statement) for o in ops if o.action == "replace" and o.data]
+    if updated:
+        parts.append(f"updated {', '.join(dict.fromkeys(updated))}")
+    dropped = [_quoted(o.target.statement) for o in ops if o.action == "close" and o.target]
+    if dropped:
+        parts.append(f"dropped {', '.join(dict.fromkeys(dropped))}")
+    return "Noted " + "; ".join(parts) + "."
+
+
 async def _already_applied(session: AsyncSession, message_id: uuid.UUID) -> bool:
     # Serialise concurrent calls for the same message inside this transaction.
     await session.execute(
@@ -58,7 +95,8 @@ async def apply(
 ) -> MemoryUpdate:
     """Write an extraction through ``people.service`` and record it in ``memory_events``."""
     update = MemoryUpdate(clarify=extraction.clarify)
-    for op in extraction.operations:
+    line = note_line(extraction.operations)
+    for index, op in enumerate(extraction.operations):
         created: list[PreferenceRecord] = []
         closed: list[PreferenceRecord] = []
         if op.action == "add":
@@ -88,7 +126,8 @@ async def apply(
         else:
             assert op.target is not None
             closed.append(await people.close_preference(session, profile_id, op.target.id))
-        sentence = learned_sentence(op)
+        # The whole note goes on the first event, so a reload shows the same one line.
+        sentence = line if index == 0 else NOTHING_LEARNED
         session.add(
             MemoryEvent(
                 conversation_id=conversation_id,
@@ -100,7 +139,8 @@ async def apply(
         )
         update.created.extend(created)
         update.closed.extend(closed)
-        update.learned.append(sentence)
+        if sentence:
+            update.learned.append(sentence)
     if not extraction.operations:
         session.add(
             MemoryEvent(

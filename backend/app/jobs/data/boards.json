@@ -54,6 +54,12 @@
  },
  {
   "source": "greenhouse",
+  "token": "agoda",
+  "name": "Agoda",
+  "domain": "agoda.com"
+ },
+ {
+  "source": "greenhouse",
   "token": "airbnb",
   "name": "Airbnb",
   "domain": "airbnb.com",
@@ -187,6 +193,12 @@
   "source": "greenhouse",
   "token": "axios",
   "name": "Axios"
+ },
+ {
+  "source": "ashby",
+  "token": "babbel",
+  "name": "Babbel",
+  "domain": "babbel.com"
  },
  {
   "source": "ashby",
@@ -452,6 +464,12 @@
  },
  {
   "source": "ashby",
+  "token": "composio",
+  "name": "Composio",
+  "domain": "composio.dev"
+ },
+ {
+  "source": "ashby",
   "token": "consensys",
   "name": "Consensys"
  },
@@ -539,6 +557,12 @@
   "source": "ashby",
   "token": "decagon",
   "name": "Decagon"
+ },
+ {
+  "source": "ashby",
+  "token": "deepl",
+  "name": "DeepL",
+  "domain": "deepl.com"
  },
  {
   "source": "ashby",
@@ -679,6 +703,12 @@
   "source": "greenhouse",
   "token": "faire",
   "name": "Faire"
+ },
+ {
+  "source": "lever",
+  "token": "fampay",
+  "name": "FamPay",
+  "domain": "fampay.in"
  },
  {
   "source": "lever",
@@ -876,6 +906,12 @@
  },
  {
   "source": "greenhouse",
+  "token": "grover",
+  "name": "Grover",
+  "domain": "grover.com"
+ },
+ {
+  "source": "greenhouse",
   "token": "groww",
   "name": "Groww",
   "domain": "groww.in",
@@ -914,6 +950,12 @@
   "source": "lever",
   "token": "hermeus",
   "name": "Hermeus"
+ },
+ {
+  "source": "lever",
+  "token": "hevodata",
+  "name": "Hevo Data",
+  "domain": "hevodata.com"
  },
  {
   "source": "ashby",
@@ -1043,6 +1085,12 @@
  },
  {
   "source": "greenhouse",
+  "token": "jusbrasil",
+  "name": "Jusbrasil",
+  "domain": "jusbrasil.com.br"
+ },
+ {
+  "source": "greenhouse",
   "token": "justworks",
   "name": "Justworks"
  },
@@ -1115,6 +1163,12 @@
   "source": "ashby",
   "token": "ledger",
   "name": "Ledger"
+ },
+ {
+  "source": "ashby",
+  "token": "lemfi",
+  "name": "LemFi",
+  "domain": "lemfi.com"
  },
  {
   "source": "ashby",
@@ -1905,6 +1959,12 @@
   "name": "Sigma Computing"
  },
  {
+  "source": "greenhouse",
+  "token": "sigmoid",
+  "name": "Sigmoid",
+  "domain": "sigmoid.com"
+ },
+ {
   "source": "lever",
   "token": "sila",
   "name": "Sila"
@@ -1975,6 +2035,12 @@
   "name": "Span"
  },
  {
+  "source": "ashby",
+  "token": "spotdraft",
+  "name": "SpotDraft",
+  "domain": "spotdraft.com"
+ },
+ {
   "source": "lever",
   "token": "spotify",
   "name": "Spotify",
@@ -1996,6 +2062,12 @@
   "source": "greenhouse",
   "token": "stabilityai",
   "name": "Stability AI"
+ },
+ {
+  "source": "greenhouse",
+  "token": "staffbase",
+  "name": "Staffbase",
+  "domain": "staffbase.com"
  },
  {
   "source": "greenhouse",
@@ -2101,6 +2173,12 @@
   "source": "greenhouse",
   "token": "tanium",
   "name": "Tanium"
+ },
+ {
+  "source": "ashby",
+  "token": "tekion",
+  "name": "Tekion",
+  "domain": "tekion.com"
  },
  {
   "source": "ashby",

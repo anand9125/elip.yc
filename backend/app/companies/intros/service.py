@@ -22,7 +22,14 @@ from app.companies.intros import audit, emails
 from app.companies.intros.config import get_intro_settings
 from app.companies.intros.gate import company_view, contact_details
 from app.companies.intros.schemas import CandidateIntroduction, CompanyIntroduction
-from app.companies.models import Introduction, Organization, OrgMember, Role, Shortlist
+from app.companies.models import (
+    Introduction,
+    Organization,
+    OrgMember,
+    Role,
+    Shortlist,
+    ShortlistStatus,
+)
 from app.contracts import MatchRecord, ProfileRecord
 from app.contracts.enums import IntroductionStatus, OrgMemberRole, RoleStatus
 from app.core import userdata, users
@@ -93,10 +100,11 @@ def _role_title(role: Role) -> str:
 async def _shortlist_match(
     session: AsyncSession, role_id: uuid.UUID, profile_id: uuid.UUID
 ) -> MatchRecord | None:
-    """The match for this person on the role's current (newest) shortlist."""
+    """The match for this person on the role's newest finished shortlist (P3-S8: a
+    refresh that is queued or running does not hide the list the company sees)."""
     entries = await session.scalar(
         select(Shortlist.entries)
-        .where(Shortlist.role_id == role_id)
+        .where(Shortlist.role_id == role_id, Shortlist.status == ShortlistStatus.DONE.value)
         .order_by(Shortlist.created_at.desc(), Shortlist.id.desc())
         .limit(1)
     )
@@ -233,10 +241,10 @@ async def expire_and_sweep(session: AsyncSession, now: datetime | None = None) -
     return out
 
 
-async def withdraw_for_profile(
-    session: AsyncSession, profile_id: uuid.UUID, reason: str = WITHDRAWN_HIDDEN
-) -> int:
-    """Withdraw every open request to this person now (for a hook in ``people``)."""
+async def withdraw_for_profile(session: AsyncSession, profile_id: uuid.UUID) -> int:
+    """Bring every open request to this person up to date now (the hook ``people``
+    calls on hide or block, P3-S8): a request withdraws when its organization may
+    no longer see the person. Returns how many were withdrawn."""
     rows = (
         await session.scalars(
             select(Introduction).where(
@@ -244,9 +252,11 @@ async def withdraw_for_profile(
             )
         )
     ).all()
+    withdrawn = 0
     for row in rows:
-        await _withdraw(session, row, reason)
-    return len(rows)
+        await refresh(session, row)
+        withdrawn += row.withdrawn_at is not None
+    return withdrawn
 
 
 # --- company side -------------------------------------------------------------------
@@ -379,13 +389,20 @@ async def request_introduction(
 
 
 async def list_for_role(
-    session: AsyncSession, membership: Membership, role_id: uuid.UUID
+    session: AsyncSession, membership: Membership, role_id: uuid.UUID | None
 ) -> list[CompanyIntroduction]:
-    await _role_in_org(session, role_id, membership.organization_id)
+    """One role's introductions, or (``role_id`` None, P3-S8) every role's of the
+    organization, newest first."""
+    if role_id is not None:
+        await _role_in_org(session, role_id, membership.organization_id)
+        where = Introduction.role_id == role_id
+    else:
+        org_roles = select(Role.id).where(Role.organization_id == membership.organization_id)
+        where = Introduction.role_id.in_(org_roles)
     rows = (
         await session.scalars(
             select(Introduction)
-            .where(Introduction.role_id == role_id)
+            .where(where)
             .order_by(Introduction.created_at.desc(), Introduction.id.desc())
         )
     ).all()

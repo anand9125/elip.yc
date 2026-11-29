@@ -53,6 +53,9 @@ class Settings(BaseSettings):
 
     # --- queue -------------------------------------------------------------
     worker_concurrency: int = 4
+    # P3-S8: False pauses the periodic jobs (digest tick, job refresh, intro expiry),
+    # e.g. for a gate walk-through whose spend must be its own. WORKER_PERIODIC=false.
+    worker_periodic: bool = True
 
     # --- LLM (chat and structured output) ----------------------------------
     llm_provider: Literal["openai", "fake"] = "openai"
@@ -101,7 +104,7 @@ class Settings(BaseSettings):
     file_store: Literal["local"] = "local"
     file_store_dir: Path = BACKEND_ROOT / ".data" / "files"
     # All email settings live here (P2-S8). console prints; smtp sends.
-    email_from: str = "hello@elip-yc.local"
+    email_from: str = "hello@mail.local"  # B48: neutral
     email_provider: Literal["console", "smtp"] = "console"
     smtp_host: str = "localhost"
     smtp_port: int = 587
