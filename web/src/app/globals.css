@@ -201,6 +201,27 @@ html:has(.light-only) {
   opacity: 0;
 }
 
+/* Sign-in: the table of postings (posting-stream.tsx). Soft at its far and
+   near edges, like a shallow depth of field. */
+.stream-fade {
+  mask-image: linear-gradient(to bottom, transparent 4%, black 34%, black 62%, transparent 96%);
+}
+.stream-row {
+  animation: stream var(--d, 60s) linear infinite;
+}
+.stream-rev {
+  animation-direction: reverse;
+}
+.stream-frame {
+  animation: frame-read 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.stream-dot {
+  animation: dot-blink 1.2s ease-in-out infinite;
+}
+.pick-in {
+  animation: pick-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 /* A hairline at the top of the page that fills as you scroll. */
 .scroll-progress {
   position: fixed;
@@ -340,6 +361,36 @@ html:has(.light-only) {
   from {
     translate: 0 0.5em;
     opacity: 0;
+    filter: blur(8px);
+  }
+}
+@keyframes stream {
+  to {
+    translate: -50% 0;
+  }
+}
+@keyframes frame-read {
+  0%,
+  100% {
+    scale: 1;
+  }
+  12% {
+    scale: 0.94;
+  }
+  30% {
+    scale: 1.03;
+  }
+}
+@keyframes dot-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes pick-in {
+  from {
+    opacity: 0;
+    translate: 0 -2.5rem;
+    scale: 0.9;
     filter: blur(8px);
   }
 }
