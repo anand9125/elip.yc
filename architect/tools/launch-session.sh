@@ -10,6 +10,8 @@ set -euo pipefail
 STEP="$1"; SLUG="$2"; SLOT="${3:-0}"
 # Worker sessions run on Opus (Anand, 2026-11-28). The orchestrator runs on Fable.
 MODEL="${WORKER_MODEL:-opus}"
+# Anand does not want Claude attribution in commits (2026-11-29).
+NO_ATTR="Do not add any Co-Authored-By line, any Generated-with line, or any mention of Claude to commit messages or pull request text."
 REPO=/home/anand/Dev/elip-yc
 WT_ROOT=/home/anand/Dev/elip-yc-worktrees
 step_lc=$(echo "$STEP" | tr '[:upper:]' '[:lower:]')
@@ -39,7 +41,7 @@ ENV
 # Shared secrets (OpenAI key and so on) live once in the main checkout.
 [ -f "$REPO/.env" ] && ln -sf "$REPO/.env" "$WT/.env"
 
-PROMPT="You are the worker session for step ${STEP} of the elip-yc project. Read CLAUDE.md, then read ${BRIEF} and execute it completely, start to finish, without asking the human anything. When every acceptance check passes, write ${PLAN}/reports/${STEP}.md, commit everything to your branch (${BRANCH}), and stop."
+PROMPT="You are the worker session for step ${STEP} of the elip-yc project. Read CLAUDE.md, then read ${BRIEF} and execute it completely, start to finish, without asking the human anything. When every acceptance check passes, write ${PLAN}/reports/${STEP}.md, commit everything to your branch (${BRANCH}), and stop. ${NO_ATTR}"
 
 tmux new-session -d -s "$TMUX_NAME" -c "$WT" -x 200 -y 50 \
   "claude --model $MODEL --permission-mode auto --name '${STEP} ${SLUG}' \

@@ -5,9 +5,10 @@ Updated by the orchestrator on every launch, report, return and merge.
 States: `planned` → `briefed` → `running` → `reported` → `merged`
 (or `returned` when sent back for fixes, `blocked` when stuck).
 
-**Now: PAUSED at Anand's request (2026-11-29, evening).** Read `RESUME.md`
-first. Phases 1 to 3 and L1 to L5 are complete and merged. L6, the final
-local gate, is nearly done and saved on its branch, not merged.
+**Now: the local build is merged (2026-11-29).** Phases 1 to 3 and L1 to L6
+are on `main`. Not verified: a full `make check` and `make e2e` on the
+final commit (skipped by Anand's decision). Production waits for Anand's
+word (A21).
 
 ## Phase 1: Core engine
 
@@ -60,7 +61,7 @@ local gate, is nearly done and saved on its branch, not merged.
 | L3 | Security and privacy review | merged | `l3-security` | `reports/L3.md` | 2026-11-29 |
 | L4 | UI and UX pass, both sides | merged | `l4-ui-ux` | `reports/L4.md` | 2026-11-29 |
 | L5 | Launch surface: landing, pricing, questions, legal, the name | merged | `l5-launch` | `reports/L5.md` | 2026-11-29, `aacd5c4` |
-| L6 | Final local gate and Anand's test checklist | PAUSED: walk-throughs, README, checklist and draft report done; final checks unfinished | `l6-final-gate` | `reports/L6.md` (draft, on its branch) | |
+| L6 | Final local gate and Anand's test checklist | merged (final full check and e2e not run, by Anand's decision) | `l6-final-gate` | `reports/L6.md` | 2026-11-29 |
 
 ## Phase 6: Production
 
@@ -156,3 +157,5 @@ Not started. Waits for Anand's word (A21).
 | 2026-11-29 | L6 passed both real walk-throughs and wrote the README and Anand's checklist; found and fixed five bugs on its branch. It overspent: 2.37 against a 2.00 limit, from eval cache misses (1.08) and periodic digests that `WORKER_PERIODIC=false` failed to pause (0.70). Told to make no further paid calls |
 | 2026-11-29 | The orchestrator started the app on main for Anand with `make demo`. The digest tick ran three paid match searches for sample people before and after a restart meant to pause it: 0.70 US dollars. One queued digest task cancelled. Cause: the pause setting does not work on main (fixed on the L6 branch) |
 | 2026-11-29 | **Paused at Anand's request.** L6 saved as a WIP commit on its branch; sessions closed; app and containers stopped. Spend 32.06 US dollars. `RESUME.md` rewritten with the exact state |
+| 2026-11-29 | Anand decided to skip the rerun of L6's final checks and asked for the digest fix and the merge. L6 added: the morning-digest tick is off in development unless `DIGEST_TICK_ENABLED=true`. Merged; the orchestrator ran `make lint` on the merged tree (exit 0). Last completed full runs: `make check` at L6 commit `55cdfa4` (1,261 backend, 92 web tests); `make e2e` at the L4 merge (33 tests) |
+| 2026-11-29 | A22: Anand does not want Claude listed as a contributor. No commit carries an attribution line from here on; the history is rewritten once to remove the existing lines, and force-pushed (a backup bundle is kept outside the repository) |

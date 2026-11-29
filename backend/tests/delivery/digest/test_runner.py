@@ -164,3 +164,42 @@ async def test_disabled_digest_writes_nothing(
     out = await run_digest(pid, DAY1, sender=console, run_matching=False)
     assert out.status is None
     assert await db.scalar(select(func.count()).select_from(Digest)) == 0
+
+
+async def test_digest_goes_to_the_sign_in_address_not_the_resume_one(
+    jobs_seeded: AsyncSession, console: ConsoleEmailSender
+) -> None:
+    """L6: the resume's email may be old or not theirs; the sign-in address is proven."""
+    from app.people.models import Profile
+
+    db = jobs_seeded
+    _, pid = await make_person(db, "signin@x.test", "IN")
+    await db.execute(
+        update(Profile).where(Profile.id == pid).values(contact_email="old@resume.test")
+    )
+    await add_kept(db, pid, await open_job_ids(db, 1))
+    await db.commit()
+    await run_digest(pid, DAY1, sender=console, run_matching=False)
+    (message,) = console.sent
+    assert message.to == "signin@x.test"
+
+
+async def test_a_rule_check_is_not_prefixed_twice(
+    jobs_seeded: AsyncSession, console: ConsoleEmailSender
+) -> None:
+    """L6: rule checks already read "Check: ..."; the email said "Check: Check: ..."."""
+    from app.matching.models import Match
+
+    db = jobs_seeded
+    _, pid = await make_person(db, "twice@x.test", "IN")
+    (mid,) = await add_kept(db, pid, await open_job_ids(db, 1))
+    await db.execute(
+        update(Match)
+        .where(Match.id == mid)
+        .values(to_check=['Check: salary not stated; you said: "at least 18 lakh"'])
+    )
+    await db.commit()
+    await run_digest(pid, DAY1, sender=console, run_matching=False)
+    (message,) = console.sent
+    assert "Check: Check:" not in message.text
+    assert "Check: salary not stated" in message.text

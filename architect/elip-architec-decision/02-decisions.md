@@ -34,6 +34,7 @@ lasting into this file.
 | A19 | Who decides | From here on every decision is the orchestrator's, including ones previously held for Anand. The limit Anand set stays fixed: the 50 US dollar OpenAI ceiling (A18). Code hosting is A20 | DECIDED (Anand, 2026-11-28) |
 | A20 | Code hosting | `main` is pushed to `github.com/anand9125/elip.yc` (a public repository Anand created). The orchestrator pushes `main` after every merge. Worker branches stay local | DECIDED (Anand, 2026-11-29) |
 | A21 | Local first | The whole product is finished, tested and polished on the local machine before any production work. Deployment, hosting, a domain and production monitoring wait until Anand has tested everything locally and says to go ahead. The orchestrator tells Anand when the local build is complete | DECIDED (Anand, 2026-11-29) |
+| A22 | Attribution | No Claude attribution in this repository: no `Co-Authored-By` or "Generated with" lines in commits. The existing lines are removed by rewriting the history once | DECIDED (Anand, 2026-11-29) |
 
 ## B. Orchestrator decisions
 
