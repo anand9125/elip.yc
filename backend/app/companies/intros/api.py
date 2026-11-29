@@ -57,8 +57,11 @@ async def request_introduction(
 
 @company_router.get("")
 async def list_for_role(
-    session: DbSession, membership: CurrentMember, role_id: Annotated[uuid.UUID, Query()]
+    session: DbSession,
+    membership: CurrentMember,
+    role_id: Annotated[uuid.UUID | None, Query()] = None,
 ) -> list[CompanyIntroduction]:
+    """One role's introductions with ``role_id``; without it, the organization's."""
     out = await service.list_for_role(session, membership, role_id)
     await session.commit()  # expiries and withdrawals found while listing
     return out

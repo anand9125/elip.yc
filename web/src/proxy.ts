@@ -12,8 +12,13 @@ import { SESSION_COOKIE, signInUrl } from "@/lib/api/client";
  */
 /** The public pages (L5), open to everyone. `/companies/join` stays signed-in. */
 const PUBLIC_PAGES = new Set(["/home", "/companies", "/pricing", "/questions", "/terms", "/privacy"]);
-const isPublic = (pathname: string) =>
-  PUBLIC_PAGES.has(pathname) || pathname.startsWith("/text/") || pathname.startsWith("/opengraph-image");
+/** P3-S8: a hosted job's public page (`/jobs/<slug>`) is open; its `/jobs/<slug>/apply` is not. */
+const PUBLIC_JOB = /^\/jobs\/[^/]+\/?$/;
+export const isPublic = (pathname: string) =>
+  PUBLIC_PAGES.has(pathname) ||
+  PUBLIC_JOB.test(pathname) ||
+  pathname.startsWith("/text/") ||
+  pathname.startsWith("/opengraph-image");
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -31,5 +36,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Every page except sign-in, the API rewrite, Next's own files and static files.
+  // Public pages (L5, and P3-S8's /jobs/<slug>) are let through in `isPublic`.
   matcher: ["/((?!sign-in|introductions/respond|api/|_next/|favicon.ico|.*\\.[a-zA-Z0-9]+$).*)"],
 };

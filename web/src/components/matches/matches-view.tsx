@@ -19,7 +19,9 @@ import {
 import Link from "next/link";
 import * as React from "react";
 
+import { ApplyPanel } from "@/components/applications/apply";
 import { TailorButton } from "@/components/tailoring/tailor-button";
+import { productName } from "@/lib/config";
 import { Badge } from "@/components/ui/badge";
 import { RetryButton } from "@/components/shell/retry-button";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -497,6 +499,11 @@ function MatchCard({
             )}
           </span>
           <span className="text-base font-semibold">{job?.title ?? "A job"}</span>
+          {job?.hosted && (
+            <Badge variant="success" className="w-fit" data-testid="hosted-badge">
+              Hiring through {productName}
+            </Badge>
+          )}
           {place && (
             <span className="text-muted-foreground flex items-center gap-1 text-sm">
               <MapPin className="size-3.5 shrink-0" aria-hidden /> {place}
@@ -538,8 +545,14 @@ function MatchCard({
             </div>
           )}
         </div>
+        {job?.hosted && !job.closed && open && <ApplyPanel jobId={match.job_id} />}
         <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-          {job?.url && (
+          {job?.hosted && job.public_path && (
+            <Link href={job.public_path} className={buttonVariants({ size: "sm", variant: "outline" })}>
+              <ExternalLink /> Job page
+            </Link>
+          )}
+          {job?.url && !job.hosted && (
             <a href={job.url} target="_blank" rel="noreferrer" className={buttonVariants({ size: "sm" })}>
               <ExternalLink /> View posting
             </a>

@@ -195,3 +195,18 @@ async def test_updated_at_moves_on_update(db: AsyncSession) -> None:
     await db.refresh(user)
     assert user.updated_at > first
     assert user.created_at <= first
+
+
+def test_operation_ids_are_unique() -> None:
+    """The generated web client keys operations by id; a duplicate silently types one
+    route with another's parameters (P3-S8: the company agent's routes)."""
+    import warnings
+    from collections import Counter
+
+    from app.main import create_app
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        doc = create_app().openapi()
+    ids = Counter(op["operationId"] for path in doc["paths"].values() for op in path.values())
+    assert [k for k, n in ids.items() if n > 1] == []

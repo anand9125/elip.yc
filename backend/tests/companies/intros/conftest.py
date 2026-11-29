@@ -114,7 +114,7 @@ async def make_world(
     world = World(org_id, f"meera@{domain}", role.id, job.id)
     for n in range(people):
         world.people.append(await make_person(db, n, job.id, domain.split(".")[0]))
-    db.add(Shortlist(role_id=role.id, entries=[p.match_id for p in world.people]))
+    db.add(Shortlist(role_id=role.id, entries=[p.match_id for p in world.people], status="done"))
     await db.flush()
     return world
 

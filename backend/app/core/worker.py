@@ -39,9 +39,12 @@ async def run_worker(*, wait: bool = True, queues: list[str] | None = None) -> N
     settings = get_settings()
     fake_replies.install()
     registry = queue_app.periodic_registry
-    if settings.is_test:
+    if settings.is_test or not settings.worker_periodic:
         # Tests run the worker to drain the queue; a cron slot falling inside a test
         # (jobs.refresh at 00, 06, 12, 18 UTC) must not fetch real boards (P2-S8).
+        # WORKER_PERIODIC=false does the same on purpose, e.g. during a gate walk (P3-S8).
+        if not settings.is_test:
+            logger.info("periodic jobs paused (WORKER_PERIODIC=false)")
         queue_app.periodic_registry = PeriodicRegistry()  # type: ignore[no-untyped-call]
     elif not job_refresh_enabled(settings):
         queue_app.perform_import_paths()  # type: ignore[no-untyped-call]

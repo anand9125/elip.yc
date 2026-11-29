@@ -1,0 +1,17 @@
+2026-11-28T22:55:45.689Z s1-access.mjs 14.4s $0.000000
+2026-11-28T22:56:07.360Z s2-invite.mjs 12.4s $0.000000
+2026-11-28T22:56:24.800Z s3-say.mjs "Hi, I need to hire a senior backend engineer for our claims platform." 8.8s $0.005872
+2026-11-28T22:56:37.489Z s3-say.mjs "They will own the claims and payouts backend end to end: the APIs, the ledger and the event pipeline." 5.1s $0.000539
+2026-11-28T22:56:44.940Z s3-say.mjs "Strong Python or Go and PostgreSQL, and they must have run Kafka or a similar queue in production." 4.6s $0.000582
+2026-11-28T22:56:54.025Z s3-say.mjs "Hybrid, three days a week in our Bengaluru office." 6.3s $0.000634
+2026-11-28T22:57:16.875Z s3-say.mjs "Senior level. Base pay is 40 to 55 lakh INR a year." 13.4s $0.003656
+2026-11-28T22:57:32.225Z s3-say.mjs "Looks good, publish it." 7.9s $0.008524
+2026-11-28T22:58:04.968Z s3-say.mjs "Show me the shortlist." 7.7s $0.009331
+2026-11-28T22:58:17.958Z s3-say.mjs "Why is the first person a fit, and would the role appeal to them?" 10.1s $0.003856
+2026-11-28T22:59:02.973Z s4-shortlist.mjs 8.6s $0.000000
+2026-11-28T23:01:12.603Z s5b-contact.mjs 4.4s $0.000000
+2026-11-28T23:02:09.567Z s6-apply.mjs 28.4s $0.005507
+2026-11-28T23:02:43.688Z s7-hire.mjs 10.1s $0.000000
+2026-11-28T23:03:20.217Z s7-hire.mjs 11.9s $0.115593
+2026-11-28T23:04:01.809Z s8-refunds.mjs 11.8s $0.000000
+2026-11-28T23:08:32.890Z s9-delete.mjs 245.0s $0.000000

@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Moon, Settings, Sun, SunMoon } from "lucide-react";
+import { LogOut, Moon, Settings, Shield, Sun, SunMoon } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -107,6 +107,12 @@ export function AccountMenu({ user, align = "end" }: { user: CurrentUser; align?
               <Settings aria-hidden />
               Settings
             </Link>
+            {user.role === "admin" && (
+              <Link role="menuitem" href="/admin" className={itemClass} onClick={() => setOpen(false)} data-testid="admin-link">
+                <Shield aria-hidden />
+                Admin
+              </Link>
+            )}
             <button
               role="menuitem"
               type="button"

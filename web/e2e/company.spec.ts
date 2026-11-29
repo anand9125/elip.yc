@@ -163,7 +163,7 @@ test("company side: access, team, role, shortlist, introduction, contact details
   await expect(page.getByTestId("invitations")).toContainText(colleague);
   await shots(page, "08-team-invite");
 
-  const token = await linkFromLog(colleague, /\/companies\/join\?token=([^\s&"]+)/);
+  const token = await linkFromLog(colleague, /\/company\/join\?token=([^\s&"]+)/);
   const col = await newPage(browser);
   await signIn(col, colleague, `/companies/join?token=${token}`);
   await expect(col).toHaveURL(/\/company\/join\?token=/);

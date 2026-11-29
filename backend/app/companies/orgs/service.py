@@ -21,13 +21,13 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import ColumnElement, column, delete, func, insert, or_, select, table, update
-from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 
 from app.companies.models import Organization, OrgMember
 from app.companies.orgs.models import OrgInvitation
 from app.contracts.enums import OrganizationAccess, OrgMemberRole, UserRole
+from app.core import audit as core_audit
 from app.core import userdata
 from app.core.auth import CurrentUser
 from app.core.auth_config import get_auth_settings
@@ -48,16 +48,6 @@ PENDING = OrganizationAccess.PENDING.value
 # Lightweight clauses for tables other modules own (no model import).
 _users = table("users", column("id"), column("role"))
 _companies = table("companies", column("id"), column("name"), column("domain"))
-_audit = table(
-    "audit_log",
-    column("id"),
-    column("actor_id"),
-    column("action"),
-    column("entity_type"),
-    column("entity_id"),
-    column("before", JSONB),
-    column("after", JSONB),
-)
 
 _DOMAIN = re.compile(r"^(?=.{3,255}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -116,16 +106,14 @@ async def audit(
     before: dict[str, Any] | None = None,
     after: dict[str, Any] | None = None,
 ) -> None:
-    await session.execute(
-        insert(_audit).values(
-            id=uuid7(),
-            actor_id=actor_id,
-            action=action,
-            entity_type=entity_type,
-            entity_id=entity_id,
-            before=before,
-            after=after,
-        )
+    await core_audit.record(
+        session,
+        action=action,
+        entity_type=entity_type,
+        entity_id=entity_id,
+        actor_id=actor_id,
+        before=before,
+        after=after,
     )
 
 
@@ -472,7 +460,7 @@ async def invite(
         session, actor.id, "org_invitation.created", "org_invitations", row.id,
         after={"email": email},
     )  # fmt: skip
-    link = f"{get_auth_settings().web_origin}/companies/join?token={invitation_token(row.id)}"
+    link = f"{get_auth_settings().web_origin}/company/join?token={invitation_token(row.id)}"
     await _send_email(
         email,
         f"Join {org.name}",

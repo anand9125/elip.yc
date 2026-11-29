@@ -8,6 +8,12 @@ set -euo pipefail
 cd "$(dirname "$0")/../backend"
 port=$1
 log=$2
+# Refuse anything but an e2e database: this script migrates and seeds, and
+# DB_NAME falls back to .env.session (the real-index copy) when unset.
+case "${DB_NAME:-}" in
+  *_e2e) ;;
+  *) echo "e2e-backend.sh: refusing to run on DB_NAME='${DB_NAME:-}' (must end in _e2e)" >&2; exit 64 ;;
+esac
 export LLM_PROVIDER=fake EMBEDDING_PROVIDER=fake FAKE_REPLIES=true
 # The helpers read sign-in codes from the API log: never depend on the mail catcher.
 export EMAIL_PROVIDER=console

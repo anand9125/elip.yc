@@ -29,6 +29,12 @@ export function notificationHref(n: Notification): string | null {
   // P3-S7: introduction requests open the person's Introductions page; answers open the company's.
   if (n.kind === "introduction_requested") return "/introductions";
   if (n.kind === "introduction_accepted" || n.kind === "introduction_declined") return "/company/introductions";
+  // P3-S8: applications. Members' notifications carry the role; the candidate's do not.
+  if (n.kind.startsWith("application_")) {
+    const p = n.payload as { role_id?: string; application_id?: string };
+    if (p.role_id) return `/company/roles/${p.role_id}?tab=applications`;
+    return p.application_id ? `/applications#application-${p.application_id}` : "/applications";
+  }
   if (n.kind !== "digest") return null;
   const p = n.payload as DigestPayload;
   const ids = (p.matches ?? []).map((m) => m.match_id).filter(Boolean);

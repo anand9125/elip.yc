@@ -7,6 +7,8 @@ import {
   Sparkles,
   Users,
   Briefcase,
+  Receipt,
+  Send,
   type LucideIcon,
 } from "lucide-react";
 
@@ -17,14 +19,17 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/chat", label: "Chat", icon: MessageSquare },
   { href: "/matches", label: "Matches", icon: Sparkles },
   { href: "/introductions", label: "Introductions", short: "Intros", icon: Handshake },
+  { href: "/applications", label: "Applications", short: "Applied", icon: Send },
   { href: "/resume", label: "Resume", icon: FileText },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 /** The company area, for a member of an approved organization. */
 export const COMPANY_NAV_ITEMS: NavItem[] = [
+  { href: "/company/chat", label: "Chat", icon: MessageSquare },
   { href: "/company/roles", label: "Roles", icon: Briefcase },
   { href: "/company/introductions", label: "Introductions", short: "Intros", icon: Handshake },
+  { href: "/company/hires", label: "Hires and fees", short: "Hires", icon: Receipt },
   { href: "/company/team", label: "Team", icon: Users },
   { href: "/company/profile", label: "Company", icon: Building2 },
 ];

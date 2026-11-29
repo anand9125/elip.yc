@@ -46,7 +46,7 @@ describe("access", () => {
     expect(sideFor("/company/roles/1")).toBe("company");
     expect(sideFor("/companyx")).toBe("candidate");
     expect(sideFor("/chat")).toBe("candidate");
-    expect(navFor("/company/roles", true).map((i) => i.label)).toEqual(["Roles", "Introductions", "Team", "Company"]);
+    expect(navFor("/company/roles", true).map((i) => i.label)).toEqual(["Chat", "Roles", "Introductions", "Hires and fees", "Team", "Company"]);
     expect(navFor("/company", false).map((i) => i.label)).toContain("Matches");
     expect(navFor("/chat", true).map((i) => i.label)).toContain("Introductions");
   });
