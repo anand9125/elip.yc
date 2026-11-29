@@ -2,9 +2,11 @@ import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import * as React from "react";
 
 import { OnboardingVideo } from "@/components/auth/onboarding-video";
 import { SignInForm } from "@/components/auth/sign-in-form";
+import { Tilt } from "@/components/auth/tilt";
 import { Brand } from "@/components/shell/brand";
 import { getProviders, getSession } from "@/lib/api/server";
 import { productName, productTagline } from "@/lib/config";
@@ -39,16 +41,27 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   return (
     <main className="light-only grid min-h-dvh gap-3 p-3 lg:h-dvh lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:grid-rows-[minmax(0,1fr)]">
       {/* The picture: the onboarding film, with the drawn scene behind it as a fallback. */}
-      <section className="bg-secondary relative flex min-h-64 flex-col overflow-hidden rounded-3xl lg:min-h-0">
+      <section className="panel-open bg-secondary relative flex min-h-64 flex-col overflow-hidden rounded-3xl [perspective:1400px] lg:min-h-0">
         <div className="absolute top-0 left-0 z-10 p-5 sm:p-7">
           <Brand href="/home" />
         </div>
-        <div className="relative min-h-64 flex-1">
+        <Tilt className="relative min-h-64 flex-1">
           <OnboardingVideo />
-        </div>
+        </Tilt>
         <div className="relative hidden items-end justify-between gap-6 p-7 lg:flex xl:p-9">
-          <p className="font-display max-w-[16ch] text-4xl leading-[1.02] tracking-[-0.025em] text-balance xl:text-5xl">
-            {lead} <em>{tail}</em>
+          <p className="rise font-display max-w-[16ch] text-4xl leading-[1.02] tracking-[-0.025em] text-balance xl:text-5xl">
+            {lead.split(" ").map((w, i) => (
+              <React.Fragment key={i}>
+                <span style={{ "--i": i + 4 } as React.CSSProperties}>{w}</span>{" "}
+              </React.Fragment>
+            ))}
+            <em className="rise">
+              {tail.split(" ").map((w, i) => (
+                <React.Fragment key={i}>
+                  <span style={{ "--i": i + 4 + lead.split(" ").length } as React.CSSProperties}>{w}</span>{" "}
+                </React.Fragment>
+              ))}
+            </em>
           </p>
         </div>
       </section>
@@ -61,7 +74,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
           </Link>
         </header>
         <div className="flex flex-1 items-start justify-center px-2 pt-6 pb-12 sm:items-center sm:px-5 sm:pt-0">
-          <div className="note-rise w-full max-w-sm">
+          <div className="w-full max-w-sm">
             {deleted && (
               <p role="status" className="bg-secondary mb-5 rounded-md p-3 text-sm" data-testid="account-deleted">
                 Your account and everything about it has been deleted. You have been signed out everywhere.
