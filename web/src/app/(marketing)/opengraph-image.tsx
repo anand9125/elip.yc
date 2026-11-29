@@ -13,8 +13,7 @@ export default function Image() {
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 80, background: "#fafafa", color: "#111111" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <svg width="72" height="72" viewBox="0 0 32 32">
-            <circle cx="12" cy="16" r="8" fill="none" stroke="#111111" strokeWidth="3" />
-            <circle cx="20" cy="16" r="8" fill="#111111" fillOpacity="0.35" stroke="#111111" strokeWidth="3" />
+            <path fill="#111111" fillRule="evenodd" d="M4 16a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z M12 16a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z" />
           </svg>
           <span style={{ fontSize: 56, fontWeight: 700 }}>{productName}</span>
         </div>
