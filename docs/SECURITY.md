@@ -51,7 +51,7 @@ plausible mistake or a second step; **Low** means hardening.
 
 ## Reviewed and found sound
 
-- **Who can reach what.** `test_access.py` walks all 126 operations in the
+- **Who can reach what.** `test_access.py` walks all 124 operations in the
   OpenAPI document as signed out, a neighbouring candidate, another
   organization, a pending organization, a plain member (owner-only routes)
   and the rightful caller. Someone else's object answers 404 everywhere; a
