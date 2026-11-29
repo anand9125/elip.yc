@@ -16,7 +16,7 @@ export default async function CompanyPage() {
   return (
     <>
       <PageHeader title="Hiring" description="Find people who fit a role, with the reason for each, and ask to be introduced." />
-      <PageBody className="max-w-2xl">
+      <PageBody>
         {me ? (
           <AccessScreen me={me} />
         ) : (

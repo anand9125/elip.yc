@@ -369,6 +369,9 @@ async def build_world(db: AsyncSession, client: httpx.AsyncClient) -> World:
         headers=oa,
     )
     assert r.status_code < 300, r.text
+    r = await client.get(f"/api/companies/organizations/{org_a.id}/invitations", headers=oa)
+    assert r.status_code == 200 and r.json(), r.text
+    invitation_id = r.json()[0]["id"]
 
     slug = (await client.get(f"/api/companies/roles/{role.id}/public-page", headers=oa)).json()
     w.ids = {
@@ -396,6 +399,7 @@ async def build_world(db: AsyncSession, client: httpx.AsyncClient) -> World:
         "hire_a": hire_id,
         "refund_a": refund_id,
         "claim_a": claim_id,
+        "invitation_a": invitation_id,
         "member_a_user": str(member_a.id),
         "member2_a_user": str(member2_a.id),
         "slug": (slug or {}).get("slug") or "",

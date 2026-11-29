@@ -1,0 +1,44 @@
+[
+  {
+    "screen": "admin-admin",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): a[aria-label=\"Introductions\"] | a[aria-label=\"Applications\"]"
+  },
+  {
+    "screen": "admin-admin",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:scrollable-region-focusable",
+    "detail": "Scrollable region must have keyboard access (1): .overflow-x-auto"
+  },
+  {
+    "screen": "admin-admin",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:color-contrast",
+    "detail": "Elements must meet minimum color contrast ratio thresholds (2): button[data-testid=\"reject\"] | .flex-wrap.gap-2:nth-child(2) > .bg-destructive.text-white.hover\\:bg-destructive\\/90"
+  },
+  {
+    "screen": "admin-admin",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (2): a[aria-label=\"Introductions\"] | a[aria-label=\"Applications\"]"
+  },
+  {
+    "screen": "admin-admin",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:scrollable-region-focusable",
+    "detail": "Scrollable region must have keyboard access (1): .overflow-x-auto"
+  },
+  {
+    "screen": "admin-admin",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:color-contrast",
+    "detail": "Elements must meet minimum color contrast ratio thresholds (2): button[data-testid=\"reject\"] | .flex-wrap.gap-2:nth-child(2) > .bg-destructive.text-white.hover\\:bg-destructive\\/90"
+  }
+]

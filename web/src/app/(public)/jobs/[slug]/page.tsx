@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Brand } from "@/components/shell/brand";
+import { PublicShell } from "@/components/shell/brand";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { getPublicJob, jsonLdScript, salaryLine } from "@/lib/api/public-jobs";
@@ -24,16 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/jobs/[slug]">): P
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="flex h-14 items-center border-b px-4 sm:px-8">
-        <Brand />
-      </header>
-      <main id="main" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6 sm:py-10">
-        {children}
-      </main>
-    </div>
-  );
+  return <PublicShell>{children}</PublicShell>;
 }
 
 /** A job a company hosts here, readable by anyone. Applying goes through sign-in and back. */

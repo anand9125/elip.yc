@@ -176,10 +176,15 @@ async def test_owner_edits_profile_and_hash_changes(client: httpx.AsyncClient) -
 
 async def test_profile_without_resume(client: httpx.AsyncClient) -> None:
     assert (await client.get(f"{API}/profile", headers=BOB)).status_code == 404
+    # L4: the web asks with optional=true and gets 204, not an error.
+    none = await client.get(f"{API}/profile", params={"optional": "true"}, headers=BOB)
+    assert none.status_code == 204 and none.content == b""
     data = expected("wei-tan").model_dump(mode="json")
     saved = await client.put(f"{API}/profile", headers=BOB, json=data)
     assert saved.status_code == 200
     assert (await client.get(f"{API}/profile", headers=BOB)).json()["id"] == saved.json()["id"]
+    got = await client.get(f"{API}/profile", params={"optional": "true"}, headers=BOB)
+    assert got.json()["id"] == saved.json()["id"]
 
 
 async def test_preferences_api_never_overwrites(

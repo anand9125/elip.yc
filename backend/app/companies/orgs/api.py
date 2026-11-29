@@ -293,6 +293,16 @@ async def list_invitations(session: Session, member: CurrentMember) -> list[Invi
     return [InvitationOut(id=r.id, email=r.email, expires_at=r.expires_at) for r in rows]
 
 
+@router.delete("/organizations/{organization_id}/invitations/{invitation_id}", status_code=204)
+async def revoke_invitation(
+    session: Session, user: User, member: CurrentMember, invitation_id: uuid.UUID
+) -> None:
+    """Owners only: the link stops working at once; the colleague is not told."""
+    _require_owner(member)
+    await service.revoke_invitation(session, user, member.organization_id, invitation_id)
+    await session.commit()
+
+
 @router.post(
     "/organizations/{organization_id}/invitations", response_model=InviteSentOut, status_code=202
 )

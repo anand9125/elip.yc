@@ -88,10 +88,33 @@ export function browserApi() {
   return browserClient;
 }
 
+/**
+ * Daily limits (L3) answer 429 with the code `quota_<action>`. Each gets one
+ * plain sentence: what the limit stopped, and when it can be done again.
+ */
+const QUOTA_MESSAGES: Record<string, string> = {
+  match_run: "You have searched for matches as often as we allow in one day. You can search again tomorrow; your matches so far stay here.",
+  chat_turn: "You have reached today's limit for chat messages. You can carry on tomorrow; nothing you said is lost.",
+  company_chat_turn: "Your team has reached today's limit for messages to the hiring assistant. You can carry on tomorrow.",
+  tailoring_draft: "You have started as many tailored resumes as we allow in one day. You can start another tomorrow.",
+  resume_upload: "You have uploaded as many resumes as we allow in one day. You can upload again tomorrow; your current profile stays.",
+  role_create: "Your team has created as many roles as we allow in one day. You can add another tomorrow.",
+  role_publish: "Your team has published as many roles as we allow in one day. You can publish this one tomorrow.",
+  shortlist_refresh: "This shortlist has been refreshed as often as we allow in one day. It will refresh again tomorrow.",
+};
+
+/** The plain message for a `quota_<action>` code, or null for any other code. */
+export function quotaMessage(code: string | null | undefined): string | null {
+  if (!code?.startsWith("quota_")) return null;
+  return QUOTA_MESSAGES[code.slice("quota_".length)] ?? "You have reached today's limit for this. You can try again tomorrow.";
+}
+
 /** The message to show for a failed call. */
 export function errorMessage(error: unknown, fallback = "Something went wrong. Try again."): string {
   if (error && typeof error === "object" && "error" in error) {
     const body = (error as ApiError).error;
+    const quota = quotaMessage(body?.code);
+    if (quota) return quota;
     if (body?.message) return body.message;
   }
   return fallback;

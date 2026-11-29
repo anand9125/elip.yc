@@ -13,8 +13,8 @@ export default async function AdminPage() {
   if (session.state !== "signed-in" || session.session.user.role !== "admin") notFound();
   return (
     <>
-      <PageHeader title="Admin" description="Company access, hires and fees, spend and job ingestion. Every action asks first and is recorded." />
-      <PageBody className="max-w-4xl">
+      <PageHeader width="wide" title="Admin" description="Company access, hires and fees, spend and job ingestion. Every action asks first and is recorded." />
+      <PageBody width="wide">
         <AdminConsole />
       </PageBody>
     </>

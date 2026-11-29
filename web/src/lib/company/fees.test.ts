@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { formatDate } from "@/lib/format";
+
 import { addBusinessDays, claimDeadline, feeSteps, money, percent } from "./fees";
 
 describe("fees", () => {
@@ -31,8 +33,8 @@ describe("fees", () => {
       { invoice_due_days: 14, refund_window_months: 3 },
     );
     expect(steps[0]).toBe("10% of the first-year base salary of INR 1,850,000 = INR 185,000.");
-    expect(steps.join(" ")).toContain("Due 2026-12-04: 14 days after the offer was signed.");
-    expect(steps.join(" ")).toContain("on or before 2027-03-01 (3 months from the start date)");
+    expect(steps.join(" ")).toContain(`Due ${formatDate("2026-12-04")}: 14 days after the offer was signed.`);
+    expect(steps.join(" ")).toContain(`on or before ${formatDate("2027-03-01")} (3 months from the start date)`);
   });
 
   it("says why there is no fee", () => {

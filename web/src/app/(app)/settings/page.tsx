@@ -25,7 +25,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} data-testid={`section-${id}`} className="grid gap-4 border-b py-6 first:pt-0 last:border-b-0 md:grid-cols-[14rem_1fr] md:gap-8">
+    <section id={id} aria-labelledby={`${id}-title`} data-testid={`section-${id}`} className="grid gap-4 border-b py-6 first:pt-0 last:border-b-0 lg:grid-cols-[14rem_1fr] lg:gap-8">
       <div>
         <h2 id={`${id}-title`} className="text-base font-semibold">
           {title}
@@ -44,7 +44,7 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" description="Your account, the morning email, who can see you, and your data." />
-      <PageBody className="max-w-4xl">
+      <PageBody>
         <Section id="account" title="Account" description="How you sign in.">
           <dl className="grid gap-3 text-sm sm:grid-cols-[8rem_1fr]">
             <dt className="text-muted-foreground">Email</dt>

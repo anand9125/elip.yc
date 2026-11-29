@@ -63,6 +63,12 @@ async function newPage(browser: Browser): Promise<Page> {
   return context.newPage();
 }
 
+/** A calendar day as the product shows it (lib/format.ts), in the e2e locale (en-US). */
+function dayText(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y as number, (m as number) - 1, d)).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" });
+}
+
 function isoDay(offset: number): string {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() + offset);
@@ -262,7 +268,9 @@ test("company gate: admin console, company chat, public page, application, hire 
   await form.getByLabel("Start date").fill(isoDay(-10));
   await form.getByLabel("First-year base salary").fill("1850000");
   await form.getByTestId("check-fee").click();
-  await expect(page.getByTestId("fee-preview")).toContainText(/No fee: The offer was signed on .*, before the introduction on .*, so this introduction does not carry a fee./);
+  await expect(page.getByTestId("fee-amount")).toHaveText("No fee is due for this hire");
+  await expect(page.getByTestId("fee-preview")).toContainText(/The offer was signed on .*, before the introduction on .*, so this introduction does not carry a fee./);
+  await expect(page.getByTestId("confirm-hire")).toHaveText("Record the hire");
   await form.getByLabel("Offer signed on").fill(isoDay(0));
   await form.getByLabel("Start date").fill(isoDay(0));
   await form.getByLabel("First-year base salary").fill("1850000");
@@ -271,12 +279,12 @@ test("company gate: admin console, company chat, public page, application, hire 
   const preview = page.getByTestId("fee-preview");
   await expect(preview.getByTestId("fee-amount")).toHaveText("Fee: INR 185,000");
   await expect(preview).toContainText("10% of the first-year base salary of INR 1,850,000 = INR 185,000.");
-  await expect(preview).toContainText(`Due ${isoDay(14)}: 14 days after the offer was signed.`);
+  await expect(preview).toContainText(`Due ${dayText(isoDay(14))}: 14 days after the offer was signed.`);
   await shots(page, "12-hire-fee-preview");
   await page.getByTestId("confirm-hire").click();
   const hire = page.getByTestId("hire").first();
   await expect(hire.getByTestId("hire-status")).toHaveText("Invoiced");
-  await expect(hire.getByTestId("invoice-due")).toHaveText(`due ${isoDay(14)}`);
+  await expect(hire.getByTestId("invoice-due")).toHaveText(`due ${dayText(isoDay(14))}`);
   const pdfHref = (await hire.getByTestId("invoice-pdf").getAttribute("href")) as string;
   const pdf = await page.request.get(pdfHref);
   expect(pdf.status()).toBe(200);

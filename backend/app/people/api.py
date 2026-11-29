@@ -11,7 +11,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, File, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Query, Response, UploadFile, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -139,11 +139,21 @@ async def get_resume(session: Session, user: User, resume_id: uuid.UUID) -> Resu
 # --- profile ------------------------------------------------------------------------
 
 
-@router.get("/profile")
-async def get_my_profile(session: Session, user: User) -> ProfileRecord:
-    """The signed-in user's profile. 404 until they upload a resume or save one."""
+@router.get(
+    "/profile",
+    response_model=ProfileRecord,
+    responses={204: {"description": "No profile yet (only with `optional=true`)"}},
+)
+async def get_my_profile(
+    session: Session, user: User, optional: bool = False
+) -> ProfileRecord | Response:
+    """The signed-in user's profile. 404 until they upload a resume or save one;
+    with ``optional=true`` the answer is 204 instead, so a brand-new person's
+    screens do not log a failed request (L4)."""
     row = await session.scalar(select(Profile).where(Profile.user_id == user.id))
     if row is None:
+        if optional:
+            return Response(status_code=204)
         raise NotFoundError("You have no profile yet.")
     return await profiles.to_record(session, row)
 

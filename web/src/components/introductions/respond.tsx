@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import * as React from "react";
 
 import { ErrorNote, Loading } from "@/components/company/states";
+import { buttonVariants } from "@/components/ui/button";
 import { IntroRequest } from "@/components/introductions/candidate-intros";
 import { browserApi } from "@/lib/api/client";
 import { companyError, type RespondPreview } from "@/lib/api/companies";
@@ -22,7 +24,19 @@ export function RespondByLink({ token, action }: { token: string | null; action:
       .then(({ data, error: e }) => (data ? setPreview(data) : setError(companyError(e, "We could not open this request."))));
   }, [token, action]);
 
-  if (error) return <ErrorNote message={error} />;
+  if (error)
+    return (
+      <div className="flex flex-col gap-3" data-testid="respond-error">
+        <ErrorNote message={error} />
+        <p className="text-muted-foreground text-sm">
+          The link may be incomplete or from an older email. Every request is also on your Introductions page, where
+          you can answer it.
+        </p>
+        <Link href="/introductions" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
+          Open your introductions
+        </Link>
+      </div>
+    );
   if (!preview) return <Loading label="Opening the request…" />;
 
   return (

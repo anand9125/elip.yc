@@ -298,7 +298,9 @@ export interface paths {
         };
         /**
          * Get My Profile
-         * @description The signed-in user's profile. 404 until they upload a resume or save one.
+         * @description The signed-in user's profile. 404 until they upload a resume or save one;
+         *     with ``optional=true`` the answer is 204 instead, so a brand-new person's
+         *     screens do not log a failed request (L4).
          */
         get: operations["people_get_my_profile"];
         /**
@@ -1336,6 +1338,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/companies/organizations/{organization_id}/invitations/{invitation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Revoke Invitation
+         * @description Owners only: the link stops working at once; the colleague is not told.
+         */
+        delete: operations["companies_revoke_invitation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/companies/hires/terms": {
         parameters: {
             query?: never;
@@ -1695,6 +1717,26 @@ export interface paths {
         put?: never;
         /** Decide Refund */
         post: operations["hires_decide_refund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/hires/claims/{claim_id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Claim Evidence
+         * @description The file a company attached to a prior-contact claim (admins only, L4).
+         */
+        get: operations["hires_claim_evidence"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5443,7 +5485,9 @@ export interface operations {
     };
     people_get_my_profile: {
         parameters: {
-            query?: never;
+            query?: {
+                optional?: boolean;
+            };
             header?: {
                 "X-Dev-User"?: string | null;
                 "X-Dev-Role"?: string | null;
@@ -5461,6 +5505,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProfileRecord"];
                 };
+            };
+            /** @description No profile yet (only with `optional=true`) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unauthorized */
             401: {
@@ -9446,6 +9497,57 @@ export interface operations {
             };
         };
     };
+    companies_revoke_invitation: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                invitation_id: string;
+                organization_id: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     companies_terms: {
         parameters: {
             query?: {
@@ -10609,6 +10711,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RefundOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hires_claim_evidence: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Dev-User"?: string | null;
+                "X-Dev-Role"?: string | null;
+            };
+            path: {
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Unauthorized */

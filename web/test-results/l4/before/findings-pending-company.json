@@ -1,0 +1,30 @@
+[
+  {
+    "screen": "pending-company-company-pending",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(3) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "pending-company-company-pending",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  },
+  {
+    "screen": "pending-company-company-pending",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(3) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "pending-company-company-pending",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .pt-3 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  }
+]

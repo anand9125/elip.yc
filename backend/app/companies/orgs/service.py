@@ -32,6 +32,7 @@ from app.core import userdata
 from app.core.auth import CurrentUser
 from app.core.auth_config import get_auth_settings
 from app.core.email import EmailMessage, get_email_sender
+from app.core.email_layout import Action, EmailLayout, Paragraph, layout_message
 from app.core.errors import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from app.core.ids import uuid7
 from app.core.users import get_user_email
@@ -117,13 +118,33 @@ async def audit(
     )
 
 
-async def _send_email(to: str | None, subject: str, text: str, kind: str) -> None:
+def org_email(
+    to: str, subject: str, paragraphs: list[str], kind: str, action: tuple[str, str] | None = None
+) -> EmailMessage:
+    """A company-access email in the shared layout (L4)."""
+    return layout_message(
+        EmailLayout(
+            title=subject,
+            blocks=[Paragraph(p) for p in paragraphs],
+            action=Action(*action) if action else None,
+        ),
+        to=to,
+        subject=subject,
+        tags={"kind": kind},
+    )
+
+
+async def _send_email(
+    to: str | None,
+    subject: str,
+    paragraphs: list[str],
+    kind: str,
+    action: tuple[str, str] | None = None,
+) -> None:
     if not to:
         return
     try:
-        await get_email_sender().send(
-            EmailMessage(to=to, subject=subject, text=text, tags={"kind": kind})
-        )
+        await get_email_sender().send(org_email(to, subject, paragraphs, kind, action))
     except Exception:  # the in-app notification is the record; email is best effort
         log.exception("orgs: could not send %s email", kind)
 
@@ -165,7 +186,12 @@ async def _owner_ids(session: AsyncSession, organization_id: uuid.UUID) -> list[
 
 
 async def _notify_owners(
-    session: AsyncSession, org: Organization, kind: str, subject: str, text: str
+    session: AsyncSession,
+    org: Organization,
+    kind: str,
+    subject: str,
+    paragraphs: list[str],
+    action: tuple[str, str] | None = None,
 ) -> None:
     from app.delivery import service as delivery
 
@@ -173,10 +199,13 @@ async def _notify_owners(
         "organization_id": str(org.id),
         "name": org.name,
         "reason": org.decision_reason,
+        "message": subject,
     }
     for owner_id in await _owner_ids(session, org.id):
         await delivery.notify(session, owner_id, kind, payload)
-        await _send_email(await get_user_email(session, owner_id), subject, text, kind)
+        await _send_email(
+            await get_user_email(session, owner_id), subject, paragraphs, kind, action
+        )
 
 
 # --- access requests and approval ----------------------------------------------------
@@ -250,8 +279,11 @@ async def approve(
         org,
         "organization.approved",
         f"{org.name} is approved",
-        f"Your company access for {org.name} ({org.domain}) is approved. You can sign in "
-        f"and start: {get_auth_settings().web_origin}/companies",
+        [
+            f"Your company access for {org.name} ({org.domain}) is approved.",
+            "Describe your first role in your own words and we will build its shortlist.",
+        ],
+        action=("Start hiring", f"{get_auth_settings().web_origin}/company"),
     )
     return org
 
@@ -278,7 +310,12 @@ async def reject(
         org,
         "organization.rejected",
         f"Your company access request for {org.name}",
-        f"We could not approve company access for {org.name} ({org.domain}).\n\nReason: {reason}",
+        [
+            f"We could not approve company access for {org.name} ({org.domain}).",
+            f"Reason: {reason}",
+            "If something has changed, reply to this email.",
+        ],
+        action=("See your request", f"{get_auth_settings().web_origin}/company"),
     )
     return org
 
@@ -468,10 +505,13 @@ async def invite(
     await _send_email(
         email,
         f"Join {org.name}",
-        f"You are invited to join {org.name} as a member.\n\n"
-        f"Sign in with this email address ({email}) and open:\n{link}\n\n"
-        f"The link works once and ends in {INVITATION_TTL.days} days.",
+        [
+            f"You are invited to join {org.name} as a member.",
+            f"Sign in with this email address ({email}), then open the link.",
+            f"The link works once and ends in {INVITATION_TTL.days} days.",
+        ],
         "org.invitation",
+        action=(f"Join {org.name}", link),
     )
     return row
 
@@ -491,6 +531,33 @@ async def list_invitations(
             .order_by(OrgInvitation.created_at)
         )
     )
+
+
+async def revoke_invitation(
+    session: AsyncSession, user: CurrentUser, organization_id: uuid.UUID, invitation_id: uuid.UUID
+) -> None:
+    """End an open invitation: its link stops working at once (L4)."""
+    row = await session.scalar(
+        select(OrgInvitation)
+        .where(
+            OrgInvitation.id == invitation_id,
+            OrgInvitation.organization_id == organization_id,
+        )
+        .with_for_update()
+    )
+    if row is None or row.revoked_at is not None:
+        raise NotFoundError("No such open invitation.")
+    if row.accepted_at is not None:
+        raise ConflictError(
+            "This invitation was already used. Remove the member instead.",
+            code="invitation_used",
+        )
+    row.revoked_at = now()
+    await session.flush()
+    await audit(
+        session, user.id, "org_invitation.revoked", "org_invitations", row.id,
+        before={"email": row.email},
+    )  # fmt: skip
 
 
 async def accept_invitation(session: AsyncSession, user: CurrentUser, token: str) -> OrgMember:

@@ -4,6 +4,7 @@ import { LogOut, Moon, Settings, Shield, Sun, SunMoon } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import type { NavItem } from "@/components/shell/nav";
 import { signOut } from "@/components/shell/sign-out";
 import type { CurrentUser } from "@/lib/api/client";
 import { setTheme, type Theme } from "@/lib/theme";
@@ -25,7 +26,16 @@ export function initials(user: Pick<CurrentUser, "name" | "email">): string {
 }
 
 /** The account button and its menu: who is signed in, settings, theme, sign out. */
-export function AccountMenu({ user, align = "end" }: { user: CurrentUser; align?: "start" | "end" }) {
+export function AccountMenu({
+  user,
+  align = "end",
+  extra = [],
+}: {
+  user: CurrentUser;
+  align?: "start" | "end";
+  /** Pages that are not in the phone tab bar (the menu holds them on a phone). */
+  extra?: NavItem[];
+}) {
   const [open, setOpen] = React.useState(false);
   const theme = useTheme();
   const [signingOut, setSigningOut] = React.useState(false);
@@ -76,16 +86,13 @@ export function AccountMenu({ user, align = "end" }: { user: CurrentUser; align?
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label={`Account menu for ${user.email}`}
         onClick={() => setOpen((value) => !value)}
         className="hover:bg-secondary flex items-center gap-2 rounded-md p-1.5 text-left text-sm"
       >
-        <span
-          aria-hidden
-          className="bg-accent text-accent-foreground grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold"
-        >
+        <span className="bg-accent text-accent-foreground grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold">
           {initials(user)}
         </span>
+        <span className="sr-only">Account menu for {user.email}</span>
       </button>
       {open && (
         <div
@@ -103,6 +110,12 @@ export function AccountMenu({ user, align = "end" }: { user: CurrentUser; align?
             <p className="text-muted-foreground truncate text-xs">{user.email}</p>
           </div>
           <div className="flex flex-col pt-1.5">
+            {extra.map(({ href, label, icon: Icon }) => (
+              <Link key={href} role="menuitem" href={href} className={itemClass} onClick={() => setOpen(false)}>
+                <Icon aria-hidden />
+                {label}
+              </Link>
+            ))}
             <Link role="menuitem" href="/settings" className={itemClass} onClick={() => setOpen(false)}>
               <Settings aria-hidden />
               Settings

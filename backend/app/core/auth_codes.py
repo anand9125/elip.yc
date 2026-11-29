@@ -30,7 +30,7 @@ from app.contracts.enums import AuthProvider, UserRole
 from app.core.auth_config import get_auth_settings
 from app.core.auth_models import AuthIdentity, OtpCode, User
 from app.core.config import get_settings
-from app.core.email import get_email_sender
+from app.core.email import EmailMessage, get_email_sender
 from app.core.email_layout import Action, Code, EmailLayout, Paragraph, layout_message, product_name
 from app.core.errors import AppError, RateLimitedError
 
@@ -98,6 +98,32 @@ async def _check_rate_limits(db: AsyncSession, email: str, ip_address: str | Non
             )
 
 
+def code_email(email: str, code: str) -> EmailMessage:
+    """The sign-in code email, in the shared layout."""
+    settings = get_auth_settings()
+    name = product_name(get_settings())
+    return layout_message(
+        EmailLayout(
+            title=f"Your {name} sign-in code",
+            preheader=f"{code} works once and expires in {settings.otp_ttl_minutes} minutes.",
+            blocks=[
+                Paragraph("Enter this code on the sign-in page:"),
+                Code(code),
+                Paragraph(
+                    f"It works once and expires in {settings.otp_ttl_minutes} minutes.",
+                    muted=True,
+                ),
+            ],
+            action=Action("Open the sign-in page", f"{settings.web_origin}/sign-in"),
+            footer="If you did not ask for it, you can ignore this email.",
+            product_name=name,
+        ),
+        to=email,
+        subject=f"{code} is your {name} sign-in code",
+        tags={"kind": "sign_in_code"},
+    )
+
+
 async def request_code(db: AsyncSession, email: str, *, ip_address: str | None) -> CodeRequested:
     settings = get_auth_settings()
     email = normalize_email(email)
@@ -121,30 +147,7 @@ async def request_code(db: AsyncSession, email: str, *, ip_address: str | None) 
     )
     await db.flush()
 
-    name = product_name(get_settings())
-    sign_in = f"{settings.web_origin}/sign-in"
-    await get_email_sender().send(
-        layout_message(
-            EmailLayout(
-                title=f"Your {name} sign-in code",
-                preheader=f"{code} works once and expires in {settings.otp_ttl_minutes} minutes.",
-                blocks=[
-                    Paragraph("Enter this code on the sign-in page:"),
-                    Code(code),
-                    Paragraph(
-                        f"It works once and expires in {settings.otp_ttl_minutes} minutes.",
-                        muted=True,
-                    ),
-                ],
-                action=Action("Open the sign-in page", sign_in),
-                footer="If you did not ask for it, you can ignore this email.",
-                product_name=name,
-            ),
-            to=email,
-            subject=f"{code} is your {name} sign-in code",
-            tags={"kind": "sign_in_code"},
-        )
-    )
+    await get_email_sender().send(code_email(email, code))
     return CodeRequested(
         expires_in_seconds=settings.otp_ttl_minutes * 60,
         resend_after_seconds=settings.otp_resend_after_seconds,

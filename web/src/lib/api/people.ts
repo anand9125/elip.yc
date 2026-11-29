@@ -1,5 +1,5 @@
 /** Types and the one multipart call for the resume, profile and preference screens. */
-import { CSRF_COOKIE, CSRF_HEADER, readCookie, signInUrl, type ApiError, type Schemas } from "./client";
+import { browserApi, CSRF_COOKIE, CSRF_HEADER, quotaMessage, readCookie, signInUrl, type ApiError, type Schemas } from "./client";
 
 export type ResumeDetail = Schemas["ResumeDetail"];
 export type ResumeOut = Schemas["ResumeOut"];
@@ -56,7 +56,7 @@ export function uploadResume(file: File, onProgress: (fraction: number) => void)
         ok: false,
         status: xhr.status,
         code,
-        message: UPLOAD_MESSAGES[code] ?? error?.message ?? "The upload failed. Try again.",
+        message: quotaMessage(code) ?? UPLOAD_MESSAGES[code] ?? error?.message ?? "The upload failed. Try again.",
       });
     };
     const form = new FormData();
@@ -80,4 +80,18 @@ export function fileProblem(file: File): string | null {
   if (file.size > 5 * 1024 * 1024) return UPLOAD_MESSAGES.resume_too_large ?? "File too large.";
   if (file.size === 0) return "That file is empty.";
   return null;
+}
+
+export type MyProfile = Schemas["ProfileRecord"];
+
+/**
+ * The signed-in person's profile, or null when they have none yet. Asks with
+ * `optional=true` (204 instead of 404), so a new person's screens log no failed
+ * request. `failed` is a real error (the API is down, the session ended).
+ */
+export async function myProfile(): Promise<{ profile: MyProfile | null; failed: boolean; error?: unknown }> {
+  const { data, error, response } = await browserApi().GET("/api/people/profile", { params: { query: { optional: true } } });
+  if (data) return { profile: data, failed: false };
+  if (response.status === 204 || response.status === 404) return { profile: null, failed: false };
+  return { profile: null, failed: true, error };
 }

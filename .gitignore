@@ -17,5 +17,10 @@ web/out/
 web/next-env.d.ts
 *.tsbuildinfo
 
-# Screenshots that every `make e2e` run regenerates (real-run folders stay tracked)
+# Screenshots that every `make e2e` run regenerates (real-run folders stay tracked,
+# and so do the L4 before/after evidence folders under web/test-results/l4/)
 web/test-results/screenshots/
+web/test-results/marketing/
+web/test-results/p3-company/
+web/test-results/p3-gate-e2e/
+web/test-results/l4-e2e/

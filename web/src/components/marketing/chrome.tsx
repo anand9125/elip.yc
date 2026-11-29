@@ -15,7 +15,7 @@ const link = "text-muted-foreground hover:text-foreground rounded-sm underline-o
 export function SiteHeader() {
   return (
     <header className="border-b">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 sm:px-6">
         <Wordmark />
         <nav aria-label="Main" className="order-3 w-full sm:order-2 sm:w-auto">
           <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
@@ -39,7 +39,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t">
-      <div className="text-muted-foreground mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="text-muted-foreground mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p>
           {productName}. Free for job seekers. Companies pay only on a hire.
         </p>

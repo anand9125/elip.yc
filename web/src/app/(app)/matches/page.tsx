@@ -13,7 +13,7 @@ export default async function MatchesPage({ searchParams }: PageProps<"/matches"
   return (
     <>
       <PageHeader title="Matches" description="Jobs picked for you, with the reasons. Jobs that break one of your rules never appear here." />
-      <PageBody className="max-w-5xl">
+      <PageBody>
         <MatchesView only={only} digestDate={digest} focus={focus} />
       </PageBody>
     </>

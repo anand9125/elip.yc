@@ -12,7 +12,7 @@ export default function ApplicationsPage() {
         title="Applications"
         description="Jobs you applied to here, what each company has done with your application, and the ones you can still withdraw."
       />
-      <PageBody className="max-w-3xl">
+      <PageBody>
         <MyApplications />
       </PageBody>
     </>

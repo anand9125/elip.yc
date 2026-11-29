@@ -155,7 +155,7 @@ export function PreferencesEditor({ profileId }: { profileId: string }) {
           onSave={(body) => save(body, editing === "new" ? null : editing)}
         />
       ) : (
-        <Button variant="outline" className="self-start" onClick={() => setEditing("new")}>
+        <Button variant="outline" className="h-auto min-h-10 self-start py-2 whitespace-normal" onClick={() => setEditing("new")}>
           <Plus /> Add a dealbreaker or preference
         </Button>
       )}

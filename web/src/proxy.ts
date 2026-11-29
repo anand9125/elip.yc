@@ -11,7 +11,7 @@ import { SESSION_COOKIE, signInUrl } from "@/lib/api/client";
  * send an expired session back to the same page.
  */
 /** The public pages (L5), open to everyone. `/companies/join` stays signed-in. */
-const PUBLIC_PAGES = new Set(["/home", "/companies", "/pricing", "/questions", "/terms", "/privacy"]);
+const PUBLIC_PAGES = new Set(["/home", "/companies", "/pricing", "/questions", "/terms", "/privacy", "/unsubscribe"]);
 /** P3-S8: a hosted job's public page (`/jobs/<slug>`) is open; its `/jobs/<slug>/apply` is not. */
 const PUBLIC_JOB = /^\/jobs\/[^/]+\/?$/;
 export const isPublic = (pathname: string) =>

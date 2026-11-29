@@ -1,0 +1,58 @@
+[
+  {
+    "screen": "applicant-applications",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "applicant-applications",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .px-1 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  },
+  {
+    "screen": "applicant-applications",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[type=\"button\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "applicant-applications",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .px-1 > .relative > .p-1\\.5.text-left[type=\"button\"]"
+  },
+  {
+    "screen": "applicant-matches",
+    "width": 360,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "applicant-matches",
+    "width": 1440,
+    "theme": "light",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .px-1 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  },
+  {
+    "screen": "applicant-matches",
+    "width": 360,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (3): .relative:nth-child(2) > .p-1\\.5.text-left[aria-haspopup=\"menu\"] | a[aria-label=\"Introductions\"]"
+  },
+  {
+    "screen": "applicant-matches",
+    "width": 1440,
+    "theme": "dark",
+    "kind": "axe:label-content-name-mismatch",
+    "detail": "Elements must have their visible text as part of their accessible name (1): .px-1 > .relative > .p-1\\.5.text-left[aria-haspopup=\"menu\"]"
+  }
+]

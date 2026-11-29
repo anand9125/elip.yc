@@ -29,6 +29,8 @@ import { browserApi, errorMessage } from "@/lib/api/client";
 import type { FeedbackAction, MatchView, RunStatus } from "@/lib/api/people";
 import { cn } from "@/lib/utils";
 import { label } from "@/lib/vocab";
+import { formatDate } from "@/lib/format";
+import { myProfile } from "@/lib/api/people";
 
 const POLL_MS = 1200;
 
@@ -77,11 +79,12 @@ export function MatchesView({ only, digestDate, focus }: { only?: string[]; dige
   React.useEffect(() => {
     void (async () => {
       const api = browserApi();
-      const profile = await api.GET("/api/people/profile");
-      if (!profile.data) {
-        setState(profile.response.status === 404 ? { kind: "no-profile" } : { kind: "error", message: errorMessage(profile.error) });
+      const mine = await myProfile();
+      if (!mine.profile) {
+        setState(mine.failed ? { kind: "error", message: errorMessage(mine.error) } : { kind: "no-profile" });
         return;
       }
+      const profile = { data: mine.profile };
       const latest = await api.GET("/api/matching/profiles/{profile_id}/runs/latest", {
         params: { path: { profile_id: profile.data.id } },
       });
@@ -243,7 +246,7 @@ export function MatchesView({ only, digestDate, focus }: { only?: string[]; dige
           {tab === "kept" && onlySet && (
             <div role="status" className="bg-accent/40 flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm" data-testid="digest-filter">
               <span>
-                The matches from your morning email{digestDate ? ` of ${new Date(`${digestDate}T00:00:00`).toLocaleDateString(undefined, { dateStyle: "medium" })}` : ""}.
+                The matches from your morning email{digestDate ? ` of ${formatDate(digestDate)}` : ""}.
               </span>
               <Link href="/matches" className="text-primary font-medium underline underline-offset-4">
                 Show all matches
@@ -348,7 +351,7 @@ function RunSummary({ run }: { run: RunStatus | null }) {
     <p className="text-muted-foreground text-sm" data-testid="run-summary">
       {run.state === "running"
         ? "Searching now…"
-        : `Last searched ${when.toLocaleString()}${seconds ? `, in ${seconds} s` : ""}. ${run.counts.kept} kept, ${run.counts.ruled_out} set aside.`}
+        : `Last searched ${formatDate(when.toISOString(), true)}${seconds ? `, in ${seconds} s` : ""}. ${run.counts.kept} kept, ${run.counts.ruled_out} set aside.`}
       {run.state !== "running" && runDetails(run).length > 0 && (
         <span className="block text-xs" data-testid="run-details">
           {runDetails(run).join(" ")}

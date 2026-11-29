@@ -11,10 +11,11 @@ export default async function CompanyIntroductionsPage() {
   return (
     <>
       <PageHeader
+        width="wide"
         title="Introductions"
         description="Everyone you asked to meet, by role. When someone says yes, their name and contact details appear here."
       />
-      <PageBody className="max-w-3xl">
+      <PageBody width="wide">
         <CompanyIntroductions />
       </PageBody>
     </>

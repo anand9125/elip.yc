@@ -3,7 +3,7 @@
  * lifecycle, shortlist and introduction states, and the team rules. Kept out
  * of the components so they are unit-tested.
  */
-import type { Schemas } from "./client";
+import { quotaMessage, type Schemas } from "./client";
 
 export type CompanyMe = Schemas["MeOut"];
 export type Organization = Schemas["OrganizationOut"];
@@ -156,6 +156,34 @@ export function anonymousHeader(p: ShortlistEntry["profile"]): { title: string; 
   return { title, meta };
 }
 
+/**
+ * Shortlist entries that read the same to a company (same headline, level,
+ * rounded years and fit label) are near-identical people: the company sees
+ * the first, and the rest fold under it (L4). Order is kept; each group
+ * starts at its first member's place.
+ */
+export function groupSimilar<T extends Pick<ShortlistEntry, "profile" | "label">>(entries: T[]): T[][] {
+  const groups = new Map<string, T[]>();
+  const order: T[][] = [];
+  for (const e of entries) {
+    const p = e.profile;
+    const key = [
+      (p.headline || p.current_title || "").trim().toLowerCase().replace(/\s+/g, " "),
+      p.seniority ?? "",
+      p.years_experience != null ? Math.round(p.years_experience) : "",
+      e.label ?? "",
+    ].join("|");
+    const group = groups.get(key);
+    if (group && key.split("|")[0]) group.push(e);
+    else {
+      const fresh = [e];
+      groups.set(key, fresh);
+      order.push(fresh);
+    }
+  }
+  return order;
+}
+
 // --- introductions --------------------------------------------------------------------
 
 export type IntroState = CompanyIntroduction["status"];
@@ -239,6 +267,8 @@ const ERROR_MESSAGES: Record<string, string> = {
 /** A friendly message for an API error code, else the API's own message. */
 export function companyError(error: unknown, fallback = "Something went wrong. Try again."): string {
   const body = (error as { error?: { code?: string; message?: string } } | null)?.error;
+  const quota = quotaMessage(body?.code);
+  if (quota) return quota;
   if (body?.code && ERROR_MESSAGES[body.code]) return ERROR_MESSAGES[body.code] as string;
   return body?.message || fallback;
 }

@@ -12,7 +12,7 @@ export default function IntroductionsPage() {
         title="Introductions"
         description="Companies hiring through us who would like to meet you. They see your name and contact details only if you say yes."
       />
-      <PageBody className="max-w-3xl">
+      <PageBody>
         <CandidateIntroductions />
       </PageBody>
     </>

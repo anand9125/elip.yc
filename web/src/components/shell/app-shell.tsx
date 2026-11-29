@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 import { AccountMenu } from "@/components/shell/account-menu";
 import { Brand } from "@/components/shell/brand";
-import { isActive, navFor, sideFor, type Side } from "@/components/shell/nav";
+import { isActive, navFor, phoneItems, phoneMenuItems, sideFor, type Side } from "@/components/shell/nav";
 import { NotificationBell } from "@/components/notifications/bell";
 import type { CurrentUser } from "@/lib/api/client";
 import { accessStage, type CompanyMe } from "@/lib/api/companies";
@@ -143,7 +143,7 @@ export function AppShell({
               </div>
             )}
             <NotificationBell />
-            <AccountMenu user={user} />
+            <AccountMenu user={user} extra={phoneMenuItems(items).filter((i) => i.href !== "/settings")} />
           </div>
         </header>
         <main id="main" tabIndex={-1} className="flex flex-1 flex-col pb-20 focus:outline-none md:pb-0">
@@ -157,18 +157,18 @@ export function AppShell({
         <nav
           aria-label="Main"
           className="bg-background/95 fixed inset-x-0 bottom-0 z-40 grid border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
-          style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+          style={{ gridTemplateColumns: `repeat(${phoneItems(items).length}, minmax(0, 1fr))` }}
         >
-          {items.map(({ href, label, short, icon: Icon }) => {
+          {phoneItems(items).map(({ href, label, short, icon: Icon }) => {
             const active = isActive(pathname, href);
             return (
               <Link
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                aria-label={label}
+                title={label}
                 className={cn(
-                  "flex flex-col items-center gap-1 py-2.5 text-xs",
+                  "flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs",
                   active ? "text-primary font-medium" : "text-muted-foreground",
                 )}
               >

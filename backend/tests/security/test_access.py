@@ -242,6 +242,9 @@ RULES: dict[str, Rule] = {
     f"POST {P}/companies/organizations/{{organization_id}}/invitations": Rule(
         "org_owner", ORG, body={"email": "another@acme.test"}
     ),
+    f"DELETE {P}/companies/organizations/{{organization_id}}/invitations/{{invitation_id}}": Rule(
+        "org_owner", {**ORG, "invitation_id": "invitation_a"}
+    ),
     # --- companies: hires and billing
     f"POST {P}/companies/hires": Rule(
         "org",
@@ -305,6 +308,7 @@ RULES: dict[str, Rule] = {
     f"POST {P}/admin/hires/claims/{{claim_id}}/decide": Rule(
         "admin", {"claim_id": "claim_a"}, body={"approve": False}
     ),
+    f"GET {P}/admin/hires/claims/{{claim_id}}/evidence": Rule("admin", {"claim_id": "claim_a"}),
     # --- candidate: introductions and applications
     f"GET {P}/introductions/respond": Rule(
         "public", {"token": "bad"}, note="signed token; see test_links"

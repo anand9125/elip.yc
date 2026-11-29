@@ -27,6 +27,7 @@ from app.core.account import build_export, delete_account
 from app.core.audit_models import AuditLog
 from app.core.auth_models import User
 from app.core.db import get_sessionmaker
+from app.core.email import ConsoleEmailSender, get_email_sender
 from app.core.errors import BadRequestError, ConflictError, NotFoundError
 from app.people.models import Profile
 
@@ -645,10 +646,27 @@ async def test_api_end_to_end_and_audit(
     assert r.status_code == 201, r.text
     claim_id = r.json()["id"]
     assert r.json()["evidence_file_name"] == "thread.txt"
+    # L4: admins download the evidence; the company side has no such route.
+    got = await client.get(f"/api/admin/hires/claims/{claim_id}/evidence", headers=ADMIN)
+    assert got.status_code == 200 and got.content == b"We spoke in August"
+    assert 'attachment; filename="thread.txt"' in got.headers["content-disposition"]
+    assert (
+        await client.get(f"/api/admin/hires/claims/{claim_id}/evidence", headers=h)
+    ).status_code == 403
+    outbox = get_email_sender()
+    assert isinstance(outbox, ConsoleEmailSender)
+    outbox.sent.clear()
     r = await client.post(
-        f"/api/admin/hires/claims/{claim_id}/decide", json={"approve": False}, headers=ADMIN
+        f"/api/admin/hires/claims/{claim_id}/decide",
+        json={"approve": False, "reason": "The thread is after the introduction."},
+        headers=ADMIN,
     )
     assert r.json()["status"] == "rejected"
+    # L4: the company hears about the decision, in the shared layout.
+    [mail] = [m for m in outbox.sent if m.to == acme.email]
+    assert mail.subject.startswith("Prior-contact claim not accepted")
+    assert mail.html and "The thread is after the introduction." in mail.text
+    assert "/company/hires" in mail.text
 
     r = await client.post(
         "/api/companies/hires",
@@ -697,6 +715,7 @@ async def test_api_end_to_end_and_audit(
         f"/api/admin/hires/refunds/{r.json()['id']}/decide", json={"approve": True}, headers=ADMIN
     )
     assert r.json()["status"] == "approved"
+    assert any(m.to == acme.email and m.subject.startswith("Refund approved") for m in outbox.sent)
     account = (await client.get("/api/companies/hires/account", headers=h)).json()
     assert account["balances"] == [
         {"currency": "EUR", "billed": 0, "paid": 9_500, "outstanding": -9_500}

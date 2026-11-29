@@ -42,9 +42,9 @@ p{margin:0 0 12px;}
 .item-title{font-weight:bold;font-size:16px;margin:0 0 2px;}
 .code{font-family:Menlo,Consolas,monospace;font-size:28px;letter-spacing:6px;font-weight:bold;
 background:#f0f0ec;border-radius:6px;padding:12px 16px;display:inline-block;margin:4px 0 16px;}
-.btn{display:inline-block;background:#1f1f1f;color:#ffffff !important;text-decoration:none;
+.btn{display:inline-block;background:#0f5f68;color:#ffffff !important;text-decoration:none;
 padding:10px 18px;border-radius:6px;font-weight:bold;}
-a{color:#1f5fbf;}
+a{color:#0f5f68;}
 .foot{font-size:12px;color:#6f6f6a;margin:16px 4px 0;}
 @media (prefers-color-scheme: dark){
 body{background:#161615 !important;color:#ececea !important;}
@@ -53,8 +53,8 @@ body{background:#161615 !important;color:#ececea !important;}
 .muted,.foot{color:#a9a9a3 !important;}
 .item{border-color:#3a3a37 !important;}
 .code{background:#2b2b29 !important;color:#ececea !important;}
-.btn{background:#ececea !important;color:#161615 !important;}
-a{color:#8ab4f8 !important;}
+.btn{background:#7cc7d0 !important;color:#0d2326 !important;}
+a{color:#7cc7d0 !important;}
 }
 """
 
@@ -90,12 +90,29 @@ class Item:
 
 
 @dataclass(frozen=True)
+class Link:
+    """A secondary link on a line of its own, such as "Say no"."""
+
+    label: str
+    url: str
+    before: str = ""  # text before the link on the same line
+
+
+@dataclass(frozen=True)
+class Bullets:
+    """A short list; ``heading`` is a line above it."""
+
+    items: Sequence[str]
+    heading: str | None = None
+
+
+@dataclass(frozen=True)
 class Action:
     label: str
     url: str
 
 
-Block = Paragraph | Code | Item
+Block = Paragraph | Code | Item | Link | Bullets
 
 
 @dataclass(frozen=True)
@@ -122,6 +139,18 @@ def _html_block(block: Block) -> str:
         return f"<p{cls}>{escape(block.text)}</p>"
     if isinstance(block, Code):
         return f'<div class="code">{escape(block.value)}</div>'
+    if isinstance(block, Link):
+        return (
+            f'<p>{escape(block.before)}<a href="{escape(block.url)}">{escape(block.label)}</a></p>'
+        )
+    if isinstance(block, Bullets):
+        head = (
+            f'<p style="margin:0 0 4px"><strong>{escape(block.heading)}</strong></p>'
+            if block.heading
+            else ""
+        )
+        items = "".join(f'<li style="margin:0 0 4px">{escape(x)}</li>' for x in block.items)
+        return f'{head}<ul style="margin:0 0 12px;padding-left:20px">{items}</ul>'
     lines = "".join(f'<p class="muted" style="margin:2px 0">{escape(x)}</p>' for x in block.lines)
     link = ""
     if block.link_url:
@@ -135,6 +164,12 @@ def _text_block(block: Block) -> str:
         return block.text
     if isinstance(block, Code):
         return f"    {block.value}"
+    if isinstance(block, Link):
+        return f"{block.before}{block.label}: {block.url}"
+    if isinstance(block, Bullets):
+        return "\n".join(
+            ([block.heading] if block.heading else []) + [f"- {x}" for x in block.items]
+        )
     head = f"{block.number}. {block.title}" if block.number is not None else block.title
     out = [head, *(f"   {x}" for x in block.lines)]
     if block.link_url:
@@ -210,9 +245,11 @@ def layout_message(
 __all__ = [
     "Action",
     "Block",
+    "Bullets",
     "Code",
     "EmailLayout",
     "Item",
+    "Link",
     "Paragraph",
     "layout_message",
     "product_name",

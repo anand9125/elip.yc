@@ -18,6 +18,7 @@ import {
 } from "@/lib/api/people";
 import { cn } from "@/lib/utils";
 import { SENIORITIES, label } from "@/lib/vocab";
+import { myProfile } from "@/lib/api/people";
 
 type Stage =
   | { kind: "loading" }
@@ -34,7 +35,7 @@ export function ResumeFlow() {
   const [uploadError, setUploadError] = React.useState<string | null>(null);
 
   const loadProfile = React.useCallback(async (resume: ResumeDetail | null) => {
-    const { data } = await browserApi().GET("/api/people/profile");
+    const { profile: data } = await myProfile();
     if (data) setStage({ kind: "review", resume, profile: data });
     else setStage({ kind: "empty" });
   }, []);

@@ -89,7 +89,7 @@ function Field({ label: text, unknown, children }: { label: string; unknown: boo
       <span className="flex items-center gap-2">
         {text}
         {unknown && (
-          <span className="text-muted-foreground bg-secondary rounded px-1.5 py-0.5 text-[11px] font-normal" data-testid="unknown">
+          <span className="text-muted-foreground bg-secondary rounded px-1.5 py-0.5 text-xs font-normal" data-testid="unknown">
             Unknown
           </span>
         )}

@@ -9,6 +9,7 @@ import { UNREAD_EVENT } from "@/components/notifications/bell";
 import { Button } from "@/components/ui/button";
 import { browserApi, errorMessage, type Schemas } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/format";
 
 type Notification = Schemas["NotificationView"];
 
@@ -35,6 +36,10 @@ export function notificationHref(n: Notification): string | null {
     if (p.role_id) return `/company/roles/${p.role_id}?tab=applications`;
     return p.application_id ? `/applications#application-${p.application_id}` : "/applications";
   }
+  // L4: company access decisions, and admin decisions on refunds and claims.
+  if (n.kind.startsWith("organization.")) return "/company";
+  if (n.kind === "hire_refund_decided" || n.kind === "prior_contact_claim_decided") return "/company/hires";
+  if (n.kind === "match_run_done") return "/matches";
   if (n.kind !== "digest") return null;
   const p = n.payload as DigestPayload;
   const ids = (p.matches ?? []).map((m) => m.match_id).filter(Boolean);
@@ -58,13 +63,23 @@ function describe(n: Notification): { title: string; body: string | null } {
         : names.join(" · ") + (count > names.length ? ` and ${count - names.length} more` : "");
     return { title, body };
   }
-  const { message, role_title } = n.payload as { message?: unknown; role_title?: unknown };
-  const body = n.kind === "introduction_requested" && typeof role_title === "string" ? `About their ${role_title} role. Open to answer.` : null;
-  return { title: typeof message === "string" ? message : "Update", body };
+  const { message, role_title, name, reason } = n.payload as { message?: unknown; role_title?: unknown; name?: unknown; reason?: unknown };
+  const body =
+    n.kind === "introduction_requested" && typeof role_title === "string"
+      ? `About their ${role_title} role. Open to answer.`
+      : n.kind === "organization.rejected" && typeof reason === "string"
+        ? `Reason: ${reason}`
+        : null;
+  // Older rows written before every kind carried a message (L4).
+  const fallback: Record<string, string> = {
+    "organization.approved": `${typeof name === "string" ? name : "Your company"} is approved`,
+    "organization.rejected": `Company access for ${typeof name === "string" ? name : "your company"} was not approved`,
+  };
+  return { title: typeof message === "string" ? message : (fallback[n.kind] ?? "Update"), body };
 }
 
 function when(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return formatDate(iso, true);
 }
 
 export function NotificationList() {
