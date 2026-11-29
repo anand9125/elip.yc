@@ -1,4 +1,5 @@
-# One command per job. `make check` is the gate (there is no hosted CI).
+# One command per job. `make check` is the local gate; hosted CI runs the same checks
+# (.github/workflows/ci.yml).
 # DB_NAME, API_PORT and WEB_PORT come from the environment, then .env.session,
 # then the defaults (elip_dev, 8100, 3100). See scripts/dev-env.sh.
 SHELL := /bin/bash
