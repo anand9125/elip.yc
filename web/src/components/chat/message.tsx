@@ -282,7 +282,7 @@ const runIdOf = (r: unknown): string | null => { const v = (r as { run_id?: unkn
  * matches as picks. While it runs, say so; if it ends with none, say that.
  */
 function LivePicks({ runId }: { runId: string | null }) {
-  const [state, setState] = React.useState<{ kind: "running" } | { kind: "done"; picks: MatchCard[] } | { kind: "failed" }>({ kind: "running" });
+  const [state, setState] = React.useState<{ kind: "running" } | { kind: "done"; picks: MatchCard[]; why: string } | { kind: "failed" }>({ kind: "running" });
   React.useEffect(() => {
     let stop = false;
     let timer = 0;
@@ -318,7 +318,17 @@ function LivePicks({ runId }: { runId: string | null }) {
         label: m.label ?? null,
         headline_reason: m.headline_reason,
       }));
-      setState({ kind: "done", picks });
+      // With nothing to show, say what happened to the search rather than a stock line.
+      const c = run.data.counts;
+      const why =
+        run.data.state === "failed"
+          ? "The search stopped with an error before it finished."
+          : c.eligible === 0
+            ? "There were no open jobs to read yet, so there is nothing to pick from."
+            : c.judged === 0 && c.removed_by_dealbreaker > 0
+              ? `I read ${c.eligible.toLocaleString()} jobs, and your dealbreakers set all of them aside.`
+              : `I read ${c.eligible.toLocaleString()} jobs and looked closely at ${c.judged.toLocaleString()}; none was a good enough fit.`;
+      setState({ kind: "done", picks, why });
     }
     void load();
     return () => {
@@ -335,8 +345,8 @@ function LivePicks({ runId }: { runId: string | null }) {
     );
   if (state.kind === "failed" || state.picks.length === 0)
     return (
-      <p className="text-muted-foreground text-sm">
-        {state.kind === "failed" ? "The search could not be read here." : "Nothing cleared the bar this time. I will keep looking."}{" "}
+      <p className="text-muted-foreground text-sm" data-testid="picks-none">
+        {state.kind === "failed" ? "The search could not be read here." : state.why}{" "}
         <Link href="/matches" className="text-foreground font-medium underline underline-offset-4">See Matches</Link>
       </p>
     );
