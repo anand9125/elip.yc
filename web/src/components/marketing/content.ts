@@ -41,7 +41,7 @@ const day = (y: number, m: number, d: number) =>
 const p = (text: string): Block => ({ kind: "p", text });
 const list = (...items: string[]): Block => ({ kind: "list", items });
 
-export const CANDIDATE_START: Action = { label: "Start with your resume", href: "/sign-in?next=%2Fresume" };
+export const CANDIDATE_START: Action = { label: "Start with your resume", href: "/sign-in?next=%2Fwelcome" };
 export const COMPANY_START: Action = { label: "Ask for access", href: "/sign-in?next=%2Fcompany" };
 
 const home: Page = {

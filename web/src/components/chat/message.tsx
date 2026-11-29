@@ -47,7 +47,7 @@ export function Message({
   if (item.kind === "user") {
     return (
       <div className="flex justify-end" data-testid="user-message">
-        <div className="bg-primary text-primary-foreground max-w-[85%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm whitespace-pre-wrap break-words">
+        <div className="msg-in bg-secondary max-w-[85%] rounded-3xl rounded-br-lg px-5 py-3 text-base whitespace-pre-wrap break-words">
           <span className="sr-only">You said: </span>
           {item.text}
         </div>
@@ -82,7 +82,7 @@ function Reply({
   });
   return (
     <article
-      className="flex max-w-full flex-col gap-2 text-sm"
+      className="flex max-w-full flex-col gap-3 text-base"
       data-testid="assistant-message"
       data-status={item.status}
       aria-busy={streaming}
@@ -167,14 +167,14 @@ function ToolLine({ part, hide }: { part: ToolPart; hide: Set<string> }) {
         {part.state === "failed" && part.error && <span className="text-muted-foreground">: {part.error}</span>}
       </p>
       {cards.matches.length > 0 && (
-        <ul className="grid gap-2 sm:grid-cols-2" aria-label="Matches">
+        <ul className="grid gap-3 sm:grid-cols-2" aria-label="Matches">
           {cards.matches.slice(0, 6).map((m) => (
             <MatchResult key={m.match_id} match={m} />
           ))}
         </ul>
       )}
       {cards.jobs.length > 0 && (
-        <ul className="grid gap-2 sm:grid-cols-2" aria-label="Jobs">
+        <ul className="grid gap-3 sm:grid-cols-2" aria-label="Jobs">
           {cards.jobs.slice(0, 6).map((j) => (
             <JobResult key={j.job_id} job={j} />
           ))}
@@ -265,24 +265,34 @@ function CompanyResult({ cards }: { cards: CompanyCards }) {
   );
 }
 
+/** A company's initial on a tile, standing in for a logo. */
+function Monogram({ name }: { name?: string | null }) {
+  return (
+    <span aria-hidden className="font-display bg-secondary grid size-8 shrink-0 place-items-center rounded-lg border text-base">
+      {(name ?? "?").trim()[0]?.toUpperCase() ?? "?"}
+    </span>
+  );
+}
+
 function MatchResult({ match }: { match: MatchCard }) {
   return (
     <li>
       <Link
         href={`/matches?match=${encodeURIComponent(match.match_id)}`}
-        className="bg-card hover:bg-secondary focus-visible:outline-ring flex h-full flex-col gap-1 rounded-lg border p-3 focus-visible:outline-2"
+        className="msg-in bg-card hover:border-foreground/40 focus-visible:outline-ring flex h-full flex-col gap-1.5 rounded-2xl border p-4 text-sm transition-[border-color,translate] duration-200 hover:-translate-y-0.5 focus-visible:outline-2"
         data-testid="match-result"
       >
         <span className="flex flex-wrap items-center gap-2">
-          <span className="text-muted-foreground text-xs">{match.company}</span>
+          <Monogram name={match.company} />
+          <span className="text-muted-foreground text-sm">{match.company}</span>
           {match.status === "set_aside" ? (
             <Badge variant="outline">Set aside</Badge>
           ) : (
             match.label && <Badge variant="outline">{label(match.label)}</Badge>
           )}
         </span>
-        <span className="font-medium">{match.title ?? "A job"}</span>
-        <span className="text-muted-foreground line-clamp-2 text-xs">{stripCite(match.headline_reason)}</span>
+        <span className="text-base font-semibold">{match.title ?? "A job"}</span>
+        <span className="text-muted-foreground line-clamp-2 text-sm leading-relaxed">{stripCite(match.headline_reason)}</span>
       </Link>
     </li>
   );
@@ -292,8 +302,11 @@ function JobResult({ job }: { job: JobCard }) {
   const place = [job.locations?.slice(0, 2).join(" · "), job.work_mode ? label(job.work_mode) : null].filter(Boolean).join(" — ");
   const body = (
     <>
-      <span className="text-muted-foreground text-xs">{job.company}</span>
-      <span className="font-medium">{job.title}</span>
+      <span className="flex items-center gap-2">
+        <Monogram name={job.company} />
+        <span className="text-muted-foreground text-sm">{job.company}</span>
+      </span>
+      <span className="text-base font-semibold">{job.title}</span>
       {place && (
         <span className="text-muted-foreground flex items-center gap-1 text-xs">
           <MapPin className="size-3" aria-hidden /> {place}
@@ -301,11 +314,11 @@ function JobResult({ job }: { job: JobCard }) {
       )}
     </>
   );
-  const cls = "bg-card flex h-full flex-col gap-1 rounded-lg border p-3";
+  const cls = "msg-in bg-card flex h-full flex-col gap-1.5 rounded-2xl border p-4 text-sm transition-[border-color,translate] duration-200";
   return (
     <li>
       {job.url && /^https?:\/\//.test(job.url) ? (
-        <a href={job.url} target="_blank" rel="noreferrer noopener" className={cn(cls, "hover:bg-secondary focus-visible:outline-ring focus-visible:outline-2")} data-testid="job-result">
+        <a href={job.url} target="_blank" rel="noreferrer noopener" className={cn(cls, "hover:border-foreground/40 focus-visible:outline-ring hover:-translate-y-0.5 focus-visible:outline-2")} data-testid="job-result">
           {body}
           <span className="text-primary mt-1 flex items-center gap-1 text-xs">
             <ExternalLink className="size-3" aria-hidden /> View posting

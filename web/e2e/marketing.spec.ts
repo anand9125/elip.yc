@@ -62,13 +62,13 @@ test("legal pages are marked as drafts", async ({ page }) => {
   }
 });
 
-test("home: the main action leads to sign-in, then to the resume page", async ({ page }) => {
+test("home: the main action leads to sign-in, then to the setup", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("preview-match")).toBeVisible();
   await expect(page.getByTestId("preview-set-aside")).toBeVisible();
   await expect(page.getByTestId("preview-diff")).toBeVisible();
   await page.getByTestId("primary-action").first().click();
-  await expect(page).toHaveURL(/\/sign-in\?next=%2Fresume$/);
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fwelcome$/);
 });
 
 test("companies: ask for access leads into the real access request", async ({ page }) => {
@@ -95,6 +95,6 @@ test("signed-in people at / still go to the app, and the header is keyboard-usab
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await signIn(page, `l5-home-${Date.now()}@example.com`, "/");
   // Sign-in returns to "/", which for a signed-in person is the app, not the home page.
-  await expect(page).toHaveURL(/\/(resume|chat)$/);
+  await expect(page).toHaveURL(/\/(welcome|chat)$/);
   await expect(page.getByTestId("primary-action")).toHaveCount(0);
 });

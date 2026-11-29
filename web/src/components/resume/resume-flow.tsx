@@ -30,8 +30,24 @@ type Stage =
 
 const POLL_MS = 1500;
 
-export function ResumeFlow() {
+/** Where the flow is, for a page that lays itself out around it. */
+export type ResumeStage = Stage["kind"];
+
+/** What a page gets when it draws the "read" stage itself (the first-run setup does). */
+export type ReviewContext = { profile: ProfileRecord; resume: ResumeDetail | null; replace: (file: File) => void; replaceError: string | null };
+
+export function ResumeFlow({
+  onStage,
+  review,
+}: {
+  onStage?: (stage: ResumeStage) => void;
+  /** Draw the stage after the resume is read, instead of the full review form. */
+  review?: (ctx: ReviewContext) => React.ReactNode;
+} = {}) {
   const [stage, setStage] = React.useState<Stage>({ kind: "loading" });
+  React.useEffect(() => {
+    onStage?.(stage.kind);
+  }, [stage.kind, onStage]);
   const [uploadError, setUploadError] = React.useState<string | null>(null);
 
   const loadProfile = React.useCallback(async (resume: ResumeDetail | null) => {
@@ -121,23 +137,29 @@ export function ResumeFlow() {
   return (
     <div className="flex flex-col gap-8">
       {stage.kind === "review" ? (
-        <ProfileReview stage={stage} onReplace={onFile} uploadError={uploadError} />
+        review ? (
+          review({ profile: stage.profile, resume: stage.resume, replace: onFile, replaceError: uploadError })
+        ) : (
+          <ProfileReview stage={stage} onReplace={onFile} uploadError={uploadError} />
+        )
       ) : (
         <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
-          <UploadBox
-            onFile={onFile}
-            busy={stage.kind === "uploading" || stage.kind === "parsing"}
-            error={uploadError}
-          />
+          {stage.kind !== "uploading" && stage.kind !== "parsing" && <UploadBox onFile={onFile} busy={false} error={uploadError} />}
           {stage.kind === "uploading" && (
-            <Progress label={`Uploading ${stage.fileName}`} value={stage.progress} />
+            <div className="msg-in bg-card flex flex-col gap-5 rounded-3xl border p-6">
+              <Progress label={`Uploading ${stage.fileName}`} value={stage.progress} />
+            </div>
           )}
           {stage.kind === "parsing" && (
-            <div role="status" className="bg-card flex items-start gap-3 rounded-lg border p-4 text-sm">
-              <Loader2 className="text-primary mt-0.5 size-4 shrink-0 animate-spin" />
-              <div>
-                <p className="font-medium">Reading {stage.resume.file_name ?? "your resume"}…</p>
-                <p className="text-muted-foreground">
+            <div role="status" className="msg-in bg-card relative flex items-start gap-4 overflow-hidden rounded-3xl border p-6 text-sm">
+              {/* A line of light passing down the card while the file is read. */}
+              <span aria-hidden className="scan-line bg-foreground/[0.06] absolute inset-x-0 top-0 h-16" />
+              <span aria-hidden className="bg-secondary relative grid size-12 shrink-0 place-items-center rounded-2xl border">
+                <Loader2 className="size-5 animate-spin" />
+              </span>
+              <div className="relative flex flex-col gap-1">
+                <p className="text-base font-medium">Reading {stage.resume.file_name ?? "your resume"}…</p>
+                <p className="text-muted-foreground leading-relaxed">
                   {stage.resume.parse_status === "pending" ? "Waiting to start." : "Pulling out your roles, education and skills."}{" "}
                   This usually takes under a minute.
                 </p>
@@ -175,8 +197,8 @@ function Progress({ label: text, value }: { label: string; value: number }) {
         <span>{text}</span>
         <span className="text-muted-foreground tabular-nums">{percent}%</span>
       </div>
-      <div className="bg-secondary h-2 overflow-hidden rounded-full" aria-hidden>
-        <div className="bg-primary h-full transition-[width]" style={{ width: `${percent}%` }} />
+      <div className="bg-secondary h-1.5 overflow-hidden rounded-full" aria-hidden>
+        <div className="bg-primary h-full rounded-full transition-[width] duration-300" style={{ width: `${percent}%` }} />
       </div>
     </div>
   );
@@ -211,18 +233,18 @@ function UploadBox({
         }}
         data-testid="resume-dropzone"
         className={cn(
-          "bg-card flex flex-col items-center gap-3 rounded-xl border-2 border-dashed text-center",
-          compact ? "p-4" : "p-8",
-          over ? "border-primary bg-accent" : "border-border",
+          "bg-card flex flex-col items-center gap-4 rounded-3xl border border-dashed text-center transition-[border-color,background-color,scale] duration-200",
+          compact ? "p-4" : "px-6 py-12",
+          over ? "border-foreground bg-secondary scale-[1.015]" : "border-foreground/25 hover:border-foreground/50",
         )}
       >
         {!compact && (
-          <span aria-hidden className="bg-accent text-accent-foreground grid size-12 place-items-center rounded-full">
+          <span aria-hidden className={cn("bg-secondary grid size-14 place-items-center rounded-2xl border transition-transform duration-300", over && "-translate-y-1")}>
             <FileUp className="size-6" />
           </span>
         )}
         <div className="text-sm">
-          <p className="font-medium">{compact ? "Replace your resume" : "Drop your resume here"}</p>
+          <p className={compact ? "font-medium" : "text-lg font-medium"}>{compact ? "Replace your resume" : "Drop your resume here"}</p>
           <p className="text-muted-foreground">PDF or Word (.docx), up to 5 MB.</p>
         </div>
         <input
@@ -238,7 +260,7 @@ function UploadBox({
             e.target.value = "";
           }}
         />
-        <Button variant={compact ? "outline" : "default"} disabled={busy} onClick={() => input.current?.click()}>
+        <Button variant={compact ? "outline" : "default"} className={compact ? undefined : "h-11 rounded-full px-6"} disabled={busy} onClick={() => input.current?.click()}>
           {busy ? <Loader2 className="animate-spin" /> : <FileUp />} Choose a file
         </Button>
       </div>
@@ -295,7 +317,7 @@ function ProfileReview({
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">Check what we read</h2>
+          <h2 className="font-display text-3xl tracking-[-0.02em]">Check what we read</h2>
           <p className="text-muted-foreground max-w-prose text-sm">
             From {stage.resume?.file_name ?? "your resume"}. Correct anything that is wrong, then save. Your
             matches are built from this.
@@ -591,7 +613,7 @@ function removeAt<T>(list: T[] | undefined, index: number): T[] {
   return (list ?? []).filter((_, i) => i !== index);
 }
 
-function toData(profile: ProfileRecord | ProfileData): ProfileData {
+export function toData(profile: ProfileRecord | ProfileData): ProfileData {
   const p = profile as ProfileData;
   return {
     contact: p.contact,
@@ -611,7 +633,7 @@ function toData(profile: ProfileRecord | ProfileData): ProfileData {
 }
 
 /** Empty strings back to null, and incomplete rows dropped, before saving. */
-function clean(data: ProfileData): ProfileData {
+export function clean(data: ProfileData): ProfileData {
   const blank = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null);
   return {
     ...data,
