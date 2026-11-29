@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import * as React from "react";
 
 import { describe } from "@/components/preferences/preferences-editor";
+import { Tilt } from "@/components/auth/tilt";
 import { Brand } from "@/components/shell/brand";
 import { browserApi, errorMessage } from "@/lib/api/client";
 import type { ProfileData } from "@/lib/api/people";
@@ -148,11 +149,24 @@ function Question({ lead, tail, help }: { lead: string; tail: string; help: stri
 
 // ---------------------------------------------------------------- the brief
 
-function Row({ name, lit, filled, children }: { name: string; lit: boolean; filled: boolean; children: React.ReactNode }) {
+/** `n`: the row's place in the brief, for the order rows fill in when the resume is read. `reading`: draw a line being written instead of a blank. */
+function Row({ name, n, lit, filled, reading = false, children }: { name: string; n: number; lit: boolean; filled: boolean; reading?: boolean; children: React.ReactNode }) {
   return (
-    <div className={cn("grid grid-cols-[7rem_minmax(0,1fr)] items-baseline gap-3 rounded-xl px-3 py-2.5 transition-colors duration-500", lit && "bg-secondary")} data-lit={lit || undefined}>
+    <div
+      className={cn("grid grid-cols-[7rem_minmax(0,1fr)] items-baseline gap-3 rounded-xl px-3 py-2.5 transition-colors duration-500", lit && "bg-secondary")}
+      data-lit={lit || undefined}
+      style={{ "--n": n } as React.CSSProperties}
+    >
       <dt className={cn("text-sm transition-colors duration-500", lit ? "text-foreground font-medium" : "text-muted-foreground")}>{name}</dt>
-      <dd className="min-w-0 text-sm">{filled ? children : <span aria-hidden className={cn("block h-px w-12 translate-y-[-0.3em]", lit ? "bg-foreground/50" : "bg-foreground/15")} />}</dd>
+      <dd className="min-w-0 text-sm">
+        {filled ? (
+          children
+        ) : reading ? (
+          <span aria-hidden className="writing bg-foreground/12 block h-2.5 translate-y-[-0.1em] rounded-full" style={{ width: `${38 + ((n * 23) % 45)}%` }} />
+        ) : (
+          <span aria-hidden className={cn("block h-px w-12 translate-y-[-0.3em]", lit ? "bg-foreground/50" : "bg-foreground/15")} />
+        )}
+      </dd>
     </div>
   );
 }
@@ -173,9 +187,27 @@ function Brief({ answers, step, stage, fileName }: { answers: Answers; step: Ste
   const reading = stage === "uploading" || stage === "parsing";
   const skills = d?.skills ?? [];
   const yearly = answers.pay.period === "month" ? answers.pay.amount * 12 : answers.pay.amount;
+  const filled = [
+    Boolean(d?.current_title?.trim()),
+    skills.length > 0,
+    d?.years_experience != null || Boolean(d?.seniority),
+    Boolean(d?.location?.trim()),
+    answers.modes.length > 0,
+    answers.jobTypes.length > 0,
+    Boolean(answers.start),
+    Boolean(d),
+    answers.pay.amount > 0,
+  ];
+  const done = filled.filter(Boolean).length;
   return (
-    <aside aria-label="Your brief so far" className="bg-secondary relative hidden min-h-0 items-center justify-center overflow-hidden rounded-3xl p-8 lg:flex xl:p-12">
-      <div className="relative w-full max-w-md pb-5">
+    <aside aria-label="Your brief so far" className="bg-secondary relative isolate hidden min-h-0 items-center justify-center overflow-hidden rounded-3xl p-8 [perspective:1400px] lg:flex xl:p-12">
+      {/* The mark, drawn large behind the brief: two circles that draw closer as the brief fills. */}
+      <svg aria-hidden viewBox="0 0 800 600" className="text-foreground absolute top-1/2 left-1/2 -z-10 w-[64rem] max-w-none -translate-x-1/2 -translate-y-1/2" fill="none">
+        <circle cx="300" cy="300" r="250" stroke="currentColor" strokeOpacity="0.09" strokeWidth="1.5" className="transition-transform duration-1000 ease-out" style={{ transform: `translateX(${-90 + done * 10}px)` }} />
+        <circle cx="500" cy="300" r="250" stroke="currentColor" strokeOpacity="0.09" strokeWidth="1.5" className="transition-transform duration-1000 ease-out" style={{ transform: `translateX(${90 - done * 10}px)` }} />
+      </svg>
+      <Tilt className="w-full max-w-md">
+      <div className="relative w-full pb-5">
         <div aria-hidden className="bg-card absolute inset-x-8 top-8 bottom-0 rounded-3xl border opacity-60" />
         <div aria-hidden className="bg-card absolute inset-x-4 top-4 bottom-2.5 rounded-3xl border" />
         <div className="note-rise bg-card relative overflow-hidden rounded-3xl border shadow-[0_30px_60px_-36px_rgb(0_0_0/0.35)]">
@@ -193,11 +225,23 @@ function Brief({ answers, step, stage, fileName }: { answers: Answers; step: Ste
             </p>
           </div>
 
-          <dl className="relative flex flex-col gap-0.5 px-3 py-3">
-            <Row name="Role" lit={lit("role")} filled={Boolean(d?.current_title?.trim())}>
+          {/* One segment for each row of the brief; a filled row fills its segment. */}
+          <div className="relative flex items-center gap-3 border-b px-6 py-3">
+            <div className="flex flex-1 gap-1" aria-hidden>
+              {filled.map((f, i) => (
+                <span key={i} className={cn("h-1 flex-1 rounded-full transition-colors duration-500", f ? "bg-foreground" : "bg-foreground/12")} style={{ transitionDelay: `${i * 60}ms` }} />
+              ))}
+            </div>
+            <p className="text-muted-foreground shrink-0 text-xs tabular-nums">
+              <span className="text-foreground font-medium">{done}</span> of {filled.length} filled
+            </p>
+          </div>
+
+          <dl key={d ? "read" : "empty"} className={cn("relative flex flex-col gap-0.5 px-3 py-3", d && "cascade")}>
+            <Row name="Role" n={0} reading={reading} lit={lit("role")} filled={Boolean(d?.current_title?.trim())}>
               <Value>{d?.current_title?.trim()}</Value>
             </Row>
-            <Row name="Skills" lit={lit("skills")} filled={skills.length > 0}>
+            <Row name="Skills" n={1} reading={reading} lit={lit("skills")} filled={skills.length > 0}>
               <span className="flex flex-wrap gap-1.5">
                 {skills.slice(0, 6).map((s) => (
                   <span key={s.name} className="msg-in bg-secondary rounded-md border px-2 py-0.5 text-xs font-medium">
@@ -207,25 +251,25 @@ function Brief({ answers, step, stage, fileName }: { answers: Answers; step: Ste
                 {skills.length > 6 && <span className="text-muted-foreground px-1 py-0.5 text-xs">and {skills.length - 6} more</span>}
               </span>
             </Row>
-            <Row name="Experience" lit={lit("experience")} filled={d?.years_experience != null || Boolean(d?.seniority)}>
+            <Row name="Experience" n={2} reading={reading} lit={lit("experience")} filled={d?.years_experience != null || Boolean(d?.seniority)}>
               <Value>{[d?.years_experience != null ? yearsText(Math.round(d.years_experience)) : null, d?.seniority ? label(d.seniority) : null].filter(Boolean).join(" · ")}</Value>
             </Row>
-            <Row name="Based in" lit={lit("place")} filled={Boolean(d?.location?.trim())}>
+            <Row name="Based in" n={3} reading={reading} lit={lit("place")} filled={Boolean(d?.location?.trim())}>
               <Value>{d?.location?.trim()}</Value>
             </Row>
-            <Row name="Works" lit={lit("modes")} filled={answers.modes.length > 0}>
+            <Row name="Works" n={4} reading={reading} lit={lit("modes")} filled={answers.modes.length > 0}>
               <Value>{answers.modes.map((m) => label(m)).join(", ")}</Value>
             </Row>
-            <Row name="Job type" lit={lit("jobTypes")} filled={answers.jobTypes.length > 0}>
+            <Row name="Job type" n={5} reading={reading} lit={lit("jobTypes")} filled={answers.jobTypes.length > 0}>
               <Value>{answers.jobTypes.join(", ")}</Value>
             </Row>
-            <Row name="Can start" lit={lit("start")} filled={Boolean(answers.start)}>
+            <Row name="Can start" n={6} reading={reading} lit={lit("start")} filled={Boolean(answers.start)}>
               <Value>{answers.start}</Value>
             </Row>
-            <Row name="Companies" lit={lit("visible")} filled={Boolean(d)}>
+            <Row name="Companies" n={7} reading={reading} lit={lit("visible")} filled={Boolean(d)}>
               <Value>{answers.visible ? "Can find you" : "Cannot find you"}</Value>
             </Row>
-            <Row name="At least" lit={lit("pay")} filled={answers.pay.amount > 0}>
+            <Row name="At least" n={8} reading={reading} lit={lit("pay")} filled={answers.pay.amount > 0}>
               <Value>{`${money(yearly, answers.pay.currency)} a year`}</Value>
             </Row>
           </dl>
@@ -238,6 +282,7 @@ function Brief({ answers, step, stage, fileName }: { answers: Answers; step: Ste
           </div>
         </div>
       </div>
+      </Tilt>
     </aside>
   );
 }
@@ -566,6 +611,8 @@ function Questions({ ctx, a, set, step, setStep }: { ctx: ReviewContext; a: Answ
   const [error, setError] = React.useState<string | null>(null);
   // What has already been saved, so trying again after an error does not save it twice.
   const saved = React.useRef(new Set<string>());
+  const [finale, setFinale] = React.useState(false);
+  const [back, setBack] = React.useState(false);
 
   // The answers start from what the resume said.
   const started = a.draft !== null;
@@ -577,6 +624,11 @@ function Questions({ ctx, a, set, step, setStep }: { ctx: ReviewContext; a: Answ
   if (!a.draft) return null;
 
   const at = STEPS.indexOf(step);
+  // Forward, the next question comes in from the right; going back, from the left.
+  const go = (to: Step) => {
+    setBack(STEPS.indexOf(to) < at);
+    setStep(to);
+  };
   const errors = tried === step ? missing(step, a) : {};
   const last = step === "pay";
 
@@ -624,7 +676,11 @@ function Questions({ ctx, a, set, step, setStep }: { ctx: ReviewContext; a: Answ
       saved.current.add(rule.key);
     }
     // On to the first conversation: what they want next, and what they will not take.
-    router.push(AFTER_SETUP);
+    // A black curtain with one line closes the setup first, unless motion is turned down.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return router.push(AFTER_SETUP);
+    router.prefetch(AFTER_SETUP);
+    setFinale(true);
+    window.setTimeout(() => router.push(AFTER_SETUP), 1900);
   }
 
   function next() {
@@ -636,7 +692,7 @@ function Questions({ ctx, a, set, step, setStep }: { ctx: ReviewContext; a: Answ
     }
     setTried(null);
     if (last) void finish();
-    else setStep(STEPS[at + 1]!);
+    else go(STEPS[at + 1]!);
   }
 
   const props: StepProps = { a, set, update, errors };
@@ -649,7 +705,7 @@ function Questions({ ctx, a, set, step, setStep }: { ctx: ReviewContext; a: Answ
         if (!saving) next();
       }}
     >
-      <div key={step} className="stagger flex flex-col gap-9">
+      <div key={step} className="stagger steps flex flex-col gap-9" style={{ "--dx": back ? "-2.5rem" : "2.5rem" } as React.CSSProperties}>
         {step === "resume" && (
           <>
             <Question lead="Good. I have" tail="read it." help="Next, a few quick questions so I look for the right things. Most are already answered from your resume." />
@@ -668,9 +724,27 @@ function Questions({ ctx, a, set, step, setStep }: { ctx: ReviewContext; a: Answ
           {error}
         </p>
       )}
+      {finale && (
+        <div role="status" className="curtain bg-foreground text-background fixed inset-0 z-50 grid place-items-center px-6 text-center" data-testid="ob-finale">
+          <p className="rise font-display text-[clamp(2.75rem,8vw,7rem)] leading-[0.96] tracking-[-0.03em] text-balance">
+            {["Your", "search"].map((w, i) => (
+              <React.Fragment key={w}>
+                <span style={{ "--i": i + 5 } as React.CSSProperties}>{w}</span>{" "}
+              </React.Fragment>
+            ))}
+            <em className="rise">
+              {["starts", "now."].map((w, i) => (
+                <React.Fragment key={w}>
+                  <span style={{ "--i": i + 7 } as React.CSSProperties}>{w}</span>{" "}
+                </React.Fragment>
+              ))}
+            </em>
+          </p>
+        </div>
+      )}
       <div className="flex items-center gap-3">
         {at > 0 && (
-          <button type="button" onClick={() => setStep(STEPS[at - 1]!)} aria-label="Back" className="hover:bg-secondary grid size-13 shrink-0 place-items-center rounded-full border transition-colors duration-200">
+          <button type="button" onClick={() => go(STEPS[at - 1]!)} aria-label="Back" className="hover:bg-secondary grid size-13 shrink-0 place-items-center rounded-full border transition-colors duration-200">
             <ArrowLeft className="size-5" aria-hidden />
           </button>
         )}
@@ -727,7 +801,7 @@ export function Onboarding() {
                 {reading ? (
                   <Question lead="Reading it" tail="now." help="I am pulling out your roles, education and skills. This usually takes under a minute." />
                 ) : (
-                  <Question lead="First, show me" tail="your resume." help="I read it and set up your search from it. You can correct what I find on the next step." />
+                  <Question lead="First, show me" tail="your resume." help="Drop it anywhere on this page. I read it and set up your search from it; you can correct what I find next." />
                 )}
               </div>
             )}
@@ -736,6 +810,7 @@ export function Onboarding() {
               onStage={setStage}
               review={(ctx) => <Questions key={ctx.profile.id} ctx={ctx} a={answers} set={set} step={step} setStep={setStep} />}
               onResume={setFileName}
+              dropAnywhere
             />
           </div>
         </div>

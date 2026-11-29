@@ -301,6 +301,25 @@ html:has(.light-only) {
   .scan-line {
     animation: scan 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
+  /* Setup: questions slide in from the side they came from; the brief's rows
+     fill one after another when the resume is read; a line is "written"
+     while it is being read; the curtain closes the setup. */
+  .steps > * {
+    animation-name: step-in;
+  }
+  .cascade > * {
+    animation: note-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--n, 0) * 90ms) both;
+  }
+  .writing {
+    animation: writing 1.4s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--n, 0) * 120ms) infinite;
+    transform-origin: left;
+  }
+  .curtain {
+    animation: curtain 0.8s cubic-bezier(0.76, 0, 0.24, 1) both;
+  }
+  .drop-anywhere {
+    animation: drop-anywhere 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
   .digit-pop {
     animation: digit-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -464,6 +483,38 @@ html:has(.light-only) {
   }
   to {
     translate: 0 250%;
+  }
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    translate: var(--dx, 0) 0;
+    filter: blur(6px);
+  }
+}
+@keyframes writing {
+  0% {
+    scale: 0 1;
+    opacity: 0.4;
+  }
+  60%,
+  100% {
+    scale: 1 1;
+    opacity: 1;
+  }
+}
+@keyframes curtain {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes drop-anywhere {
+  from {
+    opacity: 0;
+    scale: 0.97;
   }
 }
 @keyframes digit-pop {
