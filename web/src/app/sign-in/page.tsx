@@ -1,13 +1,13 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import * as React from "react";
 import { redirect } from "next/navigation";
 
+import { OnboardingVideo } from "@/components/auth/onboarding-video";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { Brand } from "@/components/shell/brand";
 import { getProviders, getSession } from "@/lib/api/server";
-import { productTagline } from "@/lib/config";
+import { productName, productTagline } from "@/lib/config";
 import { safeNext } from "@/lib/paths";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -16,16 +16,10 @@ const CODE = "We will email you a six-digit code. No password needed.";
 
 /** One page signs people in and creates accounts; the words fit who is arriving. `italic`: how many closing words of the line are set in italic. */
 const INTENTS = {
-  seeker: { line: "Only the jobs worth your morning.", italic: 2, heading: "Create your account", help: `${CODE} Already have an account? The same code signs you in.` },
+  seeker: { line: "Only the jobs worth your morning.", italic: 2, heading: `Welcome to ${productName}`, help: `${CODE} Already have an account? The same code signs you in.` },
   company: { line: "A short list, with the reasons.", italic: 2, heading: "Ask for access", help: `Use your work email. ${CODE} We review each request before roles can be added.` },
   back: { line: productTagline, italic: 3, heading: "Sign in", help: `${CODE} New here? The same code creates your account.` },
 };
-
-const FACTS = [
-  { term: "No password", text: "A six-digit code by email, valid for 10 minutes." },
-  { term: "Free for job seekers", text: "Companies pay only on a hire." },
-  { term: "Your details stay yours", text: "Name, email and phone are shared only when you accept an introduction." },
-];
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   const params = await searchParams;
@@ -35,58 +29,38 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   const error = typeof params.error === "string" ? params.error : undefined;
   const deleted = params.deleted === "1";
   // Who is arriving decides the words: a new job seeker, a company, or someone coming back.
-  const intent = next.startsWith("/resume") ? INTENTS.seeker : next.startsWith("/company") ? INTENTS.company : INTENTS.back;
+  const hiring = next.startsWith("/company");
+  const intent = next.startsWith("/resume") ? INTENTS.seeker : hiring ? INTENTS.company : INTENTS.back;
   const words = intent.line.split(" ");
-  const lead = words.slice(0, -intent.italic);
-  const tail = words.slice(-intent.italic);
+  const lead = words.slice(0, -intent.italic).join(" ");
+  const tail = words.slice(-intent.italic).join(" ");
+  const other = hiring ? { label: "Looking for work?", href: "/sign-in?next=%2Fresume" } : { label: "Hiring?", href: "/sign-in?next=%2Fcompany" };
 
   return (
-    <main className="light-only grid min-h-dvh lg:grid-cols-2">
-      {/* The black half: what the product is, in the display serif, over the mark drawn large. */}
-      <aside className="bg-ink text-ink-foreground relative isolate hidden flex-col justify-between overflow-clip p-12 lg:flex xl:p-16">
-        {/* The two circles of the mark, as large as the panel, sliding in to meet. */}
-        <svg aria-hidden viewBox="0 0 800 600" className="text-ink-foreground absolute top-1/2 -right-56 -z-10 w-[56rem] -translate-y-1/2" fill="none">
-          <circle className="meet-l" cx="300" cy="300" r="230" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1.5" />
-          <circle className="meet-r" cx="500" cy="300" r="230" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1.5" fill="currentColor" fillOpacity="0.04" />
-        </svg>
-        <div className="[&_a]:text-ink-foreground [&_a>span:first-child]:bg-ink-foreground [&_a>span:first-child]:text-ink">
-          <Brand />
+    <main className="light-only grid min-h-dvh gap-3 p-3 lg:h-dvh lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:grid-rows-[minmax(0,1fr)]">
+      {/* The picture: the onboarding film, with the drawn scene behind it as a fallback. */}
+      <section className="bg-secondary relative flex min-h-64 flex-col overflow-hidden rounded-3xl lg:min-h-0">
+        <div className="absolute top-0 left-0 z-10 p-5 sm:p-7">
+          <Brand href="/home" />
         </div>
-        <p className="rise font-display max-w-[12ch] text-[clamp(3rem,5.4vw,5.5rem)] leading-[0.98] tracking-[-0.03em] text-balance">
-          {lead.map((w, i) => (
-            <React.Fragment key={i}>
-              <span style={{ "--i": i } as React.CSSProperties}>{w}</span>{" "}
-            </React.Fragment>
-          ))}
-          <em className="rise">
-            {tail.map((w, i) => (
-              <React.Fragment key={i}>
-                <span style={{ "--i": lead.length + i } as React.CSSProperties}>{w}</span>{" "}
-              </React.Fragment>
-            ))}
-          </em>
-        </p>
-        <dl className="note-rise grid grid-cols-3 gap-x-8">
-          {FACTS.map((f) => (
-            <div key={f.term} className="border-ink-foreground/25 flex flex-col gap-1.5 border-t pt-4">
-              <dt className="font-medium">{f.term}</dt>
-              <dd className="text-ink-muted text-sm leading-relaxed">{f.text}</dd>
-            </div>
-          ))}
-        </dl>
-      </aside>
+        <div className="relative min-h-64 flex-1">
+          <OnboardingVideo />
+        </div>
+        <div className="relative hidden items-end justify-between gap-6 p-7 lg:flex xl:p-9">
+          <p className="font-display max-w-[16ch] text-4xl leading-[1.02] tracking-[-0.025em] text-balance xl:text-5xl">
+            {lead} <em>{tail}</em>
+          </p>
+        </div>
+      </section>
 
-      <div className="flex min-h-dvh flex-col">
-        <header className="flex items-center justify-between px-4 py-5 sm:px-8">
-          <div className="lg:invisible">
-            <Brand />
-          </div>
-          <Link href="/home" className="text-muted-foreground hover:text-foreground group inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm font-medium transition-colors">
-            <ArrowLeft className="size-4 transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden />
-            Home
+      <div className="flex min-h-0 flex-col lg:overflow-y-auto">
+        <header className="flex items-center justify-end px-2 py-2 sm:px-5 sm:py-4">
+          <Link href={other.href} className="hover:bg-foreground hover:text-background group inline-flex min-h-11 items-center gap-1.5 rounded-full border border-foreground/20 px-4 text-sm font-medium transition-colors">
+            {other.label}
+            <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
           </Link>
         </header>
-        <div className="flex flex-1 items-start justify-center px-4 pt-6 pb-16 sm:items-center sm:pt-0">
+        <div className="flex flex-1 items-start justify-center px-2 pt-6 pb-12 sm:items-center sm:px-5 sm:pt-0">
           <div className="note-rise w-full max-w-sm">
             {deleted && (
               <p role="status" className="bg-secondary mb-5 rounded-md p-3 text-sm" data-testid="account-deleted">
@@ -101,16 +75,16 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
             )}
           </div>
         </div>
-        <footer className="text-muted-foreground flex justify-center gap-5 px-4 pb-6 text-sm sm:px-8">
-          <Link href="/terms" className="hover:text-foreground rounded-sm underline-offset-4 hover:underline">
-            Terms
-          </Link>
-          <Link href="/privacy" className="hover:text-foreground rounded-sm underline-offset-4 hover:underline">
-            Privacy
-          </Link>
-          <Link href="/questions" className="hover:text-foreground rounded-sm underline-offset-4 hover:underline">
-            Questions
-          </Link>
+        <footer className="text-muted-foreground flex justify-center gap-5 px-4 pb-4 text-sm sm:px-8">
+          {[
+            ["/terms", "Terms"],
+            ["/privacy", "Privacy"],
+            ["/questions", "Questions"],
+          ].map(([href, label]) => (
+            <Link key={href} href={href!} className="hover:text-foreground rounded-sm underline-offset-4 hover:underline">
+              {label}
+            </Link>
+          ))}
         </footer>
       </div>
     </main>
