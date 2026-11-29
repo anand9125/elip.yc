@@ -117,7 +117,7 @@ jobs.refresh             0 */6 * * *    -                  OFF   Refresh every j
   tick once for everyone due with `make job id=delivery.digest_tick`. The
   digests it queues are done by the running worker, and the emails land in
   the inbox.
-- `jobs.refresh` is **off in development**: it fetches every board and enriches
+- `jobs.refresh` is **off everywhere, production included**: it fetches every board and enriches
   changed jobs with the model, which costs money. Turn it on with
   `JOBS_REFRESH_ENABLED=true` in `.env`, or run it once with
   `make job id=jobs.refresh force=1`.
