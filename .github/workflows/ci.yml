@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: elip
+          POSTGRES_PASSWORD: elip
+          POSTGRES_DB: elip_dev
+        ports: ["5544:5432"]
+        options: >-
+          --shm-size 256mb
+          --health-cmd "pg_isready -U elip -d elip_dev" --health-interval 3s --health-timeout 3s --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Type-check
+        run: uv run mypy
+      - name: Test
+        run: uv run pytest
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - run: corepack enable
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [backend, web]
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: elip
+          POSTGRES_PASSWORD: elip
+          POSTGRES_DB: elip_dev
+        ports: ["5544:5432"]
+        options: >-
+          --shm-size 256mb
+          --health-cmd "pg_isready -U elip -d elip_dev" --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate production stack files
+        env:
+          IMAGE_TAG: ci
+          DB_USER: ci
+          DB_PASSWORD: ci
+          DB_NAME: ci
+        run: |
+          touch .env
+          docker compose -f docker-compose.prod.yml config --quiet
+          sh -n infra/deploy/deploy.sh && sh -n infra/deploy/backup.sh
+          sed 's/^APP_DOMAIN /ci.example.com /' infra/caddy/kith.caddy > /tmp/Caddyfile
+          docker run --rm -v /tmp/Caddyfile:/etc/caddy/Caddyfile:ro caddy:2-alpine \
+            caddy validate --config /etc/caddy/Caddyfile
+          rm .env
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: corepack enable
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: uv sync --frozen
+        working-directory: backend
+      - run: pnpm install --frozen-lockfile
+        working-directory: web
+      # Playwright uses the runner's own Chrome (channel "chrome"), the API and worker run
+      # on the fake LLM and embedding providers: no key and no paid call.
+      - name: E2E
+        working-directory: web
+        run: pnpm e2e
+      - name: Upload traces and logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-artifacts
+          path: |
+            web/test-results/artifacts
+            web/e2e/.logs

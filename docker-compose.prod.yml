@@ -1,0 +1,84 @@
+# Production stack for one VM. Images come from GHCR (built by .github/workflows/deploy.yml);
+# settings and secrets come from a .env file that lives only on the server. See docs/DEPLOY.md.
+#
+# This stack publishes no ports. The VM's edge Caddy (run by the careerai stack) reaches the
+# web app over the shared `edge` network and terminates TLS.
+name: kith
+
+x-backend: &backend
+  image: ghcr.io/anand9125/elip-yc-api:${IMAGE_TAG:?set IMAGE_TAG to an image tag}
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    DB_HOST: postgres
+    DB_PORT: "5432"
+  volumes:
+    - files:/data/files
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    # Parallel CREATE INDEX needs more than Docker's 64 MB default /dev/shm.
+    shm_size: 256mb
+    environment:
+      POSTGRES_USER: ${DB_USER:?set DB_USER in .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: ${DB_NAME:?set DB_NAME in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *backend
+    command: ["sh", "-c", "python -m app.core.db_admin migrate && exec uvicorn app.main:app --host 0.0.0.0 --port 8100"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8100/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 120s
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.core.worker"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  web:
+    image: ghcr.io/anand9125/elip-yc-web:${IMAGE_TAG:?set IMAGE_TAG to an image tag}
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8100
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3100/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      # A fixed address: the API believes X-Forwarded-For only from TRUSTED_PROXIES.
+      default:
+        ipv4_address: 172.31.0.10
+      edge:
+        aliases: [kith-web]
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.31.0.0/24
+  # Created by the stack that runs the edge Caddy.
+  edge:
+    external: true
+
+volumes:
+  pgdata:
+  files:

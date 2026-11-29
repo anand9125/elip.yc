@@ -15,6 +15,9 @@ COPY . .
 # address inside the compose network is baked in here.
 ARG API_URL=http://api:8100
 ENV API_URL=$API_URL
+# The public address, used for canonical links and share images. Also fixed at build time.
+ARG NEXT_PUBLIC_SITE_URL=http://localhost:3100
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 RUN pnpm build
 
 FROM node:24-slim AS run
