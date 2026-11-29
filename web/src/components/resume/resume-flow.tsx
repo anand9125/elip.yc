@@ -41,7 +41,10 @@ export function ResumeFlow({
   review,
   onResume,
   dropAnywhere = false,
+  shelf,
 }: {
+  /** Shown with the resume file: the copies tailored from it. */
+  shelf?: React.ReactNode;
   /** While a file is wanted, take one dropped anywhere on the page, not only on the box. */
   dropAnywhere?: boolean;
   onStage?: (stage: ResumeStage) => void;
@@ -205,7 +208,7 @@ export function ResumeFlow({
         review ? (
           review({ profile: stage.profile, resume: stage.resume, replace: onFile, replaceError: uploadError })
         ) : (
-          <ProfileReview stage={stage} onReplace={onFile} uploadError={uploadError} />
+          <ProfileReview stage={stage} onReplace={onFile} uploadError={uploadError} shelf={shelf} />
         )
       ) : (
         <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
@@ -342,11 +345,56 @@ function UploadBox({
 
 type Drop = { field?: string; value?: string; reason?: string };
 
+/** The resume file as a card: its name, what was read from it, and the way to replace it. */
+function BaseResumeCard({ stage, draft, onReplace, error }: { stage: Extract<Stage, { kind: "review" }>; draft: ProfileData; onReplace: (file: File) => void; error: string | null }) {
+  const input = React.useRef<HTMLInputElement>(null);
+  const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+  const found = [n(draft.experiences?.length ?? 0, "role", "roles"), n(draft.education?.length ?? 0, "school", "schools"), n(draft.skills?.length ?? 0, "skill", "skills")].join(" · ");
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="note-rise bg-foreground text-background flex flex-wrap items-center gap-4 rounded-3xl p-5 sm:p-6" data-testid="base-resume">
+        <span aria-hidden className="bg-background text-foreground grid h-16 w-12 shrink-0 place-items-center rounded-lg">
+          <FileUp className="size-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="truncate text-lg font-medium">{stage.resume?.file_name ?? "Your resume"}</span>
+            <span className="border-background/40 rounded-full border px-2.5 py-0.5 text-xs font-medium">Default</span>
+          </span>
+          <span className="mt-0.5 block text-sm opacity-70">Read. {found}.</span>
+        </span>
+        <input
+          ref={input}
+          type="file"
+          accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          className="sr-only"
+          aria-label="Choose a resume file"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) onReplace(file);
+            e.target.value = "";
+          }}
+        />
+        <button type="button" onClick={() => input.current?.click()} className="bg-background text-foreground hover:bg-background/85 inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition-[background-color,scale] active:scale-[0.97]">
+          <FileUp className="size-4" aria-hidden /> Replace
+        </button>
+      </div>
+      {error && (
+        <p role="alert" data-testid="upload-error" className="text-destructive flex items-start gap-2 text-sm">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" /> {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function ProfileReview({
   stage,
   onReplace,
   uploadError,
+  shelf,
 }: {
+  shelf?: React.ReactNode;
   stage: Extract<Stage, { kind: "review" }>;
   onReplace: (file: File) => void;
   uploadError: string | null;
@@ -380,17 +428,20 @@ function ProfileReview({
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div className="flex flex-col gap-1">
-          <h2 className="font-display text-3xl tracking-[-0.02em]">Check what we read</h2>
-          <p className="text-muted-foreground max-w-prose text-sm">
-            From {stage.resume?.file_name ?? "your resume"}. Correct anything that is wrong, then save. Your
-            matches are built from this.
-          </p>
-        </div>
-        <div className="lg:w-80">
-          <UploadBox onFile={onReplace} busy={false} error={uploadError} compact />
-        </div>
+      {/* The file itself, as a document on a shelf with the copies tailored from it. */}
+      <section aria-labelledby="docs-title" className="flex flex-col gap-4">
+        <h2 id="docs-title" className="font-display text-3xl tracking-[-0.02em]">
+          Your resumes
+        </h2>
+        <BaseResumeCard stage={stage} draft={draft} onReplace={onReplace} error={uploadError} />
+        {shelf}
+      </section>
+
+      <div className="flex flex-col gap-1 border-t pt-8">
+        <h2 className="font-display text-3xl tracking-[-0.02em]">What I read</h2>
+        <p className="text-muted-foreground max-w-prose">
+          From {stage.resume?.file_name ?? "your resume"}. Correct anything that is wrong, then save. Your matches are built from this.
+        </p>
       </div>
 
       {drops.length > 0 && (
@@ -655,7 +706,7 @@ function SkillsEditor({ skills, onChange }: { skills: string[]; onChange: (names
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-4">
-      <h3 className="text-base font-semibold">{title}</h3>
+      <h3 className="font-display text-2xl tracking-[-0.01em]">{title}</h3>
       {children}
     </section>
   );
