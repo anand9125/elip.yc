@@ -132,3 +132,26 @@ async def test_development_worker_runs_without_the_digest_tick(monkeypatch) -> N
     assert worker.DIGEST_TICK_ID not in seen["ids"]
     assert worker.JOB_REFRESH_ID not in seen["ids"]
     assert "companies.intro_expiry" in seen["ids"]
+
+
+@pytest.mark.parametrize(
+    ("env", "flag", "expected"),
+    [
+        ("development", None, False),
+        ("production", None, False),
+        ("production", "false", False),
+        ("production", "true", True),
+        ("development", "true", True),
+    ],
+)
+def test_job_refresh_is_off_everywhere_unless_asked(monkeypatch, env, flag, expected) -> None:  # type: ignore[no-untyped-def]
+    """The scraper enriches postings with paid calls: it must never start by itself,
+    in production either."""
+    from app.core.config import Settings
+    from app.core.worker import job_refresh_enabled
+
+    if flag is None:
+        monkeypatch.delenv("JOBS_REFRESH_ENABLED", raising=False)
+    else:
+        monkeypatch.setenv("JOBS_REFRESH_ENABLED", flag)
+    assert job_refresh_enabled(Settings(app_env=env)) is expected  # type: ignore[arg-type]
