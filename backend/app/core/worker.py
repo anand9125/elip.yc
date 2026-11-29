@@ -38,6 +38,10 @@ async def run_worker(*, wait: bool = True, queues: list[str] | None = None) -> N
     """Run jobs until stopped. With ``wait=False`` it returns when the queue is empty."""
     settings = get_settings()
     fake_replies.install()
+    # Import the task modules first: their @periodic decorators register on whatever
+    # registry is current at import time, so swapping first would let them land in
+    # the "paused" registry and run anyway (L6: the digest tick ran during a gate walk).
+    queue_app.perform_import_paths()  # type: ignore[no-untyped-call]
     registry = queue_app.periodic_registry
     if settings.is_test or not settings.worker_periodic:
         # Tests run the worker to drain the queue; a cron slot falling inside a test
@@ -47,7 +51,6 @@ async def run_worker(*, wait: bool = True, queues: list[str] | None = None) -> N
             logger.info("periodic jobs paused (WORKER_PERIODIC=false)")
         queue_app.periodic_registry = PeriodicRegistry()  # type: ignore[no-untyped-call]
     elif not job_refresh_enabled(settings):
-        queue_app.perform_import_paths()  # type: ignore[no-untyped-call]
         # L1: in development the six-hourly board refresh (which can start a paid
         # enrichment run) is off unless JOBS_REFRESH_ENABLED=true.
         local = PeriodicRegistry()  # type: ignore[no-untyped-call]

@@ -51,3 +51,38 @@ async def test_worker_periodic_false_pauses_periodic_jobs(monkeypatch) -> None: 
     await worker.run_worker(wait=False)
     assert seen["tasks"] == 0
     assert queue_app.periodic_registry.periodic_tasks  # restored afterwards
+
+
+def test_worker_periodic_false_pauses_in_a_fresh_process() -> None:
+    """L6: in a new interpreter the task modules are not imported yet; pausing must
+    still leave no periodic task (the decorators used to fill the empty registry)."""
+    import os
+    import subprocess
+    import sys
+
+    code = "\n".join(
+        [
+            "import asyncio",
+            "from app.core import worker",
+            "from app.core.config import get_settings",
+            "from app.core.queue import queue_app",
+            "s = get_settings().model_copy(update={'app_env': 'development', 'worker_periodic': False})",
+            "worker.get_settings = lambda: s",
+            "seen = {}",
+            "async def fake_run(_s, *, wait, queues):",
+            "    queue_app.perform_import_paths()  # what the real worker does on start",
+            "    seen['n'] = len(queue_app.periodic_registry.periodic_tasks)",
+            "worker._run = fake_run",
+            "asyncio.run(worker.run_worker(wait=False))",
+            "print('PERIODIC', seen['n'])",
+        ]
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        env={**os.environ, "APP_ENV": "development"},
+        check=True,
+        timeout=120,
+    )
+    assert "PERIODIC 0" in out.stdout, out.stdout + out.stderr
