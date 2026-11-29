@@ -1089,6 +1089,16 @@ Save, dismiss, applied or "not for me" on one match. Returns the feedback id.
 The caller checks the match belongs to the person. Raises ``NotFoundError``
 when there is no such match.
 
+#### `matching.service.feedback_history`
+
+```python
+async def feedback_history(
+    session: AsyncSession, match_id: uuid.UUID
+) -> list[tuple[MatchFeedbackAction, datetime]]:
+```
+
+Every feedback action on one match with its time, oldest first.
+
 #### `matching.service.latest_feedback_at`
 
 ```python

@@ -215,6 +215,18 @@ async def record_feedback(
     return row.id
 
 
+async def feedback_history(
+    session: AsyncSession, match_id: uuid.UUID
+) -> list[tuple[MatchFeedbackAction, datetime]]:
+    """Every feedback action on one match with its time, oldest first."""
+    rows = await session.execute(
+        select(MatchFeedback.action, MatchFeedback.created_at)
+        .where(MatchFeedback.match_id == match_id)
+        .order_by(MatchFeedback.created_at, MatchFeedback.id)
+    )
+    return [(MatchFeedbackAction(row[0]), row[1]) for row in rows]
+
+
 async def latest_feedback_at(
     session: AsyncSession, match_ids: Sequence[uuid.UUID]
 ) -> dict[uuid.UUID, datetime]:

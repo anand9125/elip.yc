@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Bookmark, ChevronLeft, ChevronRight, GripVertical, Loader2, Plus, Search, X } from "lucide-react";
+import { ArrowUpRight, Award, Ban, Bookmark, Briefcase, ChevronLeft, ChevronRight, Clock, FileText, Loader2, Plus, Search, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { flushSync } from "react-dom";
@@ -8,8 +8,9 @@ import { flushSync } from "react-dom";
 import { PicksPanel } from "@/components/chat/picks-panel";
 import { browserApi, errorMessage } from "@/lib/api/client";
 import { myProfile } from "@/lib/api/people";
+import { listMine, type TailoredResumeSummary } from "@/lib/api/tailoring";
+import { TailorButton } from "@/components/tailoring/tailor-button";
 import { cn } from "@/lib/utils";
-import { label } from "@/lib/vocab";
 
 /**
  * The Tracker: every job the person saved, and any they added by hand, on a
@@ -33,6 +34,7 @@ type Card = {
   fit?: string | null;
   reason?: string;
   url?: string | null;
+  place?: string | null;
 };
 
 const STAGES: { id: Stage; name: string; empty: string }[] = [
@@ -62,6 +64,16 @@ function status(c: Card): string {
   if (c.stage === "saved" || c.stage === "ready") return cap(t) || (c.stage === "saved" ? "Saved" : "Ready");
   if (c.stage === "applied") return t ? `Waiting · ${t}` : "Waiting";
   return STAGES.find((s) => s.id === c.stage)!.name;
+}
+
+/** What the person does next with a job at this stage (the list's "Next step"). */
+function nextStep(c: Card): string {
+  if (c.stage === "saved") return "Tailor your resume";
+  if (c.stage === "ready") return "Apply";
+  if (c.stage === "applied") return "Wait for their reply";
+  if (c.stage === "interview") return "Prepare for the interview";
+  if (c.stage === "offer") return "Decide on the offer";
+  return "—";
 }
 
 /** Where the browser can, a moved card glides to its new column. */
@@ -173,6 +185,173 @@ function AddForm({ onAdd, onClose }: { onAdd: (c: Card) => void; onClose: () => 
   );
 }
 
+const shortDate = (at?: string | null) => (at ? new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "");
+const daysSince = (at?: string | null) => (at ? Math.max(0, Math.round((Date.now() - new Date(at).getTime()) / 86_400_000)) : 0);
+
+const HEAD: Record<Stage, { icon: typeof Clock; title: (c: Card) => string }> = {
+  saved: { icon: Bookmark, title: () => "Saved for later" },
+  ready: { icon: Sparkles, title: () => "Ready to apply" },
+  applied: { icon: Clock, title: () => "Waiting to hear back" },
+  interview: { icon: Briefcase, title: () => "Interview" },
+  offer: { icon: Award, title: (c) => `Offer from ${c.company}` },
+  closed: { icon: Ban, title: () => "Closed by you" },
+};
+
+/**
+ * One job, beside the board: where it stands and what to do next, the steps
+ * it has been through with their dates, and what was sent.
+ */
+function Detail({ card, onMove, onRemove, onOpenJob, onClose }: { card: Card; onMove: (to: Stage) => void; onRemove?: () => void; onOpenJob?: () => void; onClose: () => void }) {
+  const [history, setHistory] = React.useState<{ action: string; at: string }[]>([]);
+  const [draft, setDraft] = React.useState<TailoredResumeSummary | null>(null);
+  const [updating, setUpdating] = React.useState(false);
+  const go = (to: Stage) => {
+    setUpdating(false);
+    onMove(to);
+  };
+  React.useEffect(() => {
+    let stop = false;
+    if (card.kind !== "match") return;
+    void browserApi()
+      .GET("/api/matching/matches/{match_id}/feedback", { params: { path: { match_id: card.id } } })
+      .then((r) => !stop && r.data && setHistory(r.data));
+    void listMine().then((mine) => !stop && setDraft(mine?.drafts.find((d) => d.job_id === card.jobId && d.status !== "rejected") ?? null));
+    return () => {
+      stop = true;
+    };
+    // The stage is part of the key: a move adds a step to the history.
+  }, [card.kind, card.id, card.jobId, card.stage]);
+
+  const first = (a: string) => history.find((h) => h.action === a)?.at ?? null;
+  const applied = first("applied") ?? (card.kind === "own" ? card.at : null);
+  const tailored = draft && draft.draft_status === "done";
+  const steps = [
+    { name: "Saved", note: shortDate(first("saved")) },
+    { name: "Resume tailored", note: shortDate(first("ready")) || (tailored ? "Done" : "") },
+    { name: "Applied", note: shortDate(applied) },
+    { name: "Their reply", note: card.stage === "applied" ? `${daysSince(applied)} ${daysSince(applied) === 1 ? "day" : "days"}` : "" },
+    { name: "Interview", note: shortDate(first("interview")) || (applied ? "Not yet" : "") },
+  ];
+  // The step the job is on now.
+  const at = { saved: 0, ready: 1, applied: 3, interview: 4, offer: 4, closed: first("interview") ? 4 : applied ? 3 : first("ready") ? 1 : 0 }[card.stage];
+  const head = HEAD[card.stage];
+  const Icon = head.icon;
+  const listing = card.url ? (
+    <a href={card.url} target="_blank" rel="noreferrer noopener" className="hover:bg-secondary bg-card inline-flex h-11 flex-1 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors">
+      Open listing
+    </a>
+  ) : null;
+  const primary = "bg-foreground text-background hover:bg-foreground/85 inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition-[background-color,scale] active:scale-[0.98]";
+
+  return (
+    <aside aria-label={`${card.company}, ${card.title}`} data-testid="tracker-detail" className="panel-in bg-card flex w-full shrink-0 flex-col gap-7 overflow-y-auto rounded-2xl border p-6 shadow-[0_24px_50px_-30px_rgb(0_0_0/0.4)] max-md:fixed max-md:inset-2 max-md:z-50 md:w-[26rem]">
+      <div className="flex items-start gap-3">
+        <Tile name={card.company} />
+        <div className="mr-auto min-w-0">
+          <p className="flex items-center gap-2 text-lg font-semibold">
+            <span className="truncate">{card.company}</span>
+            <span className={cn("size-1.5 shrink-0 rounded-full", card.stage === "closed" ? "bg-foreground/25" : "stream-dot bg-foreground")} aria-hidden />
+          </p>
+          <p className="text-muted-foreground truncate text-sm">{card.title}</p>
+        </div>
+        {(onOpenJob || card.url) && (
+          <button type="button" title="Open job page" aria-label="Open job page" onClick={() => (onOpenJob ? onOpenJob() : window.open(card.url!, "_blank", "noopener,noreferrer"))} className="hover:bg-secondary grid size-9 shrink-0 place-items-center rounded-full transition-colors">
+            <ArrowUpRight className="size-4" aria-hidden />
+          </button>
+        )}
+        <button type="button" onClick={onClose} aria-label="Close" className="hover:bg-secondary grid size-9 shrink-0 place-items-center rounded-full transition-colors">
+          <X className="size-4" aria-hidden />
+        </button>
+      </div>
+
+      <div key={card.stage} className="msg-in bg-secondary/70 flex flex-col gap-4 rounded-2xl border p-4">
+        <div className="flex items-start gap-3">
+          <span aria-hidden className="bg-card grid size-10 shrink-0 place-items-center rounded-xl border">
+            <Icon className="size-4" />
+          </span>
+          <div className="min-w-0 pt-0.5">
+            <p className="font-display text-xl leading-tight tracking-[-0.01em]">{card.stage === "ready" && tailored ? `Your tailored resume for ${card.company} is ready` : head.title(card)}</p>
+            {applied && card.stage !== "saved" && card.stage !== "ready" && <p className="text-muted-foreground mt-0.5 text-sm">Applied {shortDate(applied)}.</p>}
+            {card.stage === "saved" && <p className="text-muted-foreground mt-0.5 text-sm">Tailor your resume for it, or move it on when you are ready.</p>}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {card.stage === "saved" && (card.jobId ? <TailorButton jobId={card.jobId} variant="default" size="default" /> : null)}
+          {card.stage === "saved" && (
+            <button type="button" className={card.jobId ? "hover:bg-secondary bg-card inline-flex h-11 flex-1 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors" : primary} onClick={() => go("ready")}>
+              Ready to apply
+            </button>
+          )}
+          {card.stage === "ready" && draft && (
+            <Link href={`/resume/tailored/${draft.id}`} className={primary}>
+              Review and apply
+            </Link>
+          )}
+          {card.stage === "ready" && (
+            <button type="button" className={draft ? "hover:bg-secondary bg-card inline-flex h-11 flex-1 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors" : primary} onClick={() => go("applied")}>
+              I applied
+            </button>
+          )}
+          {(card.stage === "applied" || card.stage === "interview") && (
+            <button type="button" className={primary} aria-expanded={updating} onClick={() => setUpdating((u) => !u)}>
+              Add update
+            </button>
+          )}
+          {listing}
+        </div>
+        {updating && (card.stage === "applied" || card.stage === "interview") && (
+          <div className="msg-in flex flex-wrap gap-2 border-t pt-4">
+            {card.stage === "applied" && (
+              <button type="button" onClick={() => go("interview")} className="hover:bg-foreground hover:text-background bg-card min-h-10 rounded-full border px-4 text-sm font-medium transition-colors">
+                I got an interview
+              </button>
+            )}
+            <button type="button" onClick={() => go("offer")} className="hover:bg-foreground hover:text-background bg-card min-h-10 rounded-full border px-4 text-sm font-medium transition-colors">
+              I got an offer
+            </button>
+            <button type="button" onClick={() => go("closed")} className="hover:bg-foreground hover:text-background bg-card min-h-10 rounded-full border px-4 text-sm font-medium transition-colors">
+              It is closed
+            </button>
+          </div>
+        )}
+      </div>
+
+      <label className="text-muted-foreground -mt-3 flex items-center justify-between gap-3 text-sm">
+        Move to
+        <MoveMenu card={card} onMove={go} onRemove={onRemove} />
+      </label>
+
+      <section aria-label="Progress" className="flex flex-col gap-3">
+        <h3 className="text-muted-foreground text-sm">Progress</h3>
+        <ol className="flex flex-col gap-2.5">
+          {steps.map((st, i) => (
+            <li key={st.name} className="flex items-center gap-3" aria-current={i === at ? "step" : undefined}>
+              <span className={cn("grid size-8 shrink-0 place-items-center rounded-full border text-xs font-medium tabular-nums transition-colors duration-500", i === at ? "bg-foreground text-background border-foreground" : i < at ? "border-foreground/40" : "text-muted-foreground")}>{i + 1}</span>
+              <span className={cn("mr-auto", i > at && "text-muted-foreground")}>{st.name}</span>
+              <span className="text-muted-foreground text-sm tabular-nums">{i <= at || st.note === "Not yet" ? st.note : ""}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {card.kind === "match" && card.stage !== "saved" && (
+        <section aria-label="What you sent" className="flex flex-col gap-3">
+          <h3 className="text-muted-foreground text-sm">{card.stage === "ready" ? "What you will send" : "What you sent"}</h3>
+          <div className="flex items-center gap-3 rounded-2xl border p-3.5">
+            <span aria-hidden className="bg-secondary grid size-10 shrink-0 place-items-center rounded-xl border">
+              <FileText className="size-4" />
+            </span>
+            <span className="mr-auto font-medium">{draft?.status === "approved" ? "Tailored for this job" : "Original"}</span>
+            <Link href={draft ? `/resume/tailored/${draft.id}` : "/resume"} className="hover:bg-secondary inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium transition-colors">
+              {draft ? "Open" : "Change"}
+            </Link>
+          </div>
+        </section>
+      )}
+    </aside>
+  );
+}
+
 export function Tracker() {
   const [items, setItems] = React.useState<Card[] | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -182,6 +361,9 @@ export function Tracker() {
   const [over, setOver] = React.useState<Stage | null>(null);
   const [closedOpen, setClosedOpen] = React.useState(false);
   const [adding, setAdding] = React.useState(false);
+  const [sel, setSel] = React.useState<string | null>(null);
+  // List view: the groups that are folded shut.
+  const [folded, setFolded] = React.useState<Stage[]>(["closed"]);
   const [open, setOpen] = React.useState<{ id: string; n: number } | null>(null);
 
   React.useEffect(() => {
@@ -195,7 +377,7 @@ export function Tracker() {
         if (!got.data) setError(errorMessage(got.error, "Your tracker could not be fully loaded. Reload to try again."));
         for (const m of got.data?.items ?? []) {
           if (!isStage(m.feedback)) continue;
-          cards.push({ key: `match-${m.id}`, kind: "match", id: m.id, jobId: m.job_id, company: m.job?.company_name ?? "A company", title: m.job?.title ?? "A job", stage: m.feedback, at: m.feedback_at ?? null, fit: m.label, reason: m.headline_reason, url: m.job?.url });
+          cards.push({ key: `match-${m.id}`, kind: "match", id: m.id, jobId: m.job_id, company: m.job?.company_name ?? "A company", title: m.job?.title ?? "A job", stage: m.feedback, at: m.feedback_at ?? null, fit: m.label, reason: m.headline_reason, url: m.job?.url, place: m.job?.locations?.[0] ?? null });
         }
       }
       // Newest move first within a column.
@@ -231,19 +413,23 @@ export function Tracker() {
     glide(() => setItems((list) => list?.filter((c) => c.key !== card.key) ?? null));
   }
 
-  /** A match opens beside the board; a hand-added job opens its listing, when it has one. */
+  /** A card opens beside the board: where it stands, its progress, and what was sent. */
   function view_(c: Card) {
-    if (c.kind === "match") setOpen((o) => ({ id: c.id, n: (o?.n ?? 0) + 1 }));
-    else if (c.url) window.open(c.url, "_blank", "noopener,noreferrer");
+    setAdding(false);
+    setSel((k) => (k === c.key ? null : c.key));
   }
 
+  const selCard = items?.find((c) => c.key === sel) ?? null;
+  // With a panel open beside the board, four columns stay: the ones up to the job's own.
+  const focus: Stage | null = adding ? "applied" : (selCard?.stage ?? null);
+  const start = focus ? Math.max(0, STAGES.findIndex((x) => x.id === focus) - 3) : 0;
   const q = query.trim().toLowerCase();
   const shown = (items ?? []).filter((c) => !q || `${c.company} ${c.title}`.toLowerCase().includes(q));
   const by = (s: Stage) => shown.filter((c) => c.stage === s);
   const moving = by("applied").length + by("interview").length + by("offer").length;
   const panelCards = shown.filter((c) => c.kind === "match").map((c) => ({ match_id: c.id, job_id: c.jobId!, title: c.title, company: c.company, status: "kept" as const, label: c.fit ?? null, headline_reason: c.reason ?? "" }));
   const addButton = (
-    <button type="button" onClick={() => setAdding(true)} className="text-muted-foreground hover:text-foreground hover:border-foreground/40 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed text-sm font-medium transition-colors">
+    <button type="button" onClick={() => { setSel(null); setAdding(true); }} className="text-muted-foreground hover:text-foreground hover:border-foreground/40 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed text-sm font-medium transition-colors">
       <Plus className="size-4" aria-hidden /> Add application
     </button>
   );
@@ -288,12 +474,11 @@ export function Tracker() {
         </p>
       ) : view === "board" ? (
         <div className="bg-secondary/50 mx-2 mb-2 flex min-h-0 flex-1 gap-2 overflow-x-auto rounded-3xl border p-2 sm:mx-4 sm:mb-4" data-testid="tracker-board">
-          {STAGES.map((s) => {
+          {STAGES.map((s, index) => {
             const list = by(s.id);
             const target = dragging !== null && over === s.id;
-            // With the form open the last two columns make room for it.
-            if (adding && (s.id === "offer" || s.id === "closed")) return null;
-            if (s.id === "closed" && !closedOpen && !target)
+            if (focus && (index < start || index >= start + 4)) return null;
+            if (s.id === "closed" && !closedOpen && !target && focus !== "closed")
               return (
                 <button
                   key={s.id}
@@ -329,7 +514,7 @@ export function Tracker() {
                   setOver(null);
                   if (key) void move(key, s.id);
                 }}
-                className={cn("flex flex-1 basis-0 flex-col rounded-2xl border", adding ? "min-w-40" : "min-w-52", "transition-[background-color,border-color,box-shadow] duration-200", target ? "border-foreground bg-card shadow-[0_0_0_3px_color-mix(in_oklch,var(--foreground)_10%,transparent)]" : "bg-background")}
+                className={cn("flex flex-1 basis-0 flex-col rounded-2xl border", focus ? "min-w-40" : "min-w-52", "transition-[background-color,border-color,box-shadow] duration-200", target ? "border-foreground bg-card shadow-[0_0_0_3px_color-mix(in_oklch,var(--foreground)_10%,transparent)]" : "bg-background")}
               >
                 <header className="flex items-center gap-2.5 px-4 pt-4 pb-3">
                   <h2 className="font-display text-lg tracking-[-0.01em] whitespace-nowrap xl:text-xl">{s.name}</h2>
@@ -360,26 +545,22 @@ export function Tracker() {
                         className={cn(
                           "group bg-card flex cursor-grab flex-col gap-3 rounded-xl border p-3.5 transition-[opacity,translate,box-shadow,border-color,rotate] duration-200 hover:-translate-y-0.5 hover:border-foreground/30 hover:shadow-[0_14px_30px_-20px_rgb(0_0_0/0.4)] active:cursor-grabbing",
                           dragging === c.key && "rotate-1 opacity-40",
+                          sel === c.key && "border-foreground shadow-[0_0_0_1px_var(--foreground)]",
                         )}
                         data-testid="tracker-card"
                       >
-                        <button type="button" onClick={() => view_(c)} className="focus-visible:outline-ring flex flex-col gap-2.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2">
-                          <span className="flex w-full items-center gap-2.5">
-                            <Tile name={c.company} />
-                            <span className="min-w-0 flex-1 truncate font-semibold">{c.company}</span>
-                            <GripVertical className="text-muted-foreground size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+                        <button type="button" onClick={() => view_(c)} className="focus-visible:outline-ring flex items-start gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2">
+                          <Tile name={c.company} />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-semibold">{c.company}</span>
+                            <span className="text-muted-foreground block text-sm leading-snug">{c.title}</span>
                           </span>
-                          <span className="text-muted-foreground text-sm leading-snug">{c.title}</span>
                         </button>
-                        <div className="relative flex min-h-8 items-center gap-2">
-                          <p className="text-muted-foreground mr-auto truncate text-sm" data-testid="tracker-status">
+                        <div className="flex min-h-6 items-center justify-between gap-2">
+                          <p className="text-muted-foreground truncate text-sm" data-testid="tracker-status">
                             {status(c)}
                           </p>
-                          {s.id === "saved" ? <Bookmark className="size-4 shrink-0 fill-current" aria-label="Saved" /> : (c.kind === "match" || c.url) && <ArrowUpRight className="text-muted-foreground size-4 shrink-0" aria-hidden />}
-                          {/* The stage menu lies over the foot of the card, and shows on hover or focus. */}
-                          <span className="absolute inset-y-0 right-0 flex items-center">
-                            <MoveMenu card={c} quiet onMove={(to) => void move(c.key, to)} onRemove={c.kind === "own" ? () => void remove(c) : undefined} />
-                          </span>
+                          {s.id === "saved" ? <Bookmark className="size-4 shrink-0 fill-current" aria-label="Saved" /> : <ArrowUpRight className="text-muted-foreground size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />}
                         </div>
                       </article>
                     </li>
@@ -389,6 +570,15 @@ export function Tracker() {
               </section>
             );
           })}
+          {selCard && !adding && (
+            <Detail
+              key={selCard.key}
+              card={selCard}
+              onClose={() => setSel(null)}
+              onMove={(to) => void move(selCard.key, to)} onRemove={selCard.kind === "own" ? () => { setSel(null); void remove(selCard); } : undefined}
+              onOpenJob={selCard.kind === "match" ? () => setOpen((o) => ({ id: selCard.id, n: (o?.n ?? 0) + 1 })) : undefined}
+            />
+          )}
           {adding && (
             <AddForm
               onClose={() => setAdding(false)}
@@ -400,30 +590,108 @@ export function Tracker() {
           )}
         </div>
       ) : (
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 sm:px-8">
-          {shown.length === 0 ? (
-            <p className="text-muted-foreground py-10 text-center">{q ? "Nothing on your tracker matches that search." : "Nothing here yet. Bookmark a pick and it shows up."}</p>
-          ) : (
-            <ul className="bg-card divide-y overflow-hidden rounded-2xl border" data-testid="tracker-list">
-              {shown.map((c) => (
-                <li key={c.key} className="hover:bg-secondary/50 flex items-center gap-4 px-4 py-3.5 transition-colors">
-                  <button type="button" onClick={() => view_(c)} className="focus-visible:outline-ring flex min-w-0 flex-1 items-center gap-4 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2">
-                    <Tile name={c.company} />
-                    <span className="min-w-0">
-                      <span className="block truncate font-semibold">{c.title}</span>
-                      <span className="text-muted-foreground block truncate text-sm">
-                        {c.company}
-                        {c.fit && ` · ${label(c.fit)}`}
-                      </span>
-                    </span>
-                  </button>
-                  <span className="text-muted-foreground hidden text-sm sm:block">{status(c)}</span>
-                  <MoveMenu card={c} onMove={(to) => void move(c.key, to)} onRemove={c.kind === "own" ? () => void remove(c) : undefined} />
-                </li>
-              ))}
-            </ul>
+        <div className="mx-2 mb-2 flex min-h-0 flex-1 gap-2 sm:mx-4 sm:mb-4">
+          <div className="bg-card min-h-0 min-w-0 flex-1 overflow-y-auto rounded-3xl border shadow-[0_1px_3px_rgb(0_0_0/0.04)]" data-testid="tracker-list">
+            <div className="text-muted-foreground bg-card sticky top-0 z-10 grid grid-cols-[minmax(0,1fr)_3rem] items-center gap-4 border-b px-5 py-2.5 text-[0.8rem] font-medium sm:grid-cols-[minmax(0,1fr)_13rem_6rem_2.5rem]">
+              <span>Job</span>
+              <span className="max-sm:hidden">Next step</span>
+              <span className="max-sm:hidden">Updated</span>
+              <span />
+            </div>
+            {STAGES.map((s) => {
+              const list = by(s.id);
+              const isOpen = !folded.includes(s.id);
+              const target = dragging !== null && over === s.id;
+              return (
+                <section
+                  key={s.id}
+                  aria-label={s.name}
+                  data-stage={s.id}
+                  onDragOver={(e) => {
+                    if (dragging === null) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = "move";
+                    if (over !== s.id) setOver(s.id);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const key = e.dataTransfer.getData("text/plain") || dragging;
+                    setDragging(null);
+                    setOver(null);
+                    if (key) void move(key, s.id);
+                  }}
+                  className={cn("border-b transition-colors duration-200", target && "bg-secondary")}
+                >
+                  <h2>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setFolded((f) => (f.includes(s.id) ? f.filter((x) => x !== s.id) : [...f, s.id]))}
+                      className="bg-secondary/60 hover:bg-secondary flex w-full items-center gap-3 px-5 py-2.5 text-left transition-colors"
+                    >
+                      <ChevronRight className={cn("text-muted-foreground size-4 transition-transform duration-200", isOpen && "rotate-90")} aria-hidden />
+                      <span className="text-[1.05rem] font-semibold tracking-[-0.01em]">{s.name}</span>
+                      <span className="bg-card text-muted-foreground grid min-w-7 place-items-center rounded-lg border px-1.5 py-0.5 text-xs tabular-nums">{list.length}</span>
+                      {target && <span className="text-sm font-medium">Drop to move to {s.name}</span>}
+                    </button>
+                  </h2>
+                  {isOpen && (
+                    <ul className="divide-y border-t empty:hidden">
+                      {list.map((c) => (
+                        <li key={c.key} style={{ viewTransitionName: `track-${c.key}` }}>
+                          <div
+                            draggable
+                            onDragStart={(e) => {
+                              e.dataTransfer.setData("text/plain", c.key);
+                              e.dataTransfer.effectAllowed = "move";
+                              setDragging(c.key);
+                            }}
+                            onDragEnd={() => {
+                              setDragging(null);
+                              setOver(null);
+                            }}
+                            className={cn("group hover:bg-secondary/40 grid cursor-grab grid-cols-[minmax(0,1fr)_3rem] items-center gap-4 px-5 py-3 transition-[background-color,opacity] active:cursor-grabbing sm:grid-cols-[minmax(0,1fr)_13rem_6rem_2.5rem]", dragging === c.key && "opacity-40", sel === c.key && "bg-secondary/70")}
+                            data-testid="tracker-row"
+                          >
+                            <button type="button" onClick={() => view_(c)} className="focus-visible:outline-ring flex min-w-0 items-center gap-4 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2">
+                              <Tile name={c.company} />
+                              <span className="min-w-0">
+                                <span className="block truncate leading-tight font-semibold">{c.company}</span>
+                                <span className="text-muted-foreground block truncate text-[0.82rem]">{[c.title, c.place].filter(Boolean).join(" · ")}</span>
+                              </span>
+                            </button>
+                            <span className="truncate text-sm font-medium max-sm:hidden">{nextStep(c)}</span>
+                            <span className="text-muted-foreground text-sm max-sm:hidden">{cap(when(c.at)) || "—"}</span>
+                            <span className="grid place-items-center">
+                              {s.id === "saved" ? <Bookmark className="size-4 fill-current" aria-label="Saved" /> : <ArrowUpRight className="text-muted-foreground size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />}
+                            </span>
+                          </div>
+                        </li>
+                      ))}
+                      {list.length === 0 && s.id !== "applied" && s.id !== "ready" && <li className="text-muted-foreground px-5 py-3.5 text-sm">{q ? "Nothing here matches that search." : s.empty}</li>}
+                      {s.id === "applied" && !adding && (
+                        <li className="px-5 py-2.5">
+                          <div className="w-44 [&>button]:min-h-9 [&>button]:rounded-full">{addButton}</div>
+                        </li>
+                      )}
+                    </ul>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+          {selCard && !adding && (
+            <Detail key={selCard.key} card={selCard} onClose={() => setSel(null)} onMove={(to) => void move(selCard.key, to)} onRemove={selCard.kind === "own" ? () => { setSel(null); void remove(selCard); } : undefined} onOpenJob={selCard.kind === "match" ? () => setOpen((o) => ({ id: selCard.id, n: (o?.n ?? 0) + 1 })) : undefined} />
           )}
-          <div className="mt-3 max-w-xs">{adding ? <AddForm onClose={() => setAdding(false)} onAdd={(c) => { setAdding(false); setItems((list) => [c, ...(list ?? [])]); }} /> : addButton}</div>
+          {adding && (
+            <AddForm
+              onClose={() => setAdding(false)}
+              onAdd={(c) => {
+                setAdding(false);
+                glide(() => setItems((list) => [c, ...(list ?? [])]));
+              }}
+            />
+          )}
         </div>
       )}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, FileUp, Loader2, Plus, Trash2, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Eye, FileUp, Loader2, Plus, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -17,6 +17,8 @@ import {
   type ResumeDetail,
 } from "@/lib/api/people";
 import { cn } from "@/lib/utils";
+
+import { ResumeViewer } from "./resume-viewer";
 import { SENIORITIES, label } from "@/lib/vocab";
 import { myProfile } from "@/lib/api/people";
 
@@ -348,6 +350,24 @@ type Drop = { field?: string; value?: string; reason?: string };
 /** The resume file as a card: its name, what was read from it, and the way to replace it. */
 function BaseResumeCard({ stage, draft, onReplace, error }: { stage: Extract<Stage, { kind: "review" }>; draft: ProfileData; onReplace: (file: File) => void; error: string | null }) {
   const input = React.useRef<HTMLInputElement>(null);
+  const [viewing, setViewing] = React.useState(false);
+  // The resume on file: the one just read, or (coming back later) the primary one.
+  const [onFile, setOnFile] = React.useState<{ id: string; file_name: string | null; created_at: string } | null>(stage.resume);
+  React.useEffect(() => {
+    if (stage.resume) return;
+    let stop = false;
+    void browserApi()
+      .GET("/api/people/resumes")
+      .then((r) => {
+        const items = r.data?.items ?? [];
+        const found = items.find((x) => x.is_primary) ?? items[0];
+        if (!stop && found) setOnFile(found);
+      });
+    return () => {
+      stop = true;
+    };
+  }, [stage.resume]);
+  const fileName = onFile?.file_name ?? stage.resume?.file_name ?? "Your resume";
   const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
   const found = [n(draft.experiences?.length ?? 0, "role", "roles"), n(draft.education?.length ?? 0, "school", "schools"), n(draft.skills?.length ?? 0, "skill", "skills")].join(" · ");
   return (
@@ -358,7 +378,7 @@ function BaseResumeCard({ stage, draft, onReplace, error }: { stage: Extract<Sta
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
-            <span className="truncate text-lg font-medium">{stage.resume?.file_name ?? "Your resume"}</span>
+            <span className="truncate text-lg font-medium">{fileName}</span>
             <span className="border-background/40 rounded-full border px-2.5 py-0.5 text-xs font-medium">Default</span>
           </span>
           <span className="mt-0.5 block text-sm opacity-70">Read. {found}.</span>
@@ -375,9 +395,15 @@ function BaseResumeCard({ stage, draft, onReplace, error }: { stage: Extract<Sta
             e.target.value = "";
           }}
         />
-        <button type="button" onClick={() => input.current?.click()} className="bg-background text-foreground hover:bg-background/85 inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition-[background-color,scale] active:scale-[0.97]">
+        {onFile && (
+          <button type="button" onClick={() => setViewing(true)} className="bg-background text-foreground hover:bg-background/85 inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition-[background-color,scale] active:scale-[0.97]" data-testid="open-resume">
+            <Eye className="size-4" aria-hidden /> Open
+          </button>
+        )}
+        <button type="button" onClick={() => input.current?.click()} className="border-background/40 hover:bg-background/10 inline-flex h-11 items-center gap-2 rounded-full border px-5 text-sm font-medium transition-[background-color,scale] active:scale-[0.97]">
           <FileUp className="size-4" aria-hidden /> Replace
         </button>
+        {viewing && onFile && <ResumeViewer resumeId={onFile.id} name={fileName} created={onFile.created_at} onClose={() => setViewing(false)} />}
       </div>
       {error && (
         <p role="alert" data-testid="upload-error" className="text-destructive flex items-start gap-2 text-sm">
