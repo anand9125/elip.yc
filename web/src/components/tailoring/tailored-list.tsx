@@ -55,9 +55,9 @@ export function TailoredList() {
         </p>
       )}
       {state.kind === "ready" && state.drafts.length > 0 && (
-        <ul className="cascade grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="cascade grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {state.drafts.map((d, i) => (
-            <li key={d.id} style={{ "--n": i } as React.CSSProperties}>
+            <li key={d.id} className="min-w-0" style={{ "--n": i } as React.CSSProperties}>
               <Link
                 href={`/resume/tailored/${d.id}`}
                 className="group bg-card hover:border-foreground/40 focus-visible:outline-ring flex h-full items-start gap-4 rounded-2xl border p-4 transition-[border-color,translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-20px_rgb(0_0_0/0.4)] focus-visible:outline-2"

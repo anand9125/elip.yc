@@ -97,6 +97,8 @@ export function SearchBar() {
           data-testid="search-summary"
         >
           <Briefcase className="size-4 shrink-0" aria-hidden />
+          {/* The button keeps a name while the summary is still loading. */}
+          <span className="sr-only">Your search:</span>
           <span className="truncate">{line ?? <span className="bg-secondary inline-block h-3 w-40 animate-pulse rounded-full align-middle" />}</span>
           <ChevronDown className={cn("text-muted-foreground size-4 shrink-0 transition-transform duration-200", open && "rotate-180")} aria-hidden />
         </button>
