@@ -205,7 +205,7 @@ test("company gate: admin console, company chat, public page, application, hire 
   // Their resume first (signed in), then sign out to see the page as anyone would.
   await signIn(applicant, applicantEmail, "/resume");
   await applicant.getByLabel("Choose a resume file").setInputFiles(RESUME);
-  await expect(applicant.getByRole("heading", { name: "Check what we read" })).toBeVisible({ timeout: 60_000 });
+  await expect(applicant.getByRole("heading", { name: "What I read" })).toBeVisible({ timeout: 60_000 });
   await applicant.getByRole("button", { name: "Save profile" }).click();
   await expect(applicant.getByText("Saved", { exact: true })).toBeVisible();
   // Signed out, as anyone would see it.

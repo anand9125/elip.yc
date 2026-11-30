@@ -32,7 +32,7 @@ test("resume, preferences, matches, set aside and feedback", async ({ page }) =>
 
   // The real file: upload, parse, review.
   await picker.setInputFiles(RESUME);
-  await expect(page.getByRole("heading", { name: "Check what we read" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("heading", { name: "What I read" })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("experience")).toHaveCount(2);
   await expect(page.getByTestId("education")).toHaveCount(1);
   await expect(page.getByTestId("skills")).toContainText("PostgreSQL");

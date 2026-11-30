@@ -48,7 +48,8 @@ test("a chat turn with a tool call and a memory note, stop, reload", async ({ pa
   await expect(reply.getByTestId("tool-line")).toHaveAttribute("data-state", "done");
   await expect(reply.getByTestId("tool-line")).toContainText("Looked at your matches");
   const cards = reply.getByTestId("match-result");
-  await expect(cards.first()).toHaveAttribute("href", /^\/matches\?match=[0-9a-f-]{36}$/);
+  // A pick is a button that opens the job beside the chat (it used to be a link to /matches).
+  await expect(cards.first()).toBeVisible();
   const count = await cards.count();
   expect(count).toBeGreaterThan(0);
   await expect(reply.getByTestId("reply-text")).toContainText(`You have ${count} kept matches.`);
@@ -119,27 +120,13 @@ test("a chat turn with a tool call and a memory note, stop, reload", async ({ pa
   await page.reload();
   await expect(page.getByTestId("user-message").last()).toContainText("Are there remote jobs?");
   await expect(page.getByTestId("assistant-message").last()).toContainText("What you want next");
-  await expect(page.getByTestId("conversation-list").getByRole("link", { name: /No fintech, please/ })).toHaveAttribute("aria-current", "page");
 
-  // A second conversation, then the back button returns to the first.
-  await page.getByTestId("new-conversation").click();
-  await expect(page.getByTestId("chat-first-time")).toBeVisible();
-  await page.getByRole("button", { name: "Find me new matches" }).click();
-  await expect(page.getByTestId("assistant-message").last()).toHaveAttribute("data-status", "done");
-  await expect(page.getByTestId("conversation-list").getByRole("link")).toHaveCount(2);
-  await page.goBack();
-  await expect(page).toHaveURL(url);
-  await expect(page.getByTestId("user-message").last()).toContainText("Are there remote jobs?");
-
-  // Phone: the list is its own view; a conversation opens on its own with a way back.
-  await page.setViewportSize(PHONE);
+  // There is one conversation and no list of them: /chat opens the same one again.
   await page.goto("/chat");
-  await expect(page.getByTestId("conversation-list")).toBeVisible();
-  await expect(page.getByLabel("Message your recruiter")).toBeHidden();
-  await shot(page, "chat-05-list-360");
-  await page.getByTestId("conversation-list").getByRole("link", { name: /No fintech, please/ }).click();
-  await expect(page.getByLabel("Message your recruiter")).toBeVisible();
-  await expect(page.getByTestId("conversation-list")).toBeHidden();
+  await expect(page.getByTestId("user-message").last()).toContainText("Are there remote jobs?");
+  await expect(page.getByTestId("conversation-list")).toHaveCount(0);
+
+  await page.setViewportSize(PHONE);
   // At 360 px nothing makes the page scroll sideways: long replies, a long word, the table.
   await page.goto(url);
   await expect(page.getByTestId("chat-table").first()).toBeVisible();
@@ -148,8 +135,6 @@ test("a chat turn with a tool call and a memory note, stop, reload", async ({ pa
   expect(await table.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
   await table.scrollIntoViewIfNeeded();
   await shot(page, "chat-06-conversation-360");
-  await page.getByRole("link", { name: "All conversations" }).click();
-  await expect(page.getByTestId("conversation-list")).toBeVisible();
   // The P2-S7 hydration warning on the chat input does not come back.
   expect(hydration).toEqual([]);
 });
