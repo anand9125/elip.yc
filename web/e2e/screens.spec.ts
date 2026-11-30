@@ -87,7 +87,8 @@ const PERSONAS: { who: string; email: string | null; screens: Screen[] }[] = [
     who: "candidate",
     email: "asha@demo.example.com",
     screens: [
-      { name: "chat", path: firstLink("/chat", new RegExp(`^/chat/${UUID}`)) },
+      // One conversation and no list of them: /chat opens it.
+      { name: "chat", path: "/chat" },
       { name: "matches", path: "/matches" },
       { name: "matches-set-aside", path: "/matches", ready: async (p) => { await p.getByRole("tab", { name: /set aside/i }).click(); } },
       { name: "resume", path: "/resume" },
