@@ -177,7 +177,7 @@ async def test_duplicate_domain_is_refused(client: httpx.AsyncClient) -> None:
 async def test_me_without_membership(client: httpx.AsyncClient) -> None:
     r = await client.get("/api/companies/me", headers=h("nobody@example.com"))
     assert r.status_code == 200
-    assert r.json() == {"membership": None, "organization": None}
+    assert r.json() == {"membership": None, "organization": None, "instant_access": False}
     assert (await client.get("/api/companies/me")).status_code == 401
 
 
