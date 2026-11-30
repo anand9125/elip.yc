@@ -234,7 +234,12 @@ for (const persona of PERSONAS) {
             await page.screenshot({ path: path.join(DIR, `${name}-${theme}-${width}.png`), fullPage: true });
           }
           if (width === 1440 || width === 360) {
-            const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+            // The struck-out roles on the home page wall are decoration (the list is aria-hidden)
+            // and are faint on purpose, so the contrast rule does not apply to them.
+            const axe = await new AxeBuilder({ page })
+              .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+              .exclude(".wall-out")
+              .analyze();
             for (const v of axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical")) {
               local.push({
                 screen: name,
