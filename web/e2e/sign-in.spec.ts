@@ -101,7 +101,8 @@ test("sign in with an emailed code, use the shell, sign out", async ({ page }) =
   // Dark theme, chosen in settings.
   await page.getByText("Dark", { exact: true }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.getByRole("navigation", { name: "Main" }).first().getByRole("link", { name: "Matches" }).click();
+  // Matches is no longer in the navigation (Picks replaced it); the page itself remains.
+  await page.goto("/matches");
   await expect(page.getByRole("heading", { level: 1, name: "Matches" })).toBeVisible();
   await shot(page, "09-shell-matches-dark-1280");
   await page.setViewportSize(PHONE);

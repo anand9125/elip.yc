@@ -132,7 +132,7 @@ test("company side: access, team, role, shortlist, introduction, contact details
   // The switch goes back to the job search side and its own navigation.
   await page.getByTestId("side-switch").first().getByRole("link", { name: "Looking for a job" }).click();
   await expect(page).toHaveURL(/\/chat/);
-  await expect(page.getByRole("navigation", { name: "Main" }).first().getByRole("link", { name: "Matches" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" }).first().getByRole("link", { name: "Picks" })).toBeVisible();
   await shots(page, "06-switch-candidate-side");
   await page.goto("/company/roles");
 
