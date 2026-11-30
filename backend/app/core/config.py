@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     # COMPANY_AUTO_APPROVE=true approves each company access request as it arrives,
     # with no admin step. Off by default: an admin reviews every request.
     company_auto_approve: bool = False
+    # COMPANY_REQUIRE_WORK_EMAIL=false lets anyone ask for any unclaimed domain,
+    # whatever their own email address is. On by default: only someone with an
+    # address at the domain may ask for it.
+    company_require_work_email: bool = True
     log_level: str = "INFO"
     log_format: Literal["json", "text"] = "json"
 

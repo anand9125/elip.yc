@@ -2746,10 +2746,15 @@ export interface components {
             /** Role Id */
             role_id?: string | null;
         };
-        /** CreateRole */
+        /**
+         * CreateRole
+         * @description ``fields``: the structured role when the member already answered each
+         *     question (the guided setup). Then nothing is read out of the description.
+         */
         CreateRole: {
             /** Description */
             description: string;
+            fields?: components["schemas"]["RoleFields"] | null;
         };
         /** CurrentUser */
         CurrentUser: {
@@ -3562,6 +3567,11 @@ export interface components {
         MeOut: {
             membership: components["schemas"]["MembershipOut"] | null;
             organization: components["schemas"]["OrganizationOut"] | null;
+            /**
+             * Instant Access
+             * @default false
+             */
+            instant_access: boolean;
         };
         /** MemberOut */
         MemberOut: {

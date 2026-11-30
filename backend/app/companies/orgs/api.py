@@ -16,6 +16,7 @@ from app.companies.orgs import service
 from app.contracts.enums import OrgMemberRole, UserRole
 from app.core import ratelimit
 from app.core.auth import CurrentUser, get_current_user, require_role
+from app.core.config import get_settings
 from app.core.db import get_session
 from app.core.errors import ForbiddenError
 
@@ -58,6 +59,9 @@ class MeOut(BaseModel):
 
     membership: MembershipOut | None
     organization: OrganizationOut | None
+    # True when a request is approved as it arrives (COMPANY_AUTO_APPROVE): the web
+    # app then asks for the company and the first role in one guided setup.
+    instant_access: bool = False
 
 
 class MembershipOut(BaseModel):
@@ -151,10 +155,12 @@ def _require_owner(member: Membership) -> None:
 async def me(session: Session, user: User) -> MeOut:
     """The caller's membership and the organization's state (for routing in the web app)."""
     membership = await get_membership(session, user.id)
+    instant = get_settings().company_auto_approve
     if membership is None:
-        return MeOut(membership=None, organization=None)
+        return MeOut(membership=None, organization=None, instant_access=instant)
     org = await service.get_organization(session, membership.organization_id)
     return MeOut(
+        instant_access=instant,
         membership=MembershipOut(
             organization_id=membership.organization_id,
             role=membership.role,

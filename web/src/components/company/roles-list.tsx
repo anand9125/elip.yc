@@ -49,10 +49,17 @@ export function RolesList() {
         </span>
         <h2 className="text-lg font-semibold">No roles yet</h2>
         <p className="text-muted-foreground text-sm">
-          Describe a role in your own words, or paste a job description. We pick out the details for you to check, and
-          once you publish it we build a shortlist of people who fit.
+          Answer a few questions about the role, or paste a job description. Once you publish it we build a shortlist
+          of people who fit.
         </p>
-        {newButton}
+        <div className="flex flex-col items-center gap-2 sm:flex-row">
+          <Link href="/hire" className={cn(buttonVariants(), "w-full sm:w-auto")} data-testid="guided-role">
+            Answer a few questions
+          </Link>
+          <Link href="/company/roles/new" className={cn(buttonVariants({ variant: "outline" }), "w-full sm:w-auto")}>
+            <Plus /> New role
+          </Link>
+        </div>
       </section>
     );
 

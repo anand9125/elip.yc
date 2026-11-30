@@ -222,7 +222,11 @@ async def request_access(
     domain = normalise_domain(domain)
     # L3: only someone at the domain may ask for it. Otherwise anyone could squat
     # a company's domain, or probe "domain_taken" to learn who uses the product.
-    if user.role is not UserRole.ADMIN and not email_in_domain(user.email, domain):
+    if (
+        get_settings().company_require_work_email
+        and user.role is not UserRole.ADMIN
+        and not email_in_domain(user.email, domain)
+    ):
         raise BadRequestError(f"Ask with your work email at {domain}.", code="email_outside_domain")
     if await session.scalar(select(Organization.id).where(Organization.domain == domain)):
         raise ConflictError(

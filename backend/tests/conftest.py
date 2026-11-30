@@ -69,6 +69,13 @@ async def db(_engine: None) -> AsyncIterator[AsyncSession]:
 
 
 @pytest.fixture(autouse=True)
+def _company_access_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A developer's .env may relax company access; tests start from the defaults."""
+    monkeypatch.setattr(get_settings(), "company_auto_approve", False)
+    monkeypatch.setattr(get_settings(), "company_require_work_email", True)
+
+
+@pytest.fixture(autouse=True)
 def _reset_llm() -> Iterator[None]:
     """Each test starts with a clean fake provider and the configured backends."""
     gateway.fake_llm.reset()

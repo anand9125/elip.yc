@@ -65,6 +65,34 @@ async def test_create_edit_and_list_a_draft(
     assert empty["status"] == "none" and empty["entries"] == []
 
 
+async def test_create_with_fields_keeps_them_as_given(
+    seeded: AsyncSession, client: httpx.AsyncClient, org: Org
+) -> None:
+    """The guided setup sends the answers; nothing is read out of the description."""
+    fields = {
+        "title": "Platform Engineer",
+        "seniority": "senior",
+        "work_mode": "remote",
+        "employment_type": "full_time",
+        "locations": ["India"],
+        "country_codes": ["IN"],
+        "salary_min": 2_000_000,
+        "salary_max": 3_500_000,
+        "salary_currency": "INR",
+        "skills": ["Go", "Kubernetes"],
+        "summary": "Owns the deploy pipeline.",
+    }
+    made = await client.post(
+        BASE,
+        json={"description": "Platform Engineer. Owns the deploy pipeline.", "fields": fields},
+        headers=org.headers,
+    )
+    assert made.status_code == 201, made.text
+    got = made.json()["fields"]
+    assert {k: got[k] for k in fields} == fields
+    assert got["role_type"] is None and got["industry"] is None
+
+
 async def test_publish_makes_a_hosted_job_and_a_shortlist(
     seeded: AsyncSession, client: httpx.AsyncClient, org: Org
 ) -> None:

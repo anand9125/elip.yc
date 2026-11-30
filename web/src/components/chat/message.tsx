@@ -10,7 +10,6 @@ import {
   Loader2,
   MapPin,
   RotateCcw,
-  Search,
   X,
   Bookmark,
   ChevronLeft,
@@ -19,6 +18,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
+import { LivePeople } from "@/components/chat/people";
 import { PicksPanel } from "@/components/chat/picks-panel";
 
 import { browserApi } from "@/lib/api/client";
@@ -199,7 +199,7 @@ function ToolLine({ part, hide }: { part: ToolPart; hide: Set<string> }) {
           <ArrowRight className="size-4" aria-hidden />
         </Link>
       )}
-      <CompanyResult cards={companyCards(part)} />
+      <CompanyResult cards={companyCards(part)} published={part.name === "publish_role" || part.name === "refresh_shortlist"} />
       {cards.runStarted && part.state === "done" && <LivePicks runId={runIdOf(part.result)} />}
     </div>
   );
@@ -207,7 +207,7 @@ function ToolLine({ part, hide }: { part: ToolPart; hide: Set<string> }) {
 
 const ROLE_STATUS: Record<string, string> = { draft: "Draft", open: "Open", paused: "Paused", closed: "Closed" };
 
-function CompanyResult({ cards }: { cards: CompanyCards }) {
+function CompanyResult({ cards, published = false }: { cards: CompanyCards; /** The tool just published the role: its shortlist is being built. */ published?: boolean }) {
   const link = "bg-card hover:bg-secondary focus-visible:outline-ring flex items-center gap-3 rounded-2xl border p-3 focus-visible:outline-2";
   return (
     <>
@@ -226,30 +226,8 @@ function CompanyResult({ cards }: { cards: CompanyCards }) {
           <ArrowRight className="size-4" aria-hidden />
         </Link>
       )}
-      {cards.shortlist && (
-        <div className="flex flex-col gap-2" data-testid="shortlist-card">
-          <ul className="grid gap-2 sm:grid-cols-2" aria-label="Shortlist">
-            {cards.shortlist.people.slice(0, 4).map((p) => (
-              <li key={p.profile_id} className="bg-card rounded-2xl border p-3">
-                <span className="block font-medium">{p.headline ?? "A candidate"}</span>
-                <span className="text-muted-foreground block text-xs">
-                  {[p.seniority ? label(p.seniority) : null, p.location].filter(Boolean).join(" · ")}
-                </span>
-                {p.label && (
-                  <Badge variant="outline" className="mt-1">
-                    {label(p.label)}
-                  </Badge>
-                )}
-              </li>
-            ))}
-          </ul>
-          {cards.shortlist.role_id && (
-            <Link href={`/company/roles/${cards.shortlist.role_id}`} className="text-primary flex w-fit items-center gap-1 text-xs font-medium underline underline-offset-4">
-              <Search className="size-3.5" aria-hidden /> See all {cards.shortlist.count} on the role page
-            </Link>
-          )}
-        </div>
-      )}
+      {/* The shortlist is read fresh from the role, so one still being built appears when it is ready. */}
+      {cards.shortlist?.role_id ? <LivePeople roleId={cards.shortlist.role_id} /> : cards.role?.status === "open" && published ? <LivePeople roleId={cards.role.role_id} /> : null}
       {cards.intro && (
         <Link href="/company/introductions" className={link} data-testid="intro-card">
           <BookmarkCheck className="text-primary size-5 shrink-0" aria-hidden />

@@ -55,7 +55,7 @@ async def create_role(
     body: CreateRole, session: Session, user: User, member: CurrentMember
 ) -> RoleView:
     await quotas.spend(session, "role_create", organization_id=member.organization_id)  # L3
-    return await service.create_role(session, member, user.id, body.description)
+    return await service.create_role(session, member, user.id, body.description, body.fields)
 
 
 @router.get("")

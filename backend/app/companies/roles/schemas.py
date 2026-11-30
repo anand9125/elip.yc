@@ -67,7 +67,11 @@ class RoleFields(BaseModel):
 
 
 class CreateRole(BaseModel):
+    """``fields``: the structured role when the member already answered each
+    question (the guided setup). Then nothing is read out of the description."""
+
     description: str = Field(min_length=20, max_length=30000)
+    fields: RoleFields | None = None
 
 
 class UpdateRole(BaseModel):

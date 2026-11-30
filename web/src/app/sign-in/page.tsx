@@ -29,7 +29,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   const error = typeof params.error === "string" ? params.error : undefined;
   const deleted = params.deleted === "1";
   // Who is arriving decides the words: a new job seeker, a company, or someone coming back.
-  const hiring = next.startsWith("/company");
+  const hiring = next.startsWith("/company") || next.startsWith("/hire");
   const intent = next.startsWith("/welcome") ? INTENTS.seeker : hiring ? INTENTS.company : INTENTS.back;
   const other = hiring ? { label: "Looking for work?", href: "/sign-in?next=%2Fwelcome" } : { label: "Hiring?", href: "/sign-in?next=%2Fcompany" };
 
@@ -39,7 +39,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
       <div className="flex min-h-0 flex-col">
         <header className="flex items-center justify-between gap-4 px-2 py-2 sm:px-6 sm:py-4">
           <Brand href="/home" />
-          <Link href={other.href} className="hover:bg-foreground hover:text-background group inline-flex min-h-11 items-center gap-1.5 rounded-full border border-foreground/20 px-4 text-sm font-medium transition-colors">
+          <Link href={other.href} className="bg-foreground text-background hover:bg-foreground/85 group inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-sm font-medium transition-colors">
             {other.label}
             <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
           </Link>

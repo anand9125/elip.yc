@@ -136,6 +136,21 @@ async def test_request_is_approved_on_arrival_when_auto_approve_is_on(
     assert row is not None and row.actor_id is None
 
 
+async def test_any_email_may_ask_when_the_work_email_rule_is_off(
+    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.core.config import get_settings
+
+    r = await client.post(
+        "/api/companies/access-requests",
+        json={"name": "Acme", "domain": "acme.com", "note": None},
+        headers=h("someone@gmail.example"),
+    )
+    assert r.status_code == 400 and r.json()["error"]["code"] == "email_outside_domain"
+    monkeypatch.setattr(get_settings(), "company_require_work_email", False)
+    assert (await request(client, "someone@gmail.example"))["domain"] == "acme.com"
+
+
 async def test_request_links_an_existing_company_row(
     client: httpx.AsyncClient, db: AsyncSession
 ) -> None:

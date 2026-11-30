@@ -56,7 +56,7 @@ const PAY_RANGE = { INR: { year: [10_000_000, 100_000], month: [800_000, 10_000]
 const AFTER_SETUP = "/chat/new?first=1";
 
 /** Rupees the way they are said: lakhs (L) and crores (Cr). Dollars in full. */
-function money(amount: number, currency: Pay["currency"]): string {
+export function money(amount: number, currency: Pay["currency"]): string {
   if (currency === "INR") {
     const trim = (n: number) => String(Number(n.toFixed(2)));
     if (amount >= 10_000_000) return `₹${trim(amount / 10_000_000)} Cr`;
@@ -70,15 +70,15 @@ const sentence = (items: string[]) => (items.length <= 1 ? (items[0] ?? "") : `$
 const year = (d?: string | null) => (d ? d.slice(0, 4) : "");
 const yearsText = (n: number) => `${n >= MAX_YEARS ? `${MAX_YEARS}+` : n} ${n === 1 ? "year" : "years"}`;
 
-const field =
+export const field =
   "border-input bg-card focus-visible:outline-ring h-13 w-full min-w-0 rounded-2xl border px-4 text-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 aria-invalid:border-foreground aria-invalid:border-2";
-const primary =
+export const primary =
   "group bg-foreground text-background hover:bg-foreground/85 inline-flex h-13 items-center justify-center gap-2 rounded-full px-8 text-base font-medium transition-[background-color,scale] duration-200 active:scale-[0.98] disabled:opacity-60";
 
 // ---------------------------------------------------------------- small parts
 
 /** A choice that is on or off: solid with a tick when on, outlined with a plus when off. */
-function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+export function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button"
@@ -95,7 +95,7 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
   );
 }
 
-function Segmented<T extends string>({ value, options, onChange, label: name }: { value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void; label: string }) {
+export function Segmented<T extends string>({ value, options, onChange, label: name }: { value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void; label: string }) {
   return (
     <div role="group" aria-label={name} className="bg-secondary inline-flex gap-1 rounded-full border p-1">
       {options.map(([v, text]) => (
@@ -114,7 +114,7 @@ function Segmented<T extends string>({ value, options, onChange, label: name }: 
 }
 
 /** A group of controls with its label, whether it is needed, and what is missing. */
-function Ask({ id, label: text, optional = false, error, hint, children }: { id: string; label: string; optional?: boolean; error?: string | null; hint?: string; children: React.ReactNode }) {
+export function Ask({ id, label: text, optional = false, error, hint, children }: { id: string; label: string; optional?: boolean; error?: string | null; hint?: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={`${id}-l`} className="flex flex-col gap-3">
       <h2 id={`${id}-l`} className="flex items-baseline gap-2.5 text-base font-medium">
@@ -137,7 +137,7 @@ function Ask({ id, label: text, optional = false, error, hint, children }: { id:
 }
 
 /** The question, in the display serif, its closing words in italic. */
-function Question({ lead, tail, help }: { lead: string; tail: string; help: string }) {
+export function Question({ lead, tail, help }: { lead: string; tail: string; help: string }) {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="rise font-display text-[clamp(2.5rem,5vw,4.25rem)] leading-[0.98] tracking-[-0.03em] text-balance">
@@ -162,7 +162,7 @@ function Question({ lead, tail, help }: { lead: string; tail: string; help: stri
 // ---------------------------------------------------------------- the brief
 
 /** `n`: the row's place in the brief, for the order rows fill in when the resume is read. `reading`: draw a line being written instead of a blank. */
-function Row({ name, n, lit, filled, reading = false, children }: { name: string; n: number; lit: boolean; filled: boolean; reading?: boolean; children: React.ReactNode }) {
+export function Row({ name, n, lit, filled, reading = false, children }: { name: string; n: number; lit: boolean; filled: boolean; reading?: boolean; children: React.ReactNode }) {
   return (
     <div
       className={cn("grid grid-cols-[7rem_minmax(0,1fr)] items-baseline gap-3 rounded-xl px-3 py-2.5 transition-colors duration-500", lit && "bg-secondary")}
@@ -184,7 +184,7 @@ function Row({ name, n, lit, filled, reading = false, children }: { name: string
 }
 
 /** A value in the brief; it settles in again whenever it changes. */
-function Value({ children }: { children: React.ReactNode }) {
+export function Value({ children }: { children: React.ReactNode }) {
   return (
     <span key={typeof children === "string" ? children : undefined} className="msg-in block font-medium">
       {children}

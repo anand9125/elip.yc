@@ -280,12 +280,21 @@ def shortlist_view(view: Any, limit: int) -> dict[str, Any]:
     ]
     status = view.status if isinstance(view.status, str) else view.status.value
     role_id = getattr(view, "role_id", None)
-    return {
+    out: dict[str, Any] = {
         "role_id": str(role_id) if role_id else None,  # P3-S8: chat cards link to the role
         "status": status,
         "count": len(view.entries),
         "people": entries,
     }
+    if status in ("queued", "running"):
+        # The chat shows the people by itself once the build ends; the reply must not
+        # read an unfinished list as an empty one.
+        out["note"] = (
+            "The shortlist is still being built. The people appear in this conversation "
+            "by themselves when it is ready, in about a minute. Say only that. Do not say "
+            "nobody was found, and do not suggest changing the role."
+        )
+    return out
 
 
 def intro_view(intro: Any) -> dict[str, Any]:

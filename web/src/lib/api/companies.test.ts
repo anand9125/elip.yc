@@ -23,6 +23,7 @@ import {
 } from "./companies";
 
 const org = (state: "pending" | "approved" | "rejected" | "closed"): CompanyMe => ({
+  instant_access: false,
   membership: { organization_id: "o1", role: "owner", access: state === "approved" ? "approved" : "pending" },
   organization: {
     id: "o1",
@@ -39,7 +40,7 @@ const org = (state: "pending" | "approved" | "rejected" | "closed"): CompanyMe =
 describe("access", () => {
   it("routes by the organization's state", () => {
     expect(accessStage(null)).toBe("none");
-    expect(accessStage({ membership: null, organization: null })).toBe("none");
+    expect(accessStage({ membership: null, organization: null, instant_access: false })).toBe("none");
     for (const s of ["pending", "approved", "rejected", "closed"] as const) expect(accessStage(org(s))).toBe(s);
   });
 

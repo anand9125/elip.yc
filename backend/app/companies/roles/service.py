@@ -123,11 +123,14 @@ def _store_fields(role: Role, fields: RoleFields) -> None:
 
 
 async def create_role(
-    session: AsyncSession, member: Membership, actor_id: uuid.UUID, description: str
-) -> RoleView:
-    """Store the raw text, structure it with one ``fast`` call, save a draft."""
+    session: AsyncSession, member: Membership, actor_id: uuid.UUID, description: str,
+    fields: RoleFields | None = None,
+) -> RoleView:  # fmt: skip
+    """Store the raw text and save a draft. The fields come from the caller when
+    given (the guided setup); otherwise one ``fast`` call reads them from the text."""
     text = description.strip()
-    fields = await intake.structure_role(text)
+    if fields is None:
+        fields = await intake.structure_role(text)
     role = Role(
         organization_id=member.organization_id,
         created_by=actor_id,
