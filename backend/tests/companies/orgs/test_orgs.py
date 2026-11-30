@@ -117,6 +117,25 @@ async def test_request_creates_pending_org_owner_and_company(
     assert me["organization"]["state"] == "pending"
 
 
+async def test_request_is_approved_on_arrival_when_auto_approve_is_on(
+    client: httpx.AsyncClient, db: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "company_auto_approve", True)
+    org = await request(client, "owner@acme.com")
+    assert org["state"] == "approved"
+    me = (await client.get("/api/companies/me", headers=h("owner@acme.com"))).json()
+    assert me["membership"]["access"] == "approved"
+    row = await db.scalar(
+        select(AuditLog).where(
+            AuditLog.action == "organization.approved",
+            AuditLog.entity_id == uuid.UUID(org["id"]),
+        )
+    )
+    assert row is not None and row.actor_id is None
+
+
 async def test_request_links_an_existing_company_row(
     client: httpx.AsyncClient, db: AsyncSession
 ) -> None:

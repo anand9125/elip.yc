@@ -31,6 +31,7 @@ from app.core import audit as core_audit
 from app.core import userdata
 from app.core.auth import CurrentUser
 from app.core.auth_config import get_auth_settings
+from app.core.config import get_settings
 from app.core.email import EmailMessage, get_email_sender
 from app.core.email_layout import Action, EmailLayout, Paragraph, layout_message
 from app.core.errors import BadRequestError, ConflictError, ForbiddenError, NotFoundError
@@ -245,6 +246,17 @@ async def request_access(
         session, user.id, "organization.requested", "organizations", org.id,
         after={"name": name, "domain": domain},
     )  # fmt: skip
+    if get_settings().company_auto_approve:
+        # No admin step: the request is approved as it arrives. The audit row has
+        # no actor, which is how an automatic approval is told from an admin's.
+        org.access = APPROVED
+        org.decided_at = now()
+        org.decision_reason = "Approved automatically"
+        await audit(
+            session, None, "organization.approved", "organizations", org.id,
+            before={"state": "pending"},
+            after={"state": "approved", "reason": org.decision_reason},
+        )  # fmt: skip
     await session.flush()
     return org
 

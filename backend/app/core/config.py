@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     public_name: str = Field(
         default="Kith", validation_alias=AliasChoices("PRODUCT_NAME", "PUBLIC_NAME")
     )
+    # COMPANY_AUTO_APPROVE=true approves each company access request as it arrives,
+    # with no admin step. Off by default: an admin reviews every request.
+    company_auto_approve: bool = False
     log_level: str = "INFO"
     log_format: Literal["json", "text"] = "json"
 
