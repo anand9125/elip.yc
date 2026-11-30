@@ -21,15 +21,17 @@ export function Mark({ className = "" }: { className?: string }) {
  */
 export function Brand({ href = "/", compact = false }: { href?: string; compact?: boolean }) {
   return (
-    <Link href={href} aria-label={productName} className="inline-flex items-center rounded-lg">
+    <Link href={href} className="inline-flex items-center rounded-lg">
       {compact ? (
-        <span aria-hidden className="bg-primary text-primary-foreground grid size-9 place-items-center rounded-[0.65rem] pb-0.5">
-          <Mark className="text-[1.35rem]" />
-        </span>
+        <>
+          <span aria-hidden className="bg-primary text-primary-foreground grid size-9 place-items-center rounded-[0.65rem] pb-0.5">
+            <Mark className="text-[1.35rem]" />
+          </span>
+          <span className="sr-only">{productName}</span>
+        </>
       ) : (
-        <span aria-hidden className="font-display text-[1.75rem] leading-none tracking-[-0.03em]">
-          {wordmark}
-        </span>
+        // The visible word is the link's name: a separate label would not contain it.
+        <span className="font-display text-[1.75rem] leading-none tracking-[-0.03em]">{wordmark}</span>
       )}
     </Link>
   );
